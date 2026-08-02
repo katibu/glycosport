@@ -1,0 +1,38 @@
+# Pla d'execució
+
+## Fase 0 — Preparació
+
+- [x] Crear l'estructura local del projecte.
+- [x] Definir el model mínim i el contracte versionat.
+- [x] Afegir dades de prova fictícies.
+- [x] Instal·lar i verificar Xcode complet.
+- [x] Instal·lar i verificar Connect IQ SDK 9.2.0 i SDK de l'Enduro 3.
+- [x] Crear el target iOS `GlycoGephyra` (`com.katibu.glycogephyra`).
+- [x] Afegir Garmin Connect IQ Companion App SDK 1.8.0 al target iOS.
+
+## PoC 1 — iPhone ↔ Garmin
+
+- [x] Implementar l'enviament d'una lectura fictícia des de l'iPhone.
+- [x] Implementar la recepció, validació i persistència al Garmin.
+- [x] Mostrar valor, tendència, antiguitat i estat obsolet al Data Field.
+- [x] Validar el flux complet en un iPhone i un Enduro 3 físics.
+- [x] Validar manualment CareLink → iPhone → Enduro 3 amb una lectura real.
+- [x] Persistir de manera segura l’últim dispositiu Garmin seleccionat.
+- [x] Bloquejar l’enviament de lectures de més de 10 minuts.
+- [x] Afegir l’acció manual «Actualitzar i enviar al Garmin».
+- [ ] Afegir ACK, número de seqüència i retry limitat.
+- [ ] Provar desconnexió, reconnexió i iPhone bloquejat.
+- [ ] Fer una prova d'activitat de dues hores i registrar latència i bateria.
+
+## PoC 2 — CareLink controlat
+
+- [x] Comprovar el flux Auth0/PKCE actual de CareLink Espanya sense incorporar secrets.
+- [x] Afegir login web oficial, verificació de sessió i token al Keychain.
+- [ ] Validar el login i el 2FA en un iPhone físic.
+- [ ] Crear una fixture anonimitzada a partir d'una resposta validada.
+- [ ] Mapar la resposta a `GlucoseReading`.
+- [ ] Mesurar renovació de token, errors i latència.
+
+## Condició de pas
+
+No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni de manera repetible amb dades fictícies.

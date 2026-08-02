@@ -1,0 +1,140 @@
+import SwiftUI
+
+struct ContentView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var showsCareLinkLogin = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Lectura") {
+                    if let reading = model.reading {
+                        ReadingDetails(reading: reading)
+                        LabeledContent("Font", value: model.sourceName)
+                    } else {
+                        Text("Encara no hi ha cap lectura.")
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Button("Generar 112 ↘") {
+                        Task { await model.refresh() }
+                    }
+                }
+
+                Section("Garmin") {
+                    LabeledContent("Estat", value: model.garminBridge.status.description)
+                    if let deviceName = model.garminBridge.deviceName {
+                        LabeledContent("Dispositiu", value: deviceName)
+                    }
+                    Button("Seleccionar dispositiu") {
+                        model.garminBridge.selectDevice()
+                    }
+                    Button("Enviar al Garmin") {
+                        model.sendToGarmin()
+                    }
+                    .disabled(model.reading == nil || !model.garminBridge.canSend)
+                }
+
+                CareLinkSection(
+                    session: model.careLinkSession,
+                    isLoading: model.careLinkIsLoading,
+                    onConnect: {
+                        model.careLinkSession.beginLogin()
+                        showsCareLinkLogin = true
+                    },
+                    onRefresh: { await model.refreshFromCareLink() },
+                    onRefreshAndSend: { await model.refreshCareLinkAndSend() }
+                )
+
+                if let error = model.lastError ?? model.garminBridge.lastError {
+                    Section("Diagnòstic") {
+                        Text(error).foregroundStyle(.red)
+                    }
+                }
+
+                Section {
+                    Text("Només lectura. Aquesta app no substitueix la bomba ni les alarmes oficials i no s'ha d'utilitzar per prendre decisions terapèutiques.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("GlycoGephyra")
+            .sheet(isPresented: $showsCareLinkLogin) {
+                CareLinkLoginView(session: model.careLinkSession)
+            }
+        }
+    }
+}
+
+private struct ReadingDetails: View {
+    let reading: GlucoseReading
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let ageMinutes = max(0, Int(context.date.timeIntervalSince(reading.sourceTimestamp) / 60))
+            LabeledContent("Glucosa", value: "\(reading.glucose) \(reading.unit == .mgdl ? "mg/dL" : "mmol/L")")
+            LabeledContent("Tendència", value: reading.trend.symbol)
+            LabeledContent("Antiguitat", value: "\(ageMinutes) min")
+            LabeledContent("Estat", value: ageMinutes > 10 ? "Dada antiga" : "Actual")
+                .foregroundStyle(ageMinutes > 10 ? .orange : .primary)
+        }
+    }
+}
+
+private struct CareLinkSection: View {
+    @ObservedObject var session: CareLinkSession
+    let isLoading: Bool
+    let onConnect: () -> Void
+    let onRefresh: () async -> Void
+    let onRefreshAndSend: () async -> Void
+
+    var body: some View {
+        Section("CareLink") {
+            LabeledContent("Estat", value: session.status.description)
+            if session.status == .connected {
+                Button {
+                    Task { await onRefresh() }
+                } label: {
+                    if isLoading {
+                        HStack {
+                            ProgressView()
+                            Text("Llegint CareLink…")
+                        }
+                    } else {
+                        Text("Llegir última glucosa")
+                    }
+                }
+                .disabled(isLoading)
+                Button("Actualitzar i enviar al Garmin") {
+                    Task { await onRefreshAndSend() }
+                }
+                .disabled(isLoading)
+                Button("Desconnectar CareLink", role: .destructive) {
+                    session.disconnect()
+                }
+            } else {
+                Button("Connectar CareLink Espanya") {
+                    onConnect()
+                }
+            }
+            Text("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; només conserva el token de sessió al Keychain.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private extension GlucoseReading.Trend {
+    var symbol: String {
+        switch self {
+        case .doubleUp: "⇈"
+        case .up: "↑"
+        case .upRight: "↗"
+        case .flat: "→"
+        case .downRight: "↘"
+        case .down: "↓"
+        case .doubleDown: "⇊"
+        case .unknown: "?"
+        }
+    }
+}

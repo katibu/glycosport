@@ -1,0 +1,70 @@
+name: GlycoGephyra
+options:
+  minimumXcodeGenVersion: 2.46.0
+  deploymentTarget:
+    iOS: "18.2"
+packages:
+  ConnectIQ:
+    url: https://github.com/garmin/connectiq-companion-app-sdk-ios
+    exactVersion: 1.8.0
+settings:
+  base:
+    SWIFT_VERSION: 6.0
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEVELOPMENT_TEAM: H4V8K4N96X
+targets:
+  GlycoGephyra:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/GlycoGephyra
+      - path: Sources/BridgeCore
+    dependencies:
+      - package: ConnectIQ
+        product: ConnectIQ
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycogephyra
+        PRODUCT_NAME: GlycoGephyra
+        INFOPLIST_KEY_CFBundleDisplayName: GlycoGephyra
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: App/GlycoGephyra/Info.plist
+      properties:
+        CFBundleDisplayName: GlycoGephyra
+        CFBundleURLTypes:
+          - CFBundleTypeRole: Editor
+            CFBundleURLName: com.katibu.glycogephyra
+            CFBundleURLSchemes:
+              - glycogephyra
+        LSApplicationQueriesSchemes:
+          - gcm-ciq
+        NSBluetoothAlwaysUsageDescription: GlycoGephyra utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
+        NSBluetoothPeripheralUsageDescription: GlycoGephyra utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
+        UIBackgroundModes:
+          - bluetooth-central
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+  GlycoGephyraTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/GlycoGephyraTests
+    dependencies:
+      - target: GlycoGephyra
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycogephyra.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  GlycoGephyra:
+    build:
+      targets:
+        GlycoGephyra: all
+        GlycoGephyraTests: [test]
+    test:
+      targets:
+        - GlycoGephyraTests

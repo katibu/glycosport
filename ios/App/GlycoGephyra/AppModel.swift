@@ -1,0 +1,63 @@
+import Foundation
+
+@MainActor
+final class AppModel: ObservableObject {
+    @Published private(set) var reading: GlucoseReading?
+    @Published private(set) var sourceName = "Dades fictícies"
+    @Published private(set) var lastError: String?
+    @Published private(set) var careLinkIsLoading = false
+
+    let garminBridge = GarminBridge()
+    let careLinkSession = CareLinkSession()
+    private let source: any ReadingSource
+
+    init(source: any ReadingSource = MockReadingSource()) {
+        self.source = source
+    }
+
+    func refresh() async {
+        do {
+            reading = try await source.latestReading()
+            sourceName = source.displayName
+            lastError = nil
+        } catch {
+            lastError = "No s'ha pogut obtenir la lectura de prova."
+        }
+    }
+
+    func sendToGarmin() {
+        guard let reading else {
+            lastError = "Primer cal generar una lectura de prova."
+            return
+        }
+        garminBridge.send(reading)
+    }
+
+    @discardableResult
+    func refreshFromCareLink() async -> Bool {
+        guard !careLinkIsLoading else { return false }
+        careLinkIsLoading = true
+        lastError = nil
+        defer { careLinkIsLoading = false }
+        do {
+            reading = try await careLinkSession.latestReading()
+            sourceName = "CareLink"
+            lastError = nil
+            return true
+        } catch CareLinkAPIError.authenticationRequired {
+            lastError = "La sessió de CareLink ha caducat. Torna-la a connectar."
+        } catch CareLinkAPIError.http(let status) {
+            lastError = "CareLink ha retornat un error HTTP \(status)."
+        } catch {
+            lastError = "CareLink no ha retornat una lectura de glucosa vàlida."
+        }
+        return false
+    }
+
+    func refreshCareLinkAndSend() async {
+        if await refreshFromCareLink() {
+            sendToGarmin()
+        }
+    }
+
+}

@@ -1,0 +1,22 @@
+.DS_Store
+.build/
+DerivedData/
+build/
+bin/
+*.key
+*.pem
+*.p12
+*.mobileprovision
+*.token
+secrets.*
+credentials.*
+fixtures/private/
+diagnostics/private/
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+
+# Local reference documents; keep personal/source material out of Git history
+Projecte_MiniMed_780G_iPhone_Garmin_Enduro3.docx
+Quintero Segura, Arnaldo.pdf

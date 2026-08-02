@@ -1,0 +1,125 @@
+import Foundation
+
+struct CareLinkAPI {
+    let token: String
+
+    func latestReading(now: Date = Date()) async throws -> GlucoseReading {
+        async let profileRequest = request(path: "/patient/users/me/profile")
+        async let userRequest = request(path: "/patient/users/me")
+        async let settingsRequest = request(path: "/patient/countries/es/settings?language=es")
+        let (profileData, userData, settingsData) = try await (profileRequest, userRequest, settingsRequest)
+        let profile = try JSONDecoder().decode(Profile.self, from: profileData)
+        guard let user = try JSONSerialization.jsonObject(with: userData) as? [String: Any],
+              let rawRole = user["role"] as? String,
+              let patientID = identifier(user["id"]),
+              let settings = try JSONSerialization.jsonObject(with: settingsData) as? [String: Any],
+              let endpointString = settings["blePereodicDataEndpoint"] as? String,
+              let endpoint = URL(string: endpointString),
+              endpoint.scheme == "https",
+              endpoint.host?.hasSuffix("minimed.eu") == true else {
+            throw CareLinkAPIError.invalidResponse
+        }
+        let role = rawRole.uppercased().contains("CARE_PARTNER") ? "carepartner" : "patient"
+        let body = ["patientId": patientID, "username": profile.username, "role": role]
+        let data = try await request(url: endpoint, method: "POST", body: body)
+        return try CareLinkReadingParser.parse(data, receivedAt: now)
+    }
+
+    private func identifier(_ value: Any?) -> String? {
+        if let string = value as? String { return string }
+        if let number = value as? NSNumber { return number.stringValue }
+        return nil
+    }
+
+    private func request(path: String) async throws -> Data {
+        let url = URL(string: "https://carelink.minimed.eu\(path)")!
+        return try await request(url: url, method: "GET", body: Optional<[String: String]>.none)
+    }
+
+    private func request<Body: Encodable>(url: URL, method: String, body: Body?) async throws -> Data {
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.timeoutInterval = 20
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body {
+            request.httpBody = try JSONEncoder().encode(body)
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
+        if http.statusCode == 401 { throw CareLinkAPIError.authenticationRequired }
+        guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
+        return data
+    }
+
+    private struct Profile: Decodable { let username: String }
+}
+
+enum CareLinkAPIError: Error, Equatable {
+    case authenticationRequired, unavailable, invalidResponse
+    case http(Int)
+}
+
+enum CareLinkReadingParser {
+    static func parse(_ data: Data, receivedAt: Date) throws -> GlucoseReading {
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let glucose = glucoseValue(in: root), glucose > 0,
+              let sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
+        let safeDate = min(sourceDate, receivedAt)
+        return try GlucoseReading(
+            glucose: glucose,
+            unit: unit(in: root),
+            trend: trend(in: root),
+            sourceTimestamp: safeDate,
+            receivedTimestamp: receivedAt,
+            status: receivedAt.timeIntervalSince(safeDate) > 600 ? .delayed : .ok
+        )
+    }
+
+    private static func glucoseValue(in root: [String: Any]) -> Int? {
+        if let last = root["lastSG"] as? [String: Any], let value = number(last["sg"]) { return Int(value.rounded()) }
+        if let values = root["sgs"] as? [[String: Any]],
+           let latest = values.max(by: { date($0["datetime"]) ?? .distantPast < date($1["datetime"]) ?? .distantPast }),
+           let value = number(latest["sg"]) { return Int(value.rounded()) }
+        return nil
+    }
+
+    private static func sourceDate(in root: [String: Any]) -> Date? {
+        if let last = root["lastSG"] as? [String: Any], let value = date(last["datetime"]) { return value }
+        if let value = date(root["lastSensorTS"]) { return value }
+        if let values = root["sgs"] as? [[String: Any]] { return values.compactMap { date($0["datetime"]) }.max() }
+        return nil
+    }
+
+    private static func unit(in root: [String: Any]) -> GlucoseReading.Unit {
+        ((root["bgUnits"] as? String)?.lowercased().contains("mmol") == true) ? .mmol : .mgdl
+    }
+
+    private static func trend(in root: [String: Any]) -> GlucoseReading.Trend {
+        let raw = ((root["lastSGTrend"] as? String) ?? "").uppercased()
+            .replacingOccurrences(of: "_", with: "").replacingOccurrences(of: "-", with: "")
+        return switch raw {
+        case "UPFAST", "UPDOUBLE", "DOUBLEUP": .doubleUp
+        case "UP": .up
+        case "UPSLOW", "UPRIGHT": .upRight
+        case "FLAT", "NONE", "STABLE": .flat
+        case "DOWNSLOW", "DOWNRIGHT": .downRight
+        case "DOWN": .down
+        case "DOWNFAST", "DOWNDOUBLE", "DOUBLEDOWN": .doubleDown
+        default: .unknown
+        }
+    }
+
+    private static func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
+
+    private static func date(_ value: Any?) -> Date? {
+        if let number = number(value) {
+            return Date(timeIntervalSince1970: number > 10_000_000_000 ? number / 1000 : number)
+        }
+        guard let string = value as? String else { return nil }
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return fractional.date(from: string) ?? ISO8601DateFormatter().date(from: string)
+    }
+}

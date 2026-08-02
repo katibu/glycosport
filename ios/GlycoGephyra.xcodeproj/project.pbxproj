@@ -1,0 +1,495 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A22AB916093239C4CDC0F3A /* BridgeCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C872C7CC8353B28FF85FBC79 /* BridgeCoreTests.swift */; };
+		267D1D9FBB13EA2972C5E988 /* GarminBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3D0ECD86B76C86B3663A966 /* GarminBridge.swift */; };
+		424D449EBD3D75E2BA318902 /* ReadingSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F200EFB38316594DDAC3045 /* ReadingSource.swift */; };
+		47F9F9A07CF7294A442D1B98 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80D3040E4B36515232AD1BFA /* AppModel.swift */; };
+		69A81C6DAE758E49C4F95D09 /* CareLinkLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED5CD682E256AE6E070D32D /* CareLinkLoginView.swift */; };
+		906AC111E860D21C0B40A329 /* Freshness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FBB54D685AC9D54C85210A0 /* Freshness.swift */; };
+		BCAB9058B4BEB81E92BA2E84 /* GlucoseReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52055315391B534ACC466EF7 /* GlucoseReading.swift */; };
+		C02B6C4B3D01E8B5B2845349 /* GlycoGephyraApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A69E5FC1F317BAD161BA2E27 /* GlycoGephyraApp.swift */; };
+		C55FC22BF306F2A4683B29B0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA3D5042A5C1AAFF0D5B2202 /* ContentView.swift */; };
+		CC0475719665BE8A878C20CF /* CareLinkSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310BBFA36F8F47656C894742 /* CareLinkSession.swift */; };
+		E8F36426344D5546DEAF35E8 /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = 536C16BFFACA8848273EFC58 /* ConnectIQ */; };
+		F1A63AF373D0815705A5A3F2 /* CareLinkSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D4C94FFE85F509B1D0C0614 /* CareLinkSource.swift */; };
+		FA96FA95A925615E7164BB27 /* CareLinkAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3978CDFA9B3C4A1E7EB513E /* CareLinkAPI.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4750752CE6D9C5DF2B4B8F61 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7F0CAE6DF8CB2CD9EAC54CB5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 397B431F89EE69EF7CF2C767;
+			remoteInfo = GlycoGephyra;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0F200EFB38316594DDAC3045 /* ReadingSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSource.swift; sourceTree = "<group>"; };
+		1059C2C0DE948DF5E02B2297 /* GlycoGephyra.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GlycoGephyra.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2FBB54D685AC9D54C85210A0 /* Freshness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freshness.swift; sourceTree = "<group>"; };
+		310BBFA36F8F47656C894742 /* CareLinkSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkSession.swift; sourceTree = "<group>"; };
+		3D4C94FFE85F509B1D0C0614 /* CareLinkSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkSource.swift; sourceTree = "<group>"; };
+		3ED5CD682E256AE6E070D32D /* CareLinkLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkLoginView.swift; sourceTree = "<group>"; };
+		3EE1834057764330D2C92527 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		52055315391B534ACC466EF7 /* GlucoseReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseReading.swift; sourceTree = "<group>"; };
+		80D3040E4B36515232AD1BFA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		993C753A6E48359B9917E01F /* GlycoGephyraTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GlycoGephyraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A69E5FC1F317BAD161BA2E27 /* GlycoGephyraApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlycoGephyraApp.swift; sourceTree = "<group>"; };
+		AA3D5042A5C1AAFF0D5B2202 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		C872C7CC8353B28FF85FBC79 /* BridgeCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeCoreTests.swift; sourceTree = "<group>"; };
+		E3978CDFA9B3C4A1E7EB513E /* CareLinkAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkAPI.swift; sourceTree = "<group>"; };
+		E3D0ECD86B76C86B3663A966 /* GarminBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminBridge.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C26A7C616EC84CFBE3653894 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E8F36426344D5546DEAF35E8 /* ConnectIQ in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2F10438CC6837775960D82B4 /* GlycoGephyraTests */ = {
+			isa = PBXGroup;
+			children = (
+				C872C7CC8353B28FF85FBC79 /* BridgeCoreTests.swift */,
+			);
+			name = GlycoGephyraTests;
+			path = Tests/GlycoGephyraTests;
+			sourceTree = "<group>";
+		};
+		7E590A830ECFA18A023A1041 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1059C2C0DE948DF5E02B2297 /* GlycoGephyra.app */,
+				993C753A6E48359B9917E01F /* GlycoGephyraTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8CEC5CCB401321FF0901B43A = {
+			isa = PBXGroup;
+			children = (
+				CCDCF9D534D939B3733E2888 /* BridgeCore */,
+				BEB476E16291E701108C4BC2 /* GlycoGephyra */,
+				2F10438CC6837775960D82B4 /* GlycoGephyraTests */,
+				7E590A830ECFA18A023A1041 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BEB476E16291E701108C4BC2 /* GlycoGephyra */ = {
+			isa = PBXGroup;
+			children = (
+				80D3040E4B36515232AD1BFA /* AppModel.swift */,
+				E3978CDFA9B3C4A1E7EB513E /* CareLinkAPI.swift */,
+				3ED5CD682E256AE6E070D32D /* CareLinkLoginView.swift */,
+				310BBFA36F8F47656C894742 /* CareLinkSession.swift */,
+				3D4C94FFE85F509B1D0C0614 /* CareLinkSource.swift */,
+				AA3D5042A5C1AAFF0D5B2202 /* ContentView.swift */,
+				E3D0ECD86B76C86B3663A966 /* GarminBridge.swift */,
+				A69E5FC1F317BAD161BA2E27 /* GlycoGephyraApp.swift */,
+				3EE1834057764330D2C92527 /* Info.plist */,
+				0F200EFB38316594DDAC3045 /* ReadingSource.swift */,
+			);
+			name = GlycoGephyra;
+			path = App/GlycoGephyra;
+			sourceTree = "<group>";
+		};
+		CCDCF9D534D939B3733E2888 /* BridgeCore */ = {
+			isa = PBXGroup;
+			children = (
+				2FBB54D685AC9D54C85210A0 /* Freshness.swift */,
+				52055315391B534ACC466EF7 /* GlucoseReading.swift */,
+			);
+			name = BridgeCore;
+			path = Sources/BridgeCore;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		15AEEFC106F491872FCCF49C /* GlycoGephyraTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 183FFD90C7F282BDA42A2EDB /* Build configuration list for PBXNativeTarget "GlycoGephyraTests" */;
+			buildPhases = (
+				CE41DE51713C6C9683FBE7C1 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FC5B0FF2237050630D270F49 /* PBXTargetDependency */,
+			);
+			name = GlycoGephyraTests;
+			packageProductDependencies = (
+			);
+			productName = GlycoGephyraTests;
+			productReference = 993C753A6E48359B9917E01F /* GlycoGephyraTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		397B431F89EE69EF7CF2C767 /* GlycoGephyra */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D90B74110FC6E727F6774AA6 /* Build configuration list for PBXNativeTarget "GlycoGephyra" */;
+			buildPhases = (
+				85D8CE7A87197E660622245F /* Sources */,
+				C26A7C616EC84CFBE3653894 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GlycoGephyra;
+			packageProductDependencies = (
+				536C16BFFACA8848273EFC58 /* ConnectIQ */,
+			);
+			productName = GlycoGephyra;
+			productReference = 1059C2C0DE948DF5E02B2297 /* GlycoGephyra.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7F0CAE6DF8CB2CD9EAC54CB5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					15AEEFC106F491872FCCF49C = {
+						DevelopmentTeam = H4V8K4N96X;
+					};
+					397B431F89EE69EF7CF2C767 = {
+						DevelopmentTeam = H4V8K4N96X;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = CDF4B28D000B156F35309354 /* Build configuration list for PBXProject "GlycoGephyra" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8CEC5CCB401321FF0901B43A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BDBE7EC7BFD4530494FF3C63 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7E590A830ECFA18A023A1041 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				397B431F89EE69EF7CF2C767 /* GlycoGephyra */,
+				15AEEFC106F491872FCCF49C /* GlycoGephyraTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		85D8CE7A87197E660622245F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				47F9F9A07CF7294A442D1B98 /* AppModel.swift in Sources */,
+				FA96FA95A925615E7164BB27 /* CareLinkAPI.swift in Sources */,
+				69A81C6DAE758E49C4F95D09 /* CareLinkLoginView.swift in Sources */,
+				CC0475719665BE8A878C20CF /* CareLinkSession.swift in Sources */,
+				F1A63AF373D0815705A5A3F2 /* CareLinkSource.swift in Sources */,
+				C55FC22BF306F2A4683B29B0 /* ContentView.swift in Sources */,
+				906AC111E860D21C0B40A329 /* Freshness.swift in Sources */,
+				267D1D9FBB13EA2972C5E988 /* GarminBridge.swift in Sources */,
+				BCAB9058B4BEB81E92BA2E84 /* GlucoseReading.swift in Sources */,
+				C02B6C4B3D01E8B5B2845349 /* GlycoGephyraApp.swift in Sources */,
+				424D449EBD3D75E2BA318902 /* ReadingSource.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE41DE51713C6C9683FBE7C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A22AB916093239C4CDC0F3A /* BridgeCoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FC5B0FF2237050630D270F49 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 397B431F89EE69EF7CF2C767 /* GlycoGephyra */;
+			targetProxy = 4750752CE6D9C5DF2B4B8F61 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		13E7812F1171569B3550381F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = App/GlycoGephyra/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GlycoGephyra;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra;
+				PRODUCT_NAME = GlycoGephyra;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		85F84FFED9DFF86F051CCEBD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GlycoGephyra.app/GlycoGephyra";
+			};
+			name = Debug;
+		};
+		8AE5D00D4FD5B3E66698036D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GlycoGephyra.app/GlycoGephyra";
+			};
+			name = Release;
+		};
+		A90679D78B34853D296AF50B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = App/GlycoGephyra/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = GlycoGephyra;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra;
+				PRODUCT_NAME = GlycoGephyra;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CA8DB9656676C93DBD552E86 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = H4V8K4N96X;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		D2FD75616EB877E811395B44 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = H4V8K4N96X;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		183FFD90C7F282BDA42A2EDB /* Build configuration list for PBXNativeTarget "GlycoGephyraTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				85F84FFED9DFF86F051CCEBD /* Debug */,
+				8AE5D00D4FD5B3E66698036D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CDF4B28D000B156F35309354 /* Build configuration list for PBXProject "GlycoGephyra" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D2FD75616EB877E811395B44 /* Debug */,
+				CA8DB9656676C93DBD552E86 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D90B74110FC6E727F6774AA6 /* Build configuration list for PBXNativeTarget "GlycoGephyra" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90679D78B34853D296AF50B /* Debug */,
+				13E7812F1171569B3550381F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BDBE7EC7BFD4530494FF3C63 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/garmin/connectiq-companion-app-sdk-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 1.8.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		536C16BFFACA8848273EFC58 /* ConnectIQ */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BDBE7EC7BFD4530494FF3C63 /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */;
+			productName = ConnectIQ;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7F0CAE6DF8CB2CD9EAC54CB5 /* Project object */;
+}
