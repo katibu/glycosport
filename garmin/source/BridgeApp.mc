@@ -16,6 +16,10 @@ class BridgeApp extends Application.AppBase {
         return [ new BridgeView() ];
     }
 
+    function getGlanceView() {
+        return [ new BridgeGlanceView() ];
+    }
+
     // Only accept the small, versioned, read-only glucose payload.
     function onPhoneMessage(message as Communications.PhoneAppMessage) as Void {
         var data = message.data;
