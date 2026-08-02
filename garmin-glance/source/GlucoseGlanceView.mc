@@ -13,15 +13,16 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
         var reading = Storage.getValue("reading");
         if (reading == null || !(reading instanceof Dictionary)) {
-            dc.drawText(8, dc.getHeight() / 2, Graphics.FONT_SMALL, "Glucosa  --  SENSE DADES", Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_SMALL, "GLUCOSA  --  SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
         var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
         var suffix = ageMinutes > 10 ? "ANTIGA" : trendText(reading["trend"]);
-        dc.drawText(8, dc.getHeight() / 2, Graphics.FONT_MEDIUM, reading["sg"].toString() + "  " + suffix + "  " + ageMinutes.toString() + "m", Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_MEDIUM, reading["sg"].toString() + "  " + suffix + "  " + ageMinutes.toString() + "m", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function trendText(trend) {
