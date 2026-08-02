@@ -30,6 +30,7 @@ final class GarminBridge: NSObject, ObservableObject {
     private var device: IQDevice?
     private var app: IQApp?
     private var isInitialized = false
+    private var sendAttemptID: UUID?
 
     override init() {
         super.init()
@@ -62,6 +63,19 @@ final class GarminBridge: NSObject, ObservableObject {
         }
         status = .sending
         lastError = nil
+        let attemptID = UUID()
+        sendAttemptID = attemptID
+
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(12))
+            guard let self,
+                  self.sendAttemptID == attemptID,
+                  self.status == .sending else { return }
+            self.sendAttemptID = nil
+            self.status = .ready
+            self.lastError = "El Garmin no ha confirmat l’enviament. Comprova Garmin Connect i torna-ho a provar."
+        }
+
         sdk?.sendMessage(
             reading.garminPayload,
             to: app,
@@ -69,6 +83,8 @@ final class GarminBridge: NSObject, ObservableObject {
             completion: { [weak self] result in
                 Task { @MainActor in
                     guard let self else { return }
+                    guard self.sendAttemptID == attemptID else { return }
+                    self.sendAttemptID = nil
                     if result == .success {
                         self.status = .sent
                         self.lastSentAt = Date()
