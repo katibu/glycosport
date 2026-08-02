@@ -21,6 +21,7 @@ final class GarminBridge: NSObject, ObservableObject {
     @Published private(set) var status: Status = .notSelected
     @Published private(set) var deviceName: String?
     @Published private(set) var lastError: String?
+    @Published private(set) var lastSentAt: Date?
 
     var canSend: Bool { status == .ready || status == .sent }
 
@@ -70,6 +71,7 @@ final class GarminBridge: NSObject, ObservableObject {
                     guard let self else { return }
                     if result == .success {
                         self.status = .sent
+                        self.lastSentAt = Date()
                     } else {
                         self.status = .ready
                         self.lastError = "Garmin ha rebutjat o no ha completat l'enviament (\(result.rawValue))."

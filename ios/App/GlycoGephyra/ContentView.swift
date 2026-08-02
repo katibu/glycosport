@@ -29,10 +29,32 @@ struct ContentView: View {
                     Button("Seleccionar dispositiu") {
                         model.garminBridge.selectDevice()
                     }
-                    Button("Enviar al Garmin") {
+                    Button {
                         model.sendToGarmin()
+                    } label: {
+                        switch model.garminBridge.status {
+                        case .sending:
+                            HStack {
+                                ProgressView()
+                                Text("Enviant al Garmin…")
+                            }
+                        case .sent:
+                            Label("Enviat al Garmin", systemImage: "checkmark.circle.fill")
+                        default:
+                            Label("Enviar al Garmin", systemImage: "paperplane")
+                        }
                     }
-                    .disabled(model.reading == nil || !model.garminBridge.canSend)
+                    .disabled(
+                        model.reading == nil ||
+                        !model.garminBridge.canSend ||
+                        model.garminBridge.status == .sending
+                    )
+
+                    if let sentAt = model.garminBridge.lastSentAt {
+                        Text("Última lectura enviada a les \(sentAt.formatted(date: .omitted, time: .shortened)).")
+                            .font(.footnote)
+                            .foregroundStyle(.green)
+                    }
                 }
 
                 CareLinkSection(
@@ -59,6 +81,7 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("GlycoGephyra")
+            .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
             .sheet(isPresented: $showsCareLinkLogin) {
                 CareLinkLoginView(session: model.careLinkSession)
             }
