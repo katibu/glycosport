@@ -1,4 +1,5 @@
 using Toybox.Application.Storage;
+using Toybox.Communications;
 using Toybox.Graphics;
 using Toybox.Time;
 using Toybox.WatchUi;
@@ -6,6 +7,10 @@ using Toybox.WatchUi;
 (:glance)
 class GlucoseGlanceView extends WatchUi.GlanceView {
     function initialize() { GlanceView.initialize(); }
+
+    function onShow() as Void {
+        Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
+    }
 
     function onUpdate(dc as Graphics.Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

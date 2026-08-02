@@ -13,6 +13,11 @@ final class AppModel: ObservableObject {
 
     init(source: any ReadingSource = MockReadingSource()) {
         self.source = source
+        garminBridge.onRefreshRequested = { [weak self] in
+            Task { @MainActor in
+                await self?.refreshCareLinkAndSend()
+            }
+        }
     }
 
     func refresh() async {

@@ -22,6 +22,7 @@ final class GarminBridge: NSObject, ObservableObject {
     @Published private(set) var deviceName: String?
     @Published private(set) var lastError: String?
     @Published private(set) var lastSentAt: Date?
+    var onRefreshRequested: (() -> Void)?
 
     var canSend: Bool { status == .ready || status == .sent }
 
@@ -104,6 +105,9 @@ final class GarminBridge: NSObject, ObservableObject {
         apps = [dataFieldUUID, glanceUUID].compactMap {
             IQApp(uuid: $0, store: $0, device: selected)
         }
+        for app in apps {
+            sdk?.register(forAppMessages: app, delegate: self)
+        }
     }
 
     private func saveDevice(_ selected: IQDevice) {
@@ -178,6 +182,17 @@ extension GarminBridge: IQDeviceEventDelegate {
         Task { @MainActor in
             self.status = .ready
             self.lastError = nil
+        }
+    }
+}
+
+extension GarminBridge: IQAppMessageDelegate {
+    nonisolated func receivedMessage(_ message: Any!, from app: IQApp!) {
+        guard let payload = message as? [String: Any],
+              payload["v"] as? Int == 1,
+              payload["cmd"] as? String == "refresh" else { return }
+        Task { @MainActor in
+            self.onRefreshRequested?()
         }
     }
 }

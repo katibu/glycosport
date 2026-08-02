@@ -1,6 +1,7 @@
 using Toybox.Graphics;
 using Toybox.Activity;
 using Toybox.Application.Storage;
+using Toybox.Communications;
 using Toybox.Time;
 using Toybox.WatchUi;
 
@@ -14,6 +15,10 @@ class BridgeView extends WatchUi.DataField {
     }
 
     function compute(info as Activity.Info) as Void {
+    }
+
+    function onShow() as Void {
+        Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -46,4 +51,10 @@ class BridgeView extends WatchUi.DataField {
         if (trend.equals("doubleDown")) { return "DOWN--"; }
         return "?";
     }
+}
+
+class RefreshConnectionListener extends Communications.ConnectionListener {
+    function initialize() { ConnectionListener.initialize(); }
+    function onComplete() as Void { }
+    function onError() as Void { }
 }
