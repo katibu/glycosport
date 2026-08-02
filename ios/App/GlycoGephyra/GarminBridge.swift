@@ -26,11 +26,15 @@ final class GarminBridge: NSObject, ObservableObject {
     var canSend: Bool { status == .ready || status == .sent }
 
     private lazy var sdk = ConnectIQ.sharedInstance()
-    private let watchAppUUID = UUID(uuidString: "3e74eb5a-e908-43ac-a501-6ffbe9d2eeb1")!
+    private let dataFieldUUID = UUID(uuidString: "3e74eb5a-e908-43ac-a501-6ffbe9d2eeb1")!
+    private let glanceUUID = UUID(uuidString: "db5bfba7-6181-4712-8390-173d06dc5aec")!
     private var device: IQDevice?
-    private var app: IQApp?
+    private var apps: [IQApp] = []
     private var isInitialized = false
     private var sendAttemptID: UUID?
+    private var pendingSendCompletions = 0
+    private var successfulSendCompletions = 0
+    private var failedSendResultCode: Int?
 
     override init() {
         super.init()
@@ -57,7 +61,7 @@ final class GarminBridge: NSObject, ObservableObject {
             lastError = "No s’envia al Garmin perquè la lectura té més de 10 minuts."
             return
         }
-        guard let app, canSend else {
+        guard !apps.isEmpty, canSend else {
             lastError = "El Garmin encara no està preparat per rebre dades."
             return
         }
@@ -65,37 +69,31 @@ final class GarminBridge: NSObject, ObservableObject {
         lastError = nil
         let attemptID = UUID()
         sendAttemptID = attemptID
+        pendingSendCompletions = apps.count
+        successfulSendCompletions = 0
+        failedSendResultCode = nil
 
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(12))
             guard let self,
                   self.sendAttemptID == attemptID,
                   self.status == .sending else { return }
-            self.sendAttemptID = nil
-            self.status = .ready
-            self.lastError = "El Garmin no ha confirmat l’enviament. Comprova Garmin Connect i torna-ho a provar."
+            self.finishSendAfterTimeout()
         }
 
-        sdk?.sendMessage(
-            reading.garminPayload,
-            to: app,
-            progress: { _, _ in },
-            completion: { [weak self] result in
-                Task { @MainActor in
-                    guard let self else { return }
-                    guard self.sendAttemptID == attemptID else { return }
-                    self.sendAttemptID = nil
-                    if result == .success {
-                        self.status = .sent
-                        self.lastSentAt = Date()
-                    } else {
-                        self.status = .ready
-                        self.lastError = "Garmin ha rebutjat o no ha completat l'enviament (\(result.rawValue))."
+        for app in apps {
+            sdk?.sendMessage(
+                reading.garminPayload,
+                to: app,
+                progress: { _, _ in },
+                completion: { [weak self] result in
+                    Task { @MainActor in
+                        self?.recordSendCompletion(result, attemptID: attemptID)
                     }
-                }
-            },
-            isTransient: false
-        )
+                },
+                isTransient: false
+            )
+        }
     }
 
     private func configure(_ selected: IQDevice) {
@@ -103,7 +101,9 @@ final class GarminBridge: NSObject, ObservableObject {
         deviceName = selected.friendlyName
         status = .connecting
         sdk?.register(forDeviceEvents: selected, delegate: self)
-        app = IQApp(uuid: watchAppUUID, store: watchAppUUID, device: selected)
+        apps = [dataFieldUUID, glanceUUID].compactMap {
+            IQApp(uuid: $0, store: $0, device: selected)
+        }
     }
 
     private func saveDevice(_ selected: IQDevice) {
@@ -121,6 +121,44 @@ final class GarminBridge: NSObject, ObservableObject {
             uiOverrideDelegate: nil,
             stateRestorationIdentifier: nil
         )
+    }
+
+    private func recordSendCompletion(_ result: IQSendMessageResult, attemptID: UUID) {
+        guard sendAttemptID == attemptID else { return }
+        pendingSendCompletions -= 1
+        if result == .success {
+            successfulSendCompletions += 1
+        } else {
+            failedSendResultCode = result.rawValue
+        }
+        guard pendingSendCompletions == 0 else { return }
+        finishSend()
+    }
+
+    private func finishSendAfterTimeout() {
+        if successfulSendCompletions > 0 {
+            finishSend()
+        } else {
+            sendAttemptID = nil
+            status = .ready
+            lastError = "Cap app Garmin ha confirmat l’enviament. Comprova Garmin Connect i torna-ho a provar."
+        }
+    }
+
+    private func finishSend() {
+        sendAttemptID = nil
+        if successfulSendCompletions == apps.count {
+            status = .sent
+            lastSentAt = Date()
+            lastError = nil
+        } else if successfulSendCompletions > 0 {
+            status = .sent
+            lastSentAt = Date()
+            lastError = "Lectura enviada només a \(successfulSendCompletions) de les \(apps.count) apps Garmin."
+        } else {
+            status = .ready
+            lastError = "Garmin ha rebutjat l’enviament (\(failedSendResultCode ?? -1))."
+        }
     }
 
 }

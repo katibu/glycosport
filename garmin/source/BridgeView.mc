@@ -1,21 +1,27 @@
-using Toybox.Application.Storage;
 using Toybox.Graphics;
+using Toybox.Activity;
+using Toybox.Application.Storage;
 using Toybox.Time;
 using Toybox.WatchUi;
 
-class BridgeView extends WatchUi.View {
+class BridgeView extends WatchUi.DataField {
     function initialize() {
-        View.initialize();
+        DataField.initialize();
+    }
+
+    function onLayout(dc as Graphics.Dc) as Void {
+        setLayout(Rez.Layouts.MainLayout(dc));
+    }
+
+    function compute(info as Activity.Info) as Void {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.clear();
-
+        var label = View.findDrawableById("ValueLabel") as WatchUi.Text;
         var reading = Storage.getValue("reading");
         if (reading == null || !(reading instanceof Dictionary)) {
-            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 45, Graphics.FONT_SMALL, "SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER);
+            label.setText("--\nNO DATA");
+            View.onUpdate(dc);
             return;
         }
 
@@ -24,14 +30,12 @@ class BridgeView extends WatchUi.View {
         var trend = trendText(reading["trend"]);
         var age = Time.now().value() - timestamp;
         var ageMinutes = age / 60;
-        var state = age > 600 ? "DADA ANTIGA" : trend;
-        dc.drawText(dc.getWidth() / 2, 65, Graphics.FONT_XTINY, "GLUCOSA", Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2 - 45, Graphics.FONT_NUMBER_THAI_HOT, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2 + 45, Graphics.FONT_MEDIUM, state, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 70, Graphics.FONT_SMALL, "fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
+        var state = age > 600 ? "STALE" : trend;
+        label.setText(glucose.toString() + " " + state + " " + ageMinutes.toString() + "m");
+        View.onUpdate(dc);
     }
 
-    private function trendText(trend) {
+    function trendText(trend) {
         if (trend == null) { return "?"; }
         if (trend.equals("doubleUp")) { return "UP++"; }
         if (trend.equals("up")) { return "UP"; }
