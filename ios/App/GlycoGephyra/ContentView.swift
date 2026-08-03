@@ -36,12 +36,12 @@ struct ContentView: View {
                         case .sending:
                             HStack {
                                 ProgressView()
-                                Text("Enviant al Garmin…")
+                                Text("Enviant a \(model.garminBridge.displayDeviceName)…")
                             }
                         case .sent:
-                            Label("Enviat al Garmin", systemImage: "checkmark.circle.fill")
+                            Label("Enviat a \(model.garminBridge.displayDeviceName)", systemImage: "checkmark.circle.fill")
                         default:
-                            Label("Enviar al Garmin", systemImage: "paperplane")
+                            Label("Enviar a \(model.garminBridge.displayDeviceName)", systemImage: "paperplane")
                         }
                     }
                     .disabled(
@@ -51,7 +51,7 @@ struct ContentView: View {
                     )
 
                     if let sentAt = model.garminBridge.lastSentAt {
-                        Text("Última lectura enviada a les \(sentAt.formatted(date: .omitted, time: .shortened)).")
+                        Text("Última lectura enviada a \(model.garminBridge.displayDeviceName) a les \(sentAt.formatted(date: .omitted, time: .shortened)).")
                             .font(.footnote)
                             .foregroundStyle(.green)
                     }

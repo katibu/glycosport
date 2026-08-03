@@ -25,6 +25,7 @@ final class GarminBridge: NSObject, ObservableObject {
     var onRefreshRequested: (() -> Void)?
 
     var canSend: Bool { status == .ready || status == .sent }
+    var displayDeviceName: String { deviceName?.isEmpty == false ? deviceName! : "Garmin" }
 
     private lazy var sdk = ConnectIQ.sharedInstance()
     private let dataFieldUUID = UUID(uuidString: "3e74eb5a-e908-43ac-a501-6ffbe9d2eeb1")!
@@ -85,7 +86,7 @@ final class GarminBridge: NSObject, ObservableObject {
         failedSendResultCode = nil
 
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(12))
+            try? await Task.sleep(for: .seconds(8))
             guard let self,
                   self.sendAttemptID == attemptID,
                   self.status == .sending else { return }
@@ -164,6 +165,8 @@ final class GarminBridge: NSObject, ObservableObject {
         pendingSendCompletions -= 1
         if result == .success {
             successfulSendCompletions += 1
+            finishSuccessfulSend()
+            return
         } else {
             failedSendResultCode = result.rawValue
         }
@@ -180,25 +183,26 @@ final class GarminBridge: NSObject, ObservableObject {
     }
 
     private func finishSend() {
-        sendAttemptID = nil
-        if successfulSendCompletions == apps.count {
-            status = .sent
-            lastSentAt = Date()
-            lastError = nil
-        } else if successfulSendCompletions > 0 {
-            status = .sent
-            lastSentAt = Date()
-            lastError = "Lectura enviada només a \(successfulSendCompletions) de les \(apps.count) apps Garmin."
+        if successfulSendCompletions > 0 {
+            finishSuccessfulSend()
         } else {
             retryOrFail(message: "Garmin ha rebutjat l’enviament (\(failedSendResultCode ?? -1)).")
         }
+    }
+
+    private func finishSuccessfulSend() {
+        sendAttemptID = nil
+        pendingReading = nil
+        status = .sent
+        lastSentAt = Date()
+        lastError = nil
     }
 
     private func retryOrFail(message: String) {
         sendAttemptID = nil
         guard retryCount < 1, let pendingReading else {
             status = device == nil ? .notSelected : .disconnected
-            lastError = "\(message) Obre Garmin Connect i torna-ho a provar."
+            lastError = "\(message) \(displayDeviceName) no ha confirmat la recepció. Obre Garmin Connect i torna-ho a provar."
             return
         }
         retryCount += 1
