@@ -86,14 +86,6 @@ final class GarminBridge: NSObject, ObservableObject {
         successfulSendCompletions = 0
         failedSendResultCode = nil
 
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(4))
-            guard let self,
-                  self.sendAttemptID == attemptID,
-                  self.status == .sending else { return }
-            self.finishSendAfterTimeout()
-        }
-
         for app in apps {
             sdk?.sendMessage(
                 reading.garminPayload,
@@ -107,6 +99,12 @@ final class GarminBridge: NSObject, ObservableObject {
                 isTransient: false
             )
         }
+
+        // The SDK can keep its completion pending indefinitely when no Connect IQ
+        // view is active. The message has already been handed to Garmin Connect,
+        // so the UI must not remain blocked waiting for that callback.
+        status = .queued
+        lastError = "Missatge lliurat a Garmin Connect; esperant confirmació de \(displayDeviceName)."
     }
 
     private func configure(_ selected: IQDevice) {
@@ -173,19 +171,6 @@ final class GarminBridge: NSObject, ObservableObject {
         }
         guard pendingSendCompletions == 0 else { return }
         finishSend()
-    }
-
-    private func finishSendAfterTimeout() {
-        if successfulSendCompletions > 0 {
-            finishSend()
-        } else {
-            // Connect IQ may queue a message without completing the callback
-            // while neither the glance nor the data field is active.
-            sendAttemptID = nil
-            pendingReading = nil
-            status = .queued
-            lastError = "Missatge lliurat a Garmin Connect; \(displayDeviceName) encara no n’ha confirmat la recepció."
-        }
     }
 
     private func finishSend() {
