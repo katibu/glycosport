@@ -114,6 +114,11 @@ private struct CareLinkSection: View {
     var body: some View {
         Section("CareLink") {
             LabeledContent("Estat", value: session.status.description)
+            if let error = session.lastError {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
             if session.status == .connected {
                 Button {
                     Task { await onRefresh() }

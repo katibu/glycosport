@@ -36,9 +36,13 @@ final class GarminBridge: NSObject, ObservableObject {
     private var pendingSendCompletions = 0
     private var successfulSendCompletions = 0
     private var failedSendResultCode: Int?
+    private var pendingReading: GlucoseReading?
+    private var retryCount = 0
 
     override init() {
         super.init()
+        initializeIfNeeded()
+        restoreDeviceIfAvailable()
     }
 
     func selectDevice() {
@@ -66,6 +70,12 @@ final class GarminBridge: NSObject, ObservableObject {
             lastError = "El Garmin encara no està preparat per rebre dades."
             return
         }
+        pendingReading = reading
+        retryCount = 0
+        startSend(reading)
+    }
+
+    private func startSend(_ reading: GlucoseReading) {
         status = .sending
         lastError = nil
         let attemptID = UUID()
@@ -98,6 +108,9 @@ final class GarminBridge: NSObject, ObservableObject {
     }
 
     private func configure(_ selected: IQDevice) {
+        if let device {
+            sdk?.unregister(forDeviceEvents: device, delegate: self)
+        }
         device = selected
         deviceName = selected.friendlyName
         status = .connecting
@@ -107,6 +120,10 @@ final class GarminBridge: NSObject, ObservableObject {
         }
         for app in apps {
             sdk?.register(forAppMessages: app, delegate: self)
+        }
+        let currentStatus = sdk?.getDeviceStatus(selected) ?? .invalidDevice
+        if currentStatus == .notConnected || currentStatus == .notFound || currentStatus == .bluetoothNotReady {
+            status = .disconnected
         }
     }
 
@@ -123,8 +140,23 @@ final class GarminBridge: NSObject, ObservableObject {
         sdk?.initialize(
             withUrlScheme: "glycogephyra",
             uiOverrideDelegate: nil,
-            stateRestorationIdentifier: nil
+            stateRestorationIdentifier: "com.katibu.glycogephyra.garmin"
         )
+    }
+
+    private func restoreDeviceIfAvailable() {
+        let defaults = UserDefaults.standard
+        guard let rawUUID = defaults.string(forKey: "garmin.device.uuid"),
+              let uuid = UUID(uuidString: rawUUID),
+              let modelName = defaults.string(forKey: "garmin.device.modelName"),
+              let friendlyName = defaults.string(forKey: "garmin.device.friendlyName") else { return }
+        let restored: IQDevice
+        if let partNumber = defaults.string(forKey: "garmin.device.partNumber") {
+            restored = IQDevice(id: uuid, modelName: modelName, friendlyName: friendlyName, partNumber: partNumber)
+        } else {
+            restored = IQDevice(id: uuid, modelName: modelName, friendlyName: friendlyName)
+        }
+        configure(restored)
     }
 
     private func recordSendCompletion(_ result: IQSendMessageResult, attemptID: UUID) {
@@ -143,9 +175,7 @@ final class GarminBridge: NSObject, ObservableObject {
         if successfulSendCompletions > 0 {
             finishSend()
         } else {
-            sendAttemptID = nil
-            status = .ready
-            lastError = "Cap app Garmin ha confirmat l’enviament. Comprova Garmin Connect i torna-ho a provar."
+            retryOrFail(message: "Cap app Garmin ha confirmat l’enviament.")
         }
     }
 
@@ -160,8 +190,23 @@ final class GarminBridge: NSObject, ObservableObject {
             lastSentAt = Date()
             lastError = "Lectura enviada només a \(successfulSendCompletions) de les \(apps.count) apps Garmin."
         } else {
-            status = .ready
-            lastError = "Garmin ha rebutjat l’enviament (\(failedSendResultCode ?? -1))."
+            retryOrFail(message: "Garmin ha rebutjat l’enviament (\(failedSendResultCode ?? -1)).")
+        }
+    }
+
+    private func retryOrFail(message: String) {
+        sendAttemptID = nil
+        guard retryCount < 1, let pendingReading else {
+            status = device == nil ? .notSelected : .disconnected
+            lastError = "\(message) Obre Garmin Connect i torna-ho a provar."
+            return
+        }
+        retryCount += 1
+        lastError = "Reintentant la connexió amb el Garmin…"
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard let self, self.retryCount == 1 else { return }
+            self.startSend(pendingReading)
         }
     }
 
@@ -171,8 +216,12 @@ extension GarminBridge: IQDeviceEventDelegate {
     nonisolated func deviceStatusChanged(_ device: IQDevice!, status: IQDeviceStatus) {
         Task { @MainActor in
             switch status {
-            case .connected: self.status = .connecting
+            case .connected:
+                if self.status != .sending { self.status = .connecting }
             case .notConnected, .bluetoothNotReady: self.status = .disconnected
+            case .notFound:
+                self.status = .disconnected
+                self.lastError = "L’Enduro desat no s’ha trobat. Comprova Bluetooth i Garmin Connect."
             default: break
             }
         }

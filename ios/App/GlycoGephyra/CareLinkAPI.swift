@@ -46,11 +46,27 @@ struct CareLinkAPI {
             request.httpBody = try JSONEncoder().encode(body)
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await Self.perform(request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
-        if http.statusCode == 401 { throw CareLinkAPIError.authenticationRequired }
+        if http.statusCode == 401 || http.statusCode == 403 { throw CareLinkAPIError.authenticationRequired }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
         return data
+    }
+
+    private static func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        var lastError: Error?
+        for attempt in 0..<3 {
+            do {
+                return try await URLSession.shared.data(for: request)
+            } catch {
+                if error is CancellationError { throw error }
+                lastError = error
+                if attempt < 2 {
+                    try await Task.sleep(for: .milliseconds(400 * (attempt + 1)))
+                }
+            }
+        }
+        throw lastError ?? CareLinkAPIError.unavailable
     }
 
     private struct Profile: Decodable { let username: String }

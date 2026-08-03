@@ -4,14 +4,16 @@ import Security
 @MainActor
 final class CareLinkSession: ObservableObject {
     enum Status: Equatable {
-        case disconnected, authenticating, verifying, connected
+        case disconnected, checking, authenticating, verifying, connected, sessionExpired
 
         var description: String {
             switch self {
             case .disconnected: "No connectat"
+            case .checking: "Comprovant sessió"
             case .authenticating: "Autenticant"
             case .verifying: "Verificant"
             case .connected: "Connectat"
+            case .sessionExpired: "Sessió caducada"
             }
         }
     }
@@ -24,7 +26,27 @@ final class CareLinkSession: ObservableObject {
 
     init() {
         if tokenStore.read() != nil {
+            status = .checking
+        }
+    }
+
+    func restore() async {
+        guard let token = tokenStore.read() else {
+            status = .disconnected
+            return
+        }
+        status = .checking
+        do {
+            try await verify(token: token)
             status = .connected
+            lastError = nil
+        } catch CareLinkAPIError.authenticationRequired {
+            status = .sessionExpired
+            lastError = "La sessió de CareLink ha caducat. Torna a identificar-te."
+        } catch {
+            // A network outage must not destroy a valid saved session.
+            status = .connected
+            lastError = "No s’ha pogut comprovar CareLink. Conservem la sessió per tornar-ho a provar."
         }
     }
 
@@ -68,8 +90,7 @@ final class CareLinkSession: ObservableObject {
         do {
             return try await CareLinkAPI(token: token).latestReading()
         } catch CareLinkAPIError.authenticationRequired {
-            tokenStore.delete()
-            status = .disconnected
+            status = .sessionExpired
             throw CareLinkAPIError.authenticationRequired
         }
     }
@@ -84,9 +105,11 @@ final class CareLinkSession: ObservableObject {
         request.timeoutInterval = 20
 
         let (_, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw CareLinkSessionError.authenticationFailed
+        guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
+        if http.statusCode == 401 || http.statusCode == 403 {
+            throw CareLinkAPIError.authenticationRequired
         }
+        guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
     }
 }
 

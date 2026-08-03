@@ -10,14 +10,20 @@ final class AppModel: ObservableObject {
     let garminBridge = GarminBridge()
     let careLinkSession = CareLinkSession()
     private let source: any ReadingSource
+    private var lastGarminRefreshRequestAt: Date?
 
     init(source: any ReadingSource = MockReadingSource()) {
         self.source = source
         garminBridge.onRefreshRequested = { [weak self] in
             Task { @MainActor in
-                await self?.refreshCareLinkAndSend()
+                guard let self else { return }
+                let now = Date()
+                guard self.lastGarminRefreshRequestAt.map({ now.timeIntervalSince($0) > 3 }) ?? true else { return }
+                self.lastGarminRefreshRequestAt = now
+                await self.refreshCareLinkAndSend()
             }
         }
+        Task { await careLinkSession.restore() }
     }
 
     func refresh() async {

@@ -28,6 +28,8 @@
 
 - [x] Comprovar el flux Auth0/PKCE actual de CareLink Espanya sense incorporar secrets.
 - [x] Afegir login web oficial, verificació de sessió i token al Keychain.
+- [x] Validar la sessió desada en iniciar, conservar-la davant errors temporals i distingir una sessió caducada.
+- [x] Restaurar automàticament l’últim Garmin seleccionat i afegir un reintent limitat d’enviament.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.
 - [ ] Mapar la resposta a `GlucoseReading`.
