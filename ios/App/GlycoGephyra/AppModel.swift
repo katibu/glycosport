@@ -18,7 +18,11 @@ final class AppModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 let now = Date()
-                guard self.lastGarminRefreshRequestAt.map({ now.timeIntervalSince($0) > 3 }) ?? true else { return }
+                // Updating a Connect IQ app can activate it again and emit another
+                // refresh command. Ignore that echo so it cannot create a send loop.
+                guard self.garminBridge.status != .sending,
+                      self.lastGarminRefreshRequestAt.map({ now.timeIntervalSince($0) > 30 }) ?? true,
+                      self.garminBridge.lastSentAt.map({ now.timeIntervalSince($0) > 30 }) ?? true else { return }
                 self.lastGarminRefreshRequestAt = now
                 await self.refreshCareLinkAndSend()
             }
