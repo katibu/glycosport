@@ -8,6 +8,10 @@ using Toybox.WatchUi;
 class GlucoseGlanceView extends WatchUi.GlanceView {
     function initialize() { GlanceView.initialize(); }
 
+    function onReadingReceived() as Void {
+        WatchUi.requestUpdate();
+    }
+
     function onShow() as Void {
         Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
     }
@@ -17,7 +21,7 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         dc.clear();
         var reading = Storage.getValue("reading");
         if (reading == null || !(reading instanceof Dictionary)) {
-            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_SMALL, "GLUCOSA  --  SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_SMALL, "GLUCOSA  --  ACTUALITZANT...", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
         var ageMinutes = (Time.now().value() - reading["ts"]) / 60;

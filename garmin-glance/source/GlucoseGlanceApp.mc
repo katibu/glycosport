@@ -5,6 +5,7 @@ using Toybox.WatchUi;
 
 class GlucoseGlanceApp extends Application.AppBase {
     private var _phoneMessageHandler as Method(msg as Communications.PhoneAppMessage) as Void;
+    private var _glanceView;
 
     function initialize() {
         AppBase.initialize();
@@ -17,7 +18,8 @@ class GlucoseGlanceApp extends Application.AppBase {
     }
 
     function getGlanceView() {
-        return [ new GlucoseGlanceView() ];
+        _glanceView = new GlucoseGlanceView();
+        return [ _glanceView ];
     }
 
     function onPhoneMessage(message as Communications.PhoneAppMessage) as Void {
@@ -28,7 +30,11 @@ class GlucoseGlanceApp extends Application.AppBase {
         var timestamp = data["ts"];
         if (version != 1 || !(glucose instanceof Number) || glucose <= 0 || !(timestamp instanceof Number)) { return; }
         Storage.setValue("reading", data);
-        WatchUi.requestUpdate();
+        if (_glanceView != null) {
+            _glanceView.onReadingReceived();
+        } else {
+            WatchUi.requestUpdate();
+        }
     }
 }
 
