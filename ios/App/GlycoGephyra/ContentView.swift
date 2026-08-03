@@ -40,6 +40,8 @@ struct ContentView: View {
                             }
                         case .sent:
                             Label("Enviat a \(model.garminBridge.displayDeviceName)", systemImage: "checkmark.circle.fill")
+                        case .queued:
+                            Label("Lliurat a Garmin Connect", systemImage: "clock.badge.checkmark")
                         default:
                             Label("Enviar a \(model.garminBridge.displayDeviceName)", systemImage: "paperplane")
                         }

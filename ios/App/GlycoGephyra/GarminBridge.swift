@@ -4,7 +4,7 @@ import Foundation
 @MainActor
 final class GarminBridge: NSObject, ObservableObject {
     enum Status: Equatable {
-        case notSelected, disconnected, connecting, ready, sending, sent
+        case notSelected, disconnected, connecting, ready, sending, queued, sent
 
         var description: String {
             switch self {
@@ -13,6 +13,7 @@ final class GarminBridge: NSObject, ObservableObject {
             case .connecting: "Connectant"
             case .ready: "Preparat"
             case .sending: "Enviant"
+            case .queued: "Lliurat a Garmin Connect"
             case .sent: "Enviat"
             }
         }
@@ -24,7 +25,7 @@ final class GarminBridge: NSObject, ObservableObject {
     @Published private(set) var lastSentAt: Date?
     var onRefreshRequested: (() -> Void)?
 
-    var canSend: Bool { status == .ready || status == .sent }
+    var canSend: Bool { status == .ready || status == .queued || status == .sent }
     var displayDeviceName: String { deviceName?.isEmpty == false ? deviceName! : "Garmin" }
 
     private lazy var sdk = ConnectIQ.sharedInstance()
@@ -86,7 +87,7 @@ final class GarminBridge: NSObject, ObservableObject {
         failedSendResultCode = nil
 
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(8))
+            try? await Task.sleep(for: .seconds(4))
             guard let self,
                   self.sendAttemptID == attemptID,
                   self.status == .sending else { return }
@@ -178,7 +179,12 @@ final class GarminBridge: NSObject, ObservableObject {
         if successfulSendCompletions > 0 {
             finishSend()
         } else {
-            retryOrFail(message: "Cap app Garmin ha confirmat l’enviament.")
+            // Connect IQ may queue a message without completing the callback
+            // while neither the glance nor the data field is active.
+            sendAttemptID = nil
+            pendingReading = nil
+            status = .queued
+            lastError = "Missatge lliurat a Garmin Connect; \(displayDeviceName) encara no n’ha confirmat la recepció."
         }
     }
 
