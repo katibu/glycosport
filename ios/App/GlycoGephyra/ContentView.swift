@@ -57,6 +57,34 @@ struct ContentView: View {
                             .font(.footnote)
                             .foregroundStyle(.green)
                     }
+
+                    Toggle(
+                        "Actualització automàtica del Glance",
+                        isOn: Binding(
+                            get: { model.garminBridge.autoSyncEnabled },
+                            set: { model.garminBridge.setAutoSync(enabled: $0) }
+                        )
+                    )
+
+                    if model.garminBridge.autoSyncEnabled {
+                        Picker(
+                            "Interval",
+                            selection: Binding(
+                                get: { model.garminBridge.autoSyncInterval },
+                                set: { model.garminBridge.setAutoSync(enabled: true, interval: $0) }
+                            )
+                        ) {
+                            ForEach([5, 10, 15, 30], id: \.self) { minutes in
+                                Text("Cada \(minutes) min").tag(minutes)
+                            }
+                        }
+                        Button("Tornar a enviar la configuració") {
+                            model.garminBridge.resendAutoSyncConfiguration()
+                        }
+                        Text("L’Enduro intentarà demanar una lectura amb aquest interval. Garmin i iOS poden ajornar les execucions en segon pla.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 CareLinkSection(

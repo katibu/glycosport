@@ -23,6 +23,8 @@ final class GarminBridge: NSObject, ObservableObject {
     @Published private(set) var deviceName: String?
     @Published private(set) var lastError: String?
     @Published private(set) var lastSentAt: Date?
+    @Published private(set) var autoSyncEnabled: Bool
+    @Published private(set) var autoSyncInterval: Int
     var onRefreshRequested: (() -> Void)?
 
     var canSend: Bool { status == .ready || status == .queued || status == .sent }
@@ -33,6 +35,7 @@ final class GarminBridge: NSObject, ObservableObject {
     private let glanceUUID = UUID(uuidString: "db5bfba7-6181-4712-8390-173d06dc5aec")!
     private var device: IQDevice?
     private var apps: [IQApp] = []
+    private var glanceApp: IQApp?
     private var isInitialized = false
     private var sendAttemptID: UUID?
     private var pendingSendCompletions = 0
@@ -42,6 +45,9 @@ final class GarminBridge: NSObject, ObservableObject {
     private var retryCount = 0
 
     override init() {
+        autoSyncEnabled = UserDefaults.standard.bool(forKey: "garmin.autoSync.enabled")
+        let savedInterval = UserDefaults.standard.integer(forKey: "garmin.autoSync.interval")
+        autoSyncInterval = [5, 10, 15, 30].contains(savedInterval) ? savedInterval : 5
         super.init()
         initializeIfNeeded()
         restoreDeviceIfAvailable()
@@ -75,6 +81,19 @@ final class GarminBridge: NSObject, ObservableObject {
         pendingReading = reading
         retryCount = 0
         startSend(reading)
+    }
+
+    func setAutoSync(enabled: Bool, interval: Int? = nil) {
+        let safeInterval = [5, 10, 15, 30].contains(interval ?? autoSyncInterval) ? (interval ?? autoSyncInterval) : 5
+        autoSyncEnabled = enabled
+        autoSyncInterval = safeInterval
+        UserDefaults.standard.set(enabled, forKey: "garmin.autoSync.enabled")
+        UserDefaults.standard.set(safeInterval, forKey: "garmin.autoSync.interval")
+        sendAutoSyncConfiguration()
+    }
+
+    func resendAutoSyncConfiguration() {
+        sendAutoSyncConfiguration()
     }
 
     private func startSend(_ reading: GlucoseReading) {
@@ -115,9 +134,9 @@ final class GarminBridge: NSObject, ObservableObject {
         deviceName = selected.friendlyName
         status = .connecting
         sdk?.register(forDeviceEvents: selected, delegate: self)
-        apps = [dataFieldUUID, glanceUUID].compactMap {
-            IQApp(uuid: $0, store: $0, device: selected)
-        }
+        let dataFieldApp = IQApp(uuid: dataFieldUUID, store: dataFieldUUID, device: selected)
+        glanceApp = IQApp(uuid: glanceUUID, store: glanceUUID, device: selected)
+        apps = [dataFieldApp, glanceApp].compactMap { $0 }
         for app in apps {
             sdk?.register(forAppMessages: app, delegate: self)
         }
@@ -125,6 +144,35 @@ final class GarminBridge: NSObject, ObservableObject {
         if currentStatus == .notConnected || currentStatus == .notFound || currentStatus == .bluetoothNotReady {
             status = .disconnected
         }
+    }
+
+    private func sendAutoSyncConfiguration() {
+        guard let glanceApp, device != nil else {
+            lastError = "Selecciona l’Enduro abans de configurar l’actualització automàtica."
+            return
+        }
+        let payload: [String: Any] = [
+            "v": 1,
+            "cmd": "config",
+            "enabled": autoSyncEnabled ? 1 : 0,
+            "interval": autoSyncInterval
+        ]
+        sdk?.sendMessage(
+            payload,
+            to: glanceApp,
+            progress: { _, _ in },
+            completion: { [weak self] result in
+                Task { @MainActor in
+                    guard let self else { return }
+                    if result == .success {
+                        self.lastError = nil
+                    } else {
+                        self.lastError = "No s’ha pogut enviar la configuració automàtica a \(self.displayDeviceName)."
+                    }
+                }
+            },
+            isTransient: false
+        )
     }
 
     private func saveDevice(_ selected: IQDevice) {
@@ -226,6 +274,9 @@ extension GarminBridge: IQDeviceEventDelegate {
         Task { @MainActor in
             self.status = .ready
             self.lastError = nil
+            if self.autoSyncEnabled {
+                self.sendAutoSyncConfiguration()
+            }
         }
     }
 }

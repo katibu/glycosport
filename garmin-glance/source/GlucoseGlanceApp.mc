@@ -1,6 +1,10 @@
 using Toybox.Application;
+using Toybox.Application.Storage;
+using Toybox.Background;
 using Toybox.Communications;
 using Toybox.Lang;
+using Toybox.System;
+using Toybox.Time;
 using Toybox.WatchUi;
 
 class GlucoseGlanceApp extends Application.AppBase {
@@ -22,10 +26,19 @@ class GlucoseGlanceApp extends Application.AppBase {
         return [ _glanceView ];
     }
 
+    function getServiceDelegate() {
+        return [ new GlucoseBackgroundDelegate() ];
+    }
+
     function onPhoneMessage(message as Communications.PhoneAppMessage) as Void {
         var data = message.data;
         if (data == null || !(data instanceof Dictionary)) { return; }
         var version = data["v"];
+        var command = data["cmd"];
+        if (version == 1 && command != null && command.equals("config")) {
+            configureBackground(data["enabled"], data["interval"]);
+            return;
+        }
         var glucose = data["sg"];
         var timestamp = data["ts"];
         if (version != 1 || !(glucose instanceof Number) || glucose <= 0 || !(timestamp instanceof Number)) { return; }
@@ -36,6 +49,48 @@ class GlucoseGlanceApp extends Application.AppBase {
             WatchUi.requestUpdate();
         }
     }
+
+    private function configureBackground(enabled, interval) as Void {
+        var safeEnabled = enabled == 1;
+        var safeInterval = interval instanceof Number ? interval : 5;
+        if (safeInterval != 5 && safeInterval != 10 && safeInterval != 15 && safeInterval != 30) {
+            safeInterval = 5;
+        }
+        Storage.setValue("autoEnabled", safeEnabled ? 1 : 0);
+        Storage.setValue("autoInterval", safeInterval);
+        Background.deleteTemporalEvent();
+        if (safeEnabled) {
+            try {
+                Background.registerForTemporalEvent(new Time.Duration(safeInterval * 60));
+            } catch (error) {
+                Storage.setValue("autoError", 1);
+            }
+        }
+    }
+}
+
+(:background)
+class GlucoseBackgroundDelegate extends System.ServiceDelegate {
+    function initialize() { ServiceDelegate.initialize(); }
+
+    function onTemporalEvent() as Void {
+        if (Storage.getValue("autoEnabled") != 1) {
+            Background.exit(false);
+            return;
+        }
+        Communications.transmit(
+            { "v" => 1, "cmd" => "refresh", "source" => "background" },
+            null,
+            new BackgroundRefreshListener()
+        );
+    }
+}
+
+(:background)
+class BackgroundRefreshListener extends Communications.ConnectionListener {
+    function initialize() { ConnectionListener.initialize(); }
+    function onComplete() as Void { Background.exit(true); }
+    function onError() as Void { Background.exit(false); }
 }
 
 function getApp() as GlucoseGlanceApp {
