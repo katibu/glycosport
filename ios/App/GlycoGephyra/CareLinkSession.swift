@@ -83,16 +83,52 @@ final class CareLinkSession: ObservableObject {
     }
 
     func latestReading() async throws -> GlucoseReading {
-        guard let token = tokenStore.read() else {
+        guard var token = tokenStore.read() else {
             status = .disconnected
             throw CareLinkAPIError.authenticationRequired
         }
         do {
+            if Self.shouldRefresh(token: token) {
+                token = try await refresh(token: token)
+            }
             return try await CareLinkAPI(token: token).latestReading()
+        } catch CareLinkAPIError.authenticationRequired {
+            do {
+                token = try await refresh(token: token)
+                return try await CareLinkAPI(token: token).latestReading()
+            } catch CareLinkAPIError.authenticationRequired {
+                status = .sessionExpired
+                throw CareLinkAPIError.authenticationRequired
+            }
+        }
+    }
+
+    private func refresh(token: String) async throws -> String {
+        status = .verifying
+        do {
+            let refreshed = try await CareLinkAPI.reauthenticate(token: token)
+            try tokenStore.save(refreshed)
+            status = .connected
+            lastError = nil
+            return refreshed
         } catch CareLinkAPIError.authenticationRequired {
             status = .sessionExpired
             throw CareLinkAPIError.authenticationRequired
+        } catch {
+            status = .connected
+            throw error
         }
+    }
+
+    private static func shouldRefresh(token: String, now: Date = Date()) -> Bool {
+        let parts = token.split(separator: ".")
+        guard parts.count > 1 else { return true }
+        var encoded = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        encoded.append(String(repeating: "=", count: (4 - encoded.count % 4) % 4))
+        guard let data = Data(base64Encoded: encoded),
+              let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let expiration = (payload["exp"] as? NSNumber)?.doubleValue else { return true }
+        return expiration - now.timeIntervalSince1970 < 5 * 60
     }
 
     private func verify(token: String) async throws {
