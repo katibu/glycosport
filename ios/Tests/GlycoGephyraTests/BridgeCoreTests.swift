@@ -48,4 +48,24 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(history.last?.glucose, 114)
         XCTAssertTrue(zip(history, history.dropFirst()).allSatisfy { $0.0.timestamp <= $0.1.timestamp })
     }
+
+    func testCareLinkDiagnosticContainsOnlySafeFieldNames() throws {
+        let payload: [String: Any] = [
+            "activeInsulin": ["amount": 1.25],
+            "pumpBatteryLevelPercent": 74,
+            "medicalDeviceSerialNumber": "SECRET-SERIAL",
+            "patientId": "SECRET-ID",
+            "sgs": [["sg": 121, "datetime": 1_800_000_000]]
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let paths = CareLinkReadingParser.safeFieldPaths(data)
+
+        XCTAssertTrue(paths.contains("activeInsulin.amount"))
+        XCTAssertTrue(paths.contains("pumpBatteryLevelPercent"))
+        XCTAssertTrue(paths.contains("sgs[].sg"))
+        XCTAssertFalse(paths.joined().contains("SerialNumber"))
+        XCTAssertFalse(paths.joined().lowercased().contains("patientid"))
+        XCTAssertFalse(paths.joined().contains("SECRET"))
+    }
 }

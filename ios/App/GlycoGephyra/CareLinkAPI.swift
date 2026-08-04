@@ -8,6 +8,7 @@ struct GlucoseSample: Equatable, Sendable {
 struct CareLinkSnapshot: Sendable {
     let reading: GlucoseReading
     let history: [GlucoseSample]
+    let availableFieldPaths: [String]
 }
 
 struct CareLinkAPI {
@@ -38,7 +39,8 @@ struct CareLinkAPI {
         let data = try await request(url: endpoint, method: "POST", body: body)
         return CareLinkSnapshot(
             reading: try CareLinkReadingParser.parse(data, receivedAt: now),
-            history: CareLinkReadingParser.history(data, now: now)
+            history: CareLinkReadingParser.history(data, now: now),
+            availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data)
         )
     }
 
@@ -162,6 +164,48 @@ enum CareLinkReadingParser {
         }
         .sorted { $0.timestamp < $1.timestamp }
         .suffix(limit)
+    }
+
+    static func safeFieldPaths(_ data: Data) -> [String] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) else { return [] }
+        var paths = Set<String>()
+        collectFieldPaths(in: root, path: "", depth: 0, into: &paths)
+        return paths.sorted()
+    }
+
+    private static func collectFieldPaths(
+        in value: Any,
+        path: String,
+        depth: Int,
+        into paths: inout Set<String>
+    ) {
+        guard depth < 5 else { return }
+        if let dictionary = value as? [String: Any] {
+            for key in dictionary.keys.sorted() where !isSensitiveField(key) {
+                let childPath = path.isEmpty ? key : "\(path).\(key)"
+                paths.insert(childPath)
+                if let child = dictionary[key] {
+                    collectFieldPaths(in: child, path: childPath, depth: depth + 1, into: &paths)
+                }
+            }
+        } else if let array = value as? [Any] {
+            let arrayPath = path + "[]"
+            paths.insert(arrayPath)
+            for child in array.prefix(3) {
+                collectFieldPaths(in: child, path: arrayPath, depth: depth + 1, into: &paths)
+            }
+        }
+    }
+
+    private static func isSensitiveField(_ key: String) -> Bool {
+        let normalized = key.lowercased().replacingOccurrences(of: "_", with: "")
+        let blocked = [
+            "username", "firstname", "lastname", "fullname", "patientname", "devicename",
+            "email", "address",
+            "phone", "password", "token", "serialnumber", "patientid", "deviceid",
+            "accountid", "userid", "profileid", "login"
+        ]
+        return normalized == "id" || normalized == "name" || blocked.contains { normalized.contains($0) }
     }
 
     private static func glucoseValue(in root: [String: Any]) -> Int? {

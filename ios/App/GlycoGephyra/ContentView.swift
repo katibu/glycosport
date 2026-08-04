@@ -90,6 +90,7 @@ struct ContentView: View {
                 CareLinkSection(
                     session: model.careLinkSession,
                     isLoading: model.careLinkIsLoading,
+                    fieldPaths: model.careLinkFieldPaths,
                     onConnect: {
                         model.careLinkSession.beginLogin()
                         showsCareLinkLogin = true
@@ -137,6 +138,7 @@ private struct ReadingDetails: View {
 private struct CareLinkSection: View {
     @ObservedObject var session: CareLinkSession
     let isLoading: Bool
+    let fieldPaths: [String]
     let onConnect: () -> Void
     let onRefresh: () async -> Void
     let onRefreshAndSend: () async -> Void
@@ -178,6 +180,16 @@ private struct CareLinkSection: View {
             Text("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; només conserva el token de sessió al Keychain.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            if !fieldPaths.isEmpty {
+                DisclosureGroup("Camps disponibles (diagnòstic segur)") {
+                    Text(fieldPaths.joined(separator: "\n"))
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                    Text("Només es mostren noms de camps. No s’hi inclouen valors, credencials, identificadors ni números de sèrie.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
     }
 }

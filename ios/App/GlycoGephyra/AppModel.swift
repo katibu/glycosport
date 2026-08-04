@@ -4,6 +4,7 @@ import Foundation
 final class AppModel: ObservableObject {
     @Published private(set) var reading: GlucoseReading?
     @Published private(set) var readingHistory: [GlucoseSample] = []
+    @Published private(set) var careLinkFieldPaths: [String] = []
     @Published private(set) var sourceName = "Dades fictícies"
     @Published private(set) var lastError: String?
     @Published private(set) var careLinkIsLoading = false
@@ -59,6 +60,7 @@ final class AppModel: ObservableObject {
             let snapshot = try await careLinkSession.latestSnapshot()
             reading = snapshot.reading
             readingHistory = snapshot.history
+            careLinkFieldPaths = snapshot.availableFieldPaths
             sourceName = "CareLink"
             lastError = nil
             return true
