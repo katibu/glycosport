@@ -42,23 +42,23 @@ class GlucoseView extends WatchUi.View {
     private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
         var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
-        dc.drawText(dc.getWidth() / 2, 30, Graphics.FONT_XTINY, "GLUCOSA  2/3", Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(dc.getWidth() * 0.45, 53, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 92, 20);
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "GLUCOSA  2/3", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() * 0.44, 38, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 72, 17);
         drawHistory(dc, reading["h"]);
-        drawMetric(dc, dc.getWidth() * 0.30, 301, "INSULINA", valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, dc.getWidth() * 0.70, 301, "OBJECTIU", minutesText(reading["tt"]));
-        drawMetric(dc, dc.getWidth() * 0.30, 342, "EN RANG", valueWithSuffix(reading["tir"], "%"));
-        drawMetric(dc, dc.getWidth() * 0.70, 342, "MITJANA", valueWithSuffix(reading["avg"], ""));
+        drawMetric(dc, dc.getWidth() * 0.30, 181, "INSULINA", valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, dc.getWidth() * 0.70, 181, "OBJECTIU", minutesText(reading["tt"]));
+        drawMetric(dc, dc.getWidth() * 0.30, 216, "EN RANG", valueWithSuffix(reading["tir"], "%"));
+        drawMetric(dc, dc.getWidth() * 0.70, 216, "MITJANA", valueWithSuffix(reading["avg"], ""));
         dc.setColor(ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 42, Graphics.FONT_XTINY, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 25, Graphics.FONT_XTINY, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
         var left = 48;
         var right = dc.getWidth() - 48;
-        var top = 143;
-        var bottom = 270;
+        var top = 111;
+        var bottom = 168;
 
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
         dc.setPenWidth(1);
@@ -92,7 +92,6 @@ class GlucoseView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(left, top - 18, Graphics.FONT_XTINY, maximum.toString(), Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(left, bottom + 4, Graphics.FONT_XTINY, minimum.toString(), Graphics.TEXT_JUSTIFY_LEFT);
         dc.drawText(right, bottom + 4, Graphics.FONT_XTINY, "1 h", Graphics.TEXT_JUSTIFY_RIGHT);
 
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
@@ -115,28 +114,28 @@ class GlucoseView extends WatchUi.View {
     }
 
     private function drawSensorPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 34, Graphics.FONT_XTINY, "SENSOR  3/3", Graphics.TEXT_JUSTIFY_CENTER);
-        drawSensorRow(dc, 92, "ESTAT", safeText(reading["ss"]));
-        drawSensorRow(dc, 148, "BATERIA", valueWithSuffix(reading["sb"], "%"));
-        drawSensorRow(dc, 204, "DURADA", minutesText(reading["sd"]));
-        drawSensorRow(dc, 260, "CALIBRACIO", minutesText(reading["sc"]));
-        drawSensorRow(dc, 316, "CONNEXIO", connectionText(reading["sr"]));
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "SENSOR  3/3", Graphics.TEXT_JUSTIFY_CENTER);
+        drawSensorRow(dc, 58, "ESTAT", safeText(reading["ss"]));
+        drawSensorRow(dc, 96, "BATERIA", valueWithSuffix(reading["sb"], "%"));
+        drawSensorRow(dc, 134, "DURADA", minutesText(reading["sd"]));
+        drawSensorRow(dc, 172, "CALIBRACIO", minutesText(reading["sc"]));
+        drawSensorRow(dc, 210, "CONNEXIO", connectionText(reading["sr"]));
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 52, Graphics.FONT_XTINY, "toca o prem per tornar", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 27, Graphics.FONT_XTINY, "toca o prem per tornar", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawMetric(dc as Graphics.Dc, x, y, label, value) as Void {
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
         dc.drawText(x, y, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(x, y + 18, Graphics.FONT_SMALL, value, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(x, y + 14, Graphics.FONT_SMALL, value, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawSensorRow(dc as Graphics.Dc, y, label, value) as Void {
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-        dc.drawText(70, y, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(42, y, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth() - 70, y, Graphics.FONT_SMALL, value, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(dc.getWidth() - 42, y, Graphics.FONT_SMALL, value, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function safeText(value) {

@@ -198,18 +198,29 @@ enum CareLinkReadingParser {
         let activeInsulin = (root["activeInsulin"] as? [String: Any]).flatMap { number($0["amount"]) }
         let durationHours = number(root["sensorDurationHours"]).map(Int.init) ?? 0
         let durationMinutes = number(root["sensorDurationMinutes"]).map(Int.init) ?? 0
-        let sensorDuration = (durationHours > 0 || durationMinutes > 0) ? (durationHours * 60 + durationMinutes) : nil
+        let rawSensorDuration = durationHours * 60 + durationMinutes
+        let sensorDuration = rawSensorDuration > 0 && rawSensorDuration <= 10_080 ? rawSensorDuration : nil
+        let rawCalibration = number(root["timeToNextCalibrationMinutes"]).map(Int.init)
+        let calibration = rawCalibration.flatMap { $0 >= 0 && $0 <= 1_440 ? $0 : nil }
+        let rawBattery = number(root["gstBatteryLevel"])
+        let battery = rawBattery.flatMap { $0 >= 0 && $0 <= 100 ? $0 : nil }
         return CareLinkMetrics(
             activeInsulin: activeInsulin,
             temporaryTargetMinutes: temporaryTargetMinutes(in: root),
             timeInRange: number(root["timeInRange"]),
             averageGlucose: number(root["averageSGFloat"]) ?? number(root["averageSG"]),
-            sensorState: root["sensorState"] as? String,
-            sensorBatteryLevel: number(root["gstBatteryLevel"]),
+            sensorState: normalizedSensorState(root["sensorState"] as? String),
+            sensorBatteryLevel: battery,
             sensorRemainingMinutes: sensorDuration,
-            nextCalibrationMinutes: number(root["timeToNextCalibrationMinutes"]).map(Int.init),
+            nextCalibrationMinutes: calibration,
             sensorInRange: bool(root["conduitSensorInRange"])
         )
+    }
+
+    private static func normalizedSensorState(_ value: String?) -> String? {
+        guard let value, !value.isEmpty else { return nil }
+        if value.uppercased() == "ERROR_MESSAGE" { return "ERROR" }
+        return value
     }
 
     private static func temporaryTargetMinutes(in root: [String: Any]) -> Int? {
