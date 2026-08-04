@@ -44,9 +44,10 @@ class GlucoseView extends WatchUi.View {
         dc.drawText(dc.getWidth() * 0.44, 38, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 72, 17);
         drawHistory(dc, reading["h"]);
-        drawMetric(dc, 160, "INSULINA ACTIVA:", valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, 197, "MITJANA:", valueWithSuffix(reading["avg"], ""));
-        drawMetric(dc, 234, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
+        drawMetric(dc, 151, "INSULINA ACTIVA:", valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, 179, "MITJANA:", valueWithSuffix(reading["avg"], ""));
+        drawMetric(dc, 207, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
+        drawMetric(dc, 235, "OBJECTIU TEMPORAL:", minutesText(reading["tt"]));
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
