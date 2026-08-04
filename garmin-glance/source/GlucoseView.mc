@@ -1,7 +1,6 @@
 using Toybox.Application.Storage;
 using Toybox.Communications;
 using Toybox.Graphics;
-using Toybox.Time;
 using Toybox.WatchUi;
 
 class GlucoseView extends WatchUi.View {
@@ -41,17 +40,13 @@ class GlucoseView extends WatchUi.View {
 
     private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
-        var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
         dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "GLUCOSA  2/3", Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(dc.getWidth() * 0.44, 38, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 72, 17);
         drawHistory(dc, reading["h"]);
-        drawMetric(dc, dc.getWidth() * 0.28, 158, "INSULINA", valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, dc.getWidth() * 0.72, 158, "OBJECTIU", minutesText(reading["tt"]));
-        drawMetric(dc, dc.getWidth() * 0.28, 194, "EN RANG", valueWithSuffix(reading["tir"], "%"));
-        drawMetric(dc, dc.getWidth() * 0.72, 194, "MITJANA", valueWithSuffix(reading["avg"], ""));
-        dc.setColor(ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 25, Graphics.FONT_XTINY, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
+        drawMetric(dc, 160, "INSULINA ACTIVA:", valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, 197, "MITJANA:", valueWithSuffix(reading["avg"], ""));
+        drawMetric(dc, 234, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
@@ -124,9 +119,9 @@ class GlucoseView extends WatchUi.View {
         dc.drawText(dc.getWidth() / 2, dc.getHeight() - 27, Graphics.FONT_XTINY, "toca o prem per tornar", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    private function drawMetric(dc as Graphics.Dc, x, y, label, value) as Void {
+    private function drawMetric(dc as Graphics.Dc, y, label, value) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(x, y, Graphics.FONT_XTINY, label + " " + value, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, label + " " + value, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawSensorRow(dc as Graphics.Dc, y, label, value) as Void {
