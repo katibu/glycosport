@@ -1,4 +1,5 @@
 using Toybox.Application.Storage;
+using Toybox.Communications;
 using Toybox.Graphics;
 using Toybox.Time;
 using Toybox.WatchUi;
@@ -11,9 +12,28 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         WatchUi.requestUpdate();
     }
 
-    // A glance must render immediately from its local cache. Starting a phone
-    // transmission here can abort or delay the glance lifecycle on the Enduro 3.
-    function onShow() as Void {}
+    // Render from cache immediately, but ask the phone for fresher data when the
+    // stored reading is five minutes old. Throttle repeated glance visits.
+    function onShow() as Void {
+        var now = Time.now().value();
+        var reading = Storage.getValue("reading");
+        var timestamp = reading instanceof Dictionary ? reading["ts"] : null;
+        var lastRequest = Storage.getValue("lastGlanceRequest");
+        var isStale = !(timestamp instanceof Number) || (now - timestamp) >= 300;
+        var canRequest = !(lastRequest instanceof Number) || (now - lastRequest) >= 30;
+        if (isStale && canRequest) {
+            Storage.setValue("lastGlanceRequest", now);
+            try {
+                Communications.transmit(
+                    { "v" => 1, "cmd" => "refresh", "source" => "glance" },
+                    null,
+                    new GlanceRefreshConnectionListener()
+                );
+            } catch (error) {
+                Storage.setValue("glanceRequestError", 1);
+            }
+        }
+    }
 
     function onUpdate(dc as Graphics.Dc) as Void {
         GlanceView.onUpdate(dc);
@@ -58,4 +78,11 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         }
         dc.setPenWidth(1);
     }
+}
+
+(:glance)
+class GlanceRefreshConnectionListener extends Communications.ConnectionListener {
+    function initialize() { ConnectionListener.initialize(); }
+    function onComplete() as Void { Storage.setValue("glanceRequestError", 0); }
+    function onError() as Void { Storage.setValue("glanceRequestError", 1); }
 }
