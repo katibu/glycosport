@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
   <rect width="40" height="40" rx="8" fill="#111111"/>
   <path d="M5 31V8M5 31H35" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
-  <path d="M7 26L13 23L19 25L25 17L31 19L35 12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="7" cy="26" r="2" fill="#ffffff"/>
+  <path d="M7 28L13 23L19 14L25 9L31 18L35 27" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="7" cy="28" r="2" fill="#ffffff"/>
   <circle cx="13" cy="23" r="2" fill="#ffffff"/>
-  <circle cx="19" cy="25" r="2" fill="#ffffff"/>
-  <circle cx="25" cy="17" r="2" fill="#ffffff"/>
-  <circle cx="31" cy="19" r="2" fill="#ffffff"/>
-  <circle cx="35" cy="12" r="2.5" fill="#ffffff"/>
+  <circle cx="19" cy="14" r="2" fill="#ffffff"/>
+  <circle cx="25" cy="9" r="2" fill="#ffffff"/>
+  <circle cx="31" cy="18" r="2" fill="#ffffff"/>
+  <circle cx="35" cy="27" r="2.5" fill="#ffffff"/>
 </svg>

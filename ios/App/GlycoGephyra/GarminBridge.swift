@@ -43,6 +43,7 @@ final class GarminBridge: NSObject, ObservableObject {
     private var failedSendResultCode: Int?
     private var pendingReading: GlucoseReading?
     private var pendingHistory: [GlucoseSample] = []
+    private var pendingMetrics: CareLinkMetrics?
     private var retryCount = 0
 
     override init() {
@@ -70,7 +71,7 @@ final class GarminBridge: NSObject, ObservableObject {
         saveDevice(selected)
     }
 
-    func send(_ reading: GlucoseReading, history: [GlucoseSample] = []) {
+    func send(_ reading: GlucoseReading, history: [GlucoseSample] = [], metrics: CareLinkMetrics? = nil) {
         guard Date().timeIntervalSince(reading.sourceTimestamp) <= 600 else {
             lastError = "No s’envia al Garmin perquè la lectura té més de 10 minuts."
             return
@@ -81,8 +82,9 @@ final class GarminBridge: NSObject, ObservableObject {
         }
         pendingReading = reading
         pendingHistory = history
+        pendingMetrics = metrics
         retryCount = 0
-        startSend(reading, history: history)
+        startSend(reading, history: history, metrics: metrics)
     }
 
     func setAutoSync(enabled: Bool, interval: Int? = nil) {
@@ -98,7 +100,7 @@ final class GarminBridge: NSObject, ObservableObject {
         sendAutoSyncConfiguration()
     }
 
-    private func startSend(_ reading: GlucoseReading, history: [GlucoseSample]) {
+    private func startSend(_ reading: GlucoseReading, history: [GlucoseSample], metrics: CareLinkMetrics?) {
         status = .sending
         lastError = nil
         let attemptID = UUID()
@@ -109,7 +111,7 @@ final class GarminBridge: NSObject, ObservableObject {
 
         for app in apps {
             sdk?.sendMessage(
-                reading.garminPayload(history: history),
+                reading.garminPayload(history: history, metrics: metrics),
                 to: app,
                 progress: { _, _ in },
                 completion: { [weak self] result in
@@ -251,7 +253,7 @@ final class GarminBridge: NSObject, ObservableObject {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(1))
             guard let self, self.retryCount == 1 else { return }
-            self.startSend(pendingReading, history: self.pendingHistory)
+            self.startSend(pendingReading, history: self.pendingHistory, metrics: self.pendingMetrics)
         }
     }
 
@@ -295,7 +297,7 @@ extension GarminBridge: IQAppMessageDelegate {
 }
 
 private extension GlucoseReading {
-    func garminPayload(history: [GlucoseSample]) -> [String: Any] {
+    func garminPayload(history: [GlucoseSample], metrics: CareLinkMetrics?) -> [String: Any] {
         var payload: [String: Any] = [
             "v": version,
             "sg": glucose,
@@ -310,6 +312,17 @@ private extension GlucoseReading {
         }
         if !compactHistory.isEmpty {
             payload["h"] = compactHistory
+        }
+        if let metrics {
+            if let value = metrics.activeInsulin { payload["iob"] = value }
+            if let value = metrics.temporaryTargetMinutes { payload["tt"] = value }
+            if let value = metrics.timeInRange { payload["tir"] = value }
+            if let value = metrics.averageGlucose { payload["avg"] = value }
+            if let value = metrics.sensorState { payload["ss"] = value }
+            if let value = metrics.sensorBatteryLevel { payload["sb"] = value }
+            if let value = metrics.sensorRemainingMinutes { payload["sd"] = value }
+            if let value = metrics.nextCalibrationMinutes { payload["sc"] = value }
+            if let value = metrics.sensorInRange { payload["sr"] = value ? 1 : 0 }
         }
         return payload
     }

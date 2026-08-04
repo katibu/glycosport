@@ -8,7 +8,20 @@ struct GlucoseSample: Equatable, Sendable {
 struct CareLinkSnapshot: Sendable {
     let reading: GlucoseReading
     let history: [GlucoseSample]
+    let metrics: CareLinkMetrics
     let availableFieldPaths: [String]
+}
+
+struct CareLinkMetrics: Equatable, Sendable {
+    let activeInsulin: Double?
+    let temporaryTargetMinutes: Int?
+    let timeInRange: Double?
+    let averageGlucose: Double?
+    let sensorState: String?
+    let sensorBatteryLevel: Double?
+    let sensorRemainingMinutes: Int?
+    let nextCalibrationMinutes: Int?
+    let sensorInRange: Bool?
 }
 
 struct CareLinkAPI {
@@ -40,6 +53,7 @@ struct CareLinkAPI {
         return CareLinkSnapshot(
             reading: try CareLinkReadingParser.parse(data, receivedAt: now),
             history: CareLinkReadingParser.history(data, now: now),
+            metrics: CareLinkReadingParser.metrics(data),
             availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data)
         )
     }
@@ -173,6 +187,46 @@ enum CareLinkReadingParser {
         return paths.sorted()
     }
 
+    static func metrics(_ data: Data) -> CareLinkMetrics {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return CareLinkMetrics(
+                activeInsulin: nil, temporaryTargetMinutes: nil, timeInRange: nil,
+                averageGlucose: nil, sensorState: nil, sensorBatteryLevel: nil,
+                sensorRemainingMinutes: nil, nextCalibrationMinutes: nil, sensorInRange: nil
+            )
+        }
+        let activeInsulin = (root["activeInsulin"] as? [String: Any]).flatMap { number($0["amount"]) }
+        let durationHours = number(root["sensorDurationHours"]).map(Int.init) ?? 0
+        let durationMinutes = number(root["sensorDurationMinutes"]).map(Int.init) ?? 0
+        let sensorDuration = (durationHours > 0 || durationMinutes > 0) ? (durationHours * 60 + durationMinutes) : nil
+        return CareLinkMetrics(
+            activeInsulin: activeInsulin,
+            temporaryTargetMinutes: temporaryTargetMinutes(in: root),
+            timeInRange: number(root["timeInRange"]),
+            averageGlucose: number(root["averageSGFloat"]) ?? number(root["averageSG"]),
+            sensorState: root["sensorState"] as? String,
+            sensorBatteryLevel: number(root["gstBatteryLevel"]),
+            sensorRemainingMinutes: sensorDuration,
+            nextCalibrationMinutes: number(root["timeToNextCalibrationMinutes"]).map(Int.init),
+            sensorInRange: bool(root["conduitSensorInRange"])
+        )
+    }
+
+    private static func temporaryTargetMinutes(in root: [String: Any]) -> Int? {
+        for key in ["tempTargetRemainingMinutes", "temporaryTargetRemainingMinutes", "tempTargetDuration", "temporaryTargetDuration"] {
+            if let value = number(root[key]), value >= 0 { return Int(value) }
+        }
+        guard let banners = root["pumpBannerState"] as? [[String: Any]] else { return nil }
+        for banner in banners {
+            let description = banner.values.compactMap { $0 as? String }.joined(separator: " ").uppercased()
+            guard description.contains("TEMP") && (description.contains("TARGET") || description.contains("OBJECT")) else { continue }
+            for key in ["remainingDuration", "duration", "minutesRemaining", "timeRemaining"] {
+                if let value = number(banner[key]), value >= 0 { return Int(value) }
+            }
+        }
+        return nil
+    }
+
     private static func collectFieldPaths(
         in value: Any,
         path: String,
@@ -243,6 +297,16 @@ enum CareLinkReadingParser {
     }
 
     private static func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
+
+    private static func bool(_ value: Any?) -> Bool? {
+        if let value = value as? Bool { return value }
+        if let value = value as? NSNumber { return value.boolValue }
+        if let value = value as? String {
+            if value.caseInsensitiveCompare("true") == .orderedSame { return true }
+            if value.caseInsensitiveCompare("false") == .orderedSame { return false }
+        }
+        return nil
+    }
 
     private static func date(_ value: Any?) -> Date? {
         if let number = number(value) {

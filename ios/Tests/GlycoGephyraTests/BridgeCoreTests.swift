@@ -68,4 +68,31 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertFalse(paths.joined().lowercased().contains("patientid"))
         XCTAssertFalse(paths.joined().contains("SECRET"))
     }
+
+    func testCareLinkMetricsExtractPumpAndSensorValues() throws {
+        let payload: [String: Any] = [
+            "activeInsulin": ["amount": 1.25],
+            "timeInRange": 82,
+            "averageSGFloat": 118.4,
+            "sensorState": "NORMAL",
+            "gstBatteryLevel": 75,
+            "sensorDurationHours": 5,
+            "sensorDurationMinutes": 20,
+            "timeToNextCalibrationMinutes": 90,
+            "conduitSensorInRange": true
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let metrics = CareLinkReadingParser.metrics(data)
+
+        XCTAssertEqual(metrics.activeInsulin, 1.25)
+        XCTAssertEqual(metrics.timeInRange, 82)
+        XCTAssertEqual(metrics.averageGlucose, 118.4)
+        XCTAssertEqual(metrics.sensorState, "NORMAL")
+        XCTAssertEqual(metrics.sensorBatteryLevel, 75)
+        XCTAssertEqual(metrics.sensorRemainingMinutes, 320)
+        XCTAssertEqual(metrics.nextCalibrationMinutes, 90)
+        XCTAssertEqual(metrics.sensorInRange, true)
+        XCTAssertNil(metrics.temporaryTargetMinutes)
+    }
 }

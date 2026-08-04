@@ -5,7 +5,19 @@ using Toybox.Time;
 using Toybox.WatchUi;
 
 class GlucoseView extends WatchUi.View {
+    private var _page = 0;
+
     function initialize() { View.initialize(); }
+
+    function nextPage() as Void {
+        _page = (_page + 1) % 2;
+        WatchUi.requestUpdate();
+    }
+
+    function previousPage() as Void {
+        _page = (_page + 1) % 2;
+        WatchUi.requestUpdate();
+    }
 
     function onShow() as Void {
         Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
@@ -20,21 +32,33 @@ class GlucoseView extends WatchUi.View {
             dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 45, Graphics.FONT_SMALL, "SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
+        if (_page == 1) {
+            drawSensorPage(dc, reading);
+            return;
+        }
+        drawGlucosePage(dc, reading);
+    }
+
+    private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
         var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
-        dc.drawText(dc.getWidth() / 2, 38, Graphics.FONT_XTINY, "GLUCOSA", Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(dc.getWidth() * 0.45, 66, Graphics.FONT_NUMBER_THAI_HOT, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.72, 113, 24);
+        dc.drawText(dc.getWidth() / 2, 30, Graphics.FONT_XTINY, "GLUCOSA  2/3", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() * 0.45, 53, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 92, 20);
         drawHistory(dc, reading["h"]);
+        drawMetric(dc, dc.getWidth() * 0.30, 301, "INSULINA", valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, dc.getWidth() * 0.70, 301, "OBJECTIU", minutesText(reading["tt"]));
+        drawMetric(dc, dc.getWidth() * 0.30, 342, "EN RANG", valueWithSuffix(reading["tir"], "%"));
+        drawMetric(dc, dc.getWidth() * 0.70, 342, "MITJANA", valueWithSuffix(reading["avg"], ""));
         dc.setColor(ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 48, Graphics.FONT_SMALL, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 42, Graphics.FONT_XTINY, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
         var left = 48;
         var right = dc.getWidth() - 48;
-        var top = 205;
-        var bottom = dc.getHeight() - 82;
+        var top = 143;
+        var bottom = 270;
 
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
         dc.setPenWidth(1);
@@ -90,6 +114,51 @@ class GlucoseView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
+    private function drawSensorPage(dc as Graphics.Dc, reading) as Void {
+        dc.drawText(dc.getWidth() / 2, 34, Graphics.FONT_XTINY, "SENSOR  3/3", Graphics.TEXT_JUSTIFY_CENTER);
+        drawSensorRow(dc, 92, "ESTAT", safeText(reading["ss"]));
+        drawSensorRow(dc, 148, "BATERIA", valueWithSuffix(reading["sb"], "%"));
+        drawSensorRow(dc, 204, "DURADA", minutesText(reading["sd"]));
+        drawSensorRow(dc, 260, "CALIBRACIO", minutesText(reading["sc"]));
+        drawSensorRow(dc, 316, "CONNEXIO", connectionText(reading["sr"]));
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 52, Graphics.FONT_XTINY, "toca o prem per tornar", Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawMetric(dc as Graphics.Dc, x, y, label, value) as Void {
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+        dc.drawText(x, y, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.drawText(x, y + 18, Graphics.FONT_SMALL, value, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawSensorRow(dc as Graphics.Dc, y, label, value) as Void {
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+        dc.drawText(70, y, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.drawText(dc.getWidth() - 70, y, Graphics.FONT_SMALL, value, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    private function safeText(value) {
+        return value == null ? "--" : value.toString();
+    }
+
+    private function valueWithSuffix(value, suffix) {
+        return value == null ? "--" : value.toString() + suffix;
+    }
+
+    private function minutesText(value) {
+        if (value == null || !(value instanceof Number)) { return "--"; }
+        if (value < 60) { return value.toString() + " min"; }
+        return (value / 60).toString() + " h " + (value % 60).toString() + " min";
+    }
+
+    private function connectionText(value) {
+        if (value == 1) { return "CONNECTAT"; }
+        if (value == 0) { return "SENSE SENYAL"; }
+        return "--";
+    }
+
     private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
         var direction = 0;
         if (trend != null) {
@@ -111,6 +180,20 @@ class GlucoseView extends WatchUi.View {
         }
         dc.setPenWidth(1);
     }
+}
+
+class GlucoseInputDelegate extends WatchUi.InputDelegate {
+    private var _view;
+
+    function initialize(view) {
+        InputDelegate.initialize();
+        _view = view;
+    }
+
+    function onSelect() { _view.nextPage(); return true; }
+    function onNextPage() { _view.nextPage(); return true; }
+    function onPreviousPage() { _view.previousPage(); return true; }
+    function onTap(event) { _view.nextPage(); return true; }
 }
 
 class RefreshConnectionListener extends Communications.ConnectionListener {

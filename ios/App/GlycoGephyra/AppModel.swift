@@ -4,6 +4,7 @@ import Foundation
 final class AppModel: ObservableObject {
     @Published private(set) var reading: GlucoseReading?
     @Published private(set) var readingHistory: [GlucoseSample] = []
+    @Published private(set) var careLinkMetrics: CareLinkMetrics?
     @Published private(set) var careLinkFieldPaths: [String] = []
     @Published private(set) var sourceName = "Dades fictícies"
     @Published private(set) var lastError: String?
@@ -47,7 +48,7 @@ final class AppModel: ObservableObject {
             lastError = "Primer cal generar una lectura de prova."
             return
         }
-        garminBridge.send(reading, history: readingHistory)
+        garminBridge.send(reading, history: readingHistory, metrics: careLinkMetrics)
     }
 
     @discardableResult
@@ -60,6 +61,7 @@ final class AppModel: ObservableObject {
             let snapshot = try await careLinkSession.latestSnapshot()
             reading = snapshot.reading
             readingHistory = snapshot.history
+            careLinkMetrics = snapshot.metrics
             careLinkFieldPaths = snapshot.availableFieldPaths
             sourceName = "CareLink"
             lastError = nil

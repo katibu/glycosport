@@ -18,7 +18,8 @@ class GlucoseGlanceApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        return [ new GlucoseView() ];
+        var view = new GlucoseView();
+        return [ view, new GlucoseInputDelegate(view) ];
     }
 
     function getGlanceView() {
