@@ -1,9 +1,23 @@
 import Foundation
 
+struct GlucoseSample: Equatable, Sendable {
+    let timestamp: Date
+    let glucose: Int
+}
+
+struct CareLinkSnapshot: Sendable {
+    let reading: GlucoseReading
+    let history: [GlucoseSample]
+}
+
 struct CareLinkAPI {
     let token: String
 
     func latestReading(now: Date = Date()) async throws -> GlucoseReading {
+        try await latestSnapshot(now: now).reading
+    }
+
+    func latestSnapshot(now: Date = Date()) async throws -> CareLinkSnapshot {
         async let profileRequest = request(path: "/patient/users/me/profile")
         async let userRequest = request(path: "/patient/users/me")
         async let settingsRequest = request(path: "/patient/countries/es/settings?language=es")
@@ -22,7 +36,10 @@ struct CareLinkAPI {
         let role = rawRole.uppercased().contains("CARE_PARTNER") ? "carepartner" : "patient"
         let body = ["patientId": patientID, "username": profile.username, "role": role]
         let data = try await request(url: endpoint, method: "POST", body: body)
-        return try CareLinkReadingParser.parse(data, receivedAt: now)
+        return CareLinkSnapshot(
+            reading: try CareLinkReadingParser.parse(data, receivedAt: now),
+            history: CareLinkReadingParser.history(data, now: now)
+        )
     }
 
     static func reauthenticate(token: String) async throws -> String {
@@ -130,6 +147,21 @@ enum CareLinkReadingParser {
             receivedTimestamp: receivedAt,
             status: receivedAt.timeIntervalSince(safeDate) > 600 ? .delayed : .ok
         )
+    }
+
+    static func history(_ data: Data, now: Date, limit: Int = 12) -> [GlucoseSample] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let values = root["sgs"] as? [[String: Any]] else { return [] }
+        let oldest = now.addingTimeInterval(-60 * 60)
+        return values.compactMap { item -> GlucoseSample? in
+            guard let value = number(item["sg"]), value > 0,
+                  let timestamp = date(item["datetime"]),
+                  timestamp >= oldest,
+                  timestamp <= now.addingTimeInterval(60) else { return nil }
+            return GlucoseSample(timestamp: timestamp, glucose: Int(value.rounded()))
+        }
+        .sorted { $0.timestamp < $1.timestamp }
+        .suffix(limit)
     }
 
     private static func glucoseValue(in root: [String: Any]) -> Int? {

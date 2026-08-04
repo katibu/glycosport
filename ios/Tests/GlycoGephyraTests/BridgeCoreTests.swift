@@ -30,4 +30,22 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(reading.trend, .downRight)
         XCTAssertEqual(reading.unit, .mgdl)
     }
+
+    func testCareLinkHistoryKeepsOneHourSortedAndLimited() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let values: [[String: Any]] = (0..<15).map { index in
+            [
+                "sg": 100 + index,
+                "datetime": Int(now.addingTimeInterval(Double(index - 14) * 300).timeIntervalSince1970)
+            ]
+        } + [["sg": 60, "datetime": Int(now.addingTimeInterval(-4_000).timeIntervalSince1970)]]
+        let data = try JSONSerialization.data(withJSONObject: ["sgs": values])
+
+        let history = CareLinkReadingParser.history(data, now: now)
+
+        XCTAssertEqual(history.count, 12)
+        XCTAssertEqual(history.first?.glucose, 103)
+        XCTAssertEqual(history.last?.glucose, 114)
+        XCTAssertTrue(zip(history, history.dropFirst()).allSatisfy { $0.0.timestamp <= $0.1.timestamp })
+    }
 }

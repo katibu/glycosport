@@ -3,6 +3,7 @@ import Foundation
 @MainActor
 final class AppModel: ObservableObject {
     @Published private(set) var reading: GlucoseReading?
+    @Published private(set) var readingHistory: [GlucoseSample] = []
     @Published private(set) var sourceName = "Dades fictícies"
     @Published private(set) var lastError: String?
     @Published private(set) var careLinkIsLoading = false
@@ -45,7 +46,7 @@ final class AppModel: ObservableObject {
             lastError = "Primer cal generar una lectura de prova."
             return
         }
-        garminBridge.send(reading)
+        garminBridge.send(reading, history: readingHistory)
     }
 
     @discardableResult
@@ -55,7 +56,9 @@ final class AppModel: ObservableObject {
         lastError = nil
         defer { careLinkIsLoading = false }
         do {
-            reading = try await careLinkSession.latestReading()
+            let snapshot = try await careLinkSession.latestSnapshot()
+            reading = snapshot.reading
+            readingHistory = snapshot.history
             sourceName = "CareLink"
             lastError = nil
             return true

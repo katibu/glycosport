@@ -1,5 +1,4 @@
 using Toybox.Application.Storage;
-using Toybox.Communications;
 using Toybox.Graphics;
 using Toybox.Time;
 using Toybox.WatchUi;
@@ -12,9 +11,9 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         WatchUi.requestUpdate();
     }
 
-    function onShow() as Void {
-        Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
-    }
+    // A glance must render immediately from its local cache. Starting a phone
+    // transmission here can abort or delay the glance lifecycle on the Enduro 3.
+    function onShow() as Void {}
 
     function onUpdate(dc as Graphics.Dc) as Void {
         GlanceView.onUpdate(dc);
@@ -25,19 +24,38 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
             return;
         }
         var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
-        var suffix = ageMinutes > 10 ? "ANTIGA" : trendText(reading["trend"]);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_GLANCE, reading["sg"].toString() + "  " + suffix + "  " + ageMinutes.toString() + "m", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var valueY = dc.getHeight() * 0.29;
+        var ageY = dc.getHeight() * 0.82;
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(dc.getWidth() * 0.43, valueY, Graphics.FONT_LARGE, reading["sg"].toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18);
+
+        dc.setColor(ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    private function trendText(trend) {
-        if (trend == null) { return "?"; }
-        if (trend.equals("doubleUp")) { return "UP++"; }
-        if (trend.equals("up")) { return "UP"; }
-        if (trend.equals("upRight")) { return "UP+"; }
-        if (trend.equals("flat")) { return "FLAT"; }
-        if (trend.equals("downRight")) { return "DOWN-"; }
-        if (trend.equals("down")) { return "DOWN"; }
-        if (trend.equals("doubleDown")) { return "DOWN--"; }
-        return "?";
+    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
+        var direction = 0;
+        if (trend != null) {
+            if (trend.equals("doubleUp") || trend.equals("up") || trend.equals("upRight")) { direction = -1; }
+            if (trend.equals("doubleDown") || trend.equals("down") || trend.equals("downRight")) { direction = 1; }
+        }
+
+        dc.setPenWidth(5);
+        if (direction == 0) {
+            dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
+            dc.drawLine(x - size, y, x + size, y);
+            dc.drawLine(x + size, y, x + size - 9, y - 8);
+            dc.drawLine(x + size, y, x + size - 9, y + 8);
+        } else {
+            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
+            var endY = y + (direction * size);
+            dc.drawLine(x, y - (direction * size), x, endY);
+            dc.drawLine(x, endY, x - 8, endY - (direction * 9));
+            dc.drawLine(x, endY, x + 8, endY - (direction * 9));
+        }
+        dc.setPenWidth(1);
     }
 }

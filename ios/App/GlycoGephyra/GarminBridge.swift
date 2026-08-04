@@ -42,6 +42,7 @@ final class GarminBridge: NSObject, ObservableObject {
     private var successfulSendCompletions = 0
     private var failedSendResultCode: Int?
     private var pendingReading: GlucoseReading?
+    private var pendingHistory: [GlucoseSample] = []
     private var retryCount = 0
 
     override init() {
@@ -69,7 +70,7 @@ final class GarminBridge: NSObject, ObservableObject {
         saveDevice(selected)
     }
 
-    func send(_ reading: GlucoseReading) {
+    func send(_ reading: GlucoseReading, history: [GlucoseSample] = []) {
         guard Date().timeIntervalSince(reading.sourceTimestamp) <= 600 else {
             lastError = "No s’envia al Garmin perquè la lectura té més de 10 minuts."
             return
@@ -79,8 +80,9 @@ final class GarminBridge: NSObject, ObservableObject {
             return
         }
         pendingReading = reading
+        pendingHistory = history
         retryCount = 0
-        startSend(reading)
+        startSend(reading, history: history)
     }
 
     func setAutoSync(enabled: Bool, interval: Int? = nil) {
@@ -96,7 +98,7 @@ final class GarminBridge: NSObject, ObservableObject {
         sendAutoSyncConfiguration()
     }
 
-    private func startSend(_ reading: GlucoseReading) {
+    private func startSend(_ reading: GlucoseReading, history: [GlucoseSample]) {
         status = .sending
         lastError = nil
         let attemptID = UUID()
@@ -107,7 +109,7 @@ final class GarminBridge: NSObject, ObservableObject {
 
         for app in apps {
             sdk?.sendMessage(
-                reading.garminPayload,
+                reading.garminPayload(history: history),
                 to: app,
                 progress: { _, _ in },
                 completion: { [weak self] result in
@@ -249,7 +251,7 @@ final class GarminBridge: NSObject, ObservableObject {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(1))
             guard let self, self.retryCount == 1 else { return }
-            self.startSend(pendingReading)
+            self.startSend(pendingReading, history: self.pendingHistory)
         }
     }
 
@@ -293,8 +295,8 @@ extension GarminBridge: IQAppMessageDelegate {
 }
 
 private extension GlucoseReading {
-    var garminPayload: [String: Any] {
-        [
+    func garminPayload(history: [GlucoseSample]) -> [String: Any] {
+        var payload: [String: Any] = [
             "v": version,
             "sg": glucose,
             "unit": unit.rawValue,
@@ -303,5 +305,12 @@ private extension GlucoseReading {
             "received": Int(receivedTimestamp.timeIntervalSince1970),
             "status": status.rawValue
         ]
+        let compactHistory = history.suffix(12).map {
+            [Int($0.timestamp.timeIntervalSince1970), $0.glucose]
+        }
+        if !compactHistory.isEmpty {
+            payload["h"] = compactHistory
+        }
+        return payload
     }
 }

@@ -83,6 +83,10 @@ final class CareLinkSession: ObservableObject {
     }
 
     func latestReading() async throws -> GlucoseReading {
+        try await latestSnapshot().reading
+    }
+
+    func latestSnapshot() async throws -> CareLinkSnapshot {
         guard var token = tokenStore.read() else {
             status = .disconnected
             throw CareLinkAPIError.authenticationRequired
@@ -91,11 +95,11 @@ final class CareLinkSession: ObservableObject {
             if Self.shouldRefresh(token: token) {
                 token = try await refresh(token: token)
             }
-            return try await CareLinkAPI(token: token).latestReading()
+            return try await CareLinkAPI(token: token).latestSnapshot()
         } catch CareLinkAPIError.authenticationRequired {
             do {
                 token = try await refresh(token: token)
-                return try await CareLinkAPI(token: token).latestReading()
+                return try await CareLinkAPI(token: token).latestSnapshot()
             } catch CareLinkAPIError.authenticationRequired {
                 status = .sessionExpired
                 throw CareLinkAPIError.authenticationRequired
