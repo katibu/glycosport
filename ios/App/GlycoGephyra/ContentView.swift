@@ -177,7 +177,7 @@ private struct CareLinkSection: View {
                     onConnect()
                 }
             }
-            Text("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; només conserva el token de sessió al Keychain.")
+            Text("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; conserva al Keychain el token i les cookies imprescindibles per renovar la sessió.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             if !fieldPaths.isEmpty {

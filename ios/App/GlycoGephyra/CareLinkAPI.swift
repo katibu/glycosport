@@ -25,7 +25,7 @@ struct CareLinkMetrics: Equatable, Sendable {
 }
 
 struct CareLinkAPI {
-    let token: String
+    let credential: CareLinkCredential
 
     func latestReading(now: Date = Date()) async throws -> GlucoseReading {
         try await latestSnapshot(now: now).reading
@@ -58,15 +58,15 @@ struct CareLinkAPI {
         )
     }
 
-    static func reauthenticate(token: String) async throws -> String {
+    static func reauthenticate(credential: CareLinkCredential) async throws -> CareLinkCredential {
         let url = URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
         request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
-        request.setValue("auth_tmp_token=\(token); application_language=es; application_country=es", forHTTPHeaderField: "Cookie")
+        request.setValue(credential.cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("https://carelink.minimed.eu/app/home", forHTTPHeaderField: "Referer")
         request.httpBody = Data()
 
@@ -75,26 +75,21 @@ struct CareLinkAPI {
         if http.statusCode == 401 || http.statusCode == 403 { throw CareLinkAPIError.authenticationRequired }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
 
-        if let refreshed = HTTPCookieStorage.shared.cookies(for: url)?
-            .first(where: { $0.name == "auth_tmp_token" })?.value,
-           refreshed != token,
-           !refreshed.isEmpty {
-            return refreshed
-        }
         let headerFields = http.allHeaderFields.reduce(into: [String: String]()) { fields, item in
             fields[String(describing: item.key)] = String(describing: item.value)
         }
         let cookies = HTTPCookie.cookies(withResponseHeaderFields: headerFields, for: url)
-        if let refreshed = cookies.first(where: { $0.name == "auth_tmp_token" })?.value,
-           !refreshed.isEmpty {
-            return refreshed
-        }
+        let storedCookies = cookies.map(CareLinkCookie.init)
+        var refreshedToken = cookies.first(where: { $0.name == "auth_tmp_token" })?.value
         if let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             for key in ["auth_tmp_token", "access_token", "token"] {
-                if let refreshed = object[key] as? String, !refreshed.isEmpty { return refreshed }
+                if let refreshed = object[key] as? String, !refreshed.isEmpty {
+                    refreshedToken = refreshed
+                    break
+                }
             }
         }
-        throw CareLinkAPIError.invalidResponse
+        return credential.merging(token: refreshedToken, cookies: storedCookies)
     }
 
     private func identifier(_ value: Any?) -> String? {
@@ -112,7 +107,8 @@ struct CareLinkAPI {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.timeoutInterval = 20
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
+        request.setValue(credential.cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
             request.httpBody = try JSONEncoder().encode(body)

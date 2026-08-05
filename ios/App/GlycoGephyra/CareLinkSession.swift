@@ -1,6 +1,63 @@
 import Foundation
 import Security
 
+struct CareLinkCookie: Codable, Equatable, Sendable {
+    let name: String
+    let value: String
+    let domain: String
+    let path: String
+    let expiresAt: Date?
+    let isSecure: Bool
+
+    init(name: String, value: String, domain: String, path: String = "/", expiresAt: Date? = nil, isSecure: Bool = true) {
+        self.name = name
+        self.value = value
+        self.domain = domain
+        self.path = path
+        self.expiresAt = expiresAt
+        self.isSecure = isSecure
+    }
+
+    init(_ cookie: HTTPCookie) {
+        name = cookie.name
+        value = cookie.value
+        domain = cookie.domain
+        path = cookie.path
+        expiresAt = cookie.expiresDate
+        isSecure = cookie.isSecure
+    }
+
+    var isExpired: Bool { expiresAt.map { $0 <= Date() } ?? false }
+}
+
+struct CareLinkCredential: Codable, Equatable, Sendable {
+    let token: String
+    let cookies: [CareLinkCookie]
+
+    init(token: String, cookies: [CareLinkCookie] = []) {
+        self.token = token
+        self.cookies = cookies
+    }
+
+    var cookieHeader: String {
+        var values: [String: String] = [:]
+        for cookie in cookies where !cookie.isExpired { values[cookie.name] = cookie.value }
+        values["auth_tmp_token"] = token
+        values["application_language"] = values["application_language"] ?? "es"
+        values["application_country"] = values["application_country"] ?? "es"
+        return values.keys.sorted().map { "\($0)=\(values[$0]!)" }.joined(separator: "; ")
+    }
+
+    func merging(token newToken: String?, cookies newCookies: [CareLinkCookie]) -> CareLinkCredential {
+        var merged = Dictionary(uniqueKeysWithValues: cookies.map { ("\($0.name)|\($0.domain)|\($0.path)", $0) })
+        for cookie in newCookies {
+            let key = "\(cookie.name)|\(cookie.domain)|\(cookie.path)"
+            if cookie.isExpired { merged.removeValue(forKey: key) } else { merged[key] = cookie }
+        }
+        return CareLinkCredential(token: newToken ?? token, cookies: merged.values.sorted { $0.name < $1.name })
+    }
+}
+
 @MainActor
 final class CareLinkSession: ObservableObject {
     enum Status: Equatable {
@@ -31,18 +88,33 @@ final class CareLinkSession: ObservableObject {
     }
 
     func restore() async {
-        guard let token = tokenStore.read() else {
+        guard var credential = tokenStore.read() else {
             status = .disconnected
             return
         }
         status = .checking
         do {
-            try await verify(token: token)
+            if Self.shouldRefresh(token: credential.token) {
+                credential = try await refresh(credential: credential)
+            }
+            try await verify(credential: credential)
+            try tokenStore.save(credential)
             status = .connected
             lastError = nil
         } catch CareLinkAPIError.authenticationRequired {
-            status = .sessionExpired
-            lastError = "La sessió de CareLink ha caducat. Torna a identificar-te."
+            do {
+                credential = try await refresh(credential: credential)
+                try await verify(credential: credential)
+                try tokenStore.save(credential)
+                status = .connected
+                lastError = nil
+            } catch CareLinkAPIError.authenticationRequired {
+                status = .sessionExpired
+                lastError = "La sessió de CareLink ha caducat. Torna a identificar-te."
+            } catch {
+                status = .connected
+                lastError = "No s’ha pogut renovar CareLink. Conservem la sessió per tornar-ho a provar."
+            }
         } catch {
             // A network outage must not destroy a valid saved session.
             status = .connected
@@ -60,11 +132,11 @@ final class CareLinkSession: ObservableObject {
         lastError = "Encara no s’ha trobat una sessió CareLink activa."
     }
 
-    func accept(token: String) async -> Bool {
+    func accept(credential: CareLinkCredential) async -> Bool {
         status = .verifying
         do {
-            try await verify(token: token)
-            try tokenStore.save(token)
+            try await verify(credential: credential)
+            try tokenStore.save(credential)
             status = .connected
             lastError = nil
             showsLogin = false
@@ -87,19 +159,19 @@ final class CareLinkSession: ObservableObject {
     }
 
     func latestSnapshot() async throws -> CareLinkSnapshot {
-        guard var token = tokenStore.read() else {
+        guard var credential = tokenStore.read() else {
             status = .disconnected
             throw CareLinkAPIError.authenticationRequired
         }
         do {
-            if Self.shouldRefresh(token: token) {
-                token = try await refresh(token: token)
+            if Self.shouldRefresh(token: credential.token) {
+                credential = try await refresh(credential: credential)
             }
-            return try await CareLinkAPI(token: token).latestSnapshot()
+            return try await CareLinkAPI(credential: credential).latestSnapshot()
         } catch CareLinkAPIError.authenticationRequired {
             do {
-                token = try await refresh(token: token)
-                return try await CareLinkAPI(token: token).latestSnapshot()
+                credential = try await refresh(credential: credential)
+                return try await CareLinkAPI(credential: credential).latestSnapshot()
             } catch CareLinkAPIError.authenticationRequired {
                 status = .sessionExpired
                 throw CareLinkAPIError.authenticationRequired
@@ -107,10 +179,10 @@ final class CareLinkSession: ObservableObject {
         }
     }
 
-    private func refresh(token: String) async throws -> String {
+    private func refresh(credential: CareLinkCredential) async throws -> CareLinkCredential {
         status = .verifying
         do {
-            let refreshed = try await CareLinkAPI.reauthenticate(token: token)
+            let refreshed = try await CareLinkAPI.reauthenticate(credential: credential)
             try tokenStore.save(refreshed)
             status = .connected
             lastError = nil
@@ -135,12 +207,13 @@ final class CareLinkSession: ObservableObject {
         return expiration - now.timeIntervalSince1970 < 5 * 60
     }
 
-    private func verify(token: String) async throws {
+    private func verify(credential: CareLinkCredential) async throws {
         guard let url = URL(string: "https://carelink.minimed.eu/patient/users/me") else {
             throw CareLinkSessionError.invalidURL
         }
         var request = URLRequest(url: url)
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
+        request.setValue(credential.cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 20
 
@@ -162,8 +235,8 @@ private struct CareLinkTokenStore {
     private let service = "com.katibu.glycogephyra.carelink"
     private let account = "eu-access-token"
 
-    func save(_ token: String) throws {
-        guard let data = token.data(using: .utf8) else { return }
+    func save(_ credential: CareLinkCredential) throws {
+        let data = try JSONEncoder().encode(credential)
         delete()
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -177,7 +250,7 @@ private struct CareLinkTokenStore {
         }
     }
 
-    func read() -> String? {
+    func read() -> CareLinkCredential? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -188,7 +261,12 @@ private struct CareLinkTokenStore {
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
               let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        if let credential = try? JSONDecoder().decode(CareLinkCredential.self, from: data) {
+            return credential
+        }
+        // Migrate sessions created before cookies were persisted.
+        guard let token = String(data: data, encoding: .utf8), !token.isEmpty else { return nil }
+        return CareLinkCredential(token: token)
     }
 
     func delete() {
