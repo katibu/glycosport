@@ -131,7 +131,6 @@ enum CareLinkAPIError: Error, Equatable {
 }
 
 enum CareLinkReadingParser {
-    private static let guardianSensorMaximumMinutes = 170 * 60
     static func parse(_ data: Data, receivedAt: Date) throws -> GlucoseReading {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let glucose = glucoseValue(in: root), glucose > 0,
@@ -250,8 +249,9 @@ enum CareLinkReadingParser {
         } else {
             rawSensorDuration = durationMinutes ?? durationHours.map { $0 * 60 } ?? 0
         }
-        let sensorRemaining = rawSensorDuration >= 0 && rawSensorDuration <= guardianSensorMaximumMinutes
-            ? max(0, guardianSensorMaximumMinutes - rawSensorDuration)
+        // CareLink already reports the remaining sensor life, matching MiniMed Mobile.
+        let sensorRemaining = rawSensorDuration >= 0 && rawSensorDuration < 65_535
+            ? rawSensorDuration
             : nil
         let rawCalibration = number(root["timeToNextCalibrationMinutes"]).map(Int.init)
             ?? number(root["timeToNextCalibHours"]).map { Int($0 * 60) }

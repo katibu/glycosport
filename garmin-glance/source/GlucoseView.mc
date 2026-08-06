@@ -124,7 +124,7 @@ class GlucoseView extends WatchUi.View {
         dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "SENSOR  3/3", Graphics.TEXT_JUSTIFY_CENTER);
         drawSensorRow(dc, 58, "ESTAT", safeText(reading["ss"]));
         drawSensorRow(dc, 96, "BATERIA", valueWithSuffix(reading["sb"], "%"));
-        drawSensorRow(dc, 134, "CANVI EN", remainingTimeText(reading["sd"]));
+        drawSensorRemainingRow(dc, 134, reading["sd"]);
         drawSensorRow(dc, 172, "CALIBRACIO", calibrationText(reading));
         drawSensorRow(dc, 210, "CONNEXIO", connectionText(reading["sr"]));
     }
@@ -137,6 +137,12 @@ class GlucoseView extends WatchUi.View {
     private function drawSensorRow(dc as Graphics.Dc, y, label, value) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, label + "  " + value, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    private function drawSensorRemainingRow(dc as Graphics.Dc, y, value) as Void {
+        var isUrgent = value instanceof Number && value < 1440;
+        dc.setColor(isUrgent ? Graphics.COLOR_RED : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, "CANVI EN  " + remainingTimeText(value), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function safeText(value) {
@@ -160,7 +166,7 @@ class GlucoseView extends WatchUi.View {
         if (value <= 0) { return "ARA"; }
         var days = value / 1440;
         var hours = (value % 1440) / 60;
-        if (days > 0) { return days.toString() + " d " + hours.toString() + " h"; }
+        if (days > 0) { return days.toString() + " DIES"; }
         return hours.toString() + " h " + (value % 60).toString() + " min";
     }
 

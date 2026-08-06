@@ -175,7 +175,7 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(metrics.averageGlucose, 118.4)
         XCTAssertEqual(metrics.sensorState, "NORMAL")
         XCTAssertEqual(metrics.sensorBatteryLevel, 75)
-        XCTAssertEqual(metrics.sensorRemainingMinutes, 9_880)
+        XCTAssertEqual(metrics.sensorRemainingMinutes, 320)
         XCTAssertEqual(metrics.nextCalibrationMinutes, 90)
         XCTAssertEqual(metrics.sensorCalibrationFree, false)
         XCTAssertEqual(metrics.sensorInRange, true)
@@ -203,7 +203,7 @@ final class BridgeCoreTests: XCTestCase {
 
         XCTAssertEqual(metrics.sensorState, "CORRECTE")
         XCTAssertNil(metrics.sensorBatteryLevel)
-        XCTAssertEqual(metrics.sensorRemainingMinutes, 1_902)
+        XCTAssertEqual(metrics.sensorRemainingMinutes, 8_298)
         XCTAssertNil(metrics.nextCalibrationMinutes)
         XCTAssertEqual(metrics.sensorCalibrationFree, true)
         XCTAssertEqual(metrics.sensorInRange, true)
@@ -224,7 +224,7 @@ final class BridgeCoreTests: XCTestCase {
 
         XCTAssertEqual(metrics.sensorState, "NORMAL")
         XCTAssertEqual(metrics.sensorBatteryLevel, 68)
-        XCTAssertEqual(metrics.sensorRemainingMinutes, 9_945)
+        XCTAssertEqual(metrics.sensorRemainingMinutes, 255)
         XCTAssertEqual(metrics.nextCalibrationMinutes, 120)
         XCTAssertEqual(metrics.sensorInRange, true)
     }
