@@ -352,6 +352,7 @@ private extension GlucoseReading {
             if let value = metrics.sensorBatteryLevel { payload["sb"] = Int(value.rounded()) }
             if let value = metrics.sensorRemainingMinutes { payload["sd"] = value }
             if let value = metrics.nextCalibrationMinutes { payload["sc"] = value }
+            if let value = metrics.sensorCalibrationFree { payload["sf"] = value ? 1 : 0 }
             if let value = metrics.sensorInRange { payload["sr"] = value ? 1 : 0 }
             if let value = metrics.lastMedicalDeviceUpdate {
                 payload["mu"] = Int(value.timeIntervalSince1970)

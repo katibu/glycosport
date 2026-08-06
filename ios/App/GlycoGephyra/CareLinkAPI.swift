@@ -22,6 +22,7 @@ struct CareLinkMetrics: Equatable, Sendable {
     let sensorBatteryLevel: Double?
     let sensorRemainingMinutes: Int?
     let nextCalibrationMinutes: Int?
+    let sensorCalibrationFree: Bool?
     let sensorInRange: Bool?
     let lastMedicalDeviceUpdate: Date?
     let lastConduitUpdate: Date?
@@ -230,15 +231,24 @@ enum CareLinkReadingParser {
             return CareLinkMetrics(
                 activeInsulin: nil, temporaryTargetMinutes: nil, timeInRange: nil,
                 averageGlucose: nil, sensorState: nil, sensorBatteryLevel: nil,
-                sensorRemainingMinutes: nil, nextCalibrationMinutes: nil, sensorInRange: nil,
+                sensorRemainingMinutes: nil, nextCalibrationMinutes: nil,
+                sensorCalibrationFree: nil, sensorInRange: nil,
                 lastMedicalDeviceUpdate: nil, lastConduitUpdate: nil,
                 pumpCommunicationState: nil, conduitInRange: nil, medicalDeviceInRange: nil
             )
         }
         let activeInsulin = (root["activeInsulin"] as? [String: Any]).flatMap { number($0["amount"]) }
-        let durationHours = number(root["sensorDurationHours"]).map(Int.init) ?? 0
-        let durationMinutes = number(root["sensorDurationMinutes"]).map(Int.init) ?? 0
-        let rawSensorDuration = durationHours * 60 + durationMinutes
+        let durationHours = number(root["sensorDurationHours"]).map(Int.init)
+        let durationMinutes = number(root["sensorDurationMinutes"]).map(Int.init)
+        // Some responses expose total minutes; others expose only the minute component.
+        let rawSensorDuration: Int
+        if let durationHours, let durationMinutes {
+            rawSensorDuration = durationMinutes >= durationHours * 60
+                ? durationMinutes
+                : durationHours * 60 + durationMinutes
+        } else {
+            rawSensorDuration = durationMinutes ?? durationHours.map { $0 * 60 } ?? 0
+        }
         let sensorDuration = rawSensorDuration > 0 && rawSensorDuration <= 10_080 ? rawSensorDuration : nil
         let rawCalibration = number(root["timeToNextCalibrationMinutes"]).map(Int.init)
             ?? number(root["timeToNextCalibHours"]).map { Int($0 * 60) }
@@ -254,6 +264,7 @@ enum CareLinkReadingParser {
             sensorBatteryLevel: battery,
             sensorRemainingMinutes: sensorDuration,
             nextCalibrationMinutes: calibration,
+            sensorCalibrationFree: bool(root["calFreeSensor"]),
             sensorInRange: bool(root["conduitSensorInRange"]),
             lastMedicalDeviceUpdate: date(root["lastMedicalDeviceDataUpdateServerTime"]),
             lastConduitUpdate: date(root["lastConduitUpdateServerTime"])
@@ -266,6 +277,7 @@ enum CareLinkReadingParser {
 
     private static func normalizedSensorState(_ value: String?) -> String? {
         guard let value, !value.isEmpty else { return nil }
+        if value.uppercased() == "NO_ERROR_MESSAGE" { return "CORRECTE" }
         if value.uppercased() == "ERROR_MESSAGE" { return "ERROR" }
         return value
     }

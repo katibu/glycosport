@@ -124,8 +124,8 @@ class GlucoseView extends WatchUi.View {
         dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "SENSOR  3/3", Graphics.TEXT_JUSTIFY_CENTER);
         drawSensorRow(dc, 58, "ESTAT", safeText(reading["ss"]));
         drawSensorRow(dc, 96, "BATERIA", valueWithSuffix(reading["sb"], "%"));
-        drawSensorRow(dc, 134, "DURADA", minutesText(reading["sd"]));
-        drawSensorRow(dc, 172, "CALIBRACIO", minutesText(reading["sc"]));
+        drawSensorRow(dc, 134, "US SENSOR", minutesText(reading["sd"]));
+        drawSensorRow(dc, 172, "CALIBRACIO", calibrationText(reading));
         drawSensorRow(dc, 210, "CONNEXIO", connectionText(reading["sr"]));
     }
 
@@ -153,6 +153,11 @@ class GlucoseView extends WatchUi.View {
         if (value == null || !(value instanceof Number)) { return "--"; }
         if (value < 60) { return value.toString() + " min"; }
         return (value / 60).toString() + " h " + (value % 60).toString() + " min";
+    }
+
+    private function calibrationText(reading) {
+        if (reading["sf"] == 1) { return "SENSE CAL."; }
+        return minutesText(reading["sc"]);
     }
 
     private function connectionText(value) {

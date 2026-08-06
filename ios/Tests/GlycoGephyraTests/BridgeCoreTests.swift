@@ -158,6 +158,7 @@ final class BridgeCoreTests: XCTestCase {
             "sensorDurationHours": 5,
             "sensorDurationMinutes": 20,
             "timeToNextCalibrationMinutes": 90,
+            "calFreeSensor": false,
             "conduitSensorInRange": true,
             "lastMedicalDeviceDataUpdateServerTime": "2027-01-15T08:00:00Z",
             "lastConduitUpdateServerTime": "2027-01-15T07:59:00Z",
@@ -176,6 +177,7 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(metrics.sensorBatteryLevel, 75)
         XCTAssertEqual(metrics.sensorRemainingMinutes, 320)
         XCTAssertEqual(metrics.nextCalibrationMinutes, 90)
+        XCTAssertEqual(metrics.sensorCalibrationFree, false)
         XCTAssertEqual(metrics.sensorInRange, true)
         XCTAssertEqual(metrics.lastMedicalDeviceUpdate, ISO8601DateFormatter().date(from: "2027-01-15T08:00:00Z"))
         XCTAssertEqual(metrics.lastConduitUpdate, ISO8601DateFormatter().date(from: "2027-01-15T07:59:00Z"))
@@ -183,6 +185,28 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(metrics.conduitInRange, true)
         XCTAssertEqual(metrics.medicalDeviceInRange, false)
         XCTAssertNil(metrics.temporaryTargetMinutes)
+    }
+
+    func testCareLinkSensorSentinelsAndEquivalentDurations() throws {
+        let payload: [String: Any] = [
+            "sensorState": "NO_ERROR_MESSAGE",
+            "gstBatteryLevel": 255,
+            "sensorDurationHours": 138,
+            "sensorDurationMinutes": 8_298,
+            "timeToNextCalibrationMinutes": 65_535,
+            "calFreeSensor": true,
+            "conduitSensorInRange": true
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let metrics = CareLinkReadingParser.metrics(data)
+
+        XCTAssertEqual(metrics.sensorState, "CORRECTE")
+        XCTAssertNil(metrics.sensorBatteryLevel)
+        XCTAssertEqual(metrics.sensorRemainingMinutes, 8_298)
+        XCTAssertNil(metrics.nextCalibrationMinutes)
+        XCTAssertEqual(metrics.sensorCalibrationFree, true)
+        XCTAssertEqual(metrics.sensorInRange, true)
     }
 
     func testCareLinkMetricsAcceptSensorValuesEncodedAsText() throws {
