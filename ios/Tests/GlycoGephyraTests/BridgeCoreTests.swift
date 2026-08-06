@@ -31,6 +31,22 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(reading.unit, .mgdl)
     }
 
+    func testCareLinkParserAcceptsNumericStrings() throws {
+        let receivedAt = Date(timeIntervalSince1970: 1_800_000_100)
+        let payload: [String: Any] = [
+            "lastSG": ["sg": "137", "datetime": "1800000000000"],
+            "lastSGTrend": "FLAT",
+            "bgUnits": "MGDL"
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let reading = try CareLinkReadingParser.parse(data, receivedAt: receivedAt)
+
+        XCTAssertEqual(reading.glucose, 137)
+        XCTAssertEqual(reading.sourceTimestamp, Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(reading.trend, .flat)
+    }
+
     func testCareLinkHistoryKeepsOneHourSortedAndLimited() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let values: [[String: Any]] = (0..<15).map { index in
