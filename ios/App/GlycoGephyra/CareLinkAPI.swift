@@ -302,17 +302,33 @@ enum CareLinkReadingParser {
     }
 
     private static func glucoseValue(in root: [String: Any]) -> Int? {
-        if let last = root["lastSG"] as? [String: Any], let value = number(last["sg"]) { return Int(value.rounded()) }
+        if let last = root["lastSG"] as? [String: Any],
+           let value = number(last["sg"]), value > 0,
+           date(last["datetime"]) != nil {
+            return Int(value.rounded())
+        }
         if let values = root["sgs"] as? [[String: Any]],
-           let latest = values.max(by: { date($0["datetime"]) ?? .distantPast < date($1["datetime"]) ?? .distantPast }),
+           let latest = values.filter({
+               (number($0["sg"]) ?? 0) > 0 && date($0["datetime"]) != nil
+           }).max(by: {
+               date($0["datetime"])! < date($1["datetime"])!
+           }),
            let value = number(latest["sg"]) { return Int(value.rounded()) }
         return nil
     }
 
     private static func sourceDate(in root: [String: Any]) -> Date? {
-        if let last = root["lastSG"] as? [String: Any], let value = date(last["datetime"]) { return value }
+        if let last = root["lastSG"] as? [String: Any],
+           (number(last["sg"]) ?? 0) > 0,
+           let value = date(last["datetime"]) {
+            return value
+        }
+        if let values = root["sgs"] as? [[String: Any]],
+           let latest = values.filter({ (number($0["sg"]) ?? 0) > 0 })
+            .compactMap({ date($0["datetime"]) }).max() {
+            return latest
+        }
         if let value = date(root["lastSensorTS"]) { return value }
-        if let values = root["sgs"] as? [[String: Any]] { return values.compactMap { date($0["datetime"]) }.max() }
         return nil
     }
 

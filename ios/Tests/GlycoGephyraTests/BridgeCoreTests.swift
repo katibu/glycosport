@@ -49,6 +49,27 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertFalse(diagnostic.contains("SECRET"))
     }
 
+    func testCareLinkParserFallsBackToLatestPositiveHistorySample() throws {
+        let receivedAt = Date(timeIntervalSince1970: 1_800_000_100)
+        let payload: [String: Any] = [
+            "lastSG": ["sg": 0],
+            "lastSensorTS": 1_800_000_090,
+            "sgs": [
+                ["sg": 126, "datetime": 1_800_000_000],
+                ["sg": 132, "datetime": 1_800_000_060],
+                ["sg": 0, "datetime": 1_800_000_090]
+            ],
+            "lastSGTrend": "FLAT",
+            "bgUnits": "MGDL"
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let reading = try CareLinkReadingParser.parse(data, receivedAt: receivedAt)
+
+        XCTAssertEqual(reading.glucose, 132)
+        XCTAssertEqual(reading.sourceTimestamp, Date(timeIntervalSince1970: 1_800_000_060))
+    }
+
     func testCareLinkHistoryKeepsOneHourSortedAndLimited() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let values: [[String: Any]] = (0..<15).map { index in
