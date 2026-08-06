@@ -44,6 +44,9 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
             return;
         }
         var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
+        var miniMedTimestamp = reading["mu"];
+        var miniMedAgeMinutes = miniMedTimestamp instanceof Number ? (Time.now().value() - miniMedTimestamp) / 60 : null;
+        var miniMedIsStale = miniMedAgeMinutes instanceof Number && miniMedAgeMinutes > 10;
         var valueY = dc.getHeight() * 0.29;
         var ageY = dc.getHeight() * 0.82;
 
@@ -52,8 +55,11 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
 
         drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18);
 
-        dc.setColor(ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(miniMedIsStale || ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var freshnessText = miniMedIsStale
+            ? "MiniMed fa " + miniMedAgeMinutes.toString() + " min"
+            : "actualitzat fa " + ageMinutes.toString() + " min";
+        dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, freshnessText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
