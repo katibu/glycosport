@@ -95,6 +95,7 @@ struct ContentView: View {
                     session: model.careLinkSession,
                     isLoading: model.careLinkIsLoading,
                     metrics: model.careLinkMetrics,
+                    sensorDiagnostics: model.careLinkSensorDiagnostics,
                     fieldPaths: model.careLinkFieldPaths,
                     onConnect: {
                         model.careLinkSession.beginLogin()
@@ -170,6 +171,7 @@ private struct CareLinkSection: View {
     @ObservedObject var session: CareLinkSession
     let isLoading: Bool
     let metrics: CareLinkMetrics?
+    let sensorDiagnostics: [String]
     let fieldPaths: [String]
     let onConnect: () -> Void
     let onRefresh: () async -> Void
@@ -215,6 +217,16 @@ private struct CareLinkSection: View {
             Text("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; només conserva el token de sessió al Keychain.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            if !sensorDiagnostics.isEmpty {
+                DisclosureGroup("Diagnòstic del sensor") {
+                    Text(sensorDiagnostics.joined(separator: "\n"))
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                    Text("Només inclou camps tècnics del sensor; no mostra credencials ni identificadors personals.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
             if !fieldPaths.isEmpty {
                 DisclosureGroup("Camps disponibles (diagnòstic segur)") {
                     Text(fieldPaths.joined(separator: "\n"))

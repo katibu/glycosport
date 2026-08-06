@@ -127,6 +127,27 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertFalse(paths.joined().contains("SECRET"))
     }
 
+    func testSensorDiagnosticsIncludeOnlyWhitelistedValues() throws {
+        let payload: [String: Any] = [
+            "sensorState": "NORMAL",
+            "gstBatteryLevel": 72,
+            "conduitSensorInRange": true,
+            "cgmInfo": ["sensorProductModel": "Guardian", "systemId": "SECRET-ID"],
+            "medicalDeviceSerialNumber": "SECRET-SERIAL"
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let diagnostic = CareLinkReadingParser.sensorDiagnostics(data).joined(separator: "\n")
+
+        XCTAssertTrue(diagnostic.contains("sensorState: NORMAL"))
+        XCTAssertTrue(diagnostic.contains("gstBatteryLevel: 72"))
+        XCTAssertTrue(diagnostic.contains("conduitSensorInRange: true"))
+        XCTAssertTrue(diagnostic.contains("cgmInfo.sensorProductModel: Guardian"))
+        XCTAssertFalse(diagnostic.contains("SECRET"))
+        XCTAssertFalse(diagnostic.contains("systemId"))
+        XCTAssertFalse(diagnostic.contains("SerialNumber"))
+    }
+
     func testCareLinkMetricsExtractPumpAndSensorValues() throws {
         let payload: [String: Any] = [
             "activeInsulin": ["amount": 1.25],

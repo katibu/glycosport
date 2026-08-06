@@ -10,6 +10,7 @@ struct CareLinkSnapshot: Sendable {
     let history: [GlucoseSample]
     let metrics: CareLinkMetrics
     let availableFieldPaths: [String]
+    let sensorDiagnostics: [String]
 }
 
 struct CareLinkMetrics: Equatable, Sendable {
@@ -65,7 +66,8 @@ struct CareLinkAPI {
             reading: reading,
             history: CareLinkReadingParser.history(data, now: now),
             metrics: CareLinkReadingParser.metrics(data),
-            availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data)
+            availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data),
+            sensorDiagnostics: CareLinkReadingParser.sensorDiagnostics(data)
         )
     }
 
@@ -184,6 +186,43 @@ enum CareLinkReadingParser {
         var paths = Set<String>()
         collectFieldPaths(in: root, path: "", depth: 0, into: &paths)
         return paths.sorted()
+    }
+
+    static func sensorDiagnostics(_ data: Data) -> [String] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
+        let cgmInfo = root["cgmInfo"] as? [String: Any]
+        let lastSG = root["lastSG"] as? [String: Any]
+        let fields: [(String, Any?)] = [
+            ("sensorState", root["sensorState"]),
+            ("lastSG.sensorState", lastSG?["sensorState"]),
+            ("gstBatteryLevel", root["gstBatteryLevel"]),
+            ("gstCommunicationState", root["gstCommunicationState"]),
+            ("sensorDurationHours", root["sensorDurationHours"]),
+            ("sensorDurationMinutes", root["sensorDurationMinutes"]),
+            ("timeToNextCalibrationMinutes", root["timeToNextCalibrationMinutes"]),
+            ("timeToNextCalibHours", root["timeToNextCalibHours"]),
+            ("timeToNextEarlyCalibrationMinutes", root["timeToNextEarlyCalibrationMinutes"]),
+            ("calibStatus", root["calibStatus"]),
+            ("calFreeSensor", root["calFreeSensor"]),
+            ("finalCalibration", root["finalCalibration"]),
+            ("conduitSensorInRange", root["conduitSensorInRange"]),
+            ("cgmInfo.sensorProductModel", cgmInfo?["sensorProductModel"]),
+            ("cgmInfo.sensorType", cgmInfo?["sensorType"]),
+            ("cgmInfo.sensorFirmwareRevision", cgmInfo?["sensorFirmwareRevision"]),
+            ("cgmInfo.sensorSoftwareRevision", cgmInfo?["sensorSoftwareRevision"])
+        ]
+        return fields.map { name, value in "\(name): \(safeDiagnosticValue(value))" }
+    }
+
+    private static func safeDiagnosticValue(_ value: Any?) -> String {
+        guard let value, !(value is NSNull) else { return "null" }
+        if let value = value as? Bool { return value ? "true" : "false" }
+        if let value = value as? NSNumber { return value.stringValue }
+        if let value = value as? String {
+            let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            return cleaned.isEmpty ? "buit" : String(cleaned.prefix(60))
+        }
+        return "tipus no compatible"
     }
 
     static func metrics(_ data: Data) -> CareLinkMetrics {

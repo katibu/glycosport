@@ -6,6 +6,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var readingHistory: [GlucoseSample] = []
     @Published private(set) var careLinkMetrics: CareLinkMetrics?
     @Published private(set) var careLinkFieldPaths: [String] = []
+    @Published private(set) var careLinkSensorDiagnostics: [String] = []
     @Published private(set) var sourceName = "Dades fictícies"
     @Published private(set) var lastError: String?
     @Published private(set) var careLinkIsLoading = false
@@ -63,6 +64,7 @@ final class AppModel: ObservableObject {
             readingHistory = snapshot.history
             careLinkMetrics = snapshot.metrics
             careLinkFieldPaths = snapshot.availableFieldPaths
+            careLinkSensorDiagnostics = snapshot.sensorDiagnostics
             sourceName = "CareLink"
             lastError = nil
             return true
