@@ -131,6 +131,7 @@ enum CareLinkAPIError: Error, Equatable {
 }
 
 enum CareLinkReadingParser {
+    private static let guardianSensorMaximumMinutes = 170 * 60
     static func parse(_ data: Data, receivedAt: Date) throws -> GlucoseReading {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let glucose = glucoseValue(in: root), glucose > 0,
@@ -249,7 +250,9 @@ enum CareLinkReadingParser {
         } else {
             rawSensorDuration = durationMinutes ?? durationHours.map { $0 * 60 } ?? 0
         }
-        let sensorDuration = rawSensorDuration > 0 && rawSensorDuration <= 10_080 ? rawSensorDuration : nil
+        let sensorRemaining = rawSensorDuration >= 0 && rawSensorDuration <= guardianSensorMaximumMinutes
+            ? max(0, guardianSensorMaximumMinutes - rawSensorDuration)
+            : nil
         let rawCalibration = number(root["timeToNextCalibrationMinutes"]).map(Int.init)
             ?? number(root["timeToNextCalibHours"]).map { Int($0 * 60) }
         let calibration = rawCalibration.flatMap { $0 >= 0 && $0 <= 1_440 ? $0 : nil }
@@ -262,7 +265,7 @@ enum CareLinkReadingParser {
             averageGlucose: number(root["averageSGFloat"]) ?? number(root["averageSG"]),
             sensorState: normalizedSensorState(root["sensorState"] as? String),
             sensorBatteryLevel: battery,
-            sensorRemainingMinutes: sensorDuration,
+            sensorRemainingMinutes: sensorRemaining,
             nextCalibrationMinutes: calibration,
             sensorCalibrationFree: bool(root["calFreeSensor"]),
             sensorInRange: bool(root["conduitSensorInRange"]),
