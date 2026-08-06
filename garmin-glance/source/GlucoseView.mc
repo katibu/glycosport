@@ -6,7 +6,10 @@ using Toybox.WatchUi;
 class GlucoseView extends WatchUi.View {
     private var _page = 0;
 
-    function initialize() { View.initialize(); }
+    function initialize(page) {
+        View.initialize();
+        _page = page;
+    }
 
     function nextPage() as Void {
         _page = (_page + 1) % 2;
@@ -31,8 +34,12 @@ class GlucoseView extends WatchUi.View {
             dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 45, Graphics.FONT_SMALL, "SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
-        if (_page == 1) {
+        if (_page == 2) {
             drawSensorPage(dc, reading);
+            return;
+        }
+        if (_page == 1) {
+            drawMetricsPage(dc, reading);
             return;
         }
         drawGlucosePage(dc, reading);
@@ -40,21 +47,25 @@ class GlucoseView extends WatchUi.View {
 
     private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "GLUCOSA  2/3", Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(dc.getWidth() * 0.44, 38, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 72, 17);
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "GLUCOSA  1/3", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() * 0.44, 42, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17);
         drawHistory(dc, reading["h"]);
-        drawMetric(dc, 151, "INSULINA ACTIVA:", valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, 179, "MITJANA:", valueWithSuffix(reading["avg"], ""));
-        drawMetric(dc, 207, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
-        drawMetric(dc, 235, "OBJECTIU TEMPORAL:", minutesText(reading["tt"]));
+    }
+
+    private function drawMetricsPage(dc as Graphics.Dc, reading) as Void {
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "METRIQUES  2/3", Graphics.TEXT_JUSTIFY_CENTER);
+        drawMetric(dc, 72, "INSULINA ACTIVA:", valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, 116, "MITJANA:", valueWithSuffix(reading["avg"], ""));
+        drawMetric(dc, 160, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
+        drawMetric(dc, 204, "OBJECTIU TEMPORAL:", minutesText(reading["tt"]));
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
         var left = 75;
         var right = dc.getWidth() - 75;
-        var top = 102;
-        var bottom = 137;
+        var top = 116;
+        var bottom = 205;
 
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
         dc.setPenWidth(1);
@@ -88,7 +99,7 @@ class GlucoseView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(left, top - 17, Graphics.FONT_XTINY, maximum.toString(), Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(right, bottom + 1, Graphics.FONT_XTINY, "1 h", Graphics.TEXT_JUSTIFY_RIGHT);
+        dc.drawText(right, bottom + 5, Graphics.FONT_XTINY, "1 h", Graphics.TEXT_JUSTIFY_RIGHT);
 
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
         dc.setPenWidth(4);
