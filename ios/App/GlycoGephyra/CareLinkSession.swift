@@ -58,64 +58,6 @@ struct CareLinkCredential: Codable, Equatable, Sendable {
     }
 }
 
-struct CareLinkCookieMetadata: Codable, Equatable, Sendable {
-    let name: String
-    let domain: String
-    let expiresAt: Date?
-    let isHTTPOnly: Bool
-    let isSecure: Bool
-
-    init(_ cookie: HTTPCookie) {
-        name = cookie.name
-        domain = cookie.domain
-        expiresAt = cookie.expiresDate
-        isHTTPOnly = cookie.isHTTPOnly
-        isSecure = cookie.isSecure
-    }
-
-    init(_ cookie: CareLinkCookie) {
-        name = cookie.name
-        domain = cookie.domain
-        expiresAt = cookie.expiresAt
-        isHTTPOnly = false
-        isSecure = cookie.isSecure
-    }
-}
-
-struct CareLinkDiagnosticEvent: Codable, Equatable, Sendable {
-    let date: Date
-    let operation: String
-    let result: String
-    let detail: String?
-}
-
-struct CareLinkDiagnostics: Codable, Equatable, Sendable {
-    var tokenExpiresAt: Date?
-    var cookies: [CareLinkCookieMetadata]
-    var events: [CareLinkDiagnosticEvent]
-
-    static let empty = CareLinkDiagnostics(tokenExpiresAt: nil, cookies: [], events: [])
-
-    var report: String {
-        let formatter = ISO8601DateFormatter()
-        var lines = ["GlycoGephyra CareLink diagnostics", "Generated: \(formatter.string(from: Date()))"]
-        lines.append("Token expires: \(tokenExpiresAt.map(formatter.string(from:)) ?? "unknown")")
-        lines.append("Cookies (names and domains only):")
-        if cookies.isEmpty { lines.append("- none captured") }
-        for cookie in cookies.sorted(by: { ($0.domain, $0.name) < ($1.domain, $1.name) }) {
-            let expiry = cookie.expiresAt.map(formatter.string(from:)) ?? "session"
-            lines.append("- \(cookie.name) @ \(cookie.domain), expires=\(expiry), httpOnly=\(cookie.isHTTPOnly), secure=\(cookie.isSecure)")
-        }
-        lines.append("Events:")
-        if events.isEmpty { lines.append("- none") }
-        for event in events {
-            let suffix = event.detail.map { " (\($0))" } ?? ""
-            lines.append("- \(formatter.string(from: event.date)) \(event.operation): \(event.result)\(suffix)")
-        }
-        return lines.joined(separator: "\n")
-    }
-}
-
 @MainActor
 final class CareLinkSession: ObservableObject {
     enum Status: Equatable {
@@ -135,14 +77,11 @@ final class CareLinkSession: ObservableObject {
 
     @Published private(set) var status: Status = .disconnected
     @Published private(set) var lastError: String?
-    @Published private(set) var diagnostics: CareLinkDiagnostics
     @Published var showsLogin = false
 
     private let tokenStore = CareLinkTokenStore()
-    private let diagnosticsKey = "carelink.safeDiagnostics.v1"
 
     init() {
-        diagnostics = Self.loadDiagnostics()
         if tokenStore.read() != nil {
             status = .checking
         }
@@ -150,40 +89,33 @@ final class CareLinkSession: ObservableObject {
 
     func restore() async {
         guard var credential = tokenStore.read() else {
-            record("restore", result: "no_credential")
             status = .disconnected
             return
         }
-        record("restore", result: "credential_found", credential: credential)
         status = .checking
         do {
             if Self.shouldRefresh(token: credential.token) {
                 credential = try await refresh(credential: credential)
             }
-            let statusCode = try await verify(credential: credential)
-            record("verify", result: "http_\(statusCode)", credential: credential)
+            try await verify(credential: credential)
             try tokenStore.save(credential)
             status = .connected
             lastError = nil
         } catch CareLinkAPIError.authenticationRequired {
             do {
                 credential = try await refresh(credential: credential)
-                let statusCode = try await verify(credential: credential)
-                record("verify_after_refresh", result: "http_\(statusCode)", credential: credential)
+                try await verify(credential: credential)
                 try tokenStore.save(credential)
                 status = .connected
                 lastError = nil
             } catch CareLinkAPIError.authenticationRequired {
-                record("restore", result: "authentication_required")
                 status = .sessionExpired
                 lastError = "La sessió de CareLink ha caducat. Torna a identificar-te."
             } catch {
-                record("restore", result: Self.safeError(error))
                 status = .connected
                 lastError = "No s’ha pogut renovar CareLink. Conservem la sessió per tornar-ho a provar."
             }
         } catch {
-            record("restore", result: Self.safeError(error))
             // A network outage must not destroy a valid saved session.
             status = .connected
             lastError = "No s’ha pogut comprovar CareLink. Conservem la sessió per tornar-ho a provar."
@@ -197,23 +129,19 @@ final class CareLinkSession: ObservableObject {
     }
 
     func reportMissingBrowserSession() {
-        record("login", result: "missing_browser_session")
         lastError = "Encara no s’ha trobat una sessió CareLink activa."
     }
 
-    func accept(credential: CareLinkCredential, cookieMetadata: [CareLinkCookieMetadata]) async -> Bool {
-        record("login", result: "cookies_captured", credential: credential, cookies: cookieMetadata)
+    func accept(credential: CareLinkCredential) async -> Bool {
         status = .verifying
         do {
-            let statusCode = try await verify(credential: credential)
-            record("login_verify", result: "http_\(statusCode)", credential: credential)
+            try await verify(credential: credential)
             try tokenStore.save(credential)
             status = .connected
             lastError = nil
             showsLogin = false
             return true
         } catch {
-            record("login_verify", result: Self.safeError(error), credential: credential)
             status = .authenticating
             lastError = "CareLink encara no ha completat la sessió. Acaba el login i torna a comprovar-la."
             return false
@@ -221,7 +149,6 @@ final class CareLinkSession: ObservableObject {
     }
 
     func disconnect() {
-        record("disconnect", result: "user_requested")
         tokenStore.delete()
         status = .disconnected
         lastError = nil
@@ -238,74 +165,49 @@ final class CareLinkSession: ObservableObject {
         }
         do {
             if Self.shouldRefresh(token: credential.token) {
-                record("reading", result: "refresh_required", credential: credential)
                 credential = try await refresh(credential: credential)
             }
-            let snapshot = try await CareLinkAPI(credential: credential).latestSnapshot()
-            record("reading", result: "success", credential: credential)
-            return snapshot
+            return try await CareLinkAPI(credential: credential).latestSnapshot()
         } catch CareLinkAPIError.authenticationRequired {
-            record("reading", result: "authentication_required", credential: credential)
             do {
                 credential = try await refresh(credential: credential)
-                let snapshot = try await CareLinkAPI(credential: credential).latestSnapshot()
-                record("reading_after_refresh", result: "success", credential: credential)
-                return snapshot
+                return try await CareLinkAPI(credential: credential).latestSnapshot()
             } catch CareLinkAPIError.authenticationRequired {
-                record("reading_after_refresh", result: "authentication_required", credential: credential)
                 status = .sessionExpired
                 throw CareLinkAPIError.authenticationRequired
             }
-        } catch {
-            record("reading", result: Self.safeError(error), credential: credential)
-            throw error
         }
     }
 
     private func refresh(credential: CareLinkCredential) async throws -> CareLinkCredential {
         status = .verifying
         do {
-            let response = try await CareLinkAPI.reauthenticate(credential: credential)
-            let refreshed = response.credential
-            record(
-                "refresh",
-                result: "http_\(response.statusCode)",
-                detail: response.tokenRotated ? "token_rotated" : "token_unchanged",
-                credential: refreshed,
-                cookies: response.responseCookies
-            )
+            let refreshed = try await CareLinkAPI.reauthenticate(credential: credential)
             try tokenStore.save(refreshed)
             status = .connected
             lastError = nil
             return refreshed
         } catch CareLinkAPIError.authenticationRequired {
-            record("refresh", result: "authentication_required", credential: credential)
             status = .sessionExpired
             throw CareLinkAPIError.authenticationRequired
         } catch {
-            record("refresh", result: Self.safeError(error), credential: credential)
             status = .connected
             throw error
         }
     }
 
     private static func shouldRefresh(token: String, now: Date = Date()) -> Bool {
-        guard let expiration = tokenExpiration(token) else { return true }
-        return expiration.timeIntervalSince1970 - now.timeIntervalSince1970 < 5 * 60
-    }
-
-    private static func tokenExpiration(_ token: String) -> Date? {
         let parts = token.split(separator: ".")
-        guard parts.count > 1 else { return nil }
+        guard parts.count > 1 else { return true }
         var encoded = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         encoded.append(String(repeating: "=", count: (4 - encoded.count % 4) % 4))
         guard let data = Data(base64Encoded: encoded),
               let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let expiration = (payload["exp"] as? NSNumber)?.doubleValue else { return nil }
-        return Date(timeIntervalSince1970: expiration)
+              let expiration = (payload["exp"] as? NSNumber)?.doubleValue else { return true }
+        return expiration - now.timeIntervalSince1970 < 5 * 60
     }
 
-    private func verify(credential: CareLinkCredential) async throws -> Int {
+    private func verify(credential: CareLinkCredential) async throws {
         guard let url = URL(string: "https://carelink.minimed.eu/patient/users/me") else {
             throw CareLinkSessionError.invalidURL
         }
@@ -321,51 +223,6 @@ final class CareLinkSession: ObservableObject {
             throw CareLinkAPIError.authenticationRequired
         }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
-        return http.statusCode
-    }
-
-    func clearDiagnostics() {
-        diagnostics = .empty
-        UserDefaults.standard.removeObject(forKey: diagnosticsKey)
-    }
-
-    private func record(
-        _ operation: String,
-        result: String,
-        detail: String? = nil,
-        credential: CareLinkCredential? = nil,
-        cookies: [CareLinkCookieMetadata]? = nil
-    ) {
-        if let credential {
-            diagnostics.tokenExpiresAt = Self.tokenExpiration(credential.token)
-            if cookies == nil {
-                diagnostics.cookies = credential.cookies.map(CareLinkCookieMetadata.init)
-            }
-        }
-        if let cookies { diagnostics.cookies = cookies }
-        diagnostics.events.append(.init(date: Date(), operation: operation, result: result, detail: detail))
-        diagnostics.events = Array(diagnostics.events.suffix(30))
-        if let data = try? JSONEncoder().encode(diagnostics) {
-            UserDefaults.standard.set(data, forKey: diagnosticsKey)
-        }
-    }
-
-    private static func loadDiagnostics() -> CareLinkDiagnostics {
-        guard let data = UserDefaults.standard.data(forKey: "carelink.safeDiagnostics.v1"),
-              let diagnostics = try? JSONDecoder().decode(CareLinkDiagnostics.self, from: data) else { return .empty }
-        return diagnostics
-    }
-
-    private static func safeError(_ error: Error) -> String {
-        if let error = error as? CareLinkAPIError {
-            switch error {
-            case .authenticationRequired: return "authentication_required"
-            case .unavailable: return "network_unavailable"
-            case .invalidResponse: return "invalid_response"
-            case .http(let status): return "http_\(status)"
-            }
-        }
-        return "local_error"
     }
 }
 

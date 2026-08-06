@@ -18,7 +18,7 @@ final class CareLinkBrowserModel: ObservableObject {
         webView.load(URLRequest(url: components.url!))
     }
 
-    func loginCapture() async -> (credential: CareLinkCredential, cookies: [CareLinkCookieMetadata])? {
+    func credential() async -> CareLinkCredential? {
         let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
         guard let token = cookies.first(where: {
             $0.name == "auth_tmp_token" && $0.domain.hasSuffix("minimed.eu")
@@ -29,10 +29,7 @@ final class CareLinkBrowserModel: ObservableObject {
             return $0.isHTTPOnly || name.contains("auth") || name.contains("session") ||
                 name.contains("sso") || name == "application_language" || name == "application_country"
         }
-        return (
-            CareLinkCredential(token: token, cookies: sessionCookies.map(CareLinkCookie.init)),
-            cookies.map(CareLinkCookieMetadata.init)
-        )
+        return CareLinkCredential(token: token, cookies: sessionCookies.map(CareLinkCookie.init))
     }
 }
 
@@ -57,14 +54,11 @@ struct CareLinkLoginView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Comprovar sessió") {
                             Task {
-                                guard let capture = await browser.loginCapture() else {
+                                guard let credential = await browser.credential() else {
                                     session.reportMissingBrowserSession()
                                     return
                                 }
-                                if await session.accept(
-                                    credential: capture.credential,
-                                    cookieMetadata: capture.cookies
-                                ) {
+                                if await session.accept(credential: credential) {
                                     dismiss()
                                 }
                             }

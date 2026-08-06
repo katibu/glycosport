@@ -24,13 +24,6 @@ struct CareLinkMetrics: Equatable, Sendable {
     let sensorInRange: Bool?
 }
 
-struct CareLinkRefreshResult: Sendable {
-    let credential: CareLinkCredential
-    let statusCode: Int
-    let tokenRotated: Bool
-    let responseCookies: [CareLinkCookieMetadata]
-}
-
 struct CareLinkAPI {
     let credential: CareLinkCredential
 
@@ -65,7 +58,7 @@ struct CareLinkAPI {
         )
     }
 
-    static func reauthenticate(credential: CareLinkCredential) async throws -> CareLinkRefreshResult {
+    static func reauthenticate(credential: CareLinkCredential) async throws -> CareLinkCredential {
         let url = URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -96,13 +89,7 @@ struct CareLinkAPI {
                 }
             }
         }
-        let refreshed = credential.merging(token: refreshedToken, cookies: storedCookies)
-        return CareLinkRefreshResult(
-            credential: refreshed,
-            statusCode: http.statusCode,
-            tokenRotated: refreshed.token != credential.token,
-            responseCookies: cookies.map(CareLinkCookieMetadata.init)
-        )
+        return credential.merging(token: refreshedToken, cookies: storedCookies)
     }
 
     private func identifier(_ value: Any?) -> String? {

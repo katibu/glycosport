@@ -180,17 +180,6 @@ private struct CareLinkSection: View {
             Text("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; conserva al Keychain el token i les cookies imprescindibles per renovar la sessió.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            DisclosureGroup("Diagnòstic de sessió") {
-                Text(session.diagnostics.report)
-                    .font(.caption.monospaced())
-                    .textSelection(.enabled)
-                Button("Esborrar diagnòstic", role: .destructive) {
-                    session.clearDiagnostics()
-                }
-                Text("L’informe només conté noms i dominis de cookies, dates, estats i codis HTTP. No inclou tokens, valors de cookies, identificadors ni dades mèdiques.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
             if !fieldPaths.isEmpty {
                 DisclosureGroup("Camps disponibles (diagnòstic segur)") {
                     Text(fieldPaths.joined(separator: "\n"))

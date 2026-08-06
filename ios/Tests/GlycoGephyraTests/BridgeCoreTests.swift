@@ -130,29 +130,4 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertTrue(refreshed.cookieHeader.contains("session=new"))
         XCTAssertFalse(refreshed.cookieHeader.contains("session=old"))
     }
-
-    func testCareLinkDiagnosticReportNeverContainsSecrets() {
-        let secretCookie = CareLinkCookie(
-            name: "session_cookie",
-            value: "DO-NOT-REPORT-COOKIE-VALUE",
-            domain: ".minimed.eu"
-        )
-        let diagnostics = CareLinkDiagnostics(
-            tokenExpiresAt: Date(timeIntervalSince1970: 1_800_000_000),
-            cookies: [CareLinkCookieMetadata(secretCookie)],
-            events: [
-                CareLinkDiagnosticEvent(
-                    date: Date(timeIntervalSince1970: 1_799_999_000),
-                    operation: "refresh",
-                    result: "http_200",
-                    detail: "token_rotated"
-                )
-            ]
-        )
-
-        XCTAssertTrue(diagnostics.report.contains("session_cookie"))
-        XCTAssertTrue(diagnostics.report.contains(".minimed.eu"))
-        XCTAssertTrue(diagnostics.report.contains("http_200"))
-        XCTAssertFalse(diagnostics.report.contains("DO-NOT-REPORT-COOKIE-VALUE"))
-    }
 }
