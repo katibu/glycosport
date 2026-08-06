@@ -163,4 +163,24 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(metrics.medicalDeviceInRange, false)
         XCTAssertNil(metrics.temporaryTargetMinutes)
     }
+
+    func testCareLinkMetricsAcceptSensorValuesEncodedAsText() throws {
+        let payload: [String: Any] = [
+            "sensorState": "NORMAL",
+            "gstBatteryLevel": "68",
+            "sensorDurationHours": "4",
+            "sensorDurationMinutes": "15",
+            "timeToNextCalibHours": "2",
+            "conduitSensorInRange": "true"
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let metrics = CareLinkReadingParser.metrics(data)
+
+        XCTAssertEqual(metrics.sensorState, "NORMAL")
+        XCTAssertEqual(metrics.sensorBatteryLevel, 68)
+        XCTAssertEqual(metrics.sensorRemainingMinutes, 255)
+        XCTAssertEqual(metrics.nextCalibrationMinutes, 120)
+        XCTAssertEqual(metrics.sensorInRange, true)
+    }
 }

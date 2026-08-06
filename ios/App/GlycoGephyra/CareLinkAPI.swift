@@ -202,8 +202,9 @@ enum CareLinkReadingParser {
         let rawSensorDuration = durationHours * 60 + durationMinutes
         let sensorDuration = rawSensorDuration > 0 && rawSensorDuration <= 10_080 ? rawSensorDuration : nil
         let rawCalibration = number(root["timeToNextCalibrationMinutes"]).map(Int.init)
+            ?? number(root["timeToNextCalibHours"]).map { Int($0 * 60) }
         let calibration = rawCalibration.flatMap { $0 >= 0 && $0 <= 1_440 ? $0 : nil }
-        let rawBattery = number(root["gstBatteryLevel"])
+        let rawBattery = number(root["gstBatteryLevel"]) ?? number(root["conduitBatteryLevel"])
         let battery = rawBattery.flatMap { $0 >= 0 && $0 <= 100 ? $0 : nil }
         return CareLinkMetrics(
             activeInsulin: activeInsulin,
@@ -330,7 +331,13 @@ enum CareLinkReadingParser {
         }
     }
 
-    private static func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
+    private static func number(_ value: Any?) -> Double? {
+        if let value = value as? NSNumber { return value.doubleValue }
+        if let value = value as? String {
+            return Double(value.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        return nil
+    }
 
     private static func typeName(_ value: Any?) -> String {
         guard let value else { return "absent" }

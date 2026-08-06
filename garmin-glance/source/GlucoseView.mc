@@ -55,10 +55,10 @@ class GlucoseView extends WatchUi.View {
 
     private function drawMetricsPage(dc as Graphics.Dc, reading) as Void {
         dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "METRIQUES  2/3", Graphics.TEXT_JUSTIFY_CENTER);
-        drawMetric(dc, 72, "INSULINA ACTIVA:", valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, 116, "MITJANA:", valueWithSuffix(reading["avg"], ""));
-        drawMetric(dc, 160, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
-        drawMetric(dc, 204, "OBJECTIU TEMPORAL:", minutesText(reading["tt"]));
+        drawMetric(dc, 72, "MITJANA:", valueWithSuffix(reading["avg"], ""));
+        drawMetric(dc, 116, "INSULINA ACT.:", valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, 160, "OBJECTIU TEMP.:", minutesText(reading["tt"]));
+        drawMetric(dc, 204, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
