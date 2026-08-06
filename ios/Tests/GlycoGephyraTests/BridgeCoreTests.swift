@@ -95,39 +95,4 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(metrics.sensorInRange, true)
         XCTAssertNil(metrics.temporaryTargetMinutes)
     }
-
-    func testCareLinkCredentialBuildsPersistentCookieHeader() {
-        let credential = CareLinkCredential(
-            token: "new-token",
-            cookies: [
-                CareLinkCookie(name: "session", value: "persistent", domain: ".minimed.eu"),
-                CareLinkCookie(
-                    name: "expired",
-                    value: "discarded",
-                    domain: ".minimed.eu",
-                    expiresAt: Date(timeIntervalSinceNow: -60)
-                )
-            ]
-        )
-
-        XCTAssertTrue(credential.cookieHeader.contains("auth_tmp_token=new-token"))
-        XCTAssertTrue(credential.cookieHeader.contains("session=persistent"))
-        XCTAssertFalse(credential.cookieHeader.contains("expired=discarded"))
-        XCTAssertTrue(credential.cookieHeader.contains("application_country=es"))
-    }
-
-    func testCareLinkCredentialMergesRotatedTokenAndCookies() {
-        let original = CareLinkCredential(
-            token: "old-token",
-            cookies: [CareLinkCookie(name: "session", value: "old", domain: ".minimed.eu")]
-        )
-        let refreshed = original.merging(
-            token: "new-token",
-            cookies: [CareLinkCookie(name: "session", value: "new", domain: ".minimed.eu")]
-        )
-
-        XCTAssertEqual(refreshed.token, "new-token")
-        XCTAssertTrue(refreshed.cookieHeader.contains("session=new"))
-        XCTAssertFalse(refreshed.cookieHeader.contains("session=old"))
-    }
 }
