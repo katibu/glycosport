@@ -384,13 +384,7 @@ enum CareLinkReadingParser {
         }
     }
 
-    private static func number(_ value: Any?) -> Double? {
-        if let number = value as? NSNumber { return number.doubleValue }
-        if let string = value as? String {
-            return Double(string.trimmingCharacters(in: .whitespacesAndNewlines))
-        }
-        return nil
-    }
+    private static func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
 
     private static func bool(_ value: Any?) -> Bool? {
         if let value = value as? Bool { return value }
@@ -407,9 +401,6 @@ enum CareLinkReadingParser {
             return Date(timeIntervalSince1970: number > 10_000_000_000 ? number / 1000 : number)
         }
         guard let string = value as? String else { return nil }
-        if let timestamp = Double(string.trimmingCharacters(in: .whitespacesAndNewlines)) {
-            return Date(timeIntervalSince1970: timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp)
-        }
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return fractional.date(from: string) ?? ISO8601DateFormatter().date(from: string)
