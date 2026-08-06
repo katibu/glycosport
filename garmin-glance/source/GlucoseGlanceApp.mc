@@ -101,12 +101,12 @@ class GlucoseViewLoopDelegate extends WatchUi.ViewLoopDelegate {
     }
 
     function onNextView() {
-        _viewLoop.changeView(WatchUi.ViewLoop.DIRECTION_PREVIOUS);
+        _viewLoop.changeView(WatchUi.ViewLoop.DIRECTION_NEXT);
         return true;
     }
 
     function onPreviousView() {
-        _viewLoop.changeView(WatchUi.ViewLoop.DIRECTION_NEXT);
+        _viewLoop.changeView(WatchUi.ViewLoop.DIRECTION_PREVIOUS);
         return true;
     }
 }
