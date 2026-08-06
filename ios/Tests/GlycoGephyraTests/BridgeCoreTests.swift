@@ -31,6 +31,24 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(reading.unit, .mgdl)
     }
 
+    func testCareLinkPayloadDiagnosticReportsShapeWithoutValues() throws {
+        let payload: [String: Any] = [
+            "lastSG": ["sg": NSNull(), "datetime": "format-no-interpretat"],
+            "sgs": [["sg": 121, "datetime": 1_800_000_000]],
+            "medicalDeviceSerialNumber": "SECRET"
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+
+        let diagnostic = CareLinkReadingParser.payloadDiagnostic(data)
+
+        XCTAssertTrue(diagnostic.contains("lastSG.sg=null"))
+        XCTAssertTrue(diagnostic.contains("dataLastSG=false"))
+        XCTAssertTrue(diagnostic.contains("sgsPositives=1"))
+        XCTAssertTrue(diagnostic.contains("sgsAmbData=1"))
+        XCTAssertFalse(diagnostic.contains("121"))
+        XCTAssertFalse(diagnostic.contains("SECRET"))
+    }
+
     func testCareLinkHistoryKeepsOneHourSortedAndLimited() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let values: [[String: Any]] = (0..<15).map { index in

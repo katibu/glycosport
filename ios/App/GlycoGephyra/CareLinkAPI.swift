@@ -50,8 +50,14 @@ struct CareLinkAPI {
         let role = rawRole.uppercased().contains("CARE_PARTNER") ? "carepartner" : "patient"
         let body = ["patientId": patientID, "username": profile.username, "role": role]
         let data = try await request(url: endpoint, method: "POST", body: body)
+        let reading: GlucoseReading
+        do {
+            reading = try CareLinkReadingParser.parse(data, receivedAt: now)
+        } catch CareLinkAPIError.invalidResponse {
+            throw CareLinkAPIError.invalidReading(CareLinkReadingParser.payloadDiagnostic(data))
+        }
         return CareLinkSnapshot(
-            reading: try CareLinkReadingParser.parse(data, receivedAt: now),
+            reading: reading,
             history: CareLinkReadingParser.history(data, now: now),
             metrics: CareLinkReadingParser.metrics(data),
             availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data)
@@ -146,6 +152,7 @@ struct CareLinkAPI {
 
 enum CareLinkAPIError: Error, Equatable {
     case authenticationRequired, unavailable, invalidResponse
+    case invalidReading(String)
     case http(Int)
 }
 
@@ -178,6 +185,27 @@ enum CareLinkReadingParser {
         }
         .sorted { $0.timestamp < $1.timestamp }
         .suffix(limit)
+    }
+
+    static func payloadDiagnostic(_ data: Data) -> String {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return "arrel=no-diccionari"
+        }
+        let last = root["lastSG"] as? [String: Any]
+        let samples = root["sgs"] as? [[String: Any]]
+        let positiveSamples = samples?.filter { (number($0["sg"]) ?? 0) > 0 }.count ?? 0
+        let datedSamples = samples?.filter { date($0["datetime"]) != nil }.count ?? 0
+        return [
+            "lastSG=\(typeName(root["lastSG"]))",
+            "lastSG.sg=\(typeName(last?["sg"]))",
+            "sgPositiva=\((number(last?["sg"]) ?? 0) > 0)",
+            "lastSG.datetime=\(typeName(last?["datetime"]))",
+            "dataLastSG=\(date(last?["datetime"]) != nil)",
+            "dataSensor=\(date(root["lastSensorTS"]) != nil)",
+            "sgs=\(samples?.count ?? 0)",
+            "sgsPositives=\(positiveSamples)",
+            "sgsAmbData=\(datedSamples)"
+        ].joined(separator: ", ")
     }
 
     static func safeFieldPaths(_ data: Data) -> [String] {
@@ -308,6 +336,16 @@ enum CareLinkReadingParser {
     }
 
     private static func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
+
+    private static func typeName(_ value: Any?) -> String {
+        guard let value else { return "absent" }
+        if value is NSNull { return "null" }
+        if value is NSNumber { return "nombre" }
+        if value is String { return "text" }
+        if value is [String: Any] { return "diccionari" }
+        if value is [Any] { return "array" }
+        return "altre"
+    }
 
     private static func bool(_ value: Any?) -> Bool? {
         if let value = value as? Bool { return value }

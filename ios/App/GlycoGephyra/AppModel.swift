@@ -70,6 +70,8 @@ final class AppModel: ObservableObject {
             lastError = "La sessió de CareLink ha caducat. Torna-la a connectar."
         } catch CareLinkAPIError.http(let status) {
             lastError = "CareLink ha retornat un error HTTP \(status)."
+        } catch CareLinkAPIError.invalidReading(let diagnostic) {
+            lastError = "CareLink no ha retornat una lectura interpretable. \(diagnostic)"
         } catch {
             lastError = "CareLink no ha retornat una lectura de glucosa vàlida."
         }
