@@ -28,18 +28,6 @@ struct CareLinkCookie: Codable, Equatable, Sendable {
     }
 
     var isExpired: Bool { expiresAt.map { $0 <= Date() } ?? false }
-
-    var httpCookie: HTTPCookie? {
-        var properties: [HTTPCookiePropertyKey: Any] = [
-            .name: name,
-            .value: value,
-            .domain: domain,
-            .path: path
-        ]
-        if let expiresAt { properties[.expires] = expiresAt }
-        if isSecure { properties[.secure] = "TRUE" }
-        return HTTPCookie(properties: properties)
-    }
 }
 
 struct CareLinkCredential: Codable, Equatable, Sendable {
@@ -51,27 +39,13 @@ struct CareLinkCredential: Codable, Equatable, Sendable {
         self.cookies = cookies
     }
 
-    func cookieHeader(for url: URL) -> String {
-        guard let host = url.host?.lowercased() else { return "" }
+    var cookieHeader: String {
         var values: [String: String] = [:]
-        for cookie in cookies where !cookie.isExpired && Self.matches(cookieDomain: cookie.domain, host: host) {
-            values[cookie.name] = cookie.value
-        }
-        if host == "carelink.minimed.eu" {
-            values["auth_tmp_token"] = token
-            values["application_language"] = values["application_language"] ?? "es"
-            values["application_country"] = values["application_country"] ?? "es"
-        }
+        for cookie in cookies where !cookie.isExpired { values[cookie.name] = cookie.value }
+        values["auth_tmp_token"] = token
+        values["application_language"] = values["application_language"] ?? "es"
+        values["application_country"] = values["application_country"] ?? "es"
         return values.keys.sorted().map { "\($0)=\(values[$0]!)" }.joined(separator: "; ")
-    }
-
-    private static func matches(cookieDomain: String, host: String) -> Bool {
-        let domain = cookieDomain.lowercased()
-        if domain.hasPrefix(".") {
-            let bareDomain = String(domain.dropFirst())
-            return host == bareDomain || host.hasSuffix(domain)
-        }
-        return host == domain
     }
 
     func merging(token newToken: String?, cookies newCookies: [CareLinkCookie]) -> CareLinkCredential {
@@ -296,7 +270,7 @@ final class CareLinkSession: ObservableObject {
             record(
                 "refresh",
                 result: "http_\(response.statusCode)",
-                detail: "\(response.method),\(response.tokenRotated ? "token_rotated" : "token_unchanged")",
+                detail: response.tokenRotated ? "token_rotated" : "token_unchanged",
                 credential: refreshed,
                 cookies: response.responseCookies
             )
@@ -337,7 +311,7 @@ final class CareLinkSession: ObservableObject {
         }
         var request = URLRequest(url: url)
         request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
-        request.setValue(credential.cookieHeader(for: url), forHTTPHeaderField: "Cookie")
+        request.setValue(credential.cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 20
 

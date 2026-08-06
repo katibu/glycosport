@@ -29,7 +29,6 @@ struct CareLinkRefreshResult: Sendable {
     let statusCode: Int
     let tokenRotated: Bool
     let responseCookies: [CareLinkCookieMetadata]
-    let method: String
 }
 
 struct CareLinkAPI {
@@ -67,14 +66,6 @@ struct CareLinkAPI {
     }
 
     static func reauthenticate(credential: CareLinkCredential) async throws -> CareLinkRefreshResult {
-        do {
-            return try await directReauthenticate(credential: credential)
-        } catch CareLinkAPIError.authenticationRequired {
-            return try await ssoReauthenticate(credential: credential)
-        }
-    }
-
-    private static func directReauthenticate(credential: CareLinkCredential) async throws -> CareLinkRefreshResult {
         let url = URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -82,7 +73,7 @@ struct CareLinkAPI {
         request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
         request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
-        request.setValue(credential.cookieHeader(for: url), forHTTPHeaderField: "Cookie")
+        request.setValue(credential.cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("https://carelink.minimed.eu/app/home", forHTTPHeaderField: "Referer")
         request.httpBody = Data()
 
@@ -110,48 +101,7 @@ struct CareLinkAPI {
             credential: refreshed,
             statusCode: http.statusCode,
             tokenRotated: refreshed.token != credential.token,
-            responseCookies: cookies.map(CareLinkCookieMetadata.init),
-            method: "direct"
-        )
-    }
-
-    private static func ssoReauthenticate(credential: CareLinkCredential) async throws -> CareLinkRefreshResult {
-        let loginURL = URL(string: "https://carelink.minimed.eu/patient/sso/login?country=es&lang=es")!
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.httpShouldSetCookies = true
-        configuration.httpCookieAcceptPolicy = .always
-        guard let cookieStorage = configuration.httpCookieStorage else {
-            throw CareLinkAPIError.unavailable
-        }
-        for cookie in credential.cookies.compactMap(\.httpCookie)
-        where cookie.expiresDate.map({ $0 > Date() }) ?? true {
-            cookieStorage.setCookie(cookie)
-        }
-
-        var request = URLRequest(url: loginURL)
-        request.timeoutInterval = 30
-        request.setValue("text/html,application/xhtml+xml,application/json", forHTTPHeaderField: "Accept")
-        let session = URLSession(configuration: configuration)
-        let (_, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
-        guard (200..<400).contains(http.statusCode) else {
-            if http.statusCode == 401 || http.statusCode == 403 { throw CareLinkAPIError.authenticationRequired }
-            throw CareLinkAPIError.http(http.statusCode)
-        }
-
-        let cookies = cookieStorage.cookies?.filter { $0.domain.lowercased().hasSuffix("minimed.eu") } ?? []
-        guard let refreshedToken = cookies.first(where: {
-            $0.name == "auth_tmp_token" && !$0.value.isEmpty && $0.value != credential.token
-        })?.value else {
-            throw CareLinkAPIError.authenticationRequired
-        }
-        let refreshed = credential.merging(token: refreshedToken, cookies: cookies.map(CareLinkCookie.init))
-        return CareLinkRefreshResult(
-            credential: refreshed,
-            statusCode: http.statusCode,
-            tokenRotated: true,
-            responseCookies: cookies.map(CareLinkCookieMetadata.init),
-            method: "sso"
+            responseCookies: cookies.map(CareLinkCookieMetadata.init)
         )
     }
 
@@ -171,7 +121,7 @@ struct CareLinkAPI {
         request.httpMethod = method
         request.timeoutInterval = 20
         request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
-        request.setValue(credential.cookieHeader(for: url), forHTTPHeaderField: "Cookie")
+        request.setValue(credential.cookieHeader, forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
             request.httpBody = try JSONEncoder().encode(body)

@@ -110,29 +110,10 @@ final class BridgeCoreTests: XCTestCase {
             ]
         )
 
-        let header = credential.cookieHeader(for: URL(string: "https://carelink.minimed.eu/patient/users/me")!)
-        XCTAssertTrue(header.contains("auth_tmp_token=new-token"))
-        XCTAssertTrue(header.contains("session=persistent"))
-        XCTAssertFalse(header.contains("expired=discarded"))
-        XCTAssertTrue(header.contains("application_country=es"))
-    }
-
-    func testCareLinkCredentialScopesCookiesToTheirDomains() {
-        let credential = CareLinkCredential(
-            token: "token",
-            cookies: [
-                CareLinkCookie(name: "auth0", value: "login-session", domain: "carelink-login.minimed.eu"),
-                CareLinkCookie(name: "application_country", value: "es", domain: "carelink.minimed.eu")
-            ]
-        )
-
-        let apiHeader = credential.cookieHeader(for: URL(string: "https://carelink.minimed.eu/patient/users/me")!)
-        let loginHeader = credential.cookieHeader(for: URL(string: "https://carelink-login.minimed.eu/authorize")!)
-
-        XCTAssertFalse(apiHeader.contains("auth0="))
-        XCTAssertTrue(apiHeader.contains("auth_tmp_token=token"))
-        XCTAssertTrue(loginHeader.contains("auth0=login-session"))
-        XCTAssertFalse(loginHeader.contains("auth_tmp_token="))
+        XCTAssertTrue(credential.cookieHeader.contains("auth_tmp_token=new-token"))
+        XCTAssertTrue(credential.cookieHeader.contains("session=persistent"))
+        XCTAssertFalse(credential.cookieHeader.contains("expired=discarded"))
+        XCTAssertTrue(credential.cookieHeader.contains("application_country=es"))
     }
 
     func testCareLinkCredentialMergesRotatedTokenAndCookies() {
@@ -146,9 +127,8 @@ final class BridgeCoreTests: XCTestCase {
         )
 
         XCTAssertEqual(refreshed.token, "new-token")
-        let header = refreshed.cookieHeader(for: URL(string: "https://carelink.minimed.eu")!)
-        XCTAssertTrue(header.contains("session=new"))
-        XCTAssertFalse(header.contains("session=old"))
+        XCTAssertTrue(refreshed.cookieHeader.contains("session=new"))
+        XCTAssertFalse(refreshed.cookieHeader.contains("session=old"))
     }
 
     func testCareLinkDiagnosticReportNeverContainsSecrets() {
