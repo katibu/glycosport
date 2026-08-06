@@ -53,14 +53,16 @@ struct CareLinkAPI {
               let endpoint = URL(string: endpointString),
               endpoint.scheme == "https",
               endpoint.host?.hasSuffix("minimed.eu") == true else {
-            throw CareLinkAPIError.invalidResponse
+            throw CareLinkAPIError.invalidResponse("bootstrap_response")
         }
         let role = rawRole.uppercased().contains("CARE_PARTNER") ? "carepartner" : "patient"
         let body = ["patientId": patientID, "username": profile.username, "role": role]
         var data: Data?
+        var lastData: Data?
         var reading: GlucoseReading?
         for attempt in 0..<3 {
             let candidate = try await request(url: endpoint, method: "POST", body: body)
+            lastData = candidate
             if let parsed = try? CareLinkReadingParser.parse(candidate, receivedAt: now) {
                 data = candidate
                 reading = parsed
@@ -68,7 +70,11 @@ struct CareLinkAPI {
             }
             if attempt < 2 { try await Task.sleep(for: .seconds(2)) }
         }
-        guard let data, let reading else { throw CareLinkAPIError.invalidResponse }
+        guard let data, let reading else {
+            let fields = lastData.map(CareLinkReadingParser.safeFieldPaths) ?? []
+            let summary = fields.prefix(16).joined(separator: ",")
+            throw CareLinkAPIError.invalidResponse(summary.isEmpty ? "empty_or_unknown_payload" : "fields:\(summary)")
+        }
         return CareLinkSnapshot(
             reading: reading,
             history: CareLinkReadingParser.history(data, now: now),
@@ -215,7 +221,8 @@ struct CareLinkAPI {
 }
 
 enum CareLinkAPIError: Error, Equatable {
-    case authenticationRequired, unavailable, invalidResponse
+    case authenticationRequired, unavailable
+    case invalidResponse(String? = nil)
     case http(Int)
 }
 
@@ -223,7 +230,7 @@ enum CareLinkReadingParser {
     static func parse(_ data: Data, receivedAt: Date) throws -> GlucoseReading {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let glucose = glucoseValue(in: root), glucose > 0,
-              let sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
+              let sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse() }
         let safeDate = min(sourceDate, receivedAt)
         return try GlucoseReading(
             glucose: glucose,
