@@ -127,8 +127,6 @@ class GlucoseView extends WatchUi.View {
         drawSensorRow(dc, 134, "DURADA", minutesText(reading["sd"]));
         drawSensorRow(dc, 172, "CALIBRACIO", minutesText(reading["sc"]));
         drawSensorRow(dc, 210, "CONNEXIO", connectionText(reading["sr"]));
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() - 27, Graphics.FONT_XTINY, "toca o prem per tornar", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawMetric(dc as Graphics.Dc, y, label, value) as Void {
