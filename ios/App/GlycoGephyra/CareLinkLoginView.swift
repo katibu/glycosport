@@ -20,9 +20,17 @@ final class CareLinkBrowserModel: ObservableObject {
 
     func accessToken() async -> String? {
         let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
-        return cookies.first(where: {
-            $0.name == "auth_tmp_token" && $0.domain.hasSuffix("minimed.eu")
-        })?.value
+        return cookies
+            .filter {
+                $0.name == "auth_tmp_token" &&
+                    $0.domain.hasSuffix("minimed.eu") &&
+                    CareLinkPatientToken.isValid($0.value)
+            }
+            .max {
+                (CareLinkPatientToken.expiration($0.value) ?? .distantPast) <
+                    (CareLinkPatientToken.expiration($1.value) ?? .distantPast)
+            }?
+            .value
     }
 }
 

@@ -64,45 +64,6 @@ struct CareLinkAPI {
         )
     }
 
-    static func reauthenticate(token: String) async throws -> String {
-        let url = URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.timeoutInterval = 20
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
-        request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
-        request.setValue("auth_tmp_token=\(token); application_language=es; application_country=es", forHTTPHeaderField: "Cookie")
-        request.setValue("https://carelink.minimed.eu/app/home", forHTTPHeaderField: "Referer")
-        request.httpBody = Data()
-
-        let (data, response) = try await perform(request)
-        guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
-        if http.statusCode == 401 || http.statusCode == 403 { throw CareLinkAPIError.authenticationRequired }
-        guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
-
-        if let refreshed = HTTPCookieStorage.shared.cookies(for: url)?
-            .first(where: { $0.name == "auth_tmp_token" })?.value,
-           refreshed != token,
-           !refreshed.isEmpty {
-            return refreshed
-        }
-        let headerFields = http.allHeaderFields.reduce(into: [String: String]()) { fields, item in
-            fields[String(describing: item.key)] = String(describing: item.value)
-        }
-        let cookies = HTTPCookie.cookies(withResponseHeaderFields: headerFields, for: url)
-        if let refreshed = cookies.first(where: { $0.name == "auth_tmp_token" })?.value,
-           !refreshed.isEmpty {
-            return refreshed
-        }
-        if let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            for key in ["auth_tmp_token", "access_token", "token"] {
-                if let refreshed = object[key] as? String, !refreshed.isEmpty { return refreshed }
-            }
-        }
-        throw CareLinkAPIError.invalidResponse
-    }
-
     private func identifier(_ value: Any?) -> String? {
         if let string = value as? String { return string }
         if let number = value as? NSNumber { return number.stringValue }

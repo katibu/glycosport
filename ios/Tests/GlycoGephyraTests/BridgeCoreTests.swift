@@ -2,6 +2,25 @@ import XCTest
 @testable import GlycoGephyra
 
 final class BridgeCoreTests: XCTestCase {
+    private func jwt(expiration: Date) throws -> String {
+        let data = try JSONSerialization.data(withJSONObject: ["exp": expiration.timeIntervalSince1970])
+        let payload = data.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        return "header.\(payload).signature"
+    }
+
+    func testCareLinkPatientTokenRecognizesExpiration() throws {
+        let expiration = Date(timeIntervalSince1970: 1_900_000_000)
+        let token = try jwt(expiration: expiration)
+
+        XCTAssertEqual(CareLinkPatientToken.expiration(token), expiration)
+        XCTAssertTrue(CareLinkPatientToken.isValid(token, now: expiration.addingTimeInterval(-60)))
+        XCTAssertFalse(CareLinkPatientToken.isValid(token, now: expiration))
+        XCTAssertNil(CareLinkPatientToken.expiration("not-a-jwt"))
+    }
+
     func testMockSourceProducesValidReading() async throws {
         let reading = try await MockReadingSource().latestReading()
         XCTAssertEqual(reading.glucose, 112)

@@ -1,5 +1,6 @@
 import Foundation
 import Security
+@preconcurrency import WebKit
 
 @MainActor
 final class CareLinkSession: ObservableObject {
@@ -22,22 +23,22 @@ final class CareLinkSession: ObservableObject {
     @Published private(set) var lastError: String?
     @Published var showsLogin = false
 
-    private let tokenStore = CareLinkTokenStore()
+    private let authentication = CareLinkPatientAuthentication()
 
     init() {
-        if tokenStore.read() != nil {
+        if authentication.hasStoredToken {
             status = .checking
         }
     }
 
     func restore() async {
-        guard let token = tokenStore.read() else {
+        guard authentication.hasStoredToken else {
             status = .disconnected
             return
         }
         status = .checking
         do {
-            try await verify(token: token)
+            _ = try await authentication.restore()
             status = .connected
             lastError = nil
         } catch CareLinkAPIError.authenticationRequired {
@@ -63,8 +64,7 @@ final class CareLinkSession: ObservableObject {
     func accept(token: String) async -> Bool {
         status = .verifying
         do {
-            try await verify(token: token)
-            try tokenStore.save(token)
+            try await authentication.accept(token: token)
             status = .connected
             lastError = nil
             showsLogin = false
@@ -77,7 +77,7 @@ final class CareLinkSession: ObservableObject {
     }
 
     func disconnect() {
-        tokenStore.delete()
+        authentication.disconnect()
         status = .disconnected
         lastError = nil
     }
@@ -87,19 +87,20 @@ final class CareLinkSession: ObservableObject {
     }
 
     func latestSnapshot() async throws -> CareLinkSnapshot {
-        guard var token = tokenStore.read() else {
+        guard let token = authentication.storedToken else {
             status = .disconnected
             throw CareLinkAPIError.authenticationRequired
         }
         do {
-            if Self.shouldRefresh(token: token) {
-                token = try await refresh(token: token)
-            }
             return try await CareLinkAPI(token: token).latestSnapshot()
         } catch CareLinkAPIError.authenticationRequired {
             do {
-                token = try await refresh(token: token)
-                return try await CareLinkAPI(token: token).latestSnapshot()
+                status = .verifying
+                let renewedToken = try await authentication.renew(previousToken: token)
+                let snapshot = try await CareLinkAPI(token: renewedToken).latestSnapshot()
+                status = .connected
+                lastError = nil
+                return snapshot
             } catch CareLinkAPIError.authenticationRequired {
                 status = .sessionExpired
                 throw CareLinkAPIError.authenticationRequired
@@ -107,32 +108,39 @@ final class CareLinkSession: ObservableObject {
         }
     }
 
-    private func refresh(token: String) async throws -> String {
-        status = .verifying
+}
+
+@MainActor
+private final class CareLinkPatientAuthentication {
+    private let tokenStore = CareLinkTokenStore()
+
+    var storedToken: String? { tokenStore.read() }
+    var hasStoredToken: Bool { storedToken != nil }
+
+    func accept(token: String) async throws {
+        try await verify(token: token)
+        try tokenStore.save(token)
+    }
+
+    func restore() async throws -> String {
+        guard let token = storedToken else { throw CareLinkAPIError.authenticationRequired }
         do {
-            let refreshed = try await CareLinkAPI.reauthenticate(token: token)
-            try tokenStore.save(refreshed)
-            status = .connected
-            lastError = nil
-            return refreshed
+            try await verify(token: token)
+            return token
         } catch CareLinkAPIError.authenticationRequired {
-            status = .sessionExpired
-            throw CareLinkAPIError.authenticationRequired
-        } catch {
-            status = .connected
-            throw error
+            return try await renew(previousToken: token)
         }
     }
 
-    private static func shouldRefresh(token: String, now: Date = Date()) -> Bool {
-        let parts = token.split(separator: ".")
-        guard parts.count > 1 else { return true }
-        var encoded = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        encoded.append(String(repeating: "=", count: (4 - encoded.count % 4) % 4))
-        guard let data = Data(base64Encoded: encoded),
-              let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let expiration = (payload["exp"] as? NSNumber)?.doubleValue else { return true }
-        return expiration - now.timeIntervalSince1970 < 5 * 60
+    func renew(previousToken: String) async throws -> String {
+        let token = try await CareLinkPatientSilentLogin().renew(previousToken: previousToken)
+        try await verify(token: token)
+        try tokenStore.save(token)
+        return token
+    }
+
+    func disconnect() {
+        tokenStore.delete()
     }
 
     private func verify(token: String) async throws {
@@ -150,6 +158,53 @@ final class CareLinkSession: ObservableObject {
             throw CareLinkAPIError.authenticationRequired
         }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
+    }
+}
+
+@MainActor
+private final class CareLinkPatientSilentLogin {
+    func renew(previousToken: String) async throws -> String {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let loginURL = URL(string: "https://carelink.minimed.eu/patient/sso/login?country=es&lang=es")!
+        webView.load(URLRequest(url: loginURL, timeoutInterval: 20))
+
+        for _ in 0..<30 {
+            try await Task.sleep(for: .milliseconds(500))
+            let cookies = await configuration.websiteDataStore.httpCookieStore.allCookies()
+            if let token = cookies.first(where: {
+                $0.name == "auth_tmp_token" &&
+                    $0.domain.hasSuffix("minimed.eu") &&
+                    !$0.value.isEmpty &&
+                    $0.value != previousToken &&
+                    CareLinkPatientToken.isValid($0.value)
+            })?.value {
+                webView.stopLoading()
+                return token
+            }
+        }
+        webView.stopLoading()
+        throw CareLinkAPIError.authenticationRequired
+    }
+}
+
+enum CareLinkPatientToken {
+    static func expiration(_ token: String) -> Date? {
+        let parts = token.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var encoded = String(parts[1])
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        encoded.append(String(repeating: "=", count: (4 - encoded.count % 4) % 4))
+        guard let data = Data(base64Encoded: encoded),
+              let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let expiration = (payload["exp"] as? NSNumber)?.doubleValue else { return nil }
+        return Date(timeIntervalSince1970: expiration)
+    }
+
+    static func isValid(_ token: String, now: Date = Date()) -> Bool {
+        expiration(token).map { $0 > now.addingTimeInterval(30) } ?? false
     }
 }
 
@@ -188,7 +243,9 @@ private struct CareLinkTokenStore {
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
               let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        guard let token = String(data: data, encoding: .utf8),
+              CareLinkPatientToken.expiration(token) != nil else { return nil }
+        return token
     }
 
     func delete() {
