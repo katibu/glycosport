@@ -316,19 +316,27 @@ final class CareLinkSession: ObservableObject {
     }
 
     private static func shouldRefresh(token: String, now: Date = Date()) -> Bool {
-        guard let expiration = tokenExpiration(token) else { return true }
-        return expiration.timeIntervalSince1970 - now.timeIntervalSince1970 < 5 * 60
+        guard let dates = tokenDates(token) else { return true }
+        // CareLink's patient UI rotates this short-lived token regularly while it
+        // is still valid. Waiting until expiry makes /reauth reject the session.
+        return now.timeIntervalSince(dates.issuedAt) >= 5 * 60 ||
+            dates.expiresAt.timeIntervalSince(now) < 30 * 60
     }
 
     private static func tokenExpiration(_ token: String) -> Date? {
+        tokenDates(token)?.expiresAt
+    }
+
+    private static func tokenDates(_ token: String) -> (issuedAt: Date, expiresAt: Date)? {
         let parts = token.split(separator: ".")
         guard parts.count > 1 else { return nil }
         var encoded = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         encoded.append(String(repeating: "=", count: (4 - encoded.count % 4) % 4))
         guard let data = Data(base64Encoded: encoded),
               let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let issuedAt = (payload["iat"] as? NSNumber)?.doubleValue,
               let expiration = (payload["exp"] as? NSNumber)?.doubleValue else { return nil }
-        return Date(timeIntervalSince1970: expiration)
+        return (Date(timeIntervalSince1970: issuedAt), Date(timeIntervalSince1970: expiration))
     }
 
     private func verify(credential: CareLinkCredential) async throws -> Int {
