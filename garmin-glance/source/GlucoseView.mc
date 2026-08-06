@@ -164,7 +164,8 @@ class GlucoseView extends WatchUi.View {
     private function remainingTimeText(value) {
         if (value == null || !(value instanceof Number)) { return "--"; }
         if (value <= 0) { return "ARA"; }
-        var days = value / 1440;
+        // MiniMed Mobile displays any partial remaining day as a full day.
+        var days = (value + 1439) / 1440;
         var hours = (value % 1440) / 60;
         if (days > 0) { return days.toString() + " DIES"; }
         return hours.toString() + " h " + (value % 60).toString() + " min";
