@@ -184,7 +184,7 @@ final class CareLinkSession: ObservableObject {
         status = .checking
         do {
             if Self.shouldRefresh(token: credential.token) {
-                credential = try await refreshProactively(credential: credential)
+                credential = try await refresh(credential: credential)
             }
             let statusCode = try await verify(credential: credential)
             record("verify", result: "http_\(statusCode)", credential: credential)
@@ -265,7 +265,7 @@ final class CareLinkSession: ObservableObject {
         do {
             if Self.shouldRefresh(token: credential.token) {
                 record("reading", result: "refresh_required", credential: credential)
-                credential = try await refreshProactively(credential: credential)
+                credential = try await refresh(credential: credential)
             }
             let snapshot = try await CareLinkAPI(credential: credential).latestSnapshot()
             record("reading", result: "success", credential: credential)
@@ -283,12 +283,7 @@ final class CareLinkSession: ObservableObject {
                 throw CareLinkAPIError.authenticationRequired
             }
         } catch {
-            record(
-                "reading",
-                result: Self.safeError(error),
-                detail: Self.safeDetail(error),
-                credential: credential
-            )
+            record("reading", result: Self.safeError(error), credential: credential)
             throw error
         }
     }
@@ -320,16 +315,6 @@ final class CareLinkSession: ObservableObject {
         }
     }
 
-    private func refreshProactively(credential: CareLinkCredential) async throws -> CareLinkCredential {
-        do {
-            return try await refresh(credential: credential)
-        } catch CareLinkAPIError.authenticationRequired where Self.tokenIsValid(credential.token) {
-            record("refresh", result: "rejected_current_token_valid", credential: credential)
-            status = .connected
-            return credential
-        }
-    }
-
     private static func shouldRefresh(token: String, now: Date = Date()) -> Bool {
         guard let dates = tokenDates(token) else { return true }
         // CareLink's patient UI rotates this short-lived token regularly while it
@@ -340,10 +325,6 @@ final class CareLinkSession: ObservableObject {
 
     private static func tokenExpiration(_ token: String) -> Date? {
         tokenDates(token)?.expiresAt
-    }
-
-    private static func tokenIsValid(_ token: String, now: Date = Date()) -> Bool {
-        tokenExpiration(token).map { $0 > now.addingTimeInterval(30) } ?? false
     }
 
     private static func tokenDates(_ token: String) -> (issuedAt: Date, expiresAt: Date)? {
@@ -419,11 +400,6 @@ final class CareLinkSession: ObservableObject {
             }
         }
         return "local_error"
-    }
-
-    private static func safeDetail(_ error: Error) -> String? {
-        guard case CareLinkAPIError.invalidResponse(let detail) = error else { return nil }
-        return detail
     }
 }
 
