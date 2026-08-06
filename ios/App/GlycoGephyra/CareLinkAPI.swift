@@ -57,20 +57,9 @@ struct CareLinkAPI {
         }
         let role = rawRole.uppercased().contains("CARE_PARTNER") ? "carepartner" : "patient"
         let body = ["patientId": patientID, "username": profile.username, "role": role]
-        var data: Data?
-        var reading: GlucoseReading?
-        for attempt in 0..<3 {
-            let candidate = try await request(url: endpoint, method: "POST", body: body)
-            if let parsed = try? CareLinkReadingParser.parse(candidate, receivedAt: now) {
-                data = candidate
-                reading = parsed
-                break
-            }
-            if attempt < 2 { try await Task.sleep(for: .seconds(2)) }
-        }
-        guard let data, let reading else { throw CareLinkAPIError.invalidResponse }
+        let data = try await request(url: endpoint, method: "POST", body: body)
         return CareLinkSnapshot(
-            reading: reading,
+            reading: try CareLinkReadingParser.parse(data, receivedAt: now),
             history: CareLinkReadingParser.history(data, now: now),
             metrics: CareLinkReadingParser.metrics(data),
             availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data)
