@@ -2,6 +2,7 @@ using Toybox.Application;
 using Toybox.Application.Storage;
 using Toybox.Background;
 using Toybox.Communications;
+using Toybox.Graphics;
 using Toybox.Lang;
 using Toybox.System;
 using Toybox.Time;
@@ -18,8 +19,17 @@ class GlucoseGlanceApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        var view = new GlucoseView();
-        return [ view, new GlucoseInputDelegate(view) ];
+        if (WatchUi has :ViewLoop) {
+            var factory = new GlucosePageFactory();
+            var viewLoop = new WatchUi.ViewLoop(factory, {
+                :page => 0,
+                :wrap => false,
+                :color => Graphics.COLOR_WHITE
+            });
+            return [viewLoop, new GlucoseViewLoopDelegate(viewLoop)];
+        }
+        var view = new GlucoseView(0);
+        return [view, new GlucoseInputDelegate(view)];
     }
 
     function getGlanceView() {
@@ -46,8 +56,6 @@ class GlucoseGlanceApp extends Application.AppBase {
         Storage.setValue("reading", data);
         if (_glanceView != null) {
             _glanceView.onReadingReceived();
-        } else {
-            WatchUi.requestUpdate();
         }
     }
 
@@ -67,6 +75,39 @@ class GlucoseGlanceApp extends Application.AppBase {
                 Storage.setValue("autoError", 1);
             }
         }
+    }
+}
+
+class GlucosePageFactory extends WatchUi.ViewLoopFactory {
+    function initialize() { ViewLoopFactory.initialize(); }
+
+    function getView(page) {
+        return [new GlucoseView(page), new GlucosePageDelegate()];
+    }
+
+    function getSize() { return 3; }
+}
+
+class GlucosePageDelegate extends WatchUi.BehaviorDelegate {
+    function initialize() { BehaviorDelegate.initialize(); }
+}
+
+class GlucoseViewLoopDelegate extends WatchUi.ViewLoopDelegate {
+    private var _viewLoop;
+
+    function initialize(viewLoop) {
+        ViewLoopDelegate.initialize(viewLoop);
+        _viewLoop = viewLoop;
+    }
+
+    function onNextView() {
+        _viewLoop.changeView(WatchUi.ViewLoop.DIRECTION_PREVIOUS);
+        return true;
+    }
+
+    function onPreviousView() {
+        _viewLoop.changeView(WatchUi.ViewLoop.DIRECTION_NEXT);
+        return true;
     }
 }
 
