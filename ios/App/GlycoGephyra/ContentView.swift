@@ -9,7 +9,11 @@ struct ContentView: View {
             List {
                 Section("Lectura") {
                     if let reading = model.reading {
-                        ReadingDetails(reading: reading)
+                        ReadingDetails(
+                            reading: reading,
+                            sourceName: model.sourceName,
+                            metrics: model.careLinkMetrics
+                        )
                         LabeledContent("Font", value: model.sourceName)
                     } else {
                         Text("Encara no hi ha cap lectura.")
@@ -123,15 +127,41 @@ struct ContentView: View {
 
 private struct ReadingDetails: View {
     let reading: GlucoseReading
+    let sourceName: String
+    let metrics: CareLinkMetrics?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             let ageMinutes = max(0, Int(context.date.timeIntervalSince(reading.sourceTimestamp) / 60))
-            LabeledContent("Glucosa", value: "\(reading.glucose) \(reading.unit == .mgdl ? "mg/dL" : "mmol/L")")
-            LabeledContent("Tendència", value: reading.trend.symbol)
-            LabeledContent("Antiguitat", value: "\(ageMinutes) min")
-            LabeledContent("Estat", value: ageMinutes > 10 ? "Dada antiga" : "Actual")
-                .foregroundStyle(ageMinutes > 10 ? .orange : .primary)
+            let uploadAgeMinutes = metrics?.lastMedicalDeviceUpdate.map {
+                max(0, Int(context.date.timeIntervalSince($0) / 60))
+            }
+            let careLinkHasNoRecentData = sourceName == "CareLink" &&
+                (uploadAgeMinutes.map { $0 > 10 } ?? (ageMinutes > 10))
+            if careLinkHasNoRecentData {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Sense dades recents del servidor CareLink", systemImage: "exclamationmark.triangle.fill")
+                        .font(.headline)
+                        .foregroundStyle(.orange)
+                    if let updatedAt = metrics?.lastMedicalDeviceUpdate,
+                       let uploadAgeMinutes {
+                        Text("Última pujada MiniMed: \(updatedAt.formatted(date: .omitted, time: .shortened)) · fa \(uploadAgeMinutes) min")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("L’última lectura disponible té \(ageMinutes) minuts.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } else {
+                Group {
+                    LabeledContent("Glucosa", value: "\(reading.glucose) \(reading.unit == .mgdl ? "mg/dL" : "mmol/L")")
+                    LabeledContent("Tendència", value: reading.trend.symbol)
+                    LabeledContent("Antiguitat", value: "\(ageMinutes) min")
+                    LabeledContent("Estat", value: "Actual")
+                }
+            }
         }
     }
 }
