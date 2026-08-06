@@ -90,6 +90,7 @@ struct ContentView: View {
                 CareLinkSection(
                     session: model.careLinkSession,
                     isLoading: model.careLinkIsLoading,
+                    metrics: model.careLinkMetrics,
                     fieldPaths: model.careLinkFieldPaths,
                     onConnect: {
                         model.careLinkSession.beginLogin()
@@ -138,6 +139,7 @@ private struct ReadingDetails: View {
 private struct CareLinkSection: View {
     @ObservedObject var session: CareLinkSession
     let isLoading: Bool
+    let metrics: CareLinkMetrics?
     let fieldPaths: [String]
     let onConnect: () -> Void
     let onRefresh: () async -> Void
@@ -152,6 +154,9 @@ private struct CareLinkSection: View {
                     .foregroundStyle(.orange)
             }
             if session.status == .connected {
+                if let metrics {
+                    CareLinkUploadStatus(metrics: metrics)
+                }
                 Button {
                     Task { await onRefresh() }
                 } label: {
@@ -189,6 +194,48 @@ private struct CareLinkSection: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+            }
+        }
+    }
+}
+
+private struct CareLinkUploadStatus: View {
+    let metrics: CareLinkMetrics
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let updatedAt = metrics.lastMedicalDeviceUpdate {
+                let ageMinutes = max(0, Int(Date().timeIntervalSince(updatedAt) / 60))
+                    LabeledContent(
+                        "Última pujada MiniMed",
+                        value: "\(updatedAt.formatted(date: .omitted, time: .shortened)) · fa \(ageMinutes) min"
+                    )
+                    .foregroundStyle(ageMinutes > 10 ? .orange : .green)
+                    if ageMinutes > 10 {
+                        Label("MiniMed Mobile no està enviant dades recents a CareLink.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
+                } else {
+                    LabeledContent("Última pujada MiniMed", value: "Sense informació")
+                        .foregroundStyle(.secondary)
+                }
+                if let conduitAt = metrics.lastConduitUpdate {
+                    LabeledContent(
+                        "Últim contacte conduit",
+                        value: conduitAt.formatted(date: .omitted, time: .shortened)
+                    )
+                }
+                if let state = metrics.pumpCommunicationState, !state.isEmpty {
+                    LabeledContent("Comunicació bomba", value: state)
+                }
+                if let inRange = metrics.medicalDeviceInRange {
+                    LabeledContent("Bomba a l’abast", value: inRange ? "Sí" : "No")
+                        .foregroundStyle(inRange ? Color.primary : Color.orange)
+                }
+                if let inRange = metrics.conduitInRange {
+                    LabeledContent("Conduit a l’abast", value: inRange ? "Sí" : "No")
+                        .foregroundStyle(inRange ? Color.primary : Color.orange)
             }
         }
     }

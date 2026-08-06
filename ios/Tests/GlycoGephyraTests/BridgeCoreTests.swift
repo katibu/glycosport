@@ -137,7 +137,12 @@ final class BridgeCoreTests: XCTestCase {
             "sensorDurationHours": 5,
             "sensorDurationMinutes": 20,
             "timeToNextCalibrationMinutes": 90,
-            "conduitSensorInRange": true
+            "conduitSensorInRange": true,
+            "lastMedicalDeviceDataUpdateServerTime": "2027-01-15T08:00:00Z",
+            "lastConduitUpdateServerTime": "2027-01-15T07:59:00Z",
+            "pumpCommunicationState": "CONNECTED",
+            "conduitInRange": true,
+            "conduitMedicalDeviceInRange": false
         ]
         let data = try JSONSerialization.data(withJSONObject: payload)
 
@@ -151,6 +156,11 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(metrics.sensorRemainingMinutes, 320)
         XCTAssertEqual(metrics.nextCalibrationMinutes, 90)
         XCTAssertEqual(metrics.sensorInRange, true)
+        XCTAssertEqual(metrics.lastMedicalDeviceUpdate, ISO8601DateFormatter().date(from: "2027-01-15T08:00:00Z"))
+        XCTAssertEqual(metrics.lastConduitUpdate, ISO8601DateFormatter().date(from: "2027-01-15T07:59:00Z"))
+        XCTAssertEqual(metrics.pumpCommunicationState, "CONNECTED")
+        XCTAssertEqual(metrics.conduitInRange, true)
+        XCTAssertEqual(metrics.medicalDeviceInRange, false)
         XCTAssertNil(metrics.temporaryTargetMinutes)
     }
 }

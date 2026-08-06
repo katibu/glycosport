@@ -22,6 +22,11 @@ struct CareLinkMetrics: Equatable, Sendable {
     let sensorRemainingMinutes: Int?
     let nextCalibrationMinutes: Int?
     let sensorInRange: Bool?
+    let lastMedicalDeviceUpdate: Date?
+    let lastConduitUpdate: Date?
+    let pumpCommunicationState: String?
+    let conduitInRange: Bool?
+    let medicalDeviceInRange: Bool?
 }
 
 struct CareLinkAPI {
@@ -186,7 +191,9 @@ enum CareLinkReadingParser {
             return CareLinkMetrics(
                 activeInsulin: nil, temporaryTargetMinutes: nil, timeInRange: nil,
                 averageGlucose: nil, sensorState: nil, sensorBatteryLevel: nil,
-                sensorRemainingMinutes: nil, nextCalibrationMinutes: nil, sensorInRange: nil
+                sensorRemainingMinutes: nil, nextCalibrationMinutes: nil, sensorInRange: nil,
+                lastMedicalDeviceUpdate: nil, lastConduitUpdate: nil,
+                pumpCommunicationState: nil, conduitInRange: nil, medicalDeviceInRange: nil
             )
         }
         let activeInsulin = (root["activeInsulin"] as? [String: Any]).flatMap { number($0["amount"]) }
@@ -207,7 +214,13 @@ enum CareLinkReadingParser {
             sensorBatteryLevel: battery,
             sensorRemainingMinutes: sensorDuration,
             nextCalibrationMinutes: calibration,
-            sensorInRange: bool(root["conduitSensorInRange"])
+            sensorInRange: bool(root["conduitSensorInRange"]),
+            lastMedicalDeviceUpdate: date(root["lastMedicalDeviceDataUpdateServerTime"]),
+            lastConduitUpdate: date(root["lastConduitUpdateServerTime"])
+                ?? date(root["lastConduitDateTime"]),
+            pumpCommunicationState: root["pumpCommunicationState"] as? String,
+            conduitInRange: bool(root["conduitInRange"]),
+            medicalDeviceInRange: bool(root["conduitMedicalDeviceInRange"])
         )
     }
 
