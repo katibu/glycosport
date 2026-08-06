@@ -57,7 +57,7 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
 
         dc.setColor(miniMedIsStale || ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var freshnessText = miniMedIsStale
-            ? "MiniMed fa " + miniMedAgeMinutes.toString() + " min"
+            ? "Sense dades de MiniMed"
             : "actualitzat fa " + ageMinutes.toString() + " min";
         dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, freshnessText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
