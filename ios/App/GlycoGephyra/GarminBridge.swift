@@ -72,12 +72,12 @@ final class GarminBridge: NSObject, ObservableObject {
     }
 
     func send(_ reading: GlucoseReading, history: [GlucoseSample] = [], metrics: CareLinkMetrics? = nil) {
-        guard Date().timeIntervalSince(reading.sourceTimestamp) <= 600 else {
-            lastError = "No s’envia al Garmin perquè la lectura té més de 10 minuts."
-            return
-        }
         guard !apps.isEmpty, canSend else {
             lastError = "El Garmin encara no està preparat per rebre dades."
+            return
+        }
+        guard Date().timeIntervalSince(reading.sourceTimestamp) <= 600 else {
+            sendStaleMiniMedStatusToGlance(reading, history: history, metrics: metrics)
             return
         }
         pendingReading = reading
@@ -85,6 +85,36 @@ final class GarminBridge: NSObject, ObservableObject {
         pendingMetrics = metrics
         retryCount = 0
         startSend(reading, history: history, metrics: metrics)
+    }
+
+    private func sendStaleMiniMedStatusToGlance(
+        _ reading: GlucoseReading,
+        history: [GlucoseSample],
+        metrics: CareLinkMetrics?
+    ) {
+        guard let glanceApp,
+              let updatedAt = metrics?.lastMedicalDeviceUpdate else {
+            lastError = "No s’envia al Garmin perquè la lectura té més de 10 minuts."
+            return
+        }
+        sdk?.sendMessage(
+            reading.garminPayload(history: history, metrics: metrics),
+            to: glanceApp,
+            progress: { _, _ in },
+            completion: { [weak self] result in
+                Task { @MainActor in
+                    guard let self else { return }
+                    if result == .success {
+                        let age = max(0, Int(Date().timeIntervalSince(updatedAt) / 60))
+                        self.lastError = "Glance avisat: MiniMed no envia dades des de fa \(age) minuts."
+                    } else {
+                        self.lastError = "No s’ha pogut enviar l’avís MiniMed al Glance."
+                    }
+                }
+            },
+            isTransient: false
+        )
+        lastError = "Enviant al Glance l’avís de MiniMed sense dades recents."
     }
 
     func setAutoSync(enabled: Bool, interval: Int? = nil) {
