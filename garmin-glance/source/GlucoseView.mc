@@ -12,12 +12,12 @@ class GlucoseView extends WatchUi.View {
     }
 
     function nextPage() as Void {
-        _page = (_page + 1) % 2;
+        _page = (_page + 1) % 4;
         WatchUi.requestUpdate();
     }
 
     function previousPage() as Void {
-        _page = (_page + 1) % 2;
+        _page = (_page + 3) % 4;
         WatchUi.requestUpdate();
     }
 
@@ -34,8 +34,12 @@ class GlucoseView extends WatchUi.View {
             dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 45, Graphics.FONT_SMALL, "SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
-        if (_page == 2) {
+        if (_page == 3) {
             drawSensorPage(dc, reading);
+            return;
+        }
+        if (_page == 2) {
+            drawPumpPage(dc, reading);
             return;
         }
         if (_page == 1) {
@@ -47,14 +51,14 @@ class GlucoseView extends WatchUi.View {
 
     private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "GLUCOSA  1/3", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "GLUCOSA  1/4", Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(dc.getWidth() * 0.44, 42, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17);
         drawHistory(dc, reading["h"]);
     }
 
     private function drawMetricsPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "METRIQUES  2/3", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "METRIQUES  2/4", Graphics.TEXT_JUSTIFY_CENTER);
         drawMetric(dc, 72, "MITJANA:", valueWithSuffix(reading["avg"], ""));
         drawMetric(dc, 116, "INSULINA ACT.:", valueWithSuffix(reading["iob"], " U"));
         drawMetric(dc, 160, "OBJECTIU TEMP.:", minutesText(reading["tt"]));
@@ -121,12 +125,49 @@ class GlucoseView extends WatchUi.View {
     }
 
     private function drawSensorPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "SENSOR  3/3", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "SENSOR  4/4", Graphics.TEXT_JUSTIFY_CENTER);
         drawSensorRow(dc, 58, "ESTAT", safeText(reading["ss"]));
         drawSensorRow(dc, 96, "BATERIA", valueWithSuffix(reading["sb"], "%"));
         drawSensorRemainingRow(dc, 134, reading["sd"]);
         drawSensorRow(dc, 172, "CALIBRACIO", calibrationText(reading));
         drawSensorRow(dc, 210, "CONNEXIO", connectionText(reading["sr"]));
+    }
+
+    private function drawPumpPage(dc as Graphics.Dc, reading) as Void {
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "BOMBA  3/4", Graphics.TEXT_JUSTIFY_CENTER);
+        drawMetric(dc, 52, "INSULINA:", valueWithSuffix(reading["ru"], " U"));
+        drawMetric(dc, 78, "BATERIA:", valueWithSuffix(reading["pb"], "%"));
+        drawRangeBar(dc, 104, reading["lo"], reading["tir"], reading["hi"]);
+        drawColoredMetric(dc, 137, "PER SOBRE:", reading["hi"], Graphics.COLOR_YELLOW);
+        drawColoredMetric(dc, 163, "EN RANG:", reading["tir"], Graphics.COLOR_GREEN);
+        drawColoredMetric(dc, 189, "PER SOTA:", reading["lo"], Graphics.COLOR_RED);
+        drawMetric(dc, 215, "PROMIG:", valueWithSuffix(reading["avg"], ""));
+    }
+
+    private function drawRangeBar(dc as Graphics.Dc, y, below, inRange, above) as Void {
+        var left = 62;
+        var width = dc.getWidth() - 124;
+        var height = 15;
+        if (!(below instanceof Number) || !(inRange instanceof Number) || !(above instanceof Number)) {
+            dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
+            dc.fillRectangle(left, y, width, height);
+            return;
+        }
+        var total = below + inRange + above;
+        if (total <= 0) { return; }
+        var belowWidth = (width * below) / total;
+        var rangeWidth = (width * inRange) / total;
+        dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_BLACK);
+        dc.fillRectangle(left, y, belowWidth, height);
+        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_BLACK);
+        dc.fillRectangle(left + belowWidth, y, rangeWidth, height);
+        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_BLACK);
+        dc.fillRectangle(left + belowWidth + rangeWidth, y, width - belowWidth - rangeWidth, height);
+    }
+
+    private function drawColoredMetric(dc as Graphics.Dc, y, label, value, color) as Void {
+        dc.setColor(color, Graphics.COLOR_BLACK);
+        dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, label + " " + valueWithSuffix(value, "%"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function drawMetric(dc as Graphics.Dc, y, label, value) as Void {

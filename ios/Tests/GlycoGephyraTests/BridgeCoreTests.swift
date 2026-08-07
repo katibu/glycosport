@@ -152,7 +152,11 @@ final class BridgeCoreTests: XCTestCase {
         let payload: [String: Any] = [
             "activeInsulin": ["amount": 1.25],
             "timeInRange": 82,
+            "aboveHyperLimit": 14,
+            "belowHypoLimit": 4,
             "averageSGFloat": 118.4,
+            "reservoirRemainingUnits": 96.7,
+            "medicalDeviceBatteryLevelPercent": 74,
             "sensorState": "NORMAL",
             "gstBatteryLevel": 75,
             "sensorDurationHours": 5,
@@ -172,7 +176,11 @@ final class BridgeCoreTests: XCTestCase {
 
         XCTAssertEqual(metrics.activeInsulin, 1.25)
         XCTAssertEqual(metrics.timeInRange, 82)
+        XCTAssertEqual(metrics.aboveRange, 14)
+        XCTAssertEqual(metrics.belowRange, 4)
         XCTAssertEqual(metrics.averageGlucose, 118.4)
+        XCTAssertEqual(metrics.reservoirUnits, 96.7)
+        XCTAssertEqual(metrics.pumpBatteryLevel, 74)
         XCTAssertEqual(metrics.sensorState, "NORMAL")
         XCTAssertEqual(metrics.sensorBatteryLevel, 75)
         XCTAssertEqual(metrics.sensorRemainingMinutes, 320)

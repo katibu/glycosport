@@ -85,7 +85,7 @@ class GlucosePageFactory extends WatchUi.ViewLoopFactory {
         return [new GlucoseView(page), new GlucosePageDelegate()];
     }
 
-    function getSize() { return 3; }
+    function getSize() { return 4; }
 }
 
 class GlucosePageDelegate extends WatchUi.BehaviorDelegate {

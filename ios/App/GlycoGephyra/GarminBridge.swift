@@ -347,7 +347,11 @@ private extension GlucoseReading {
             if let value = metrics.activeInsulin { payload["iob"] = (value * 10).rounded() / 10 }
             if let value = metrics.temporaryTargetMinutes { payload["tt"] = value }
             if let value = metrics.timeInRange { payload["tir"] = Int(value.rounded()) }
+            if let value = metrics.aboveRange { payload["hi"] = Int(value.rounded()) }
+            if let value = metrics.belowRange { payload["lo"] = Int(value.rounded()) }
             if let value = metrics.averageGlucose { payload["avg"] = Int(value.rounded()) }
+            if let value = metrics.reservoirUnits { payload["ru"] = (value * 10).rounded() / 10 }
+            if let value = metrics.pumpBatteryLevel { payload["pb"] = Int(value.rounded()) }
             if let value = metrics.sensorState { payload["ss"] = value }
             if let value = metrics.sensorBatteryLevel { payload["sb"] = Int(value.rounded()) }
             if let value = metrics.sensorRemainingMinutes { payload["sd"] = value }

@@ -17,7 +17,11 @@ struct CareLinkMetrics: Equatable, Sendable {
     let activeInsulin: Double?
     let temporaryTargetMinutes: Int?
     let timeInRange: Double?
+    let aboveRange: Double?
+    let belowRange: Double?
     let averageGlucose: Double?
+    let reservoirUnits: Double?
+    let pumpBatteryLevel: Double?
     let sensorState: String?
     let sensorBatteryLevel: Double?
     let sensorRemainingMinutes: Int?
@@ -230,7 +234,9 @@ enum CareLinkReadingParser {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return CareLinkMetrics(
                 activeInsulin: nil, temporaryTargetMinutes: nil, timeInRange: nil,
-                averageGlucose: nil, sensorState: nil, sensorBatteryLevel: nil,
+                aboveRange: nil, belowRange: nil, averageGlucose: nil,
+                reservoirUnits: nil, pumpBatteryLevel: nil,
+                sensorState: nil, sensorBatteryLevel: nil,
                 sensorRemainingMinutes: nil, nextCalibrationMinutes: nil,
                 sensorCalibrationFree: nil, sensorInRange: nil,
                 lastMedicalDeviceUpdate: nil, lastConduitUpdate: nil,
@@ -262,7 +268,11 @@ enum CareLinkReadingParser {
             activeInsulin: activeInsulin,
             temporaryTargetMinutes: temporaryTargetMinutes(in: root),
             timeInRange: number(root["timeInRange"]),
+            aboveRange: number(root["aboveHyperLimit"]),
+            belowRange: number(root["belowHypoLimit"]),
             averageGlucose: number(root["averageSGFloat"]) ?? number(root["averageSG"]),
+            reservoirUnits: number(root["reservoirRemainingUnits"]) ?? number(root["reservoirAmount"]),
+            pumpBatteryLevel: number(root["medicalDeviceBatteryLevelPercent"]),
             sensorState: normalizedSensorState(root["sensorState"] as? String),
             sensorBatteryLevel: battery,
             sensorRemainingMinutes: sensorRemaining,
