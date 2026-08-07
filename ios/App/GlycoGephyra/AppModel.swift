@@ -7,7 +7,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var careLinkMetrics: CareLinkMetrics?
     @Published private(set) var careLinkFieldPaths: [String] = []
     @Published private(set) var careLinkSensorDiagnostics: [String] = []
-    @Published private(set) var sourceName = "Dades fictícies"
+    @Published private(set) var sourceName = L10n.t("Dades fictícies", "Datos ficticios", "Sample data")
     @Published private(set) var lastError: String?
     @Published private(set) var careLinkIsLoading = false
 
@@ -40,13 +40,13 @@ final class AppModel: ObservableObject {
             sourceName = source.displayName
             lastError = nil
         } catch {
-            lastError = "No s'ha pogut obtenir la lectura de prova."
+            lastError = L10n.t("No s'ha pogut obtenir la lectura de prova.", "No se ha podido obtener la lectura de prueba.", "The sample reading could not be generated.")
         }
     }
 
     func sendToGarmin() {
         guard let reading else {
-            lastError = "Primer cal generar una lectura de prova."
+            lastError = L10n.t("Primer cal generar una lectura de prova.", "Primero hay que generar una lectura de prueba.", "Generate a sample reading first.")
             return
         }
         garminBridge.send(reading, history: readingHistory, metrics: careLinkMetrics)
@@ -69,13 +69,13 @@ final class AppModel: ObservableObject {
             lastError = nil
             return true
         } catch CareLinkAPIError.authenticationRequired {
-            lastError = "La sessió de CareLink ha caducat. Torna-la a connectar."
+            lastError = L10n.t("La sessió de CareLink ha caducat. Torna-la a connectar.", "La sesión de CareLink ha caducado. Vuelve a conectarla.", "The CareLink session has expired. Connect it again.")
         } catch CareLinkAPIError.http(let status) {
-            lastError = "CareLink ha retornat un error HTTP \(status)."
+            lastError = L10n.t("CareLink ha retornat un error HTTP", "CareLink ha devuelto un error HTTP", "CareLink returned HTTP error") + " \(status)."
         } catch CareLinkAPIError.invalidReading(let diagnostic) {
-            lastError = "CareLink no ha retornat una lectura interpretable. \(diagnostic)"
+            lastError = L10n.t("CareLink no ha retornat una lectura interpretable.", "CareLink no ha devuelto una lectura interpretable.", "CareLink did not return a readable value.") + " \(diagnostic)"
         } catch {
-            lastError = "CareLink no ha retornat una lectura de glucosa vàlida."
+            lastError = L10n.t("CareLink no ha retornat una lectura de glucosa vàlida.", "CareLink no ha devuelto una lectura de glucosa válida.", "CareLink did not return a valid glucose reading.")
         }
         return false
     }

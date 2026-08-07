@@ -6,7 +6,7 @@ protocol ReadingSource: Sendable {
 }
 
 struct MockReadingSource: ReadingSource {
-    let displayName = "Dades fictícies"
+    var displayName: String { L10n.t("Dades fictícies", "Datos ficticios", "Sample data") }
 
     func latestReading() async throws -> GlucoseReading {
         let now = Date()
@@ -20,4 +20,3 @@ struct MockReadingSource: ReadingSource {
         )
     }
 }
-

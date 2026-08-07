@@ -209,7 +209,7 @@ final class BridgeCoreTests: XCTestCase {
 
         let metrics = CareLinkReadingParser.metrics(data)
 
-        XCTAssertEqual(metrics.sensorState, "CORRECTE")
+        XCTAssertEqual(metrics.sensorState, "OK")
         XCTAssertNil(metrics.sensorBatteryLevel)
         XCTAssertEqual(metrics.sensorRemainingMinutes, 8_298)
         XCTAssertNil(metrics.nextCalibrationMinutes)

@@ -47,13 +47,13 @@ struct CareLinkLoginView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel·lar") {
+                        Button(L10n.t("Cancel·lar", "Cancelar", "Cancel")) {
                             session.showsLogin = false
                             dismiss()
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Comprovar sessió") {
+                        Button(L10n.t("Comprovar sessió", "Comprobar sesión", "Check session")) {
                             Task {
                                 guard let token = await browser.accessToken() else {
                                     session.reportMissingBrowserSession()

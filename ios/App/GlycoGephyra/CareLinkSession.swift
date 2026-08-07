@@ -9,12 +9,12 @@ final class CareLinkSession: ObservableObject {
 
         var description: String {
             switch self {
-            case .disconnected: "No connectat"
-            case .checking: "Comprovant sessió"
-            case .authenticating: "Autenticant"
-            case .verifying: "Verificant"
-            case .connected: "Connectat"
-            case .sessionExpired: "Sessió caducada"
+            case .disconnected: L10n.t("No connectat", "No conectado", "Not connected")
+            case .checking: L10n.t("Comprovant sessió", "Comprobando sesión", "Checking session")
+            case .authenticating: L10n.t("Autenticant", "Autenticando", "Authenticating")
+            case .verifying: L10n.t("Verificant", "Verificando", "Verifying")
+            case .connected: L10n.t("Connectat", "Conectado", "Connected")
+            case .sessionExpired: L10n.t("Sessió caducada", "Sesión caducada", "Session expired")
             }
         }
     }
@@ -43,11 +43,11 @@ final class CareLinkSession: ObservableObject {
             lastError = nil
         } catch CareLinkAPIError.authenticationRequired {
             status = .sessionExpired
-            lastError = "La sessió de CareLink ha caducat. Torna a identificar-te."
+            lastError = L10n.t("La sessió de CareLink ha caducat. Torna a identificar-te.", "La sesión de CareLink ha caducado. Vuelve a identificarte.", "Your CareLink session has expired. Sign in again.")
         } catch {
             // A network outage must not destroy a valid saved session.
             status = .connected
-            lastError = "No s’ha pogut comprovar CareLink. Conservem la sessió per tornar-ho a provar."
+            lastError = L10n.t("No s’ha pogut comprovar CareLink. Conservem la sessió per tornar-ho a provar.", "No se ha podido comprobar CareLink. Conservamos la sesión para volver a intentarlo.", "CareLink could not be checked. The session has been kept so you can try again.")
         }
     }
 
@@ -58,7 +58,7 @@ final class CareLinkSession: ObservableObject {
     }
 
     func reportMissingBrowserSession() {
-        lastError = "Encara no s’ha trobat una sessió CareLink activa."
+        lastError = L10n.t("Encara no s’ha trobat una sessió CareLink activa.", "Todavía no se ha encontrado una sesión CareLink activa.", "No active CareLink session has been found yet.")
     }
 
     func accept(token: String) async -> Bool {
@@ -71,7 +71,7 @@ final class CareLinkSession: ObservableObject {
             return true
         } catch {
             status = .authenticating
-            lastError = "CareLink encara no ha completat la sessió. Acaba el login i torna a comprovar-la."
+            lastError = L10n.t("CareLink encara no ha completat la sessió. Acaba el login i torna a comprovar-la.", "CareLink todavía no ha completado la sesión. Termina el inicio de sesión y vuelve a comprobarla.", "CareLink has not completed the session yet. Finish signing in and check again.")
             return false
         }
     }

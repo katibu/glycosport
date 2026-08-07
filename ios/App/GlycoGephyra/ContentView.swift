@@ -1,5 +1,22 @@
 import SwiftUI
 
+enum L10n {
+    static var language: String {
+        let code = Locale.preferredLanguages.first?.lowercased() ?? "en"
+        if code.hasPrefix("ca") { return "ca" }
+        if code.hasPrefix("es") { return "es" }
+        return "en"
+    }
+
+    static func t(_ ca: String, _ es: String, _ en: String) -> String {
+        switch language {
+        case "ca": ca
+        case "es": es
+        default: en
+        }
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject private var model: AppModel
     @State private var showsCareLinkLogin = false
@@ -7,16 +24,16 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Lectura") {
+                Section(L10n.t("Lectura", "Lectura", "Reading")) {
                     if let reading = model.reading {
                         ReadingDetails(
                             reading: reading,
                             sourceName: model.sourceName,
                             metrics: model.careLinkMetrics
                         )
-                        LabeledContent("Font", value: model.sourceName)
+                        LabeledContent(L10n.t("Font", "Fuente", "Source"), value: model.sourceName)
                     } else {
-                        Text("Encara no hi ha cap lectura.")
+                        Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
                             .foregroundStyle(.secondary)
                     }
 
@@ -26,11 +43,11 @@ struct ContentView: View {
                 }
 
                 Section("Garmin") {
-                    LabeledContent("Estat", value: model.garminBridge.status.description)
+                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: model.garminBridge.status.description)
                     if let deviceName = model.garminBridge.deviceName {
-                        LabeledContent("Dispositiu", value: deviceName)
+                        LabeledContent(L10n.t("Dispositiu", "Dispositivo", "Device"), value: deviceName)
                     }
-                    Button("Seleccionar dispositiu") {
+                    Button(L10n.t("Seleccionar dispositiu", "Seleccionar dispositivo", "Select device")) {
                         model.garminBridge.selectDevice()
                     }
                     Button {
@@ -40,14 +57,14 @@ struct ContentView: View {
                         case .sending:
                             HStack {
                                 ProgressView()
-                                Text("Enviant a \(model.garminBridge.displayDeviceName)…")
+                                Text(L10n.t("Enviant a", "Enviando a", "Sending to") + " \(model.garminBridge.displayDeviceName)…")
                             }
                         case .sent:
-                            Label("Enviat a \(model.garminBridge.displayDeviceName)", systemImage: "checkmark.circle.fill")
+                            Label(L10n.t("Enviat a", "Enviado a", "Sent to") + " \(model.garminBridge.displayDeviceName)", systemImage: "checkmark.circle.fill")
                         case .queued:
-                            Label("Lliurat a Garmin Connect", systemImage: "clock.badge.checkmark")
+                            Label(L10n.t("Lliurat a Garmin Connect", "Entregado a Garmin Connect", "Delivered to Garmin Connect"), systemImage: "clock.badge.checkmark")
                         default:
-                            Label("Enviar a \(model.garminBridge.displayDeviceName)", systemImage: "paperplane")
+                            Label(L10n.t("Enviar a", "Enviar a", "Send to") + " \(model.garminBridge.displayDeviceName)", systemImage: "paperplane")
                         }
                     }
                     .disabled(
@@ -57,13 +74,13 @@ struct ContentView: View {
                     )
 
                     if let sentAt = model.garminBridge.lastSentAt {
-                        Text("Última lectura enviada a \(model.garminBridge.displayDeviceName) a les \(sentAt.formatted(date: .omitted, time: .shortened)).")
+                        Text(L10n.t("Última lectura enviada a", "Última lectura enviada a", "Last reading sent to") + " \(model.garminBridge.displayDeviceName) · \(sentAt.formatted(date: .omitted, time: .shortened))")
                             .font(.footnote)
                             .foregroundStyle(.green)
                     }
 
                     Toggle(
-                        "Actualització automàtica del Glance",
+                        L10n.t("Actualització automàtica del Glance", "Actualización automática del Glance", "Automatic Glance updates"),
                         isOn: Binding(
                             get: { model.garminBridge.autoSyncEnabled },
                             set: { model.garminBridge.setAutoSync(enabled: $0) }
@@ -72,20 +89,20 @@ struct ContentView: View {
 
                     if model.garminBridge.autoSyncEnabled {
                         Picker(
-                            "Interval",
+                            L10n.t("Interval", "Intervalo", "Interval"),
                             selection: Binding(
                                 get: { model.garminBridge.autoSyncInterval },
                                 set: { model.garminBridge.setAutoSync(enabled: true, interval: $0) }
                             )
                         ) {
                             ForEach([5, 10, 15, 30], id: \.self) { minutes in
-                                Text("Cada \(minutes) min").tag(minutes)
+                                Text(L10n.t("Cada", "Cada", "Every") + " \(minutes) min").tag(minutes)
                             }
                         }
-                        Button("Tornar a enviar la configuració") {
+                        Button(L10n.t("Tornar a enviar la configuració", "Volver a enviar la configuración", "Resend configuration")) {
                             model.garminBridge.resendAutoSyncConfiguration()
                         }
-                        Text("L’Enduro intentarà demanar una lectura amb aquest interval. Garmin i iOS poden ajornar les execucions en segon pla.")
+                        Text(L10n.t("L’Enduro intentarà demanar una lectura amb aquest interval. Garmin i iOS poden ajornar les execucions en segon pla.", "El Enduro intentará solicitar una lectura con este intervalo. Garmin e iOS pueden aplazar las ejecuciones en segundo plano.", "The Enduro will request a reading at this interval. Garmin and iOS may defer background execution."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -106,13 +123,13 @@ struct ContentView: View {
                 )
 
                 if let error = model.lastError ?? model.garminBridge.lastError {
-                    Section("Diagnòstic") {
+                    Section(L10n.t("Diagnòstic", "Diagnóstico", "Diagnostics")) {
                         Text(error).foregroundStyle(.red)
                     }
                 }
 
                 Section {
-                    Text("Només lectura. Aquesta app no substitueix la bomba ni les alarmes oficials i no s'ha d'utilitzar per prendre decisions terapèutiques.")
+                    Text(L10n.t("Només lectura. Aquesta app no substitueix la bomba ni les alarmes oficials i no s'ha d'utilitzar per prendre decisions terapèutiques.", "Solo lectura. Esta app no sustituye la bomba ni las alarmas oficiales y no debe utilizarse para tomar decisiones terapéuticas.", "Read only. This app does not replace the pump or official alarms and must not be used to make therapy decisions."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -141,26 +158,26 @@ private struct ReadingDetails: View {
                 (uploadAgeMinutes.map { $0 > 10 } ?? (ageMinutes > 10))
             if careLinkHasNoRecentData {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Sense dades recents del servidor CareLink", systemImage: "exclamationmark.triangle.fill")
+                    Label(L10n.t("Sense dades recents del servidor CareLink", "Sin datos recientes del servidor CareLink", "No recent data from the CareLink server"), systemImage: "exclamationmark.triangle.fill")
                         .font(.headline)
                         .foregroundStyle(.orange)
                     if let updatedAt = metrics?.lastMedicalDeviceUpdate,
                        let uploadAgeMinutes {
-                        Text("Última pujada MiniMed: \(updatedAt.formatted(date: .omitted, time: .shortened)) · fa \(uploadAgeMinutes) min")
+                        Text(L10n.t("Última pujada MiniMed", "Última subida de MiniMed", "Last MiniMed upload") + ": \(updatedAt.formatted(date: .omitted, time: .shortened)) · " + L10n.t("fa", "hace", "") + " \(uploadAgeMinutes) min")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("L’última lectura disponible té \(ageMinutes) minuts.")
+                        Text(L10n.t("L’última lectura disponible té \(ageMinutes) minuts.", "La última lectura disponible tiene \(ageMinutes) minutos.", "The latest available reading is \(ageMinutes) minutes old."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                 }
             } else {
                 Group {
-                    LabeledContent("Glucosa", value: "\(reading.glucose) \(reading.unit == .mgdl ? "mg/dL" : "mmol/L")")
-                    LabeledContent("Tendència", value: reading.trend.symbol)
-                    LabeledContent("Antiguitat", value: "\(ageMinutes) min")
-                    LabeledContent("Estat", value: "Actual")
+                    LabeledContent(L10n.t("Glucosa", "Glucosa", "Glucose"), value: "\(reading.glucose) \(reading.unit == .mgdl ? "mg/dL" : "mmol/L")")
+                    LabeledContent(L10n.t("Tendència", "Tendencia", "Trend"), value: reading.trend.symbol)
+                    LabeledContent(L10n.t("Antiguitat", "Antigüedad", "Age"), value: "\(ageMinutes) min")
+                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: L10n.t("Actual", "Actual", "Current"))
                 }
             }
         }
@@ -179,7 +196,7 @@ private struct CareLinkSection: View {
 
     var body: some View {
         Section("CareLink") {
-            LabeledContent("Estat", value: session.status.description)
+            LabeledContent(L10n.t("Estat", "Estado", "Status"), value: session.status.description)
             if let error = session.lastError {
                 Text(error)
                     .font(.footnote)
@@ -195,44 +212,44 @@ private struct CareLinkSection: View {
                     if isLoading {
                         HStack {
                             ProgressView()
-                            Text("Llegint CareLink…")
+                            Text(L10n.t("Llegint CareLink…", "Leyendo CareLink…", "Reading CareLink…"))
                         }
                     } else {
-                        Text("Llegir última glucosa")
+                        Text(L10n.t("Llegir última glucosa", "Leer última glucosa", "Read latest glucose"))
                     }
                 }
                 .disabled(isLoading)
-                Button("Actualitzar i enviar al Garmin") {
+                Button(L10n.t("Actualitzar i enviar al Garmin", "Actualizar y enviar al Garmin", "Update and send to Garmin")) {
                     Task { await onRefreshAndSend() }
                 }
                 .disabled(isLoading)
-                Button("Desconnectar CareLink", role: .destructive) {
+                Button(L10n.t("Desconnectar CareLink", "Desconectar CareLink", "Disconnect CareLink"), role: .destructive) {
                     session.disconnect()
                 }
             } else {
-                Button("Connectar CareLink Espanya") {
+                Button(L10n.t("Connectar CareLink Espanya", "Conectar CareLink España", "Connect CareLink Spain")) {
                     onConnect()
                 }
             }
-            Text("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; només conserva el token de sessió al Keychain.")
+            Text(L10n.t("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; només conserva el token de sessió al Keychain.", "El inicio de sesión se realiza en la web oficial de CareLink. GlycoGephyra no guarda la contraseña; solo conserva el token de sesión en el llavero.", "Sign-in takes place on the official CareLink website. GlycoGephyra does not store your password; it only keeps the session token in Keychain."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             if !sensorDiagnostics.isEmpty {
-                DisclosureGroup("Diagnòstic del sensor") {
+                DisclosureGroup(L10n.t("Diagnòstic del sensor", "Diagnóstico del sensor", "Sensor diagnostics")) {
                     Text(sensorDiagnostics.joined(separator: "\n"))
                         .font(.caption.monospaced())
                         .textSelection(.enabled)
-                    Text("Només inclou camps tècnics del sensor; no mostra credencials ni identificadors personals.")
+                    Text(L10n.t("Només inclou camps tècnics del sensor; no mostra credencials ni identificadors personals.", "Solo incluye campos técnicos del sensor; no muestra credenciales ni identificadores personales.", "Only technical sensor fields are included; credentials and personal identifiers are never shown."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
             if !fieldPaths.isEmpty {
-                DisclosureGroup("Camps disponibles (diagnòstic segur)") {
+                DisclosureGroup(L10n.t("Camps disponibles (diagnòstic segur)", "Campos disponibles (diagnóstico seguro)", "Available fields (safe diagnostics)")) {
                     Text(fieldPaths.joined(separator: "\n"))
                         .font(.caption.monospaced())
                         .textSelection(.enabled)
-                    Text("Només es mostren noms de camps. No s’hi inclouen valors, credencials, identificadors ni números de sèrie.")
+                    Text(L10n.t("Només es mostren noms de camps. No s’hi inclouen valors, credencials, identificadors ni números de sèrie.", "Solo se muestran nombres de campos. No se incluyen valores, credenciales, identificadores ni números de serie.", "Only field names are shown. Values, credentials, identifiers and serial numbers are excluded."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -249,34 +266,34 @@ private struct CareLinkUploadStatus: View {
             if let updatedAt = metrics.lastMedicalDeviceUpdate {
                 let ageMinutes = max(0, Int(Date().timeIntervalSince(updatedAt) / 60))
                     LabeledContent(
-                        "Última pujada MiniMed",
-                        value: "\(updatedAt.formatted(date: .omitted, time: .shortened)) · fa \(ageMinutes) min"
+                        L10n.t("Última pujada MiniMed", "Última subida de MiniMed", "Last MiniMed upload"),
+                        value: "\(updatedAt.formatted(date: .omitted, time: .shortened)) · " + L10n.t("fa", "hace", "") + " \(ageMinutes) min"
                     )
                     .foregroundStyle(ageMinutes > 10 ? .orange : .green)
                     if ageMinutes > 10 {
-                        Label("MiniMed Mobile no està enviant dades recents a CareLink.", systemImage: "exclamationmark.triangle.fill")
+                        Label(L10n.t("MiniMed Mobile no està enviant dades recents a CareLink.", "MiniMed Mobile no está enviando datos recientes a CareLink.", "MiniMed Mobile is not sending recent data to CareLink."), systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote)
                             .foregroundStyle(.orange)
                     }
                 } else {
-                    LabeledContent("Última pujada MiniMed", value: "Sense informació")
+                    LabeledContent(L10n.t("Última pujada MiniMed", "Última subida de MiniMed", "Last MiniMed upload"), value: L10n.t("Sense informació", "Sin información", "No information"))
                         .foregroundStyle(.secondary)
                 }
                 if let conduitAt = metrics.lastConduitUpdate {
                     LabeledContent(
-                        "Últim contacte conduit",
+                        L10n.t("Últim contacte conduit", "Último contacto del conduit", "Last conduit contact"),
                         value: conduitAt.formatted(date: .omitted, time: .shortened)
                     )
                 }
                 if let state = metrics.pumpCommunicationState, !state.isEmpty {
-                    LabeledContent("Comunicació bomba", value: state)
+                    LabeledContent(L10n.t("Comunicació bomba", "Comunicación de la bomba", "Pump communication"), value: state)
                 }
                 if let inRange = metrics.medicalDeviceInRange {
-                    LabeledContent("Bomba a l’abast", value: inRange ? "Sí" : "No")
+                    LabeledContent(L10n.t("Bomba a l’abast", "Bomba al alcance", "Pump in range"), value: inRange ? L10n.t("Sí", "Sí", "Yes") : L10n.t("No", "No", "No"))
                         .foregroundStyle(inRange ? Color.primary : Color.orange)
                 }
                 if let inRange = metrics.conduitInRange {
-                    LabeledContent("Conduit a l’abast", value: inRange ? "Sí" : "No")
+                    LabeledContent(L10n.t("Conduit a l’abast", "Conduit al alcance", "Conduit in range"), value: inRange ? L10n.t("Sí", "Sí", "Yes") : L10n.t("No", "No", "No"))
                         .foregroundStyle(inRange ? Color.primary : Color.orange)
             }
         }

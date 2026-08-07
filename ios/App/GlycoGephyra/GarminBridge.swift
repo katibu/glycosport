@@ -8,13 +8,13 @@ final class GarminBridge: NSObject, ObservableObject {
 
         var description: String {
             switch self {
-            case .notSelected: "Sense dispositiu"
-            case .disconnected: "Desconnectat"
-            case .connecting: "Connectant"
-            case .ready: "Preparat"
-            case .sending: "Enviant"
-            case .queued: "Lliurat a Garmin Connect"
-            case .sent: "Enviat"
+            case .notSelected: L10n.t("Sense dispositiu", "Sin dispositivo", "No device")
+            case .disconnected: L10n.t("Desconnectat", "Desconectado", "Disconnected")
+            case .connecting: L10n.t("Connectant", "Conectando", "Connecting")
+            case .ready: L10n.t("Preparat", "Preparado", "Ready")
+            case .sending: L10n.t("Enviant", "Enviando", "Sending")
+            case .queued: L10n.t("Lliurat a Garmin Connect", "Entregado a Garmin Connect", "Delivered to Garmin Connect")
+            case .sent: L10n.t("Enviat", "Enviado", "Sent")
             }
         }
     }

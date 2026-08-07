@@ -290,7 +290,7 @@ enum CareLinkReadingParser {
 
     private static func normalizedSensorState(_ value: String?) -> String? {
         guard let value, !value.isEmpty else { return nil }
-        if value.uppercased() == "NO_ERROR_MESSAGE" { return "CORRECTE" }
+        if value.uppercased() == "NO_ERROR_MESSAGE" { return "OK" }
         if value.uppercased() == "ERROR_MESSAGE" { return "ERROR" }
         return value
     }
