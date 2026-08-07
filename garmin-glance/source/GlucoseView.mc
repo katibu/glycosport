@@ -137,12 +137,11 @@ class GlucoseView extends WatchUi.View {
         dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "BOMBA  3/4", Graphics.TEXT_JUSTIFY_CENTER);
         drawMetric(dc, 47, "INSULINA:", valueWithSuffix(reading["ru"], " U"));
         drawMetric(dc, 70, "BATERIA:", valueWithSuffix(reading["pb"], "%"));
-        dc.drawText(dc.getWidth() / 2, 91, Graphics.FONT_XTINY, "TEMPS EN RANG", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(dc.getWidth() / 2, 106, Graphics.FONT_XTINY, "DARRERES 24 H", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        drawRangeBar(dc, 121, reading["lo"], reading["tir"], reading["hi"]);
-        drawColoredMetric(dc, 148, "PER SOBRE:", reading["hi"], Graphics.COLOR_YELLOW);
-        drawColoredMetric(dc, 170, "EN RANG:", reading["tir"], Graphics.COLOR_GREEN);
-        drawColoredMetric(dc, 192, "PER SOTA:", reading["lo"], Graphics.COLOR_RED);
+        dc.drawText(dc.getWidth() / 2, 100, Graphics.FONT_XTINY, "TEMP. EN RANG · 24 H", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawRangeBar(dc, 116, reading["lo"], reading["tir"], reading["hi"]);
+        drawColoredMetric(dc, 145, "PER SOBRE:", reading["hi"], Graphics.COLOR_YELLOW);
+        drawColoredMetric(dc, 168, "EN RANG:", reading["tir"], Graphics.COLOR_GREEN);
+        drawColoredMetric(dc, 191, "PER SOTA:", reading["lo"], Graphics.COLOR_RED);
         drawMetric(dc, 214, "PROMIG:", valueWithSuffix(reading["avg"], ""));
     }
 
