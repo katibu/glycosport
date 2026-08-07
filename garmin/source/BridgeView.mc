@@ -1,4 +1,5 @@
 using Toybox.Graphics;
+using Toybox.Lang;
 using Toybox.Activity;
 using Toybox.Application.Storage;
 using Toybox.Communications;
@@ -27,7 +28,7 @@ class BridgeView extends WatchUi.DataField {
         if (reading == null || !(reading instanceof Dictionary)) {
             dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             if (dc.getHeight() >= 70) {
-                dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 24, Graphics.FONT_XTINY, "SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 24, Graphics.FONT_XTINY, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             }
             return;
         }
@@ -53,7 +54,7 @@ class BridgeView extends WatchUi.DataField {
 
         if (!compact) {
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-            dc.drawText(width / 2, medium ? 9 : 16, Graphics.FONT_XTINY, "Glyco", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(width / 2, medium ? 9 : 16, Graphics.FONT_XTINY, localized(Rez.Strings.Glyco), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
@@ -69,19 +70,21 @@ class BridgeView extends WatchUi.DataField {
             dc.drawText(width * 0.84, height / 2, Graphics.FONT_XTINY, ageMinutes.toString() + "m", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-            dc.drawText(width / 2, medium ? height * 0.67 : height * 0.64, Graphics.FONT_XTINY, "OBJ. TEMP.  " + temporaryTargetText(temporaryTarget), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(width / 2, medium ? height * 0.67 : height * 0.64, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             dc.setColor(isStale ? Graphics.COLOR_RED : Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-            var ageText = isStale ? "DADES DE FA " + ageMinutes.toString() + " MIN" : "FA " + ageMinutes.toString() + " MIN";
+            var ageText = Lang.format(localized(isStale ? Rez.Strings.StaleReadingAge : Rez.Strings.ReadingAge), [ageMinutes]);
             dc.drawText(width / 2, medium ? height * 0.87 : height * 0.81, Graphics.FONT_XTINY, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 
     private function temporaryTargetText(value) {
-        if (value == null || !(value instanceof Number)) { return "NO ACTIU"; }
-        if (value <= 0) { return "FINALITZAT"; }
-        if (value < 60) { return value.toString() + " MIN"; }
-        return (value / 60).toString() + " H " + (value % 60).toString() + " MIN";
+        if (value == null || !(value instanceof Number)) { return localized(Rez.Strings.NotActive); }
+        if (value <= 0) { return localized(Rez.Strings.Finished); }
+        if (value < 60) { return Lang.format(localized(Rez.Strings.Minutes), [value]); }
+        return Lang.format(localized(Rez.Strings.HoursMinutes), [value / 60, value % 60]);
     }
+
+    private function localized(resource) { return WatchUi.loadResource(resource).toString(); }
 
     private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
         var direction = 0;

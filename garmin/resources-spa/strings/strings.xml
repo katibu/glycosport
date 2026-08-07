@@ -1,0 +1,12 @@
+<strings>
+    <string id="AppName">GlycoGephyra</string>
+    <string id="NoData">SIN DATOS</string>
+    <string id="Glyco">Glyco</string>
+    <string id="TemporaryTarget">OBJ. TEMP.  $1$</string>
+    <string id="NotActive">NO ACTIVO</string>
+    <string id="Finished">FINALIZADO</string>
+    <string id="Minutes">$1$ MIN</string>
+    <string id="HoursMinutes">$1$ H $2$ MIN</string>
+    <string id="ReadingAge">HACE $1$ MIN</string>
+    <string id="StaleReadingAge">DATOS DE HACE $1$ MIN</string>
+</strings>

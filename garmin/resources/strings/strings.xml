@@ -1,3 +1,12 @@
 <strings>
     <string id="AppName">GlycoGephyra</string>
+    <string id="NoData">NO DATA</string>
+    <string id="Glyco">Glyco</string>
+    <string id="TemporaryTarget">TEMP. TARGET  $1$</string>
+    <string id="NotActive">NOT ACTIVE</string>
+    <string id="Finished">FINISHED</string>
+    <string id="Minutes">$1$ MIN</string>
+    <string id="HoursMinutes">$1$ H $2$ MIN</string>
+    <string id="ReadingAge">$1$ MIN AGO</string>
+    <string id="StaleReadingAge">DATA FROM $1$ MIN AGO</string>
 </strings>

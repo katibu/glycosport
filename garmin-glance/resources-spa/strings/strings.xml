@@ -1,0 +1,34 @@
+<strings>
+    <string id="AppName">GlycoGephyra Glance</string>
+    <string id="Updating">ACTUALIZANDO</string>
+    <string id="NoServerData">Sin datos del servidor</string>
+    <string id="CareLinkAge">CareLink: $1$ min</string>
+    <string id="UpdatedAgo">actualizado hace $1$ min</string>
+    <string id="NoData">SIN DATOS</string>
+    <string id="GlucoseHeader">GLUCOSA  1/4</string>
+    <string id="MetricsHeader">MÉTRICAS  2/4</string>
+    <string id="PumpHeader">BOMBA  3/4</string>
+    <string id="SensorHeader">SENSOR  4/4</string>
+    <string id="HistoryPending">HISTORIAL EN PREPARACIÓN</string>
+    <string id="Average">MEDIA:</string>
+    <string id="ActiveInsulin">INSULINA ACT.:</string>
+    <string id="TemporaryTarget">OBJETIVO TEMP.:</string>
+    <string id="InRange">EN RANGO:</string>
+    <string id="Insulin">INSULINA:</string>
+    <string id="Battery">BATERÍA:</string>
+    <string id="TimeInRange24">TIEMPO EN RANGO · 24 H</string>
+    <string id="Above">POR ENCIMA:</string>
+    <string id="Below">POR DEBAJO:</string>
+    <string id="State">ESTADO</string>
+    <string id="ChangeIn">CAMBIO EN</string>
+    <string id="Calibration">CALIBRACIÓN</string>
+    <string id="Connection">CONEXIÓN</string>
+    <string id="Correct">CORRECTO</string>
+    <string id="NoCalibration">SIN CAL.</string>
+    <string id="Connected">CONECTADO</string>
+    <string id="NoSignal">SIN SEÑAL</string>
+    <string id="Now">AHORA</string>
+    <string id="Days">$1$ DÍAS</string>
+    <string id="Minutes">$1$ min</string>
+    <string id="HoursMinutes">$1$ h $2$ min</string>
+</strings>

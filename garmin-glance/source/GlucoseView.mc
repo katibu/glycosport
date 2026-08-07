@@ -1,6 +1,7 @@
 using Toybox.Application.Storage;
 using Toybox.Communications;
 using Toybox.Graphics;
+using Toybox.Lang;
 using Toybox.WatchUi;
 
 class GlucoseView extends WatchUi.View {
@@ -31,7 +32,7 @@ class GlucoseView extends WatchUi.View {
         var reading = Storage.getValue("reading");
         if (reading == null || !(reading instanceof Dictionary)) {
             dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 45, Graphics.FONT_SMALL, "SENSE DADES", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 45, Graphics.FONT_SMALL, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
         if (_page == 3) {
@@ -51,18 +52,18 @@ class GlucoseView extends WatchUi.View {
 
     private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "GLUCOSA  1/4", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.GlucoseHeader), Graphics.TEXT_JUSTIFY_CENTER);
         dc.drawText(dc.getWidth() * 0.44, 42, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
         drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17);
         drawHistory(dc, reading["h"]);
     }
 
     private function drawMetricsPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "METRIQUES  2/4", Graphics.TEXT_JUSTIFY_CENTER);
-        drawMetric(dc, 72, "MITJANA:", valueWithSuffix(reading["avg"], ""));
-        drawMetric(dc, 116, "INSULINA ACT.:", valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, 160, "OBJECTIU TEMP.:", minutesText(reading["tt"]));
-        drawMetric(dc, 204, "EN RANG:", valueWithSuffix(reading["tir"], "%"));
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.MetricsHeader), Graphics.TEXT_JUSTIFY_CENTER);
+        drawMetric(dc, 72, localized(Rez.Strings.Average), valueWithSuffix(reading["avg"], ""));
+        drawMetric(dc, 116, localized(Rez.Strings.ActiveInsulin), valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, 160, localized(Rez.Strings.TemporaryTarget), minutesText(reading["tt"]));
+        drawMetric(dc, 204, localized(Rez.Strings.InRange), valueWithSuffix(reading["tir"], "%"));
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
@@ -78,7 +79,7 @@ class GlucoseView extends WatchUi.View {
 
         if (history == null || !(history instanceof Array) || history.size() < 2) {
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-            dc.drawText(dc.getWidth() / 2, (top + bottom) / 2, Graphics.FONT_XTINY, "HISTORIAL EN PREPARACIO", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() / 2, (top + bottom) / 2, Graphics.FONT_XTINY, localized(Rez.Strings.HistoryPending), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
 
@@ -125,24 +126,24 @@ class GlucoseView extends WatchUi.View {
     }
 
     private function drawSensorPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "SENSOR  4/4", Graphics.TEXT_JUSTIFY_CENTER);
-        drawSensorRow(dc, 58, "ESTAT", safeText(reading["ss"]));
-        drawSensorRow(dc, 96, "BATERIA", valueWithSuffix(reading["sb"], "%"));
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.SensorHeader), Graphics.TEXT_JUSTIFY_CENTER);
+        drawSensorRow(dc, 58, localized(Rez.Strings.State), safeText(reading["ss"]));
+        drawSensorRow(dc, 96, localized(Rez.Strings.Battery), valueWithSuffix(reading["sb"], "%"));
         drawSensorRemainingRow(dc, 134, reading["sd"]);
-        drawSensorRow(dc, 172, "CALIBRACIO", calibrationText(reading));
-        drawSensorRow(dc, 210, "CONNEXIO", connectionText(reading["sr"]));
+        drawSensorRow(dc, 172, localized(Rez.Strings.Calibration), calibrationText(reading));
+        drawSensorRow(dc, 210, localized(Rez.Strings.Connection), connectionText(reading["sr"]));
     }
 
     private function drawPumpPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, "BOMBA  3/4", Graphics.TEXT_JUSTIFY_CENTER);
-        drawMetric(dc, 47, "INSULINA:", valueWithSuffix(reading["ru"], " U"));
-        drawMetric(dc, 70, "BATERIA:", valueWithSuffix(reading["pb"], "%"));
-        dc.drawText(dc.getWidth() / 2, 100, Graphics.FONT_XTINY, "TEMP. EN RANG · 24 H", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.PumpHeader), Graphics.TEXT_JUSTIFY_CENTER);
+        drawMetric(dc, 47, localized(Rez.Strings.Insulin), valueWithSuffix(reading["ru"], " U"));
+        drawMetric(dc, 70, localized(Rez.Strings.Battery), valueWithSuffix(reading["pb"], "%"));
+        dc.drawText(dc.getWidth() / 2, 100, Graphics.FONT_XTINY, localized(Rez.Strings.TimeInRange24), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         drawRangeBar(dc, 116, reading["lo"], reading["tir"], reading["hi"]);
-        drawColoredMetric(dc, 145, "PER SOBRE:", reading["hi"], Graphics.COLOR_YELLOW);
-        drawColoredMetric(dc, 168, "EN RANG:", reading["tir"], Graphics.COLOR_GREEN);
-        drawColoredMetric(dc, 191, "PER SOTA:", reading["lo"], Graphics.COLOR_RED);
-        drawMetric(dc, 214, "PROMIG:", valueWithSuffix(reading["avg"], ""));
+        drawColoredMetric(dc, 145, localized(Rez.Strings.Above), reading["hi"], Graphics.COLOR_YELLOW);
+        drawColoredMetric(dc, 168, localized(Rez.Strings.InRange), reading["tir"], Graphics.COLOR_GREEN);
+        drawColoredMetric(dc, 191, localized(Rez.Strings.Below), reading["lo"], Graphics.COLOR_RED);
+        drawMetric(dc, 214, localized(Rez.Strings.Average), valueWithSuffix(reading["avg"], ""));
     }
 
     private function drawRangeBar(dc as Graphics.Dc, y, below, inRange, above) as Void {
@@ -184,11 +185,12 @@ class GlucoseView extends WatchUi.View {
     private function drawSensorRemainingRow(dc as Graphics.Dc, y, value) as Void {
         var isUrgent = value instanceof Number && value < 1440;
         dc.setColor(isUrgent ? Graphics.COLOR_RED : Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, "CANVI EN  " + remainingTimeText(value), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, localized(Rez.Strings.ChangeIn) + "  " + remainingTimeText(value), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     private function safeText(value) {
         if (value == null) { return "--"; }
+        if (value.toString().equals("OK") || value.toString().equals("CORRECTE")) { return localized(Rez.Strings.Correct); }
         if (value.toString().equals("ERROR_MESSAGE")) { return "ERROR"; }
         return value.toString();
     }
@@ -199,28 +201,28 @@ class GlucoseView extends WatchUi.View {
 
     private function minutesText(value) {
         if (value == null || !(value instanceof Number)) { return "--"; }
-        if (value < 60) { return value.toString() + " min"; }
-        return (value / 60).toString() + " h " + (value % 60).toString() + " min";
+        if (value < 60) { return Lang.format(localized(Rez.Strings.Minutes), [value]); }
+        return Lang.format(localized(Rez.Strings.HoursMinutes), [value / 60, value % 60]);
     }
 
     private function remainingTimeText(value) {
         if (value == null || !(value instanceof Number)) { return "--"; }
-        if (value <= 0) { return "ARA"; }
+        if (value <= 0) { return localized(Rez.Strings.Now); }
         // MiniMed Mobile displays any partial remaining day as a full day.
         var days = (value + 1439) / 1440;
         var hours = (value % 1440) / 60;
-        if (days > 0) { return days.toString() + " DIES"; }
-        return hours.toString() + " h " + (value % 60).toString() + " min";
+        if (days > 0) { return Lang.format(localized(Rez.Strings.Days), [days]); }
+        return Lang.format(localized(Rez.Strings.HoursMinutes), [hours, value % 60]);
     }
 
     private function calibrationText(reading) {
-        if (reading["sf"] == 1) { return "SENSE CAL."; }
+        if (reading["sf"] == 1) { return localized(Rez.Strings.NoCalibration); }
         return minutesText(reading["sc"]);
     }
 
     private function connectionText(value) {
-        if (value == 1) { return "CONNECTAT"; }
-        if (value == 0) { return "SENSE SENYAL"; }
+        if (value == 1) { return localized(Rez.Strings.Connected); }
+        if (value == 0) { return localized(Rez.Strings.NoSignal); }
         return "--";
     }
 
@@ -245,6 +247,8 @@ class GlucoseView extends WatchUi.View {
         }
         dc.setPenWidth(1);
     }
+
+    private function localized(resource) { return WatchUi.loadResource(resource).toString(); }
 }
 
 class GlucoseInputDelegate extends WatchUi.InputDelegate {

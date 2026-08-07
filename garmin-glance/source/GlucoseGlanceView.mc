@@ -1,6 +1,7 @@
 using Toybox.Application.Storage;
 using Toybox.Communications;
 using Toybox.Graphics;
+using Toybox.Lang;
 using Toybox.Time;
 using Toybox.WatchUi;
 
@@ -40,7 +41,7 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var reading = Storage.getValue("reading");
         if (reading == null || !(reading instanceof Dictionary)) {
-            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_GLANCE, "--  ACTUALITZANT", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_GLANCE, "--  " + localized(Rez.Strings.Updating), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
         var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
@@ -57,12 +58,14 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
 
         dc.setColor(miniMedIsStale || ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (miniMedIsStale) {
-            dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.73, Graphics.FONT_GLANCE, "Sense dades servidor", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.88, Graphics.FONT_GLANCE, "CareLink: " + miniMedAgeMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.73, Graphics.FONT_GLANCE, localized(Rez.Strings.NoServerData), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.88, Graphics.FONT_GLANCE, Lang.format(localized(Rez.Strings.CareLinkAge), [miniMedAgeMinutes]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
-            dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, "actualitzat fa " + ageMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, Lang.format(localized(Rez.Strings.UpdatedAgo), [ageMinutes]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
+
+    private function localized(resource) { return WatchUi.loadResource(resource).toString(); }
 
     private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
         var direction = 0;
