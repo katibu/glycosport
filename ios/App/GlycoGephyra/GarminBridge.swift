@@ -337,6 +337,7 @@ private extension GlucoseReading {
             "received": Int(receivedTimestamp.timeIntervalSince1970),
             "status": status.rawValue
         ]
+        payload["lang"] = L10n.language
         let compactHistory = history.suffix(12).map {
             [Int($0.timestamp.timeIntervalSince1970), $0.glucose]
         }
