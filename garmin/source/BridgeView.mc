@@ -39,17 +39,22 @@ class BridgeView extends WatchUi.DataField {
         if (age < 0) { age = 0; }
         var ageMinutes = age / 60;
         var isStale = age > 600;
-        drawReading(dc, glucose, reading["trend"], ageMinutes, isStale);
+        drawReading(dc, glucose, reading["trend"], reading["tt"], ageMinutes, isStale);
     }
 
-    private function drawReading(dc as Graphics.Dc, glucose, trend, ageMinutes, isStale) as Void {
+    private function drawReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, ageMinutes, isStale) as Void {
         var width = dc.getWidth();
         var height = dc.getHeight();
         var compact = height < 70;
         var medium = height < 130;
         var glucoseX = compact ? width * 0.27 : width * 0.43;
-        var glucoseY = compact ? height / 2 : (medium ? height * 0.43 : height * 0.40);
+        var glucoseY = compact ? height / 2 : (medium ? height * 0.36 : height * 0.34);
         var glucoseFont = medium ? Graphics.FONT_LARGE : Graphics.FONT_NUMBER_MEDIUM;
+
+        if (!compact) {
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+            dc.drawText(width / 2, medium ? 9 : 16, Graphics.FONT_XTINY, "Glyco", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(glucoseX, glucoseY, glucoseFont, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -63,9 +68,19 @@ class BridgeView extends WatchUi.DataField {
         if (compact) {
             dc.drawText(width * 0.84, height / 2, Graphics.FONT_XTINY, ageMinutes.toString() + "m", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(width / 2, medium ? height * 0.67 : height * 0.64, Graphics.FONT_XTINY, "OBJ. TEMP.  " + temporaryTargetText(temporaryTarget), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.setColor(isStale ? Graphics.COLOR_RED : Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
             var ageText = isStale ? "DADES DE FA " + ageMinutes.toString() + " MIN" : "FA " + ageMinutes.toString() + " MIN";
-            dc.drawText(width / 2, height * 0.76, Graphics.FONT_XTINY, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(width / 2, medium ? height * 0.87 : height * 0.81, Graphics.FONT_XTINY, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+    }
+
+    private function temporaryTargetText(value) {
+        if (value == null || !(value instanceof Number)) { return "NO ACTIU"; }
+        if (value <= 0) { return "FINALITZAT"; }
+        if (value < 60) { return value.toString() + " MIN"; }
+        return (value / 60).toString() + " H " + (value % 60).toString() + " MIN";
     }
 
     private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
