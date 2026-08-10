@@ -19,7 +19,12 @@ class BridgeView extends WatchUi.DataField {
     }
 
     function compute(info as Activity.Info) as Void {
-        sendActivitySample(info);
+        // Activity telemetry is optional. It must never be allowed to break the
+        // glucose data field if a profile value or the BLE mailbox is unavailable.
+        try {
+            sendActivitySample(info);
+        } catch (error) {
+        }
     }
 
     private function sendActivitySample(info as Activity.Info) as Void {
@@ -53,7 +58,12 @@ class BridgeView extends WatchUi.DataField {
         } catch (error) {
             // Activity metrics remain useful even if profile data is unavailable.
         }
-        Communications.transmit(payload, null, new RefreshConnectionListener());
+        try {
+            Communications.transmit(payload, null, new RefreshConnectionListener());
+        } catch (error) {
+            // Garmin can temporarily reject foreground data-field messages.
+            // The next minute will retry without affecting glucose rendering.
+        }
     }
 
     private function heartRateZone(heartRate, zones) {
