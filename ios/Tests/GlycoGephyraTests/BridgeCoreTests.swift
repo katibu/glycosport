@@ -53,6 +53,50 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(CareLinkReauthenticationResponse.token(data: data, response: response), expected)
     }
 
+    func testActivityAnalyzerClassifiesStrengthAsResistance() {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let samples = (0..<4).map { index in
+            activitySample(start: start, minute: index, subSport: 20, zone: 2, glucose: 120 - index)
+        }
+
+        let summary = ActivityAnalyzer.summary(for: samples)
+
+        XCTAssertEqual(summary?.classification, .resistance)
+        XCTAssertEqual(summary?.initialGlucose, 120)
+        XCTAssertEqual(summary?.latestGlucose, 117)
+        XCTAssertEqual(summary?.glucoseChange, -3)
+    }
+
+    func testActivityAnalyzerPrioritizesProlongedDuration() {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let samples = [
+            activitySample(start: start, minute: 0, subSport: 19, zone: 2, glucose: 130),
+            activitySample(start: start, minute: 95, subSport: 19, zone: 3, glucose: 105)
+        ]
+
+        XCTAssertEqual(ActivityAnalyzer.summary(for: samples)?.classification, .prolonged)
+    }
+
+    func testActivityAnalyzerUsesHeartRateZonesForAnaerobicEstimate() {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let zones = [2, 4, 5, 4, 3]
+        let samples = zones.enumerated().map { index, zone in
+            activitySample(start: start, minute: index, subSport: 0, zone: zone, glucose: 120)
+        }
+
+        XCTAssertEqual(ActivityAnalyzer.summary(for: samples)?.classification, .anaerobic)
+    }
+
+    private func activitySample(start: Date, minute: Int, subSport: Int, zone: Int, glucose: Int) -> GarminActivitySample {
+        GarminActivitySample(
+            timestamp: start.addingTimeInterval(TimeInterval(minute * 60)), startTimestamp: start,
+            timerState: 3, elapsedMilliseconds: minute * 60_000, sport: 1, subSport: subSport,
+            heartRate: 120 + zone * 5, averageHeartRate: 125, heartRateZone: zone,
+            power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,
+            calories: nil, glucose: glucose, glucoseTimestamp: start.addingTimeInterval(TimeInterval(minute * 60))
+        )
+    }
+
     func testMockSourceProducesValidReading() async throws {
         let reading = try await MockReadingSource().latestReading()
         XCTAssertEqual(reading.glucose, 112)

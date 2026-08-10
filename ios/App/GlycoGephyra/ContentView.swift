@@ -108,6 +108,8 @@ struct ContentView: View {
                     }
                 }
 
+                ActivityAnalysisSection(log: model.activityLog)
+
                 CareLinkSection(
                     session: model.careLinkSession,
                     isLoading: model.careLinkIsLoading,
@@ -138,6 +140,40 @@ struct ContentView: View {
             .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
             .sheet(isPresented: $showsCareLinkLogin) {
                 CareLinkLoginView(session: model.careLinkSession)
+            }
+        }
+    }
+}
+
+private struct ActivityAnalysisSection: View {
+    @ObservedObject var log: ActivityLog
+
+    var body: some View {
+        Section(L10n.t("Activitat i glucosa", "Actividad y glucosa", "Activity and glucose")) {
+            if let summary = log.currentSummary {
+                LabeledContent(L10n.t("Tipus estimat", "Tipo estimado", "Estimated type"), value: summary.classification.title)
+                Text(summary.classificationReason)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(summary.durationMinutes) min")
+                if let value = summary.averageHeartRate {
+                    LabeledContent(L10n.t("Freqüència cardíaca mitjana", "Frecuencia cardíaca media", "Average heart rate"), value: "\(value) bpm")
+                }
+                if let value = summary.averageGlucose {
+                    LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL")
+                }
+                if let initial = summary.initialGlucose, let latest = summary.latestGlucose {
+                    LabeledContent(L10n.t("Glucosa inicial → actual", "Glucosa inicial → actual", "Initial → current glucose"), value: "\(initial) → \(latest)")
+                }
+                if let change = summary.glucoseChange {
+                    LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", change))
+                }
+                Text(L10n.t("\(summary.sampleCount) mostres locals correlacionades. La classificació és orientativa i no és una recomanació terapèutica.", "\(summary.sampleCount) muestras locales correlacionadas. La clasificación es orientativa y no es una recomendación terapéutica.", "\(summary.sampleCount) correlated local samples. Classification is indicative and is not therapeutic advice."))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(L10n.t("Inicia una activitat amb el Data Field Glyco actiu. Les dades apareixeran aquí.", "Inicia una actividad con el Data Field Glyco activo. Los datos aparecerán aquí.", "Start an activity with the Glyco Data Field active. Data will appear here."))
+                    .foregroundStyle(.secondary)
             }
         }
     }

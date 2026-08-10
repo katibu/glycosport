@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		05A7C11A98204B44A7780011 /* ActivityAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05A7C11A98204B44A7780012 /* ActivityAnalysis.swift */; };
 		0A22AB916093239C4CDC0F3A /* BridgeCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C872C7CC8353B28FF85FBC79 /* BridgeCoreTests.swift */; };
 		267D1D9FBB13EA2972C5E988 /* GarminBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3D0ECD86B76C86B3663A966 /* GarminBridge.swift */; };
 		424D449EBD3D75E2BA318902 /* ReadingSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F200EFB38316594DDAC3045 /* ReadingSource.swift */; };
@@ -33,6 +34,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		05A7C11A98204B44A7780012 /* ActivityAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAnalysis.swift; sourceTree = "<group>"; };
 		0F200EFB38316594DDAC3045 /* ReadingSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSource.swift; sourceTree = "<group>"; };
 		1059C2C0DE948DF5E02B2297 /* GlycoGephyra.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GlycoGephyra.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FBB54D685AC9D54C85210A0 /* Freshness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freshness.swift; sourceTree = "<group>"; };
@@ -93,6 +95,7 @@
 		BEB476E16291E701108C4BC2 /* GlycoGephyra */ = {
 			isa = PBXGroup;
 			children = (
+				05A7C11A98204B44A7780012 /* ActivityAnalysis.swift */,
 				80D3040E4B36515232AD1BFA /* AppModel.swift */,
 				E3978CDFA9B3C4A1E7EB513E /* CareLinkAPI.swift */,
 				3ED5CD682E256AE6E070D32D /* CareLinkLoginView.swift */,
@@ -204,6 +207,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				05A7C11A98204B44A7780011 /* ActivityAnalysis.swift in Sources */,
 				47F9F9A07CF7294A442D1B98 /* AppModel.swift in Sources */,
 				FA96FA95A925615E7164BB27 /* CareLinkAPI.swift in Sources */,
 				69A81C6DAE758E49C4F95D09 /* CareLinkLoginView.swift in Sources */,

@@ -13,6 +13,7 @@ final class AppModel: ObservableObject {
 
     let garminBridge = GarminBridge()
     let careLinkSession = CareLinkSession()
+    let activityLog = ActivityLog()
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
 
@@ -30,6 +31,10 @@ final class AppModel: ObservableObject {
                 self.lastGarminRefreshRequestAt = now
                 await self.refreshCareLinkAndSend()
             }
+        }
+        garminBridge.onActivitySample = { [weak self] payload in
+            guard let self else { return }
+            self.activityLog.append(payload: payload, glucoseReading: self.reading)
         }
         Task { await careLinkSession.restore() }
     }

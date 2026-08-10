@@ -26,6 +26,7 @@ final class GarminBridge: NSObject, ObservableObject {
     @Published private(set) var autoSyncEnabled: Bool
     @Published private(set) var autoSyncInterval: Int
     var onRefreshRequested: (() -> Void)?
+    var onActivitySample: (([String: Any]) -> Void)?
 
     var canSend: Bool { status == .ready || status == .queued || status == .sent }
     var displayDeviceName: String { deviceName?.isEmpty == false ? deviceName! : "Garmin" }
@@ -318,10 +319,16 @@ extension GarminBridge: IQDeviceEventDelegate {
 extension GarminBridge: IQAppMessageDelegate {
     nonisolated func receivedMessage(_ message: Any!, from app: IQApp!) {
         guard let payload = message as? [String: Any],
-              payload["v"] as? Int == 1,
-              payload["cmd"] as? String == "refresh" else { return }
+              (payload["v"] as? NSNumber)?.intValue == 1 || payload["v"] as? Int == 1,
+              let command = payload["cmd"] as? String else { return }
+        let activityData = command == "activity" ? try? JSONSerialization.data(withJSONObject: payload) : nil
         Task { @MainActor in
-            self.onRefreshRequested?()
+            if command == "refresh" {
+                self.onRefreshRequested?()
+            } else if command == "activity", let activityData,
+                      let safePayload = try? JSONSerialization.jsonObject(with: activityData) as? [String: Any] {
+                self.onActivitySample?(safePayload)
+            }
         }
     }
 }

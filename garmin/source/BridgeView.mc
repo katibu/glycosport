@@ -4,9 +4,13 @@ using Toybox.Activity;
 using Toybox.Application.Storage;
 using Toybox.Communications;
 using Toybox.Time;
+using Toybox.UserProfile;
 using Toybox.WatchUi;
 
 class BridgeView extends WatchUi.DataField {
+    private var lastActivitySample = -60000;
+    private var lastTimerState = null;
+
     function initialize() {
         DataField.initialize();
     }
@@ -15,6 +19,49 @@ class BridgeView extends WatchUi.DataField {
     }
 
     function compute(info as Activity.Info) as Void {
+        sendActivitySample(info);
+    }
+
+    private function sendActivitySample(info as Activity.Info) as Void {
+        var state = info.timerState;
+        var elapsed = info.elapsedTime;
+        if (state == null || elapsed == null) { return; }
+        var stateChanged = lastTimerState == null || state != lastTimerState;
+        lastTimerState = state;
+        if (!stateChanged && (state != Activity.TIMER_STATE_ON || elapsed - lastActivitySample < 60000)) { return; }
+        lastActivitySample = elapsed;
+
+        var payload = {
+            "v" => 1, "cmd" => "activity", "ts" => Time.now().value(),
+            "state" => state, "elapsed" => elapsed,
+            "hr" => info.currentHeartRate, "ahr" => info.averageHeartRate,
+            "pwr" => info.currentPower, "apwr" => info.averagePower,
+            "spd" => info.currentSpeed, "cad" => info.currentCadence,
+            "dist" => info.elapsedDistance, "cal" => info.calories
+        };
+        if (info.startTime != null) { payload["start"] = info.startTime.value(); }
+        try {
+            var sport = UserProfile.getCurrentSport2();
+            if (sport != null && sport.size() >= 2) {
+                payload["sport"] = sport[0];
+                payload["sub"] = sport[1];
+            }
+            if (info.currentHeartRate != null) {
+                var zones = UserProfile.getHeartRateZones(UserProfile.getCurrentSport());
+                payload["zone"] = heartRateZone(info.currentHeartRate, zones);
+            }
+        } catch (error) {
+            // Activity metrics remain useful even if profile data is unavailable.
+        }
+        Communications.transmit(payload, null, new RefreshConnectionListener());
+    }
+
+    private function heartRateZone(heartRate, zones) {
+        if (zones == null || zones.size() < 6) { return null; }
+        for (var index = 1; index <= 5; index += 1) {
+            if (heartRate <= zones[index]) { return index; }
+        }
+        return 5;
     }
 
     function onShow() as Void {
