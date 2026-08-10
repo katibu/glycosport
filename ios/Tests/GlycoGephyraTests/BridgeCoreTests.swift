@@ -21,6 +21,38 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertNil(CareLinkPatientToken.expiration("not-a-jwt"))
     }
 
+    func testCareLinkPatientTokenRenewsOnlyInsideSafeMargin() throws {
+        let now = Date(timeIntervalSince1970: 1_900_000_000)
+        XCTAssertFalse(CareLinkPatientToken.shouldRenew(try jwt(expiration: now.addingTimeInterval(3_601)), now: now))
+        XCTAssertTrue(CareLinkPatientToken.shouldRenew(try jwt(expiration: now.addingTimeInterval(3_600)), now: now))
+        XCTAssertFalse(CareLinkPatientToken.shouldRenew(try jwt(expiration: now.addingTimeInterval(-1)), now: now))
+    }
+
+    func testCareLinkPatientTokenAcceptsOnlyLongerReplacement() throws {
+        let now = Date(timeIntervalSince1970: 1_900_000_000)
+        let current = try jwt(expiration: now.addingTimeInterval(1_800))
+        let longer = try jwt(expiration: now.addingTimeInterval(10_800))
+        let shorter = try jwt(expiration: now.addingTimeInterval(900))
+
+        XCTAssertTrue(CareLinkPatientToken.isBetterReplacement(longer, than: current, now: now))
+        XCTAssertFalse(CareLinkPatientToken.isBetterReplacement(shorter, than: current, now: now))
+        XCTAssertFalse(CareLinkPatientToken.isBetterReplacement(current, than: current, now: now))
+    }
+
+    func testCareLinkReauthenticationExtractsNestedJSONToken() throws {
+        let expiration = Date().addingTimeInterval(10_800)
+        let expected = try jwt(expiration: expiration)
+        let data = try JSONSerialization.data(withJSONObject: ["session": ["access_token": expected]])
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!,
+            statusCode: 200,
+            httpVersion: nil,
+            headerFields: nil
+        ))
+
+        XCTAssertEqual(CareLinkReauthenticationResponse.token(data: data, response: response), expected)
+    }
+
     func testMockSourceProducesValidReading() async throws {
         let reading = try await MockReadingSource().latestReading()
         XCTAssertEqual(reading.glucose, 112)
