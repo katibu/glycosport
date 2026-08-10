@@ -3,7 +3,6 @@ using Toybox.Lang;
 using Toybox.Activity;
 using Toybox.Application.Storage;
 using Toybox.Communications;
-using Toybox.Sensor;
 using Toybox.Time;
 using Toybox.UserProfile;
 using Toybox.WatchUi;
@@ -52,13 +51,6 @@ class BridgeView extends WatchUi.DataField {
                 payload["lat"] = coordinates[0];
                 payload["lon"] = coordinates[1];
             }
-        }
-        try {
-            var sensorInfo = Sensor.getInfo();
-            if (sensorInfo != null && sensorInfo.temperature != null) {
-                payload["temp"] = sensorInfo.temperature;
-            }
-        } catch (error) {
         }
         try {
             var sport = UserProfile.getCurrentSport2();
