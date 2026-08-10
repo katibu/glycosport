@@ -93,7 +93,8 @@ final class BridgeCoreTests: XCTestCase {
             timerState: 3, elapsedMilliseconds: minute * 60_000, sport: 1, subSport: subSport,
             heartRate: 120 + zone * 5, averageHeartRate: 125, heartRateZone: zone,
             power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,
-            calories: nil, glucose: glucose, glucoseTimestamp: start.addingTimeInterval(TimeInterval(minute * 60))
+            calories: nil, temperature: 21.5, latitude: 41.38, longitude: 2.17,
+            glucose: glucose, glucoseTimestamp: start.addingTimeInterval(TimeInterval(minute * 60))
         )
     }
 

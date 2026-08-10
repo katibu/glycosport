@@ -16,6 +16,9 @@ struct GarminActivitySample: Codable, Equatable, Identifiable {
     let cadence: Int?
     let distance: Double?
     let calories: Int?
+    let temperature: Double?
+    let latitude: Double?
+    let longitude: Double?
     let glucose: Int?
     let glucoseTimestamp: Date?
 
@@ -47,6 +50,27 @@ struct ActivitySummary: Equatable {
     let latestGlucose: Int?
     let glucoseChange: Int?
     let sampleCount: Int
+    let sport: Int?
+    let subSport: Int?
+    let averageTemperature: Double?
+    let startLatitude: Double?
+    let startLongitude: Double?
+    let endLatitude: Double?
+    let endLongitude: Double?
+
+    var activityName: String {
+        if subSport == 19 { return L10n.t("Flexibilitat / ioga", "Flexibilidad / yoga", "Flexibility / yoga") }
+        if subSport == 20 { return L10n.t("Força", "Fuerza", "Strength") }
+        switch sport {
+        case 1: return L10n.t("Cursa", "Carrera", "Running")
+        case 2: return L10n.t("Ciclisme", "Ciclismo", "Cycling")
+        case 5: return L10n.t("Natació", "Natación", "Swimming")
+        case 10: return L10n.t("Entrenament", "Entrenamiento", "Training")
+        case 11: return L10n.t("Marxa", "Caminata", "Walking")
+        case 17: return L10n.t("Senderisme", "Senderismo", "Hiking")
+        default: return L10n.t("Activitat Garmin", "Actividad Garmin", "Garmin activity")
+        }
+    }
 }
 
 enum ActivityAnalyzer {
@@ -94,7 +118,13 @@ enum ActivityAnalyzer {
             initialGlucose: initialGlucose,
             latestGlucose: latestGlucose,
             glucoseChange: initialGlucose.flatMap { initial in latestGlucose.map { $0 - initial } },
-            sampleCount: ordered.count
+            sampleCount: ordered.count,
+            sport: sport, subSport: subSport,
+            averageTemperature: averageDouble(ordered.compactMap(\.temperature)),
+            startLatitude: ordered.compactMap(\.latitude).first,
+            startLongitude: ordered.compactMap(\.longitude).first,
+            endLatitude: ordered.compactMap(\.latitude).last,
+            endLongitude: ordered.compactMap(\.longitude).last
         )
     }
 
@@ -102,12 +132,24 @@ enum ActivityAnalyzer {
         guard !values.isEmpty else { return nil }
         return Int((Double(values.reduce(0, +)) / Double(values.count)).rounded())
     }
+
+    private static func averageDouble(_ values: [Double]) -> Double? {
+        guard !values.isEmpty else { return nil }
+        return values.reduce(0, +) / Double(values.count)
+    }
 }
 
 @MainActor
 final class ActivityLog: ObservableObject {
     @Published private(set) var samples: [GarminActivitySample] = []
     var currentSummary: ActivitySummary? { ActivityAnalyzer.summary(for: currentActivitySamples) }
+    var summaries: [ActivitySummary] {
+        Dictionary(grouping: samples) { sample in
+            Int((sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)).timeIntervalSince1970)
+        }
+        .values.compactMap(ActivityAnalyzer.summary)
+        .sorted { $0.startedAt > $1.startedAt }
+    }
 
     private let defaultsKey = "garmin.activity.samples.v1"
     private let maximumSamples = 1_440
@@ -137,7 +179,9 @@ final class ActivityLog: ObservableObject {
             heartRateZone: integer(payload["zone"]), power: integer(payload["pwr"]),
             averagePower: integer(payload["apwr"]), speed: number(payload["spd"]),
             cadence: integer(payload["cad"]), distance: number(payload["dist"]),
-            calories: integer(payload["cal"]), glucose: freshGlucose?.glucose,
+            calories: integer(payload["cal"]), temperature: number(payload["temp"]),
+            latitude: number(payload["lat"]), longitude: number(payload["lon"]),
+            glucose: freshGlucose?.glucose,
             glucoseTimestamp: freshGlucose?.sourceTimestamp
         )
         if samples.last?.id == sample.id { samples[samples.count - 1] = sample } else { samples.append(sample) }

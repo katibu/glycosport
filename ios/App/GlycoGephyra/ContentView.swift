@@ -171,6 +171,24 @@ private struct ActivityAnalysisSection: View {
                 Text(L10n.t("\(summary.sampleCount) mostres locals correlacionades. La classificació és orientativa i no és una recomanació terapèutica.", "\(summary.sampleCount) muestras locales correlacionadas. La clasificación es orientativa y no es una recomendación terapéutica.", "\(summary.sampleCount) correlated local samples. Classification is indicative and is not therapeutic advice."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                if log.summaries.count > 1 {
+                    DisclosureGroup(L10n.t("Historial d’activitats", "Historial de actividades", "Activity history")) {
+                        ForEach(Array(log.summaries.prefix(20).enumerated()), id: \.offset) { _, item in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.activityName).font(.headline)
+                                Text(item.startedAt.formatted(date: .abbreviated, time: .shortened))
+                                Text("\(item.durationMinutes) min · \(item.classification.title)")
+                                if let temperature = item.averageTemperature {
+                                    Text(String(format: "%.1f °C", temperature))
+                                }
+                                if let initial = item.initialGlucose, let latest = item.latestGlucose {
+                                    Text("\(initial) → \(latest) mg/dL")
+                                }
+                            }
+                            .font(.footnote)
+                        }
+                    }
+                }
             } else {
                 Text(L10n.t("Inicia una activitat amb el Data Field Glyco actiu. Les dades apareixeran aquí.", "Inicia una actividad con el Data Field Glyco activo. Los datos aparecerán aquí.", "Start an activity with the Glyco Data Field active. Data will appear here."))
                     .foregroundStyle(.secondary)
