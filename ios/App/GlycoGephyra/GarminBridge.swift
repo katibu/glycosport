@@ -158,7 +158,9 @@ final class GarminBridge: NSObject, ObservableObject {
         // view is active. The message has already been handed to Garmin Connect,
         // so the UI must not remain blocked waiting for that callback.
         status = .queued
-        lastError = "Missatge lliurat a Garmin Connect; esperant confirmació de \(displayDeviceName)."
+        // Queued is a normal delivery state, not a diagnostic error. Some Garmin
+        // views only acknowledge the mailbox when the user opens them.
+        lastError = nil
     }
 
     private func configure(_ selected: IQDevice) {

@@ -30,8 +30,6 @@ struct ContentView: View {
                 .tabItem { Label(L10n.t("Lectura", "Lectura", "Reading"), systemImage: "waveform.path.ecg") }
             SessionsView()
                 .tabItem { Label(L10n.t("Sessions", "Sesiones", "Sessions"), systemImage: "list.bullet.rectangle") }
-            ComparisonsView()
-                .tabItem { Label(L10n.t("Comparar", "Comparar", "Compare"), systemImage: "chart.xyaxis.line") }
             SettingsView()
                 .tabItem { Label(L10n.t("Configuració", "Configuración", "Settings"), systemImage: "gearshape") }
         }
@@ -85,8 +83,6 @@ private struct DashboardView: View {
                     )
                 }
 
-                ActivityAnalysisSection(log: model.activityLog)
-
                 if let error = model.lastError ?? model.garminBridge.lastError {
                     Section(L10n.t("Diagnòstic", "Diagnóstico", "Diagnostics")) {
                         Text(error).foregroundStyle(.red)
@@ -131,24 +127,6 @@ private struct ActivityAnalysisSection: View {
                 Text(L10n.t("\(summary.sampleCount) mostres locals correlacionades. La classificació és orientativa i no és una recomanació terapèutica.", "\(summary.sampleCount) muestras locales correlacionadas. La clasificación es orientativa y no es una recomendación terapéutica.", "\(summary.sampleCount) correlated local samples. Classification is indicative and is not therapeutic advice."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                if log.summaries.count > 1 {
-                    DisclosureGroup(L10n.t("Historial d’activitats", "Historial de actividades", "Activity history")) {
-                        ForEach(Array(log.summaries.prefix(20).enumerated()), id: \.offset) { _, item in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(item.activityName).font(.headline)
-                                Text(item.startedAt.formatted(date: .abbreviated, time: .shortened))
-                                Text("\(item.durationMinutes) min · \(item.classification.title)")
-                                if let temperature = item.averageTemperature {
-                                    Text(String(format: "%.1f °C", temperature))
-                                }
-                                if let initial = item.initialGlucose, let latest = item.latestGlucose {
-                                    Text("\(initial) → \(latest) mg/dL")
-                                }
-                            }
-                            .font(.footnote)
-                        }
-                    }
-                }
             } else {
                 Text(L10n.t("Inicia una activitat amb el Data Field Glyco actiu. Les dades apareixeran aquí.", "Inicia una actividad con el Data Field Glyco activo. Los datos aparecerán aquí.", "Start an activity with the Glyco Data Field active. Data will appear here."))
                     .foregroundStyle(.secondary)
@@ -159,6 +137,7 @@ private struct ActivityAnalysisSection: View {
 
 private struct SessionsView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var pendingDeletion: ActivitySummary?
 
     var body: some View {
         NavigationStack {
@@ -170,25 +149,52 @@ private struct SessionsView: View {
                         description: Text(L10n.t("Inicia una activitat Garmin amb el Data Field Glyco.", "Inicia una actividad Garmin con el Data Field Glyco.", "Start a Garmin activity with the Glyco Data Field."))
                     )
                 } else {
-                    List(model.activityLog.summaries) { summary in
-                        NavigationLink {
-                            SessionDetailView(summary: summary, samples: model.activityLog.samples(for: summary))
-                        } label: {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text(summary.activityName).font(.headline)
-                                Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
-                                HStack {
-                                    Label("\(summary.durationMinutes) min", systemImage: "clock")
-                                    if let glucose = summary.averageGlucose {
-                                        Label("\(glucose) mg/dL", systemImage: "drop")
+                    List {
+                        ActivityAnalysisSection(log: model.activityLog)
+                        Section {
+                            NavigationLink {
+                                ComparisonsView()
+                            } label: {
+                                Label(L10n.t("Comparar sessions", "Comparar sesiones", "Compare sessions"), systemImage: "chart.xyaxis.line")
+                            }
+                            .disabled(model.activityLog.summaries.count < 2)
+                        }
+                        Section(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions")) {
+                            ForEach(model.activityLog.summaries) { summary in
+                                NavigationLink {
+                                    SessionDetailView(summary: summary, samples: model.activityLog.samples(for: summary))
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        Text(summary.activityName).font(.headline)
+                                        Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
+                                        HStack {
+                                            Label("\(summary.durationMinutes) min", systemImage: "clock")
+                                            if let glucose = summary.averageGlucose {
+                                                Label("\(glucose) mg/dL", systemImage: "drop")
+                                            }
+                                        }.font(.caption)
                                     }
-                                }.font(.caption)
+                                }
+                                .swipeActions {
+                                    Button(L10n.t("Eliminar", "Eliminar", "Delete"), role: .destructive) { pendingDeletion = summary }
+                                }
                             }
                         }
                     }
                 }
             }
             .navigationTitle(L10n.t("Sessions", "Sesiones", "Sessions"))
+            .confirmationDialog(
+                L10n.t("Eliminar aquesta sessió?", "¿Eliminar esta sesión?", "Delete this session?"),
+                isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(L10n.t("Eliminar sessió", "Eliminar sesión", "Delete session"), role: .destructive) {
+                    if let pendingDeletion { model.activityLog.delete(pendingDeletion) }
+                    pendingDeletion = nil
+                }
+                Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) { pendingDeletion = nil }
+            }
         }
     }
 }
@@ -233,8 +239,7 @@ private struct ComparisonsView: View {
     private var selectedSummaries: [ActivitySummary] { model.activityLog.summaries.filter { selected.contains($0.startedAt) } }
 
     var body: some View {
-        NavigationStack {
-            List {
+        List {
                 Section(L10n.t("Selecciona fins a 3 sessions", "Selecciona hasta 3 sesiones", "Select up to 3 sessions")) {
                     ForEach(model.activityLog.summaries.prefix(30)) { summary in
                         Button {
@@ -280,8 +285,7 @@ private struct ComparisonsView: View {
                     }
                 }
             }
-            .navigationTitle(L10n.t("Comparatives", "Comparativas", "Comparisons"))
-        }
+        .navigationTitle(L10n.t("Comparatives", "Comparativas", "Comparisons"))
     }
 }
 

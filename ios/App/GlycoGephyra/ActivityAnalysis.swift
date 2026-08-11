@@ -201,6 +201,14 @@ final class ActivityLog: ObservableObject {
         }.sorted { $0.timestamp < $1.timestamp }
     }
 
+    func delete(_ summary: ActivitySummary) {
+        samples.removeAll { sample in
+            let start = sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)
+            return abs(start.timeIntervalSince(summary.startedAt)) < 1
+        }
+        persist()
+    }
+
     func csv() -> String {
         let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,temperature,latitude,longitude,glucose,glucose_timestamp"
         let rows = summaries.flatMap { summary in
