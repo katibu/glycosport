@@ -25,7 +25,7 @@ struct GarminActivitySample: Codable, Equatable, Identifiable {
     var id: String { "\(Int((startTimestamp ?? timestamp).timeIntervalSince1970))-\(Int(timestamp.timeIntervalSince1970))" }
 }
 
-struct ActivitySummary: Equatable {
+struct ActivitySummary: Equatable, Identifiable {
     enum Classification: String {
         case aerobic, anaerobic, resistance, prolonged, insufficientData
 
@@ -57,6 +57,7 @@ struct ActivitySummary: Equatable {
     let startLongitude: Double?
     let endLatitude: Double?
     let endLongitude: Double?
+    var id: Date { startedAt }
 
     var activityName: String {
         if subSport == 19 { return L10n.t("Flexibilitat / ioga", "Flexibilidad / yoga", "Flexibility / yoga") }
@@ -152,12 +153,17 @@ final class ActivityLog: ObservableObject {
     }
 
     private let defaultsKey = "garmin.activity.samples.v1"
-    private let maximumSamples = 1_440
+    private static let filename = "glycogephyra-activity-samples-v1.json"
 
     init() {
-        if let data = UserDefaults.standard.data(forKey: defaultsKey),
-           let stored = try? JSONDecoder().decode([GarminActivitySample].self, from: data) {
+        if let data = try? Data(contentsOf: Self.storageURL),
+           let stored = try? JSONDecoder.export.decode([GarminActivitySample].self, from: data) {
             samples = stored
+        } else if let data = UserDefaults.standard.data(forKey: defaultsKey),
+                  let stored = try? JSONDecoder().decode([GarminActivitySample].self, from: data) {
+            samples = stored
+            persist()
+            UserDefaults.standard.removeObject(forKey: defaultsKey)
         }
     }
 
@@ -185,9 +191,33 @@ final class ActivityLog: ObservableObject {
             glucoseTimestamp: freshGlucose?.sourceTimestamp
         )
         if samples.last?.id == sample.id { samples[samples.count - 1] = sample } else { samples.append(sample) }
-        if samples.count > maximumSamples { samples.removeFirst(samples.count - maximumSamples) }
-        if let data = try? JSONEncoder().encode(samples) { UserDefaults.standard.set(data, forKey: defaultsKey) }
+        persist()
     }
+
+    func samples(for summary: ActivitySummary) -> [GarminActivitySample] {
+        samples.filter { sample in
+            let start = sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)
+            return abs(start.timeIntervalSince(summary.startedAt)) < 1
+        }.sorted { $0.timestamp < $1.timestamp }
+    }
+
+    func csv() -> String {
+        let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,temperature,latitude,longitude,glucose,glucose_timestamp"
+        let rows = summaries.flatMap { summary in
+            samples(for: summary).map { sample in
+                [
+                    iso(summary.startedAt), iso(sample.timestamp), String(format: "%.2f", Double(sample.elapsedMilliseconds) / 60_000),
+                    optional(sample.sport), optional(sample.subSport), summary.classification.rawValue,
+                    optional(sample.heartRate), optional(sample.heartRateZone), optional(sample.power), optional(sample.speed),
+                    optional(sample.distance), optional(sample.calories), optional(sample.temperature), optional(sample.latitude),
+                    optional(sample.longitude), optional(sample.glucose), sample.glucoseTimestamp.map(iso) ?? ""
+                ].joined(separator: ",")
+            }
+        }
+        return ([header] + rows).joined(separator: "\n")
+    }
+
+    func jsonData() -> Data { (try? JSONEncoder.export.encode(samples)) ?? Data("[]".utf8) }
 
     private var currentActivitySamples: [GarminActivitySample] {
         guard let last = samples.last else { return [] }
@@ -203,5 +233,36 @@ final class ActivityLog: ObservableObject {
     private func number(_ value: Any?) -> Double? {
         if let value = value as? Double { return value }
         return (value as? NSNumber)?.doubleValue
+    }
+
+    private func persist() {
+        guard let data = try? JSONEncoder.export.encode(samples) else { return }
+        try? FileManager.default.createDirectory(at: Self.storageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: Self.storageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    private static var storageURL: URL {
+        let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        return directory.appendingPathComponent("GlycoGephyra", isDirectory: true).appendingPathComponent(filename)
+    }
+
+    private func iso(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }
+    private func optional<T>(_ value: T?) -> String { value.map { String(describing: $0) } ?? "" }
+}
+
+private extension JSONEncoder {
+    static var export: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return encoder
+    }
+}
+
+private extension JSONDecoder {
+    static var export: JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
     }
 }

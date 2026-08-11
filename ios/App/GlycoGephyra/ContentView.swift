@@ -1,7 +1,11 @@
 import SwiftUI
+import Charts
+import UniformTypeIdentifiers
 
 enum L10n {
     static var language: String {
+        let override = UserDefaults.standard.string(forKey: "app.language") ?? "system"
+        if override != "system" { return override }
         let code = Locale.preferredLanguages.first?.lowercased() ?? "en"
         if code.hasPrefix("ca") { return "ca" }
         if code.hasPrefix("es") { return "es" }
@@ -18,8 +22,25 @@ enum L10n {
 }
 
 struct ContentView: View {
+    @AppStorage("app.language") private var language = "system"
+
+    var body: some View {
+        TabView {
+            DashboardView()
+                .tabItem { Label(L10n.t("Lectura", "Lectura", "Reading"), systemImage: "waveform.path.ecg") }
+            SessionsView()
+                .tabItem { Label(L10n.t("Sessions", "Sesiones", "Sessions"), systemImage: "list.bullet.rectangle") }
+            ComparisonsView()
+                .tabItem { Label(L10n.t("Comparar", "Comparar", "Compare"), systemImage: "chart.xyaxis.line") }
+            SettingsView()
+                .tabItem { Label(L10n.t("Configuració", "Configuración", "Settings"), systemImage: "gearshape") }
+        }
+        .id(language)
+    }
+}
+
+private struct DashboardView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var showsCareLinkLogin = false
 
     var body: some View {
         NavigationStack {
@@ -37,18 +58,8 @@ struct ContentView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    Button("Generar 112 ↘") {
-                        Task { await model.refresh() }
-                    }
-                }
-
-                Section("Garmin") {
-                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: model.garminBridge.status.description)
-                    if let deviceName = model.garminBridge.deviceName {
-                        LabeledContent(L10n.t("Dispositiu", "Dispositivo", "Device"), value: deviceName)
-                    }
-                    Button(L10n.t("Seleccionar dispositiu", "Seleccionar dispositivo", "Select device")) {
-                        model.garminBridge.selectDevice()
+                    Button(L10n.t("Actualitzar CareLink", "Actualizar CareLink", "Update CareLink")) {
+                        Task { await model.refreshFromCareLink() }
                     }
                     Button {
                         model.sendToGarmin()
@@ -72,57 +83,9 @@ struct ContentView: View {
                         !model.garminBridge.canSend ||
                         model.garminBridge.status == .sending
                     )
-
-                    if let sentAt = model.garminBridge.lastSentAt {
-                        Text(L10n.t("Última lectura enviada a", "Última lectura enviada a", "Last reading sent to") + " \(model.garminBridge.displayDeviceName) · \(sentAt.formatted(date: .omitted, time: .shortened))")
-                            .font(.footnote)
-                            .foregroundStyle(.green)
-                    }
-
-                    Toggle(
-                        L10n.t("Actualització automàtica del Glance", "Actualización automática del Glance", "Automatic Glance updates"),
-                        isOn: Binding(
-                            get: { model.garminBridge.autoSyncEnabled },
-                            set: { model.garminBridge.setAutoSync(enabled: $0) }
-                        )
-                    )
-
-                    if model.garminBridge.autoSyncEnabled {
-                        Picker(
-                            L10n.t("Interval", "Intervalo", "Interval"),
-                            selection: Binding(
-                                get: { model.garminBridge.autoSyncInterval },
-                                set: { model.garminBridge.setAutoSync(enabled: true, interval: $0) }
-                            )
-                        ) {
-                            ForEach([5, 10, 15, 30], id: \.self) { minutes in
-                                Text(L10n.t("Cada", "Cada", "Every") + " \(minutes) min").tag(minutes)
-                            }
-                        }
-                        Button(L10n.t("Tornar a enviar la configuració", "Volver a enviar la configuración", "Resend configuration")) {
-                            model.garminBridge.resendAutoSyncConfiguration()
-                        }
-                        Text(L10n.t("L’Enduro intentarà demanar una lectura amb aquest interval. Garmin i iOS poden ajornar les execucions en segon pla.", "El Enduro intentará solicitar una lectura con este intervalo. Garmin e iOS pueden aplazar las ejecuciones en segundo plano.", "The Enduro will request a reading at this interval. Garmin and iOS may defer background execution."))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
                 }
 
                 ActivityAnalysisSection(log: model.activityLog)
-
-                CareLinkSection(
-                    session: model.careLinkSession,
-                    isLoading: model.careLinkIsLoading,
-                    metrics: model.careLinkMetrics,
-                    sensorDiagnostics: model.careLinkSensorDiagnostics,
-                    fieldPaths: model.careLinkFieldPaths,
-                    onConnect: {
-                        model.careLinkSession.beginLogin()
-                        showsCareLinkLogin = true
-                    },
-                    onRefresh: { await model.refreshFromCareLink() },
-                    onRefreshAndSend: { await model.refreshCareLinkAndSend() }
-                )
 
                 if let error = model.lastError ?? model.garminBridge.lastError {
                     Section(L10n.t("Diagnòstic", "Diagnóstico", "Diagnostics")) {
@@ -138,9 +101,6 @@ struct ContentView: View {
             }
             .navigationTitle("GlycoGephyra")
             .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
-            .sheet(isPresented: $showsCareLinkLogin) {
-                CareLinkLoginView(session: model.careLinkSession)
-            }
         }
     }
 }
@@ -195,6 +155,219 @@ private struct ActivityAnalysisSection: View {
             }
         }
     }
+}
+
+private struct SessionsView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if model.activityLog.summaries.isEmpty {
+                    ContentUnavailableView(
+                        L10n.t("Encara no hi ha sessions", "Todavía no hay sesiones", "No sessions yet"),
+                        systemImage: "figure.run",
+                        description: Text(L10n.t("Inicia una activitat Garmin amb el Data Field Glyco.", "Inicia una actividad Garmin con el Data Field Glyco.", "Start a Garmin activity with the Glyco Data Field."))
+                    )
+                } else {
+                    List(model.activityLog.summaries) { summary in
+                        NavigationLink {
+                            SessionDetailView(summary: summary, samples: model.activityLog.samples(for: summary))
+                        } label: {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(summary.activityName).font(.headline)
+                                Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
+                                HStack {
+                                    Label("\(summary.durationMinutes) min", systemImage: "clock")
+                                    if let glucose = summary.averageGlucose {
+                                        Label("\(glucose) mg/dL", systemImage: "drop")
+                                    }
+                                }.font(.caption)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(L10n.t("Sessions", "Sesiones", "Sessions"))
+        }
+    }
+}
+
+private struct SessionDetailView: View {
+    let summary: ActivitySummary
+    let samples: [GarminActivitySample]
+
+    var body: some View {
+        List {
+            Section {
+                LabeledContent(L10n.t("Tipus", "Tipo", "Type"), value: summary.activityName)
+                LabeledContent(L10n.t("Classificació", "Clasificación", "Classification"), value: summary.classification.title)
+                LabeledContent(L10n.t("Inici", "Inicio", "Start"), value: summary.startedAt.formatted(date: .abbreviated, time: .shortened))
+                LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(summary.durationMinutes) min")
+            }
+            if samples.compactMap(\.glucose).count >= 2 {
+                Section(L10n.t("Evolució de la glucosa", "Evolución de la glucosa", "Glucose trend")) {
+                    Chart(samples.filter { $0.glucose != nil }) { sample in
+                        LineMark(x: .value("min", Double(sample.elapsedMilliseconds) / 60_000), y: .value("mg/dL", sample.glucose!))
+                        PointMark(x: .value("min", Double(sample.elapsedMilliseconds) / 60_000), y: .value("mg/dL", sample.glucose!))
+                    }
+                    .frame(height: 220)
+                    .accessibilityLabel(L10n.t("Gràfic de glucosa durant la sessió", "Gráfico de glucosa durante la sesión", "Glucose chart during the session"))
+                }
+            }
+            Section(L10n.t("Resum", "Resumen", "Summary")) {
+                if let value = summary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
+                if let value = summary.glucoseChange { LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", value)) }
+                if let value = summary.averageHeartRate { LabeledContent(L10n.t("Pols mitjà", "Pulso medio", "Average heart rate"), value: "\(value) bpm") }
+                if let value = summary.averageTemperature { LabeledContent(L10n.t("Temperatura", "Temperatura", "Temperature"), value: String(format: "%.1f °C", value)) }
+            }
+        }
+        .navigationTitle(summary.activityName)
+    }
+}
+
+private struct ComparisonsView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var selected = Set<Date>()
+
+    private var selectedSummaries: [ActivitySummary] { model.activityLog.summaries.filter { selected.contains($0.startedAt) } }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section(L10n.t("Selecciona fins a 3 sessions", "Selecciona hasta 3 sesiones", "Select up to 3 sessions")) {
+                    ForEach(model.activityLog.summaries.prefix(30)) { summary in
+                        Button {
+                            if selected.contains(summary.startedAt) { selected.remove(summary.startedAt) }
+                            else if selected.count < 3 { selected.insert(summary.startedAt) }
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(summary.activityName)
+                                    Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: selected.contains(summary.startedAt) ? "checkmark.circle.fill" : "circle")
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                if !selectedSummaries.isEmpty {
+                    Section(L10n.t("Glucosa per minut d’activitat", "Glucosa por minuto de actividad", "Glucose by activity minute")) {
+                        Chart {
+                            ForEach(selectedSummaries) { summary in
+                                ForEach(model.activityLog.samples(for: summary).filter { $0.glucose != nil }) { sample in
+                                    LineMark(
+                                        x: .value("min", Double(sample.elapsedMilliseconds) / 60_000),
+                                        y: .value("mg/dL", sample.glucose!),
+                                        series: .value("session", summary.startedAt)
+                                    )
+                                    .foregroundStyle(by: .value("session", summary.startedAt.formatted(date: .numeric, time: .shortened)))
+                                }
+                            }
+                        }
+                        .frame(height: 260)
+                    }
+                    Section(L10n.t("Comparació resumida", "Comparación resumida", "Summary comparison")) {
+                        ForEach(selectedSummaries) { summary in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(summary.activityName).font(.headline)
+                                Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption)
+                                Text("\(summary.durationMinutes) min · " + (summary.averageGlucose.map { "\($0) mg/dL" } ?? "—"))
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(L10n.t("Comparatives", "Comparativas", "Comparisons"))
+        }
+    }
+}
+
+private struct SettingsView: View {
+    @EnvironmentObject private var model: AppModel
+    @AppStorage("app.language") private var language = "system"
+    @AppStorage("profile.alias") private var profileAlias = ""
+    @State private var showsCareLinkLogin = false
+    @State private var exportsCSV = false
+    @State private var exportsJSON = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(L10n.t("Perfil", "Perfil", "Profile")) {
+                    TextField(L10n.t("Nom o àlies", "Nombre o alias", "Name or alias"), text: $profileAlias)
+                    Text(L10n.t("L’àlies només es desa en aquest iPhone.", "El alias solo se guarda en este iPhone.", "The alias is stored only on this iPhone."))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Section(L10n.t("Idioma", "Idioma", "Language")) {
+                    Picker(L10n.t("Idioma de l’aplicació", "Idioma de la aplicación", "App language"), selection: $language) {
+                        Text("Sistema").tag("system")
+                        Text("Català").tag("ca")
+                        Text("Español").tag("es")
+                        Text("English").tag("en")
+                    }
+                }
+                Section("Garmin") {
+                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: model.garminBridge.status.description)
+                    if let name = model.garminBridge.deviceName { LabeledContent(L10n.t("Rellotge", "Reloj", "Watch"), value: name) }
+                    Button(L10n.t("Aparellar o canviar rellotge", "Emparejar o cambiar reloj", "Pair or change watch")) { model.garminBridge.selectDevice() }
+                    Toggle(
+                        L10n.t("Actualització automàtica del Glance", "Actualización automática del Glance", "Automatic Glance updates"),
+                        isOn: Binding(
+                            get: { model.garminBridge.autoSyncEnabled },
+                            set: { model.garminBridge.setAutoSync(enabled: $0) }
+                        )
+                    )
+                    if model.garminBridge.autoSyncEnabled {
+                        Picker(
+                            L10n.t("Interval", "Intervalo", "Interval"),
+                            selection: Binding(
+                                get: { model.garminBridge.autoSyncInterval },
+                                set: { model.garminBridge.setAutoSync(enabled: true, interval: $0) }
+                            )
+                        ) {
+                            ForEach([5, 10, 15, 30], id: \.self) { value in
+                                Text("\(value) min").tag(value)
+                            }
+                        }
+                    }
+                }
+                Section("CareLink") {
+                    LabeledContent(L10n.t("Sessió", "Sesión", "Session"), value: model.careLinkSession.status.description)
+                    if model.careLinkSession.status == .connected {
+                        Button(L10n.t("Actualitzar ara", "Actualizar ahora", "Update now")) { Task { await model.refreshFromCareLink() } }
+                        Button(L10n.t("Desconnectar", "Desconectar", "Disconnect"), role: .destructive) { model.careLinkSession.disconnect() }
+                    } else {
+                        Button(L10n.t("Connectar CareLink", "Conectar CareLink", "Connect CareLink")) {
+                            model.careLinkSession.beginLogin(); showsCareLinkLogin = true
+                        }
+                    }
+                }
+                Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
+                    LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
+                    Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
+                    Button(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) { exportsJSON = true }
+                    Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(L10n.t("Configuració", "Configuración", "Settings"))
+            .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
+            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycogephyra-sessions") { _ in }
+            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycogephyra-sessions") { _ in }
+        }
+    }
+}
+
+private struct ExportDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.commaSeparatedText, .json] }
+    let data: Data
+    init(text: String) { data = Data(text.utf8) }
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
 private struct ReadingDetails: View {
