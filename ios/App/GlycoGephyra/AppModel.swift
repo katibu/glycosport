@@ -26,8 +26,7 @@ final class AppModel: ObservableObject {
                 // Updating a Connect IQ app can activate it again and emit another
                 // refresh command. Ignore that echo so it cannot create a send loop.
                 guard self.garminBridge.status != .sending,
-                      self.lastGarminRefreshRequestAt.map({ now.timeIntervalSince($0) > 30 }) ?? true,
-                      self.garminBridge.lastSentAt.map({ now.timeIntervalSince($0) > 30 }) ?? true else { return }
+                      self.lastGarminRefreshRequestAt.map({ now.timeIntervalSince($0) > 5 }) ?? true else { return }
                 self.lastGarminRefreshRequestAt = now
                 await self.refreshCareLinkAndSend()
             }

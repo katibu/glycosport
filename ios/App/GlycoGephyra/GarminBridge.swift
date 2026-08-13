@@ -28,7 +28,10 @@ final class GarminBridge: NSObject, ObservableObject {
     var onRefreshRequested: (() -> Void)?
     var onActivitySample: (([String: Any]) -> Void)?
 
-    var canSend: Bool { status == .ready || status == .queued || status == .sent }
+    /// Garmin Connect can queue a Connect IQ message even while device
+    /// discovery is still reporting `.connecting`. Requiring `.ready` made the
+    /// manual send button remain disabled after restoring a paired watch.
+    var canSend: Bool { device != nil && status != .sending }
     var displayDeviceName: String { deviceName?.isEmpty == false ? deviceName! : "Garmin" }
 
     private lazy var sdk = ConnectIQ.sharedInstance()
@@ -73,7 +76,7 @@ final class GarminBridge: NSObject, ObservableObject {
     }
 
     func send(_ reading: GlucoseReading, history: [GlucoseSample] = [], metrics: CareLinkMetrics? = nil) {
-        guard !apps.isEmpty, canSend else {
+        guard device != nil, !apps.isEmpty, canSend else {
             lastError = "El Garmin encara no està preparat per rebre dades."
             return
         }
@@ -180,6 +183,8 @@ final class GarminBridge: NSObject, ObservableObject {
         let currentStatus = sdk?.getDeviceStatus(selected) ?? .invalidDevice
         if currentStatus == .notConnected || currentStatus == .notFound || currentStatus == .bluetoothNotReady {
             status = .disconnected
+        } else if currentStatus == .connected {
+            status = .ready
         }
     }
 
@@ -326,6 +331,8 @@ extension GarminBridge: IQAppMessageDelegate {
         let activityData = command == "activity" ? try? JSONSerialization.data(withJSONObject: payload) : nil
         Task { @MainActor in
             if command == "refresh" {
+                // A refresh is an explicit request from the watch. Do not let a
+                // previous queued delivery suppress the response.
                 self.onRefreshRequested?()
             } else if command == "activity", let activityData,
                       let safePayload = try? JSONSerialization.jsonObject(with: activityData) as? [String: Any] {
