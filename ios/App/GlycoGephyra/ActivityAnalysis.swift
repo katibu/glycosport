@@ -188,7 +188,8 @@ final class ActivityLog: ObservableObject {
         }
         if let data = try? Data(contentsOf: Self.glucoseStorageURL),
            let stored = try? JSONDecoder.export.decode([StoredGlucoseSample].self, from: data) {
-            glucoseSamples = stored
+            glucoseSamples = Self.deduplicatedGlucose(stored)
+            if glucoseSamples.count != stored.count { persistGlucose() }
         }
     }
 
@@ -196,11 +197,18 @@ final class ActivityLog: ObservableObject {
         let incoming = history.map { StoredGlucoseSample(timestamp: $0.timestamp, glucose: $0.glucose) } +
             [StoredGlucoseSample(timestamp: current.sourceTimestamp, glucose: current.glucose)]
         guard !incoming.isEmpty else { return }
-        var byTimestamp = Dictionary(uniqueKeysWithValues: glucoseSamples.map { ($0.timestamp, $0) })
+        var byTimestamp: [Date: StoredGlucoseSample] = [:]
+        for sample in glucoseSamples { byTimestamp[sample.timestamp] = sample }
         for sample in incoming { byTimestamp[sample.timestamp] = sample }
         let cutoff = Date().addingTimeInterval(-7 * 24 * 60 * 60)
         glucoseSamples = byTimestamp.values.filter { $0.timestamp >= cutoff }.sorted { $0.timestamp < $1.timestamp }
         persistGlucose()
+    }
+
+    static func deduplicatedGlucose(_ samples: [StoredGlucoseSample]) -> [StoredGlucoseSample] {
+        var byTimestamp: [Date: StoredGlucoseSample] = [:]
+        for sample in samples { byTimestamp[sample.timestamp] = sample }
+        return byTimestamp.values.sorted { $0.timestamp < $1.timestamp }
     }
 
     func glucoseAfter(_ summary: ActivitySummary) -> [StoredGlucoseSample] {

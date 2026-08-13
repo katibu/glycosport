@@ -412,14 +412,16 @@ struct CareLinkStoredCredential: Codable, Equatable {
     }
 
     func merging(token: String, cookies newCookies: [CareLinkStoredCookie]) -> CareLinkStoredCredential {
-        var merged = Dictionary(uniqueKeysWithValues: cookies.map { ($0.identity, $0) })
+        var merged: [String: CareLinkStoredCookie] = [:]
+        for cookie in cookies { merged[cookie.identity] = cookie }
         for cookie in newCookies { merged[cookie.identity] = cookie }
         return CareLinkStoredCredential(token: token, cookies: Array(merged.values))
     }
 
     func cookieHeader(for url: URL) -> String {
         guard let host = url.host?.lowercased() else { return "" }
-        var values = Dictionary(uniqueKeysWithValues: cookies.filter { $0.matches(host) }.map { ($0.name, $0.value) })
+        var values: [String: String] = [:]
+        for cookie in cookies where cookie.matches(host) { values[cookie.name] = cookie.value }
         if host == "carelink.minimed.eu" {
             values["auth_tmp_token"] = token
             values["application_country"] = values["application_country"] ?? "es"

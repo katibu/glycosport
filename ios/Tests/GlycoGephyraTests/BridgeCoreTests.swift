@@ -151,6 +151,17 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(FreshnessPolicy().classify(sourceTimestamp: source, now: now), .stale)
     }
 
+    @MainActor
+    func testStoredGlucoseDeduplicationSurvivesDuplicateTimestamps() {
+        let timestamp = Date(timeIntervalSince1970: 1_900_000_000)
+        let result = ActivityLog.deduplicatedGlucose([
+            StoredGlucoseSample(timestamp: timestamp, glucose: 110),
+            StoredGlucoseSample(timestamp: timestamp, glucose: 112)
+        ])
+
+        XCTAssertEqual(result, [StoredGlucoseSample(timestamp: timestamp, glucose: 112)])
+    }
+
     func testCareLinkParserKeepsOnlyReadingFields() throws {
         let source = Date(timeIntervalSince1970: 1_800_000_000)
         let payload: [String: Any] = [
