@@ -40,11 +40,31 @@ struct CareLinkLoginView: View {
     @ObservedObject var session: CareLinkSession
     @StateObject private var browser = CareLinkBrowserModel()
     @Environment(\.dismiss) private var dismiss
+    @State private var showsBrowser = false
 
     var body: some View {
         NavigationStack {
-            CareLinkWebView(webView: browser.webView)
-                .ignoresSafeArea(edges: .bottom)
+            Group {
+                if showsBrowser {
+                    CareLinkWebView(webView: browser.webView)
+                        .ignoresSafeArea(edges: .bottom)
+                } else {
+                    ContentUnavailableView {
+                        Label("CareLink", systemImage: "person.crop.circle.badge.key")
+                    } description: {
+                        Text(L10n.t(
+                            "Cal connectar CareLink per obtenir les lectures. GlycoGephyra obrirà el web oficial de Medtronic.",
+                            "Es necesario conectar CareLink para obtener las lecturas. GlycoGephyra abrirá la web oficial de Medtronic.",
+                            "Connect CareLink to retrieve readings. GlycoGephyra will open Medtronic’s official website."
+                        ))
+                    } actions: {
+                        Button(L10n.t("Obrir CareLink", "Abrir CareLink", "Open CareLink")) {
+                            showsBrowser = true
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
                 .navigationTitle("CareLink")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -66,6 +86,7 @@ struct CareLinkLoginView: View {
                                 }
                             }
                         }
+                        .disabled(!showsBrowser)
                     }
                 }
         }

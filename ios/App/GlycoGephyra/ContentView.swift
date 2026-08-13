@@ -41,7 +41,6 @@ struct ContentView: View {
         .onChange(of: model.careLinkSession.status) { _, status in presentCareLinkLoginIfNeeded(status) }
         .sheet(isPresented: $showsRequiredCareLinkLogin) {
             CareLinkLoginView(session: model.careLinkSession)
-                .interactiveDismissDisabled(model.careLinkSession.status != .connected)
         }
     }
 
