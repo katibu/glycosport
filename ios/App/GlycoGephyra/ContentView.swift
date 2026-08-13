@@ -22,7 +22,10 @@ enum L10n {
 }
 
 struct ContentView: View {
+    @EnvironmentObject private var model: AppModel
     @AppStorage("app.language") private var language = "system"
+    @State private var showsRequiredCareLinkLogin = false
+    @State private var hasPresentedCareLinkLogin = false
 
     var body: some View {
         TabView {
@@ -34,6 +37,19 @@ struct ContentView: View {
                 .tabItem { Label(L10n.t("Configuració", "Configuración", "Settings"), systemImage: "gearshape") }
         }
         .id(language)
+        .onAppear { presentCareLinkLoginIfNeeded(model.careLinkSession.status) }
+        .onChange(of: model.careLinkSession.status) { _, status in presentCareLinkLoginIfNeeded(status) }
+        .sheet(isPresented: $showsRequiredCareLinkLogin) {
+            CareLinkLoginView(session: model.careLinkSession)
+                .interactiveDismissDisabled(model.careLinkSession.status != .connected)
+        }
+    }
+
+    private func presentCareLinkLoginIfNeeded(_ status: CareLinkSession.Status) {
+        guard !hasPresentedCareLinkLogin, status == .disconnected || status == .sessionExpired else { return }
+        hasPresentedCareLinkLogin = true
+        model.careLinkSession.beginLogin()
+        showsRequiredCareLinkLogin = true
     }
 }
 
@@ -232,6 +248,10 @@ private struct SessionDetailView: View {
                 LabeledContent(L10n.t("Inici", "Inicio", "Start"), value: summary.startedAt.formatted(date: .abbreviated, time: .shortened))
                 LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(summary.durationMinutes) min")
             }
+            NormalizedActivityChart(
+                title: L10n.t("Relació exercici–glucosa", "Relación ejercicio–glucosa", "Exercise–glucose relationship"),
+                samples: samples
+            )
             SessionCurvesSection(samples: samples)
             Section(L10n.t("Resum", "Resumen", "Summary")) {
                 if let value = summary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
@@ -304,6 +324,67 @@ private struct SessionCurvesSection: View {
     }
 }
 
+private struct NormalizedActivityChart: View {
+    struct Point: Identifiable {
+        let minute: Double
+        let value: Double
+        let metric: String
+        var id: String { "\(metric)-\(minute)" }
+    }
+
+    let title: String
+    let samples: [GarminActivitySample]
+
+    private var points: [Point] {
+        series(L10n.t("Glucosa", "Glucosa", "Glucose"), values: samples.compactMap { sample in sample.glucose.map { (sample, Double($0)) } }) +
+        series(L10n.t("Intensitat", "Intensidad", "Intensity"), values: samples.compactMap { sample in
+            (sample.heartRateZone.map(Double.init) ?? sample.power.map(Double.init)).map { (sample, $0) }
+        }) +
+        series(L10n.t("Desnivell", "Desnivel", "Elevation"), values: samples.compactMap { sample in
+            (sample.totalAscent ?? sample.altitude).map { (sample, $0) }
+        }) +
+        series(L10n.t("Pols", "Pulso", "Heart rate"), values: samples.compactMap { sample in sample.heartRate.map { (sample, Double($0)) } })
+    }
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(.headline)
+                Text(L10n.t("Les corbes estan normalitzades per comparar quan canvien; l’alçada no representa la unitat real.", "Las curvas están normalizadas para comparar cuándo cambian; la altura no representa la unidad real.", "Curves are normalized to compare when they change; height does not represent the actual unit."))
+                    .font(.caption).foregroundStyle(.secondary)
+                if points.isEmpty {
+                    Text(L10n.t("No hi ha prou dades.", "No hay suficientes datos.", "Not enough data."))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Chart(points) { point in
+                        LineMark(x: .value("min", point.minute), y: .value("normalized", point.value), series: .value("metric", point.metric))
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(by: .value("metric", point.metric))
+                    }
+                    .chartYAxis(.hidden)
+                    .chartYScale(domain: 0...1)
+                    .frame(height: 230)
+                    .accessibilityLabel(title)
+                }
+            }
+        }
+    }
+
+    private func series(_ name: String, values: [(GarminActivitySample, Double)]) -> [Point] {
+        guard values.count >= 2,
+              let minimum = values.map(\.1).min(),
+              let maximum = values.map(\.1).max() else { return [] }
+        let range = maximum - minimum
+        return values.map { sample, value in
+            Point(
+                minute: Double(sample.elapsedMilliseconds) / 60_000,
+                value: range > 0 ? (value - minimum) / range : 0.5,
+                metric: name
+            )
+        }
+    }
+}
+
 private struct ComparisonsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var selected = Set<Date>()
@@ -331,20 +412,11 @@ private struct ComparisonsView: View {
                     }
                 }
                 if !selectedSummaries.isEmpty {
-                    Section(L10n.t("Glucosa per minut d’activitat", "Glucosa por minuto de actividad", "Glucose by activity minute")) {
-                        Chart {
-                            ForEach(selectedSummaries) { summary in
-                                ForEach(model.activityLog.samples(for: summary).filter { $0.glucose != nil }) { sample in
-                                    LineMark(
-                                        x: .value("min", Double(sample.elapsedMilliseconds) / 60_000),
-                                        y: .value("mg/dL", sample.glucose!),
-                                        series: .value("session", summary.startedAt)
-                                    )
-                                    .foregroundStyle(by: .value("session", summary.startedAt.formatted(date: .numeric, time: .shortened)))
-                                }
-                            }
-                        }
-                        .frame(height: 260)
+                    ForEach(selectedSummaries) { summary in
+                        NormalizedActivityChart(
+                            title: summary.activityName + " · " + summary.startedAt.formatted(date: .abbreviated, time: .shortened),
+                            samples: model.activityLog.samples(for: summary)
+                        )
                     }
                     Section(L10n.t("Comparació resumida", "Comparación resumida", "Summary comparison")) {
                         ForEach(selectedSummaries) { summary in
