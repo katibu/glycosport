@@ -16,6 +16,8 @@ struct GarminActivitySample: Codable, Equatable, Identifiable {
     let cadence: Int?
     let distance: Double?
     let calories: Int?
+    let altitude: Double?
+    let totalAscent: Double?
     let temperature: Double?
     let latitude: Double?
     let longitude: Double?
@@ -151,6 +153,9 @@ final class ActivityLog: ObservableObject {
         .values.compactMap(ActivityAnalyzer.summary)
         .sorted { $0.startedAt > $1.startedAt }
     }
+    func recentSummaries(now: Date = Date()) -> [ActivitySummary] {
+        summaries.filter { $0.startedAt >= now.addingTimeInterval(-48 * 60 * 60) }
+    }
 
     private let defaultsKey = "garmin.activity.samples.v1"
     private static let filename = "glycogephyra-activity-samples-v1.json"
@@ -185,7 +190,8 @@ final class ActivityLog: ObservableObject {
             heartRateZone: integer(payload["zone"]), power: integer(payload["pwr"]),
             averagePower: integer(payload["apwr"]), speed: number(payload["spd"]),
             cadence: integer(payload["cad"]), distance: number(payload["dist"]),
-            calories: integer(payload["cal"]), temperature: number(payload["temp"]),
+            calories: integer(payload["cal"]), altitude: number(payload["alt"]),
+            totalAscent: number(payload["asc"]), temperature: number(payload["temp"]),
             latitude: number(payload["lat"]), longitude: number(payload["lon"]),
             glucose: freshGlucose?.glucose,
             glucoseTimestamp: freshGlucose?.sourceTimestamp
@@ -210,14 +216,15 @@ final class ActivityLog: ObservableObject {
     }
 
     func csv() -> String {
-        let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,temperature,latitude,longitude,glucose,glucose_timestamp"
+        let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp"
         let rows = summaries.flatMap { summary in
             samples(for: summary).map { sample in
                 [
                     iso(summary.startedAt), iso(sample.timestamp), String(format: "%.2f", Double(sample.elapsedMilliseconds) / 60_000),
                     optional(sample.sport), optional(sample.subSport), summary.classification.rawValue,
                     optional(sample.heartRate), optional(sample.heartRateZone), optional(sample.power), optional(sample.speed),
-                    optional(sample.distance), optional(sample.calories), optional(sample.temperature), optional(sample.latitude),
+                    optional(sample.distance), optional(sample.calories), optional(sample.altitude), optional(sample.totalAscent),
+                    optional(sample.temperature), optional(sample.latitude),
                     optional(sample.longitude), optional(sample.glucose), sample.glucoseTimestamp.map(iso) ?? ""
                 ].joined(separator: ",")
             }

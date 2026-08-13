@@ -42,7 +42,8 @@ class BridgeView extends WatchUi.DataField {
             "hr" => info.currentHeartRate, "ahr" => info.averageHeartRate,
             "pwr" => info.currentPower, "apwr" => info.averagePower,
             "spd" => info.currentSpeed, "cad" => info.currentCadence,
-            "dist" => info.elapsedDistance, "cal" => info.calories
+            "dist" => info.elapsedDistance, "cal" => info.calories,
+            "alt" => info.altitude, "asc" => info.totalAscent
         };
         if (info.startTime != null) { payload["start"] = info.startTime.value(); }
         if (info.currentLocation != null) {

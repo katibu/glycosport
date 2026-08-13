@@ -150,7 +150,28 @@ private struct SessionsView: View {
                     )
                 } else {
                     List {
-                        ActivityAnalysisSection(log: model.activityLog)
+                        if let latest = model.activityLog.recentSummaries().first {
+                            Section(L10n.t("Darreres 48 h", "Últimas 48 h", "Last 48 hours")) {
+                                NavigationLink {
+                                    SessionDetailView(summary: latest, samples: model.activityLog.samples(for: latest))
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        Text(latest.activityName).font(.headline)
+                                        Text(latest.startedAt.formatted(date: .abbreviated, time: .shortened))
+                                        Text("\(latest.durationMinutes) min · \(latest.classification.title)")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        } else {
+                            Section(L10n.t("Darreres 48 h", "Últimas 48 h", "Last 48 hours")) {
+                                Label(
+                                    L10n.t("No s’han guardat sessions les darreres 48 h.", "No se han guardado sesiones en las últimas 48 h.", "No sessions have been saved in the last 48 hours."),
+                                    systemImage: "clock.badge.exclamationmark"
+                                )
+                                .foregroundStyle(.secondary)
+                            }
+                        }
                         Section {
                             NavigationLink {
                                 ComparisonsView()
@@ -211,16 +232,7 @@ private struct SessionDetailView: View {
                 LabeledContent(L10n.t("Inici", "Inicio", "Start"), value: summary.startedAt.formatted(date: .abbreviated, time: .shortened))
                 LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(summary.durationMinutes) min")
             }
-            if samples.compactMap(\.glucose).count >= 2 {
-                Section(L10n.t("Evolució de la glucosa", "Evolución de la glucosa", "Glucose trend")) {
-                    Chart(samples.filter { $0.glucose != nil }) { sample in
-                        LineMark(x: .value("min", Double(sample.elapsedMilliseconds) / 60_000), y: .value("mg/dL", sample.glucose!))
-                        PointMark(x: .value("min", Double(sample.elapsedMilliseconds) / 60_000), y: .value("mg/dL", sample.glucose!))
-                    }
-                    .frame(height: 220)
-                    .accessibilityLabel(L10n.t("Gràfic de glucosa durant la sessió", "Gráfico de glucosa durante la sesión", "Glucose chart during the session"))
-                }
-            }
+            SessionCurvesSection(samples: samples)
             Section(L10n.t("Resum", "Resumen", "Summary")) {
                 if let value = summary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
                 if let value = summary.glucoseChange { LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", value)) }
@@ -229,6 +241,66 @@ private struct SessionDetailView: View {
             }
         }
         .navigationTitle(summary.activityName)
+    }
+}
+
+private struct SessionCurvesSection: View {
+    let samples: [GarminActivitySample]
+    private var glucose: [GarminActivitySample] { samples.filter { $0.glucose != nil } }
+    private var heartRate: [GarminActivitySample] { samples.filter { $0.heartRate != nil } }
+    private var intensity: [GarminActivitySample] { samples.filter { $0.heartRateZone != nil || $0.power != nil } }
+    private var elevation: [GarminActivitySample] { samples.filter { $0.altitude != nil || $0.totalAscent != nil } }
+
+    var body: some View {
+        if glucose.count >= 2 || heartRate.count >= 2 || intensity.count >= 2 || elevation.count >= 2 {
+            Section(L10n.t("Corbes de la sessió", "Curvas de la sesión", "Session curves")) {
+                if glucose.count >= 2 {
+                    curve(title: L10n.t("Glucosa", "Glucosa", "Glucose"), unit: "mg/dL", color: .blue, samples: glucose) { Double($0.glucose!) }
+                }
+                if intensity.count >= 2 {
+                    curve(title: L10n.t("Intensitat de l’exercici", "Intensidad del ejercicio", "Exercise intensity"), unit: L10n.t("zona", "zona", "zone"), color: .orange, samples: intensity) {
+                        $0.heartRateZone.map(Double.init) ?? $0.power.map { Double($0) / 100 }
+                    }
+                }
+                if elevation.count >= 2 {
+                    curve(title: L10n.t("Desnivell", "Desnivel", "Elevation"), unit: "m", color: .brown, samples: elevation) { $0.totalAscent ?? $0.altitude }
+                }
+                if heartRate.count >= 2 {
+                    curve(title: L10n.t("Pols", "Pulso", "Heart rate"), unit: "bpm", color: .red, samples: heartRate) { Double($0.heartRate!) }
+                }
+            }
+        } else {
+            Section(L10n.t("Corbes de la sessió", "Curvas de la sesión", "Session curves")) {
+                Text(L10n.t("Encara no hi ha prou mostres per dibuixar les corbes.", "Todavía no hay suficientes muestras para dibujar las curvas.", "There are not enough samples to draw the curves yet."))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func curve(
+        title: String,
+        unit: String,
+        color: Color,
+        samples: [GarminActivitySample],
+        value: @escaping (GarminActivitySample) -> Double?
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.headline)
+            Chart(samples) { sample in
+                if let point = value(sample) {
+                    LineMark(
+                        x: .value(L10n.t("Minuts", "Minutos", "Minutes"), Double(sample.elapsedMilliseconds) / 60_000),
+                        y: .value(unit, point)
+                    )
+                    .interpolationMethod(.catmullRom)
+                    .foregroundStyle(color)
+                }
+            }
+            .frame(height: 130)
+            .accessibilityLabel("\(title), \(unit)")
+        }
+        .padding(.vertical, 4)
     }
 }
 
