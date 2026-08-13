@@ -28,6 +28,12 @@ struct GarminActivitySample: Codable, Equatable, Identifiable {
     var id: String { "\(Int((startTimestamp ?? timestamp).timeIntervalSince1970))-\(Int(timestamp.timeIntervalSince1970))" }
 }
 
+struct StoredGlucoseSample: Codable, Equatable, Identifiable {
+    let timestamp: Date
+    let glucose: Int
+    var id: Date { timestamp }
+}
+
 struct ActivitySummary: Equatable, Identifiable {
     enum Classification: String {
         case aerobic, anaerobic, resistance, prolonged, insufficientData
@@ -146,6 +152,7 @@ enum ActivityAnalyzer {
 @MainActor
 final class ActivityLog: ObservableObject {
     @Published private(set) var samples: [GarminActivitySample] = []
+    @Published private(set) var glucoseSamples: [StoredGlucoseSample] = []
     var currentSummary: ActivitySummary? { ActivityAnalyzer.summary(for: currentActivitySamples) }
     var summaries: [ActivitySummary] {
         Dictionary(grouping: samples) { sample in
@@ -160,6 +167,7 @@ final class ActivityLog: ObservableObject {
 
     private let defaultsKey = "garmin.activity.samples.v1"
     private static let filename = "glycogephyra-activity-samples-v1.json"
+    private static let glucoseFilename = "glycogephyra-glucose-samples-v1.json"
 
     init() {
         if let data = try? Data(contentsOf: Self.storageURL),
@@ -171,6 +179,28 @@ final class ActivityLog: ObservableObject {
             persist()
             UserDefaults.standard.removeObject(forKey: defaultsKey)
         }
+        if let data = try? Data(contentsOf: Self.glucoseStorageURL),
+           let stored = try? JSONDecoder.export.decode([StoredGlucoseSample].self, from: data) {
+            glucoseSamples = stored
+        }
+    }
+
+    func recordGlucose(_ history: [GlucoseSample], current: GlucoseReading) {
+        let incoming = history.map { StoredGlucoseSample(timestamp: $0.timestamp, glucose: $0.glucose) } +
+            [StoredGlucoseSample(timestamp: current.sourceTimestamp, glucose: current.glucose)]
+        guard !incoming.isEmpty else { return }
+        var byTimestamp = Dictionary(uniqueKeysWithValues: glucoseSamples.map { ($0.timestamp, $0) })
+        for sample in incoming { byTimestamp[sample.timestamp] = sample }
+        let cutoff = Date().addingTimeInterval(-7 * 24 * 60 * 60)
+        glucoseSamples = byTimestamp.values.filter { $0.timestamp >= cutoff }.sorted { $0.timestamp < $1.timestamp }
+        persistGlucose()
+    }
+
+    func glucoseAfter(_ summary: ActivitySummary) -> [StoredGlucoseSample] {
+        let activitySamples = samples(for: summary)
+        guard let end = activitySamples.last?.timestamp else { return [] }
+        let limit = end.addingTimeInterval(60 * 60)
+        return glucoseSamples.filter { $0.timestamp > end && $0.timestamp <= limit }
     }
 
     func append(payload: [String: Any], glucoseReading: GlucoseReading?, careLinkMetrics: CareLinkMetrics?) {
@@ -262,6 +292,16 @@ final class ActivityLog: ObservableObject {
     private static var storageURL: URL {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         return directory.appendingPathComponent("GlycoGephyra", isDirectory: true).appendingPathComponent(filename)
+    }
+
+    private static var glucoseStorageURL: URL {
+        storageURL.deletingLastPathComponent().appendingPathComponent(glucoseFilename)
+    }
+
+    private func persistGlucose() {
+        guard let data = try? JSONEncoder.export.encode(glucoseSamples) else { return }
+        try? FileManager.default.createDirectory(at: Self.glucoseStorageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: Self.glucoseStorageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     private func iso(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }

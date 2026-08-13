@@ -67,6 +67,7 @@ final class AppModel: ObservableObject {
             let snapshot = try await careLinkSession.latestSnapshot()
             reading = snapshot.reading
             readingHistory = snapshot.history
+            activityLog.recordGlucose(snapshot.history, current: snapshot.reading)
             careLinkMetrics = snapshot.metrics
             careLinkFieldPaths = snapshot.availableFieldPaths
             careLinkSensorDiagnostics = snapshot.sensorDiagnostics

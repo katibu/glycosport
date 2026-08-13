@@ -169,7 +169,11 @@ private struct SessionsView: View {
                         if let latest = model.activityLog.recentSummaries().first {
                             Section(L10n.t("Darreres 48 h", "Últimas 48 h", "Last 48 hours")) {
                                 NavigationLink {
-                                    SessionDetailView(summary: latest, samples: model.activityLog.samples(for: latest))
+                                    SessionDetailView(
+                                        summary: latest,
+                                        samples: model.activityLog.samples(for: latest),
+                                        postExerciseGlucose: model.activityLog.glucoseAfter(latest)
+                                    )
                                 } label: {
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text(latest.activityName).font(.headline)
@@ -199,7 +203,11 @@ private struct SessionsView: View {
                         Section(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions")) {
                             ForEach(model.activityLog.summaries) { summary in
                                 NavigationLink {
-                                    SessionDetailView(summary: summary, samples: model.activityLog.samples(for: summary))
+                                    SessionDetailView(
+                                        summary: summary,
+                                        samples: model.activityLog.samples(for: summary),
+                                        postExerciseGlucose: model.activityLog.glucoseAfter(summary)
+                                    )
                                 } label: {
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text(summary.activityName).font(.headline)
@@ -239,6 +247,7 @@ private struct SessionsView: View {
 private struct SessionDetailView: View {
     let summary: ActivitySummary
     let samples: [GarminActivitySample]
+    let postExerciseGlucose: [StoredGlucoseSample]
 
     var body: some View {
         List {
@@ -252,7 +261,7 @@ private struct SessionDetailView: View {
                 title: L10n.t("Relació exercici–glucosa", "Relación ejercicio–glucosa", "Exercise–glucose relationship"),
                 samples: samples
             )
-            SessionCurvesSection(samples: samples)
+            SessionCurvesSection(samples: samples, postExerciseGlucose: postExerciseGlucose)
             Section(L10n.t("Resum", "Resumen", "Summary")) {
                 if let value = summary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
                 if let value = summary.glucoseChange { LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", value)) }
@@ -266,6 +275,7 @@ private struct SessionDetailView: View {
 
 private struct SessionCurvesSection: View {
     let samples: [GarminActivitySample]
+    let postExerciseGlucose: [StoredGlucoseSample]
     private var glucose: [GarminActivitySample] { samples.filter { $0.glucose != nil } }
     private var heartRate: [GarminActivitySample] { samples.filter { $0.heartRate != nil } }
     private var intensity: [GarminActivitySample] { samples.filter { $0.heartRateZone != nil || $0.power != nil } }
@@ -278,6 +288,7 @@ private struct SessionCurvesSection: View {
             Section(L10n.t("Corbes de la sessió", "Curvas de la sesión", "Session curves")) {
                 if glucose.count >= 2 {
                     curve(title: L10n.t("Glucosa", "Glucosa", "Glucose"), unit: "mg/dL", color: .blue, samples: glucose) { Double($0.glucose!) }
+                    postExerciseGlucoseCurve
                 }
                 if intensity.count >= 2 {
                     curve(title: L10n.t("Intensitat de l’exercici", "Intensidad del ejercicio", "Exercise intensity"), unit: L10n.t("zona", "zona", "zone"), color: .orange, samples: intensity) {
@@ -297,6 +308,36 @@ private struct SessionCurvesSection: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    @ViewBuilder
+    private var postExerciseGlucoseCurve: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L10n.t("Glucosa: hora posterior", "Glucosa: hora posterior", "Glucose: following hour"))
+                .font(.headline)
+            if let end = sessionEnd, !postExerciseGlucose.isEmpty {
+                Chart(postExerciseGlucose) { sample in
+                    LineMark(
+                        x: .value(L10n.t("Minuts després", "Minutos después", "Minutes after"), sample.timestamp.timeIntervalSince(end) / 60),
+                        y: .value("mg/dL", sample.glucose)
+                    )
+                    .interpolationMethod(.catmullRom)
+                    .foregroundStyle(.blue)
+                }
+                .chartXScale(domain: 0...60)
+                .frame(height: 130)
+                ChartTimeFooter(start: end, end: end.addingTimeInterval(60 * 60))
+            } else {
+                Text(L10n.t(
+                    "Encara no hi ha lectures guardades durant l’hora posterior.",
+                    "Todavía no hay lecturas guardadas durante la hora posterior.",
+                    "No readings have been saved during the following hour yet."
+                ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     @ViewBuilder
