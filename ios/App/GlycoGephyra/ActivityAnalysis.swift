@@ -23,6 +23,7 @@ struct GarminActivitySample: Codable, Equatable, Identifiable {
     let longitude: Double?
     let glucose: Int?
     let glucoseTimestamp: Date?
+    let temporaryTargetMinutes: Int?
 
     var id: String { "\(Int((startTimestamp ?? timestamp).timeIntervalSince1970))-\(Int(timestamp.timeIntervalSince1970))" }
 }
@@ -172,7 +173,7 @@ final class ActivityLog: ObservableObject {
         }
     }
 
-    func append(payload: [String: Any], glucoseReading: GlucoseReading?) {
+    func append(payload: [String: Any], glucoseReading: GlucoseReading?, careLinkMetrics: CareLinkMetrics?) {
         guard let timestamp = integer(payload["ts"]),
               let state = integer(payload["state"]),
               let elapsed = integer(payload["elapsed"]) else { return }
@@ -194,7 +195,8 @@ final class ActivityLog: ObservableObject {
             totalAscent: number(payload["asc"]), temperature: number(payload["temp"]),
             latitude: number(payload["lat"]), longitude: number(payload["lon"]),
             glucose: freshGlucose?.glucose,
-            glucoseTimestamp: freshGlucose?.sourceTimestamp
+            glucoseTimestamp: freshGlucose?.sourceTimestamp,
+            temporaryTargetMinutes: careLinkMetrics?.temporaryTargetMinutes
         )
         if samples.last?.id == sample.id { samples[samples.count - 1] = sample } else { samples.append(sample) }
         persist()
@@ -216,7 +218,7 @@ final class ActivityLog: ObservableObject {
     }
 
     func csv() -> String {
-        let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp"
+        let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes"
         let rows = summaries.flatMap { summary in
             samples(for: summary).map { sample in
                 [
@@ -225,7 +227,8 @@ final class ActivityLog: ObservableObject {
                     optional(sample.heartRate), optional(sample.heartRateZone), optional(sample.power), optional(sample.speed),
                     optional(sample.distance), optional(sample.calories), optional(sample.altitude), optional(sample.totalAscent),
                     optional(sample.temperature), optional(sample.latitude),
-                    optional(sample.longitude), optional(sample.glucose), sample.glucoseTimestamp.map(iso) ?? ""
+                    optional(sample.longitude), optional(sample.glucose), sample.glucoseTimestamp.map(iso) ?? "",
+                    optional(sample.temporaryTargetMinutes)
                 ].joined(separator: ",")
             }
         }

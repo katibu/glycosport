@@ -34,7 +34,7 @@ final class AppModel: ObservableObject {
         }
         garminBridge.onActivitySample = { [weak self] payload in
             guard let self else { return }
-            self.activityLog.append(payload: payload, glucoseReading: self.reading)
+            self.activityLog.append(payload: payload, glucoseReading: self.reading, careLinkMetrics: self.careLinkMetrics)
         }
         Task { await careLinkSession.restore() }
     }

@@ -270,6 +270,8 @@ private struct SessionCurvesSection: View {
     private var heartRate: [GarminActivitySample] { samples.filter { $0.heartRate != nil } }
     private var intensity: [GarminActivitySample] { samples.filter { $0.heartRateZone != nil || $0.power != nil } }
     private var elevation: [GarminActivitySample] { samples.filter { $0.altitude != nil || $0.totalAscent != nil } }
+    private var sessionStart: Date? { samples.first.map { $0.startTimestamp ?? $0.timestamp } }
+    private var sessionEnd: Date? { samples.last?.timestamp }
 
     var body: some View {
         if glucose.count >= 2 || heartRate.count >= 2 || intensity.count >= 2 || elevation.count >= 2 {
@@ -319,6 +321,7 @@ private struct SessionCurvesSection: View {
             }
             .frame(height: 130)
             .accessibilityLabel("\(title), \(unit)")
+            ChartTimeFooter(start: sessionStart, end: sessionEnd)
         }
         .padding(.vertical, 4)
     }
@@ -334,9 +337,11 @@ private struct NormalizedActivityChart: View {
 
     let title: String
     let samples: [GarminActivitySample]
+    private var sessionStart: Date? { samples.first.map { $0.startTimestamp ?? $0.timestamp } }
+    private var sessionEnd: Date? { samples.last?.timestamp }
 
     private var points: [Point] {
-        series(L10n.t("Glucosa", "Glucosa", "Glucose"), values: samples.compactMap { sample in sample.glucose.map { (sample, Double($0)) } }) +
+        glucoseSeries +
         series(L10n.t("Intensitat", "Intensidad", "Intensity"), values: samples.compactMap { sample in
             (sample.heartRateZone.map(Double.init) ?? sample.power.map(Double.init)).map { (sample, $0) }
         }) +
@@ -365,6 +370,8 @@ private struct NormalizedActivityChart: View {
                     .chartYScale(domain: 0...1)
                     .frame(height: 230)
                     .accessibilityLabel(title)
+                    ChartTimeFooter(start: sessionStart, end: sessionEnd)
+                    TemporaryTargetFooter(samples: samples)
                 }
             }
         }
@@ -381,6 +388,67 @@ private struct NormalizedActivityChart: View {
                 value: range > 0 ? (value - minimum) / range : 0.5,
                 metric: name
             )
+        }
+    }
+
+    /// A fixed glucose domain prevents a small variation within one session
+    /// from being stretched across the whole height of the comparison chart.
+    private var glucoseSeries: [Point] {
+        guard let start = sessionStart, let end = sessionEnd else { return [] }
+        var seen = Set<Date>()
+        return samples.compactMap { sample in
+            guard let glucose = sample.glucose,
+                  let measuredAt = sample.glucoseTimestamp,
+                  measuredAt >= start, measuredAt <= end,
+                  seen.insert(measuredAt).inserted else { return nil }
+            return Point(
+                minute: measuredAt.timeIntervalSince(start) / 60,
+                value: min(1, max(0, (Double(glucose) - 40) / 210)),
+                metric: L10n.t("Glucosa", "Glucosa", "Glucose")
+            )
+        }
+    }
+}
+
+private struct ChartTimeFooter: View {
+    let start: Date?
+    let end: Date?
+
+    var body: some View {
+        if let start, let end {
+            HStack {
+                Label(start.formatted(date: .omitted, time: .shortened), systemImage: "play.fill")
+                Spacer()
+                Label(end.formatted(date: .omitted, time: .shortened), systemImage: "stop.fill")
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+private struct TemporaryTargetFooter: View {
+    let samples: [GarminActivitySample]
+
+    private var interval: (start: Date, end: Date)? {
+        let active = samples.compactMap { sample -> (Date, Date)? in
+            guard let remaining = sample.temporaryTargetMinutes, remaining > 0 else { return nil }
+            return (sample.timestamp, sample.timestamp.addingTimeInterval(TimeInterval(remaining * 60)))
+        }
+        guard let start = active.map(\.0).min(), let end = active.map(\.1).max() else { return nil }
+        return (start, end)
+    }
+
+    var body: some View {
+        if let interval {
+            Label(
+                L10n.t("Objectiu temporal detectat", "Objetivo temporal detectado", "Temporary target detected") +
+                ": \(interval.start.formatted(date: .omitted, time: .shortened))–\(interval.end.formatted(date: .omitted, time: .shortened))",
+                systemImage: "target"
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
     }
 }
