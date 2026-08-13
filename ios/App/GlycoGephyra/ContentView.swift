@@ -154,6 +154,11 @@ private struct ActivityAnalysisSection: View {
 private struct SessionsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var pendingDeletion: ActivitySummary?
+    @State private var visibleSessionCount = 10
+
+    private var visibleSessions: [ActivitySummary] {
+        Array(model.activityLog.summaries.prefix(visibleSessionCount))
+    }
 
     var body: some View {
         NavigationStack {
@@ -201,7 +206,7 @@ private struct SessionsView: View {
                             .disabled(model.activityLog.summaries.count < 2)
                         }
                         Section(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions")) {
-                            ForEach(model.activityLog.summaries) { summary in
+                            ForEach(visibleSessions) { summary in
                                 NavigationLink {
                                     SessionDetailView(
                                         summary: summary,
@@ -224,21 +229,38 @@ private struct SessionsView: View {
                                     Button(L10n.t("Eliminar", "Eliminar", "Delete"), role: .destructive) { pendingDeletion = summary }
                                 }
                             }
+                            if visibleSessionCount < model.activityLog.summaries.count {
+                                HStack {
+                                    Spacer()
+                                    ProgressView(L10n.t("Carregant més sessions…", "Cargando más sesiones…", "Loading more sessions…"))
+                                        .onAppear { visibleSessionCount += 10 }
+                                    Spacer()
+                                }
+                                .accessibilityLabel(L10n.t("Carregant més sessions", "Cargando más sesiones", "Loading more sessions"))
+                            }
                         }
                     }
                 }
             }
             .navigationTitle(L10n.t("Sessions", "Sesiones", "Sessions"))
-            .confirmationDialog(
+            .alert(
                 L10n.t("Eliminar aquesta sessió?", "¿Eliminar esta sesión?", "Delete this session?"),
-                isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
-                titleVisibility: .visible
+                isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } })
             ) {
-                Button(L10n.t("Eliminar sessió", "Eliminar sesión", "Delete session"), role: .destructive) {
+                Button(L10n.t("Eliminar definitivament", "Eliminar definitivamente", "Delete permanently"), role: .destructive) {
                     if let pendingDeletion { model.activityLog.delete(pendingDeletion) }
                     pendingDeletion = nil
                 }
                 Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) { pendingDeletion = nil }
+            } message: {
+                Text(L10n.t(
+                    "S’eliminaran de manera irreversible les dades d’aquesta sessió desades a GlycoGephyra. L’activitat original de Garmin no s’eliminarà.",
+                    "Se eliminarán de forma irreversible los datos de esta sesión guardados en GlycoGephyra. La actividad original de Garmin no se eliminará.",
+                    "The data saved for this session in GlycoGephyra will be permanently deleted. The original Garmin activity will not be deleted."
+                ))
+            }
+            .onChange(of: model.activityLog.summaries.count) { _, _ in
+                visibleSessionCount = max(10, min(visibleSessionCount, model.activityLog.summaries.count))
             }
         }
     }

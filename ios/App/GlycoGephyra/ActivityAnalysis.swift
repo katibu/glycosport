@@ -240,11 +240,27 @@ final class ActivityLog: ObservableObject {
     }
 
     func delete(_ summary: ActivitySummary) {
+        let deletedSamples = samples(for: summary)
+        let deletedEnd = deletedSamples.last?.timestamp
         samples.removeAll { sample in
             let start = sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)
             return abs(start.timeIntervalSince(summary.startedAt)) < 1
         }
         persist()
+        if let deletedEnd {
+            let deletedPostEnd = deletedEnd.addingTimeInterval(60 * 60)
+            let retainedWindows = summaries.compactMap { retained -> ClosedRange<Date>? in
+                let retainedSamples = samples(for: retained)
+                guard let start = retainedSamples.first.map({ $0.startTimestamp ?? $0.timestamp }),
+                      let end = retainedSamples.last?.timestamp else { return nil }
+                return start...end.addingTimeInterval(60 * 60)
+            }
+            glucoseSamples.removeAll { glucose in
+                guard glucose.timestamp >= summary.startedAt, glucose.timestamp <= deletedPostEnd else { return false }
+                return !retainedWindows.contains { $0.contains(glucose.timestamp) }
+            }
+            persistGlucose()
+        }
     }
 
     func csv() -> String {
