@@ -109,6 +109,13 @@ enum ActivityAnalyzer {
         } else if zones.count >= 3 && activeZoneShare >= 0.50 {
             classification = .aerobic
             reason = L10n.t("Almenys el 50% de les mostres són a les zones 2–3.", "Al menos el 50% de las muestras están en las zonas 2–3.", "At least 50% of samples are in zones 2–3.")
+        } else if duration >= 10, sport.map([1, 2, 5, 11, 17].contains) == true {
+            classification = .aerobic
+            reason = L10n.t(
+                "Classificació estimada segons el perfil d’activitat Garmin; no s’han rebut prou dades de zones cardíaques.",
+                "Clasificación estimada según el perfil de actividad Garmin; no se han recibido suficientes datos de zonas cardíacas.",
+                "Estimated from the Garmin activity profile; not enough heart-rate zone data was received."
+            )
         } else {
             classification = .insufficientData
             reason = L10n.t("Encara no hi ha prou durada o dades de freqüència cardíaca.", "Todavía no hay suficiente duración o datos de frecuencia cardíaca.", "There is not enough duration or heart-rate data yet.")

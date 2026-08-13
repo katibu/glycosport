@@ -116,11 +116,21 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(ActivityAnalyzer.summary(for: samples)?.classification, .anaerobic)
     }
 
-    private func activitySample(start: Date, minute: Int, subSport: Int, zone: Int, glucose: Int) -> GarminActivitySample {
+    func testActivityAnalyzerFallsBackToGarminAerobicProfileWithoutZones() {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let samples = [
+            activitySample(start: start, minute: 0, subSport: 0, zone: nil, glucose: 120, sport: 17),
+            activitySample(start: start, minute: 46, subSport: 0, zone: nil, glucose: 112, sport: 17)
+        ]
+
+        XCTAssertEqual(ActivityAnalyzer.summary(for: samples)?.classification, .aerobic)
+    }
+
+    private func activitySample(start: Date, minute: Int, subSport: Int, zone: Int?, glucose: Int, sport: Int = 1) -> GarminActivitySample {
         GarminActivitySample(
             timestamp: start.addingTimeInterval(TimeInterval(minute * 60)), startTimestamp: start,
-            timerState: 3, elapsedMilliseconds: minute * 60_000, sport: 1, subSport: subSport,
-            heartRate: 120 + zone * 5, averageHeartRate: 125, heartRateZone: zone,
+            timerState: 3, elapsedMilliseconds: minute * 60_000, sport: sport, subSport: subSport,
+            heartRate: zone.map { 120 + $0 * 5 }, averageHeartRate: 125, heartRateZone: zone,
             power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,
             calories: nil, altitude: 120, totalAscent: 15, temperature: 21.5, latitude: 41.38, longitude: 2.17,
             glucose: glucose, glucoseTimestamp: start.addingTimeInterval(TimeInterval(minute * 60)),
