@@ -18,9 +18,9 @@ final class CareLinkBrowserModel: ObservableObject {
         webView.load(URLRequest(url: components.url!))
     }
 
-    func accessToken() async -> String? {
+    func credential() async -> CareLinkStoredCredential? {
         let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
-        return cookies
+        let token = cookies
             .filter {
                 $0.name == "auth_tmp_token" &&
                     $0.domain.hasSuffix("minimed.eu") &&
@@ -31,6 +31,8 @@ final class CareLinkBrowserModel: ObservableObject {
                     (CareLinkPatientToken.expiration($1.value) ?? .distantPast)
             }?
             .value
+        guard let token else { return nil }
+        return CareLinkStoredCredential(token: token, cookies: cookies.map(CareLinkStoredCookie.init))
     }
 }
 
@@ -55,11 +57,11 @@ struct CareLinkLoginView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(L10n.t("Comprovar sessió", "Comprobar sesión", "Check session")) {
                             Task {
-                                guard let token = await browser.accessToken() else {
+                                guard let credential = await browser.credential() else {
                                     session.reportMissingBrowserSession()
                                     return
                                 }
-                                if await session.accept(token: token) {
+                                if await session.accept(credential: credential) {
                                     dismiss()
                                 }
                             }

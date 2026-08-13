@@ -39,6 +39,35 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertFalse(CareLinkPatientToken.isBetterReplacement(current, than: current, now: now))
     }
 
+    func testCareLinkStoredCredentialBuildsHostScopedCookieHeader() throws {
+        let token = try jwt(expiration: Date().addingTimeInterval(10_800))
+        let credential = CareLinkStoredCredential(token: token, cookies: [
+            CareLinkStoredCookie(name: "did", value: "device", domain: "carelink.minimed.eu"),
+            CareLinkStoredCookie(name: "login-only", value: "secret", domain: "carelink-login.minimed.eu")
+        ])
+        let header = credential.cookieHeader(for: URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!)
+
+        XCTAssertTrue(header.contains("did=device"))
+        XCTAssertTrue(header.contains("auth_tmp_token=\(token)"))
+        XCTAssertFalse(header.contains("login-only"))
+    }
+
+    func testCareLinkStoredCredentialMergesRotatedCookies() throws {
+        let original = CareLinkStoredCredential(token: "old", cookies: [
+            CareLinkStoredCookie(name: "did", value: "device", domain: "carelink.minimed.eu"),
+            CareLinkStoredCookie(name: "session", value: "old", domain: "carelink.minimed.eu")
+        ])
+        let merged = original.merging(token: "new", cookies: [
+            CareLinkStoredCookie(name: "session", value: "rotated", domain: "carelink.minimed.eu")
+        ])
+
+        XCTAssertEqual(merged.token, "new")
+        let header = merged.cookieHeader(for: URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!)
+        XCTAssertTrue(header.contains("did=device"))
+        XCTAssertTrue(header.contains("session=rotated"))
+        XCTAssertFalse(header.contains("session=old"))
+    }
+
     func testCareLinkReauthenticationExtractsNestedJSONToken() throws {
         let expiration = Date().addingTimeInterval(10_800)
         let expected = try jwt(expiration: expiration)

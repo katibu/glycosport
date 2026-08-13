@@ -51,6 +51,23 @@ final class CareLinkSession: ObservableObject {
         }
     }
 
+    /// Best-effort foreground maintenance. Network failures preserve the saved
+    /// credential; only an explicit CareLink rejection expires the session.
+    func maintain() async {
+        guard authentication.hasStoredToken else { return }
+        do {
+            _ = try await authentication.restore()
+            status = .connected
+            lastError = nil
+        } catch CareLinkAPIError.authenticationRequired {
+            status = .sessionExpired
+            lastError = L10n.t("La sessió de CareLink ha caducat. Torna a identificar-te.", "La sesión de CareLink ha caducado. Vuelve a identificarte.", "Your CareLink session has expired. Sign in again.")
+        } catch {
+            // Connectivity may be temporarily unavailable while the app moves
+            // between foreground and background. Keep the known credential.
+        }
+    }
+
     func beginLogin() {
         lastError = nil
         status = .authenticating
@@ -61,10 +78,10 @@ final class CareLinkSession: ObservableObject {
         lastError = L10n.t("Encara no s’ha trobat una sessió CareLink activa.", "Todavía no se ha encontrado una sesión CareLink activa.", "No active CareLink session has been found yet.")
     }
 
-    func accept(token: String) async -> Bool {
+    func accept(credential: CareLinkStoredCredential) async -> Bool {
         status = .verifying
         do {
-            try await authentication.accept(token: token)
+            try await authentication.accept(credential: credential)
             status = .connected
             lastError = nil
             showsLogin = false
@@ -116,21 +133,22 @@ private final class CareLinkPatientAuthentication {
     private let tokenStore = CareLinkTokenStore()
     private var lastProactiveRenewalAttempt: Date?
 
-    var storedToken: String? { tokenStore.read() }
-    var hasStoredToken: Bool { storedToken != nil }
+    var storedCredential: CareLinkStoredCredential? { tokenStore.read() }
+    var storedToken: String? { storedCredential?.token }
+    var hasStoredToken: Bool { storedCredential != nil }
 
-    func accept(token: String) async throws {
-        try await verify(token: token)
-        try tokenStore.save(token)
+    func accept(credential: CareLinkStoredCredential) async throws {
+        try await verify(credential: credential)
+        try tokenStore.save(credential)
     }
 
     func restore() async throws -> String {
-        guard let token = storedToken else { throw CareLinkAPIError.authenticationRequired }
+        guard let credential = storedCredential else { throw CareLinkAPIError.authenticationRequired }
         do {
-            try await verify(token: token)
-            return await proactivelyRenewIfNeeded(token)
+            try await verify(credential: credential)
+            return await proactivelyRenewIfNeeded(credential.token)
         } catch CareLinkAPIError.authenticationRequired {
-            return try await renew(previousToken: token)
+            return try await renew(previousToken: credential.token)
         }
     }
 
@@ -142,27 +160,29 @@ private final class CareLinkPatientAuthentication {
     }
 
     func renew(previousToken: String) async throws -> String {
-        let token: String
+        let credential: CareLinkStoredCredential
         do {
-            token = try await CareLinkPatientReauthentication().renew(currentToken: previousToken)
+            credential = try await CareLinkPatientReauthentication().renew(credential: storedCredential ?? CareLinkStoredCredential(token: previousToken))
         } catch {
-            token = try await CareLinkPatientSilentLogin().renew(previousToken: previousToken)
+            let token = try await CareLinkPatientSilentLogin().renew(previousToken: previousToken)
+            credential = (storedCredential ?? CareLinkStoredCredential(token: previousToken)).replacingToken(token)
         }
-        try await verify(token: token)
-        try tokenStore.save(token)
-        return token
+        try await verify(credential: credential)
+        try tokenStore.save(credential)
+        return credential.token
     }
 
     func disconnect() {
         tokenStore.delete()
     }
 
-    private func verify(token: String) async throws {
+    private func verify(credential: CareLinkStoredCredential) async throws {
         guard let url = URL(string: "https://carelink.minimed.eu/patient/users/me") else {
             throw CareLinkSessionError.invalidURL
         }
         var request = URLRequest(url: url)
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
+        request.setValue(credential.cookieHeader(for: url), forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 20
 
@@ -182,12 +202,13 @@ private final class CareLinkPatientAuthentication {
         }
         lastProactiveRenewalAttempt = now
         do {
-            let renewed = try await CareLinkPatientReauthentication().renew(currentToken: token)
-            guard CareLinkPatientToken.isBetterReplacement(renewed, than: token, now: now) else {
+            let credential = storedCredential ?? CareLinkStoredCredential(token: token)
+            let renewed = try await CareLinkPatientReauthentication().renew(credential: credential)
+            guard CareLinkPatientToken.isBetterReplacement(renewed.token, than: token, now: now) else {
                 return token
             }
             try tokenStore.save(renewed)
-            return renewed
+            return renewed.token
         } catch {
             // The current credential remains authoritative until CareLink
             // actually rejects it. A preventive refresh is best-effort only.
@@ -197,7 +218,7 @@ private final class CareLinkPatientAuthentication {
 }
 
 private struct CareLinkPatientReauthentication {
-    func renew(currentToken: String) async throws -> String {
+    func renew(credential: CareLinkStoredCredential) async throws -> CareLinkStoredCredential {
         let url = URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!
         var request = URLRequest(
             url: url,
@@ -206,11 +227,11 @@ private struct CareLinkPatientReauthentication {
         )
         request.httpMethod = "POST"
         request.httpBody = Data()
-        request.setValue("Bearer \(currentToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
         request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
         request.setValue("https://carelink.minimed.eu/app/home", forHTTPHeaderField: "Referer")
-        request.setValue("auth_tmp_token=\(currentToken); application_country=es; application_language=es", forHTTPHeaderField: "Cookie")
+        request.setValue(credential.cookieHeader(for: url), forHTTPHeaderField: "Cookie")
         request.setValue("no-cache, no-store, max-age=0", forHTTPHeaderField: "Cache-Control")
 
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -225,11 +246,23 @@ private struct CareLinkPatientReauthentication {
               CareLinkPatientToken.isValid(token) else {
             throw CareLinkAPIError.authenticationRequired
         }
-        return token
+        let responseCookies = CareLinkReauthenticationResponse.cookies(response: http)
+        return credential.merging(token: token, cookies: responseCookies)
     }
 }
 
 enum CareLinkReauthenticationResponse {
+    static func cookies(response: HTTPURLResponse) -> [CareLinkStoredCookie] {
+        let fields = response.allHeaderFields.reduce(into: [String: String]()) { result, item in
+            guard let key = item.key as? String, let value = item.value as? String else { return }
+            result[key] = value
+        }
+        return HTTPCookie.cookies(
+            withResponseHeaderFields: fields,
+            for: response.url ?? URL(string: "https://carelink.minimed.eu")!
+        ).map(CareLinkStoredCookie.init)
+    }
+
     static func token(data: Data, response: HTTPURLResponse) -> String? {
         if let authorization = response.value(forHTTPHeaderField: "Authorization") {
             let value = authorization.replacingOccurrences(of: "Bearer ", with: "", options: [.caseInsensitive, .anchored])
@@ -330,12 +363,78 @@ private enum CareLinkSessionError: Error {
     case authenticationFailed
 }
 
+struct CareLinkStoredCookie: Codable, Equatable {
+    let name: String
+    let value: String
+    let domain: String
+    let path: String
+    let expiresAt: Date?
+    let secure: Bool
+
+    init(name: String, value: String, domain: String, path: String = "/", expiresAt: Date? = nil, secure: Bool = true) {
+        self.name = name
+        self.value = value
+        self.domain = domain
+        self.path = path
+        self.expiresAt = expiresAt
+        self.secure = secure
+    }
+
+    init(_ cookie: HTTPCookie) {
+        name = cookie.name
+        value = cookie.value
+        domain = cookie.domain
+        path = cookie.path
+        expiresAt = cookie.expiresDate
+        secure = cookie.isSecure
+    }
+
+    private var isExpired: Bool { expiresAt.map { $0 <= Date() } ?? false }
+    fileprivate var identity: String { "\(domain.lowercased())|\(path)|\(name)" }
+    fileprivate func matches(_ host: String) -> Bool {
+        guard !isExpired else { return false }
+        let normalized = domain.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return host == normalized || host.hasSuffix(".\(normalized)")
+    }
+}
+
+struct CareLinkStoredCredential: Codable, Equatable {
+    let token: String
+    let cookies: [CareLinkStoredCookie]
+
+    init(token: String, cookies: [CareLinkStoredCookie] = []) {
+        self.token = token
+        self.cookies = cookies
+    }
+
+    func replacingToken(_ token: String) -> CareLinkStoredCredential {
+        CareLinkStoredCredential(token: token, cookies: cookies)
+    }
+
+    func merging(token: String, cookies newCookies: [CareLinkStoredCookie]) -> CareLinkStoredCredential {
+        var merged = Dictionary(uniqueKeysWithValues: cookies.map { ($0.identity, $0) })
+        for cookie in newCookies { merged[cookie.identity] = cookie }
+        return CareLinkStoredCredential(token: token, cookies: Array(merged.values))
+    }
+
+    func cookieHeader(for url: URL) -> String {
+        guard let host = url.host?.lowercased() else { return "" }
+        var values = Dictionary(uniqueKeysWithValues: cookies.filter { $0.matches(host) }.map { ($0.name, $0.value) })
+        if host == "carelink.minimed.eu" {
+            values["auth_tmp_token"] = token
+            values["application_country"] = values["application_country"] ?? "es"
+            values["application_language"] = values["application_language"] ?? "es"
+        }
+        return values.keys.sorted().map { "\($0)=\(values[$0]!)" }.joined(separator: "; ")
+    }
+}
+
 private struct CareLinkTokenStore {
     private let service = "com.katibu.glycogephyra.carelink"
     private let account = "eu-access-token"
 
-    func save(_ token: String) throws {
-        guard let data = token.data(using: .utf8) else { return }
+    func save(_ credential: CareLinkStoredCredential) throws {
+        let data = try JSONEncoder().encode(credential)
         delete()
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -349,7 +448,7 @@ private struct CareLinkTokenStore {
         }
     }
 
-    func read() -> String? {
+    func read() -> CareLinkStoredCredential? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -360,9 +459,13 @@ private struct CareLinkTokenStore {
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
               let data = result as? Data else { return nil }
-        guard let token = String(data: data, encoding: .utf8),
-              CareLinkPatientToken.expiration(token) != nil else { return nil }
-        return token
+        if let credential = try? JSONDecoder().decode(CareLinkStoredCredential.self, from: data),
+           CareLinkPatientToken.expiration(credential.token) != nil {
+            return credential
+        }
+        // Migration from versions that stored only the raw JWT.
+        guard let token = String(data: data, encoding: .utf8), CareLinkPatientToken.expiration(token) != nil else { return nil }
+        return CareLinkStoredCredential(token: token)
     }
 
     func delete() {

@@ -25,6 +25,7 @@ final class GlycoGephyraAppDelegate: NSObject, UIApplicationDelegate {
 
 @main
 struct GlycoGephyraApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @UIApplicationDelegateAdaptor(GlycoGephyraAppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
     @StateObject private var urlRouter = AppURLRouter.shared
@@ -39,6 +40,17 @@ struct GlycoGephyraApp: App {
                 .onReceive(urlRouter.$pendingURL.compactMap { $0 }) { url in
                     model.garminBridge.handleDeviceSelection(url: url)
                     urlRouter.pendingURL = nil
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .active else { return }
+                    Task { await model.careLinkSession.maintain() }
+                }
+                .task {
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .seconds(30 * 60))
+                        guard !Task.isCancelled, scenePhase == .active else { continue }
+                        await model.careLinkSession.maintain()
+                    }
                 }
         }
     }
