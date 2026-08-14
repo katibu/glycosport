@@ -121,6 +121,7 @@ private struct DashboardView: View {
                             }
                         }
                         .buttonStyle(.borderedProminent)
+                        .foregroundStyle(.white)
                         .disabled(
                             model.reading == nil ||
                             !model.garminBridge.canSend ||
