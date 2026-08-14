@@ -86,32 +86,49 @@ private struct DashboardView: View {
                     )
                 }
 
-                Section(L10n.t("Accions", "Acciones", "Actions")) {
-                    Button(L10n.t("Actualitzar CareLink", "Actualizar CareLink", "Update CareLink")) {
-                        Task { await model.refreshFromCareLink() }
-                    }
-                    Button {
-                        Task { await model.refreshCareLinkAndSend() }
-                    } label: {
-                        switch model.garminBridge.status {
-                        case .sending:
-                            HStack {
+                Section {
+                    HStack(spacing: 12) {
+                        Button {
+                            Task { await model.refreshFromCareLink() }
+                        } label: {
+                            if model.careLinkIsLoading {
                                 ProgressView()
-                                Text(L10n.t("Enviant a", "Enviando a", "Sending to") + " \(model.garminBridge.displayDeviceName)…")
+                                    .frame(maxWidth: .infinity)
+                            } else {
+                                Label(L10n.t("Actualitzar", "Actualizar", "Update"), systemImage: "arrow.clockwise")
+                                    .frame(maxWidth: .infinity)
                             }
-                        case .sent:
-                            Label(L10n.t("Enviat a", "Enviado a", "Sent to") + " \(model.garminBridge.displayDeviceName)", systemImage: "checkmark.circle.fill")
-                        case .queued:
-                            Label(L10n.t("Lliurat a Garmin Connect", "Entregado a Garmin Connect", "Delivered to Garmin Connect"), systemImage: "clock.badge.checkmark")
-                        default:
-                            Label(L10n.t("Actualitzar i enviar a", "Actualizar y enviar a", "Update and send to") + " \(model.garminBridge.displayDeviceName)", systemImage: "paperplane")
                         }
+                        .buttonStyle(.bordered)
+                        .disabled(model.careLinkIsLoading)
+
+                        Button {
+                            Task { await model.refreshCareLinkAndSend() }
+                        } label: {
+                            switch model.garminBridge.status {
+                            case .sending:
+                                ProgressView()
+                                    .frame(maxWidth: .infinity)
+                            case .sent:
+                                Label(L10n.t("Enviat", "Enviado", "Sent"), systemImage: "checkmark.circle.fill")
+                                    .frame(maxWidth: .infinity)
+                            case .queued:
+                                Label(L10n.t("Lliurat", "Entregado", "Delivered"), systemImage: "clock.badge.checkmark")
+                                    .frame(maxWidth: .infinity)
+                            default:
+                                Label(L10n.t("Enviar a Garmin", "Enviar a Garmin", "Send to Garmin"), systemImage: "paperplane")
+                                    .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(
+                            model.reading == nil ||
+                            !model.garminBridge.canSend ||
+                            model.garminBridge.status == .sending ||
+                            model.careLinkIsLoading
+                        )
                     }
-                    .disabled(
-                        model.reading == nil ||
-                        !model.garminBridge.canSend ||
-                        model.garminBridge.status == .sending
-                    )
+                    .controlSize(.large)
                 }
 
                 if let error = model.lastError ?? model.garminBridge.lastError {
