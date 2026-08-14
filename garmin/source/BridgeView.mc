@@ -10,6 +10,7 @@ using Toybox.WatchUi;
 class BridgeView extends WatchUi.DataField {
     private var lastActivitySample = -60000;
     private var lastTimerState = null;
+    private var lastRefreshRequest = 0;
 
     function initialize() {
         DataField.initialize();
@@ -25,6 +26,7 @@ class BridgeView extends WatchUi.DataField {
             sendActivitySample(info);
         } catch (error) {
         }
+        requestReadingIfDue();
     }
 
     private function sendActivitySample(info as Activity.Info) as Void {
@@ -83,7 +85,28 @@ class BridgeView extends WatchUi.DataField {
     }
 
     function onShow() as Void {
-        Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
+        requestReading(true);
+    }
+
+    private function requestReadingIfDue() as Void {
+        var now = Time.now().value();
+        if (lastRefreshRequest == 0 || now - lastRefreshRequest >= 300) {
+            requestReading(false);
+        }
+    }
+
+    private function requestReading(force) as Void {
+        var now = Time.now().value();
+        if (!force && lastRefreshRequest != 0 && now - lastRefreshRequest < 300) { return; }
+        // Avoid duplicate onShow callbacks while still allowing a deliberate
+        // reopen to request a new reading.
+        if (force && lastRefreshRequest != 0 && now - lastRefreshRequest < 10) { return; }
+        lastRefreshRequest = now;
+        try {
+            Communications.transmit({ "v" => 1, "cmd" => "refresh", "source" => "datafield" }, null, new RefreshConnectionListener());
+        } catch (error) {
+            // compute() will retry once the five-minute interval is due.
+        }
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {

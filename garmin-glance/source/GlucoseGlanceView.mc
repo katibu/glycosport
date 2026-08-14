@@ -13,16 +13,14 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         WatchUi.requestUpdate();
     }
 
-    // Render from cache immediately, but ask the phone for fresher data when the
-    // stored reading is five minutes old. Throttle repeated glance visits.
+    // Render from cache immediately and always ask the phone for a fresh value
+    // when the user opens the compact glance. Throttle duplicate lifecycle
+    // callbacks that Garmin can emit within a few seconds.
     function onShow() as Void {
         var now = Time.now().value();
-        var reading = Storage.getValue("reading");
-        var timestamp = reading instanceof Dictionary ? reading["ts"] : null;
         var lastRequest = Storage.getValue("lastGlanceRequest");
-        var isStale = !(timestamp instanceof Number) || (now - timestamp) >= 300;
-        var canRequest = !(lastRequest instanceof Number) || (now - lastRequest) >= 30;
-        if (isStale && canRequest) {
+        var canRequest = !(lastRequest instanceof Number) || (now - lastRequest) >= 10;
+        if (canRequest) {
             Storage.setValue("lastGlanceRequest", now);
             try {
                 Communications.transmit(
