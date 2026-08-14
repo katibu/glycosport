@@ -182,22 +182,33 @@ private struct GlucoseHistorySection: View {
 
     var body: some View {
         let window = selectedWindow
-        let points = segmented(samples: window.samples)
+        let points = segmented(samples: normalized(samples: window.samples))
+        let upperLimit = chartUpperLimit(points: points)
 
         Section(L10n.t("Glucosa · darreres \(window.hours) h", "Glucosa · últimas \(window.hours) h", "Glucose · last \(window.hours) h")) {
             if points.count >= 2 {
-                Chart(points) { point in
-                    LineMark(
-                        x: .value(L10n.t("Hora", "Hora", "Time"), point.sample.timestamp),
-                        y: .value(L10n.t("Glucosa", "Glucosa", "Glucose"), point.sample.glucose),
-                        series: .value("segment", point.segment)
+                Chart {
+                    RectangleMark(
+                        xStart: .value("start", window.start),
+                        xEnd: .value("end", Date()),
+                        yStart: .value("low", 70),
+                        yEnd: .value("high", 180)
                     )
-                    .foregroundStyle(Color.blue)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.linear)
+                    .foregroundStyle(Color.green.opacity(0.18))
+
+                    ForEach(points) { point in
+                        LineMark(
+                            x: .value(L10n.t("Hora", "Hora", "Time"), point.sample.timestamp),
+                            y: .value(L10n.t("Glucosa", "Glucosa", "Glucose"), point.sample.glucose),
+                            series: .value("segment", point.segment)
+                        )
+                        .foregroundStyle(Color.primary)
+                        .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                        .interpolationMethod(.linear)
+                    }
                 }
                 .chartXScale(domain: window.start...Date())
-                .chartYScale(domain: 40...250)
+                .chartYScale(domain: 40...upperLimit)
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .hour, count: window.hours == 24 ? 6 : 3)) {
                         AxisGridLine()
@@ -205,7 +216,7 @@ private struct GlucoseHistorySection: View {
                     }
                 }
                 .chartYAxis {
-                    AxisMarks(position: .leading, values: [40, 70, 100, 150, 200, 250])
+                    AxisMarks(position: .leading, values: yAxisValues(upperLimit: upperLimit))
                 }
                 .frame(height: 180)
                 .accessibilityLabel(L10n.t("Corba de glucosa", "Curva de glucosa", "Glucose curve"))
@@ -250,6 +261,37 @@ private struct GlucoseHistorySection: View {
             if let previous, sample.timestamp.timeIntervalSince(previous) > 15 * 60 { segment += 1 }
             defer { previous = sample.timestamp }
             return ChartPoint(sample: sample, segment: segment)
+        }
+    }
+
+    private func normalized(samples: [StoredGlucoseSample]) -> [StoredGlucoseSample] {
+        let interval: TimeInterval = 5 * 60
+        let grouped = Dictionary(grouping: samples) { sample in
+            Int(sample.timestamp.timeIntervalSince1970 / interval)
+        }
+        return grouped.keys.sorted().compactMap { bucket in
+            guard let values = grouped[bucket], !values.isEmpty else { return nil }
+            let glucose = values.map(\.glucose).sorted()
+            let median = glucose[glucose.count / 2]
+            return StoredGlucoseSample(
+                timestamp: Date(timeIntervalSince1970: (Double(bucket) + 0.5) * interval),
+                glucose: median
+            )
+        }
+    }
+
+    private func chartUpperLimit(points: [ChartPoint]) -> Int {
+        let maximum = points.map(\.sample.glucose).max() ?? 250
+        if maximum > 300 { return 450 }
+        if maximum > 250 { return 300 }
+        return 250
+    }
+
+    private func yAxisValues(upperLimit: Int) -> [Int] {
+        switch upperLimit {
+        case 450: [40, 70, 100, 180, 300, 450]
+        case 300: [40, 70, 100, 180, 250, 300]
+        default: [40, 70, 100, 180, 250]
         }
     }
 }
