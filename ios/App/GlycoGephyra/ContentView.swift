@@ -75,7 +75,7 @@ private struct DashboardView: View {
                         Task { await model.refreshFromCareLink() }
                     }
                     Button {
-                        model.sendToGarmin()
+                        Task { await model.refreshCareLinkAndSend() }
                     } label: {
                         switch model.garminBridge.status {
                         case .sending:
@@ -88,7 +88,7 @@ private struct DashboardView: View {
                         case .queued:
                             Label(L10n.t("Lliurat a Garmin Connect", "Entregado a Garmin Connect", "Delivered to Garmin Connect"), systemImage: "clock.badge.checkmark")
                         default:
-                            Label(L10n.t("Enviar a", "Enviar a", "Send to") + " \(model.garminBridge.displayDeviceName)", systemImage: "paperplane")
+                            Label(L10n.t("Actualitzar i enviar a", "Actualizar y enviar a", "Update and send to") + " \(model.garminBridge.displayDeviceName)", systemImage: "paperplane")
                         }
                     }
                     .disabled(
