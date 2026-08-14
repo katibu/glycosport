@@ -105,28 +105,34 @@ private struct DashboardView: View {
                         Button {
                             Task { await model.refreshCareLinkAndSend() }
                         } label: {
-                            switch model.garminBridge.status {
-                            case .sending:
-                                ProgressView()
-                                    .frame(maxWidth: .infinity)
-                            case .sent:
-                                Label(L10n.t("Enviat", "Enviado", "Sent"), systemImage: "checkmark.circle.fill")
-                                    .frame(maxWidth: .infinity)
-                            case .queued:
-                                Label(L10n.t("Lliurat", "Entregado", "Delivered"), systemImage: "clock.badge.checkmark")
-                                    .frame(maxWidth: .infinity)
-                            default:
-                                Label(L10n.t("Enviar a Garmin", "Enviar a Garmin", "Send to Garmin"), systemImage: "applewatch")
-                                    .frame(maxWidth: .infinity)
+                            Group {
+                                switch model.garminBridge.status {
+                                case .sending:
+                                    ProgressView().tint(.white)
+                                case .sent:
+                                    Label(L10n.t("Enviat", "Enviado", "Sent"), systemImage: "checkmark.circle.fill")
+                                case .queued:
+                                    Label(L10n.t("Lliurat", "Entregado", "Delivered"), systemImage: "clock.badge.checkmark")
+                                default:
+                                    Label(L10n.t("Enviar a Garmin", "Enviar a Garmin", "Send to Garmin"), systemImage: "applewatch")
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .foregroundStyle(garminSendIsAvailable ? Color.white : Color.blue)
+                            .background {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(garminSendIsAvailable ? Color.blue : Color.blue.opacity(0.08))
+                            }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(Color.blue.opacity(garminSendIsAvailable ? 0 : 0.35))
                             }
                         }
-                        .buttonStyle(.borderedProminent)
-                        .foregroundStyle(.white)
+                        .buttonStyle(.plain)
                         .disabled(
-                            model.reading == nil ||
-                            !model.garminBridge.canSend ||
-                            model.garminBridge.status == .sending ||
-                            model.careLinkIsLoading
+                            !garminSendIsAvailable ||
+                            model.garminBridge.status == .sending
                         )
                     }
                     .controlSize(.large)
@@ -147,6 +153,10 @@ private struct DashboardView: View {
             .navigationTitle("GlycoGephyra")
             .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
         }
+    }
+
+    private var garminSendIsAvailable: Bool {
+        model.reading != nil && model.garminBridge.canSend && !model.careLinkIsLoading
     }
 
     private func temporaryTargetDescription(_ minutes: Int?) -> String {
