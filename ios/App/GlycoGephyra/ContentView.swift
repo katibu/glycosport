@@ -71,6 +71,22 @@ private struct DashboardView: View {
                             .foregroundStyle(.secondary)
                     }
 
+                }
+
+                GlucoseHistorySection(log: model.activityLog)
+
+                Section(L10n.t("Teràpia actual", "Terapia actual", "Current therapy")) {
+                    LabeledContent(
+                        L10n.t("Insulina activa", "Insulina activa", "Active insulin"),
+                        value: model.careLinkMetrics?.activeInsulin.map { String(format: "%.1f U", $0) } ?? "—"
+                    )
+                    LabeledContent(
+                        L10n.t("Objectiu temporal", "Objetivo temporal", "Temporary target"),
+                        value: temporaryTargetDescription(model.careLinkMetrics?.temporaryTargetMinutes)
+                    )
+                }
+
+                Section(L10n.t("Accions", "Acciones", "Actions")) {
                     Button(L10n.t("Actualitzar CareLink", "Actualizar CareLink", "Update CareLink")) {
                         Task { await model.refreshFromCareLink() }
                     }
@@ -112,6 +128,100 @@ private struct DashboardView: View {
             }
             .navigationTitle("GlycoGephyra")
             .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
+        }
+    }
+
+    private func temporaryTargetDescription(_ minutes: Int?) -> String {
+        guard let minutes, minutes > 0 else {
+            return L10n.t("No actiu", "No activo", "Not active")
+        }
+        let hours = minutes / 60
+        let remainingMinutes = minutes % 60
+        if hours > 0, remainingMinutes > 0 { return "\(hours) h \(remainingMinutes) min" }
+        if hours > 0 { return "\(hours) h" }
+        return "\(remainingMinutes) min"
+    }
+}
+
+private struct GlucoseHistorySection: View {
+    @ObservedObject var log: ActivityLog
+
+    private struct ChartPoint: Identifiable {
+        let sample: StoredGlucoseSample
+        let segment: Int
+        var id: Date { sample.timestamp }
+    }
+
+    var body: some View {
+        let window = selectedWindow
+        let points = segmented(samples: window.samples)
+
+        Section(L10n.t("Glucosa · darreres \(window.hours) h", "Glucosa · últimas \(window.hours) h", "Glucose · last \(window.hours) h")) {
+            if points.count >= 2 {
+                Chart(points) { point in
+                    LineMark(
+                        x: .value(L10n.t("Hora", "Hora", "Time"), point.sample.timestamp),
+                        y: .value(L10n.t("Glucosa", "Glucosa", "Glucose"), point.sample.glucose),
+                        series: .value("segment", point.segment)
+                    )
+                    .foregroundStyle(Color.blue)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.linear)
+                }
+                .chartXScale(domain: window.start...Date())
+                .chartYScale(domain: 40...250)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .hour, count: window.hours == 24 ? 6 : 3)) {
+                        AxisGridLine()
+                        AxisValueLabel(format: .dateTime.hour())
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: [40, 70, 100, 150, 200, 250])
+                }
+                .frame(height: 180)
+                .accessibilityLabel(L10n.t("Corba de glucosa", "Curva de glucosa", "Glucose curve"))
+
+                if window.hours == 12 {
+                    Text(L10n.t(
+                        "Encara no hi ha prou historial continu per mostrar 24 hores.",
+                        "Todavía no hay suficiente historial continuo para mostrar 24 horas.",
+                        "There is not enough continuous history to show 24 hours yet."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+            } else {
+                Text(L10n.t(
+                    "Calen almenys dues lectures guardades per dibuixar la corba.",
+                    "Se necesitan al menos dos valores guardados para dibujar la curva.",
+                    "At least two saved readings are needed to draw the curve."
+                ))
+                .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var selectedWindow: (hours: Int, start: Date, samples: [StoredGlucoseSample]) {
+        let now = Date()
+        let start24 = now.addingTimeInterval(-24 * 60 * 60)
+        let samples24 = log.glucoseSamples.filter { $0.timestamp >= start24 && $0.timestamp <= now }
+        let coveredHours = Set(samples24.map { Calendar.current.dateComponents([.year, .month, .day, .hour], from: $0.timestamp) })
+        let span = (samples24.last?.timestamp.timeIntervalSince(samples24.first?.timestamp ?? now) ?? 0) / 3_600
+        if coveredHours.count >= 12, span >= 18 {
+            return (24, start24, samples24)
+        }
+        let start12 = now.addingTimeInterval(-12 * 60 * 60)
+        return (12, start12, samples24.filter { $0.timestamp >= start12 })
+    }
+
+    private func segmented(samples: [StoredGlucoseSample]) -> [ChartPoint] {
+        var segment = 0
+        var previous: Date?
+        return samples.map { sample in
+            if let previous, sample.timestamp.timeIntervalSince(previous) > 15 * 60 { segment += 1 }
+            defer { previous = sample.timestamp }
+            return ChartPoint(sample: sample, segment: segment)
         }
     }
 }
