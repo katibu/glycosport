@@ -116,7 +116,7 @@ private struct DashboardView: View {
                                 Label(L10n.t("Lliurat", "Entregado", "Delivered"), systemImage: "clock.badge.checkmark")
                                     .frame(maxWidth: .infinity)
                             default:
-                                Label(L10n.t("Enviar a Garmin", "Enviar a Garmin", "Send to Garmin"), systemImage: "paperplane")
+                                Label(L10n.t("Enviar a Garmin", "Enviar a Garmin", "Send to Garmin"), systemImage: "applewatch")
                                     .frame(maxWidth: .infinity)
                             }
                         }
