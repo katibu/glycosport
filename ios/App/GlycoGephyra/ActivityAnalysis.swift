@@ -84,7 +84,10 @@ struct ActivitySummary: Equatable, Identifiable {
 }
 
 enum ActivityAnalyzer {
-    static func summary(for samples: [GarminActivitySample]) -> ActivitySummary? {
+    static func summary(
+        for samples: [GarminActivitySample],
+        glucoseSamples storedGlucose: [StoredGlucoseSample] = []
+    ) -> ActivitySummary? {
         guard let first = samples.min(by: { $0.timestamp < $1.timestamp }) else { return nil }
         let ordered = samples.sorted { $0.timestamp < $1.timestamp }
         let elapsed = ordered.map(\.elapsedMilliseconds).max() ?? 0
@@ -122,7 +125,13 @@ enum ActivityAnalyzer {
         }
 
         let heartRates = ordered.compactMap(\.heartRate)
-        let glucose = ordered.compactMap(\.glucose)
+        let sessionStart = first.startTimestamp ?? first.timestamp
+        let sessionEnd = ordered.last?.timestamp ?? first.timestamp
+        let reconciledGlucose = storedGlucose
+            .filter { $0.timestamp >= sessionStart && $0.timestamp <= sessionEnd }
+            .sorted { $0.timestamp < $1.timestamp }
+            .map(\.glucose)
+        let glucose = reconciledGlucose.isEmpty ? ordered.compactMap(\.glucose) : reconciledGlucose
         let initialGlucose = glucose.first
         let latestGlucose = glucose.last
         return ActivitySummary(
@@ -160,12 +169,14 @@ enum ActivityAnalyzer {
 final class ActivityLog: ObservableObject {
     @Published private(set) var samples: [GarminActivitySample] = []
     @Published private(set) var glucoseSamples: [StoredGlucoseSample] = []
-    var currentSummary: ActivitySummary? { ActivityAnalyzer.summary(for: currentActivitySamples) }
+    var currentSummary: ActivitySummary? {
+        ActivityAnalyzer.summary(for: currentActivitySamples, glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples))
+    }
     var summaries: [ActivitySummary] {
         Dictionary(grouping: samples) { sample in
             Int((sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)).timeIntervalSince1970)
         }
-        .values.compactMap(ActivityAnalyzer.summary)
+        .values.compactMap { ActivityAnalyzer.summary(for: $0, glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples)) }
         .sorted { $0.startedAt > $1.startedAt }
     }
     func recentSummaries(now: Date = Date()) -> [ActivitySummary] {
@@ -211,11 +222,34 @@ final class ActivityLog: ObservableObject {
         return byTimestamp.values.sorted { $0.timestamp < $1.timestamp }
     }
 
+    static func fiveMinuteGlucose(_ samples: [StoredGlucoseSample]) -> [StoredGlucoseSample] {
+        let interval: TimeInterval = 5 * 60
+        let grouped = Dictionary(grouping: samples) {
+            Int($0.timestamp.timeIntervalSince1970 / interval)
+        }
+        return grouped.keys.sorted().compactMap { bucket in
+            guard let bucketSamples = grouped[bucket], !bucketSamples.isEmpty else { return nil }
+            let ordered = bucketSamples.sorted { $0.timestamp < $1.timestamp }
+            let glucose = bucketSamples.map(\.glucose).sorted()
+            return StoredGlucoseSample(
+                timestamp: ordered[ordered.count / 2].timestamp,
+                glucose: glucose[glucose.count / 2]
+            )
+        }
+    }
+
     func glucoseAfter(_ summary: ActivitySummary) -> [StoredGlucoseSample] {
         let activitySamples = samples(for: summary)
         guard let end = activitySamples.last?.timestamp else { return [] }
         let limit = end.addingTimeInterval(60 * 60)
-        return glucoseSamples.filter { $0.timestamp > end && $0.timestamp <= limit }
+        return Self.fiveMinuteGlucose(glucoseSamples.filter { $0.timestamp > end && $0.timestamp <= limit })
+    }
+
+    func glucoseDuring(_ summary: ActivitySummary) -> [StoredGlucoseSample] {
+        let activitySamples = samples(for: summary)
+        guard let first = activitySamples.first, let end = activitySamples.last?.timestamp else { return [] }
+        let start = first.startTimestamp ?? first.timestamp
+        return Self.fiveMinuteGlucose(glucoseSamples.filter { $0.timestamp >= start && $0.timestamp <= end })
     }
 
     func append(payload: [String: Any], glucoseReading: GlucoseReading?, careLinkMetrics: CareLinkMetrics?) {

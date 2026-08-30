@@ -126,14 +126,33 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(ActivityAnalyzer.summary(for: samples)?.classification, .aerobic)
     }
 
-    private func activitySample(start: Date, minute: Int, subSport: Int, zone: Int?, glucose: Int, sport: Int = 1) -> GarminActivitySample {
+    func testActivityAnalyzerReconcilesCareLinkGlucoseAfterTheSession() {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let samples = [
+            activitySample(start: start, minute: 0, subSport: 0, zone: 2, glucose: nil),
+            activitySample(start: start, minute: 30, subSport: 0, zone: 3, glucose: nil)
+        ]
+        let careLink = [
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(5 * 60), glucose: 130),
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(25 * 60), glucose: 110)
+        ]
+
+        let summary = ActivityAnalyzer.summary(for: samples, glucoseSamples: careLink)
+
+        XCTAssertEqual(summary?.initialGlucose, 130)
+        XCTAssertEqual(summary?.latestGlucose, 110)
+        XCTAssertEqual(summary?.averageGlucose, 120)
+        XCTAssertEqual(summary?.glucoseChange, -20)
+    }
+
+    private func activitySample(start: Date, minute: Int, subSport: Int, zone: Int?, glucose: Int?, sport: Int = 1) -> GarminActivitySample {
         GarminActivitySample(
             timestamp: start.addingTimeInterval(TimeInterval(minute * 60)), startTimestamp: start,
             timerState: 3, elapsedMilliseconds: minute * 60_000, sport: sport, subSport: subSport,
             heartRate: zone.map { 120 + $0 * 5 }, averageHeartRate: 125, heartRateZone: zone,
             power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,
             calories: nil, altitude: 120, totalAscent: 15, temperature: 21.5, latitude: 41.38, longitude: 2.17,
-            glucose: glucose, glucoseTimestamp: start.addingTimeInterval(TimeInterval(minute * 60)),
+            glucose: glucose, glucoseTimestamp: glucose.map { _ in start.addingTimeInterval(TimeInterval(minute * 60)) },
             temporaryTargetMinutes: nil
         )
     }
@@ -160,6 +179,19 @@ final class BridgeCoreTests: XCTestCase {
         ])
 
         XCTAssertEqual(result, [StoredGlucoseSample(timestamp: timestamp, glucose: 112)])
+    }
+
+    @MainActor
+    func testStoredGlucoseUsesOneMedianValuePerFiveMinuteInterval() {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let result = ActivityLog.fiveMinuteGlucose([
+            StoredGlucoseSample(timestamp: start, glucose: 180),
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(20), glucose: 110),
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(40), glucose: 120),
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(5 * 60), glucose: 125)
+        ])
+
+        XCTAssertEqual(result.map(\.glucose), [120, 125])
     }
 
     func testCareLinkParserKeepsOnlyReadingFields() throws {
@@ -227,12 +259,27 @@ final class BridgeCoreTests: XCTestCase {
         } + [["sg": 60, "datetime": Int(now.addingTimeInterval(-4_000).timeIntervalSince1970)]]
         let data = try JSONSerialization.data(withJSONObject: ["sgs": values])
 
-        let history = CareLinkReadingParser.history(data, now: now)
+        let history = CareLinkReadingParser.history(data, now: now, hours: 1, limit: 12)
 
         XCTAssertEqual(history.count, 12)
         XCTAssertEqual(history.first?.glucose, 103)
         XCTAssertEqual(history.last?.glucose, 114)
         XCTAssertTrue(zip(history, history.dropFirst()).allSatisfy { $0.0.timestamp <= $0.1.timestamp })
+    }
+
+    func testCareLinkHistoryKeepsUpToTwentyFourHoursForSessionReconciliation() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let values: [[String: Any]] = [1, 6, 12, 23, 25].map { hoursAgo in
+            [
+                "sg": 100 + hoursAgo,
+                "datetime": Int(now.addingTimeInterval(-Double(hoursAgo) * 3_600).timeIntervalSince1970)
+            ]
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["sgs": values])
+
+        let history = CareLinkReadingParser.history(data, now: now)
+
+        XCTAssertEqual(history.map(\.glucose), [123, 112, 106, 101])
     }
 
     func testCareLinkDiagnosticContainsOnlySafeFieldNames() throws {

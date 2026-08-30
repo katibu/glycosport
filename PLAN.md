@@ -31,6 +31,8 @@
 - [x] Validar la sessió desada en iniciar, conservar-la davant errors temporals i distingir una sessió caducada.
 - [x] Restaurar automàticament l’últim Garmin seleccionat i afegir un reintent limitat d’enviament.
 - [x] Afegir sincronització automàtica configurable del Glance amb esdeveniments temporals Garmin.
+- [x] Reconciliar fins a 24 hores d’historial CareLink amb les sessions Garmin registrades sense connexió.
+- [x] Fer navegables horitzontalment les gràfiques llargues i prioritzar visualment la glucosa.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.
 - [ ] Mapar la resposta a `GlucoseReading`.

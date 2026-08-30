@@ -150,10 +150,10 @@ enum CareLinkReadingParser {
         )
     }
 
-    static func history(_ data: Data, now: Date, limit: Int = 12) -> [GlucoseSample] {
+    static func history(_ data: Data, now: Date, hours: Int = 24, limit: Int = 288) -> [GlucoseSample] {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let values = root["sgs"] as? [[String: Any]] else { return [] }
-        let oldest = now.addingTimeInterval(-60 * 60)
+        let oldest = now.addingTimeInterval(-TimeInterval(max(1, hours) * 60 * 60))
         return values.compactMap { item -> GlucoseSample? in
             guard let value = number(item["sg"]), value > 0,
                   let timestamp = date(item["datetime"]),

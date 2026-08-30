@@ -43,13 +43,21 @@ struct GlycoGephyraApp: App {
                 }
                 .onChange(of: scenePhase) { _, phase in
                     guard phase == .active else { return }
-                    Task { await model.careLinkSession.maintain() }
+                    Task {
+                        await model.careLinkSession.maintain()
+                        if model.careLinkSession.status == .connected {
+                            _ = await model.refreshFromCareLink()
+                        }
+                    }
                 }
                 .task {
                     while !Task.isCancelled {
                         try? await Task.sleep(for: .seconds(30 * 60))
                         guard !Task.isCancelled, scenePhase == .active else { continue }
                         await model.careLinkSession.maintain()
+                        if model.careLinkSession.status == .connected {
+                            _ = await model.refreshFromCareLink()
+                        }
                     }
                 }
         }

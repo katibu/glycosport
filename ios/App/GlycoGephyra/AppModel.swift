@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 @MainActor
 final class AppModel: ObservableObject {
@@ -16,9 +17,17 @@ final class AppModel: ObservableObject {
     let activityLog = ActivityLog()
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
+    private var cancellables = Set<AnyCancellable>()
 
     init(source: any ReadingSource = MockReadingSource()) {
         self.source = source
+        Publishers.Merge3(
+            activityLog.objectWillChange,
+            careLinkSession.objectWillChange,
+            garminBridge.objectWillChange
+        )
+        .sink { [weak self] _ in self?.objectWillChange.send() }
+        .store(in: &cancellables)
         garminBridge.onRefreshRequested = { [weak self] in
             Task { @MainActor in
                 guard let self else { return }

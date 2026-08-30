@@ -38,7 +38,12 @@ struct ContentView: View {
         }
         .id(language)
         .onAppear { presentCareLinkLoginIfNeeded(model.careLinkSession.status) }
-        .onChange(of: model.careLinkSession.status) { _, status in presentCareLinkLoginIfNeeded(status) }
+        .onChange(of: model.careLinkSession.status) { _, status in
+            presentCareLinkLoginIfNeeded(status)
+            if status == .connected {
+                Task { await model.refreshFromCareLink() }
+            }
+        }
         .sheet(isPresented: $showsRequiredCareLinkLogin) {
             CareLinkLoginView(session: model.careLinkSession)
         }
@@ -356,6 +361,7 @@ private struct SessionsView: View {
                                     SessionDetailView(
                                         summary: latest,
                                         samples: model.activityLog.samples(for: latest),
+                                        sessionGlucose: model.activityLog.glucoseDuring(latest),
                                         postExerciseGlucose: model.activityLog.glucoseAfter(latest)
                                     )
                                 } label: {
@@ -390,6 +396,7 @@ private struct SessionsView: View {
                                     SessionDetailView(
                                         summary: summary,
                                         samples: model.activityLog.samples(for: summary),
+                                        sessionGlucose: model.activityLog.glucoseDuring(summary),
                                         postExerciseGlucose: model.activityLog.glucoseAfter(summary)
                                     )
                                 } label: {
@@ -448,6 +455,7 @@ private struct SessionsView: View {
 private struct SessionDetailView: View {
     let summary: ActivitySummary
     let samples: [GarminActivitySample]
+    let sessionGlucose: [StoredGlucoseSample]
     let postExerciseGlucose: [StoredGlucoseSample]
 
     var body: some View {
@@ -460,9 +468,10 @@ private struct SessionDetailView: View {
             }
             NormalizedActivityChart(
                 title: L10n.t("Relació exercici–glucosa", "Relación ejercicio–glucosa", "Exercise–glucose relationship"),
-                samples: samples
+                samples: samples,
+                glucose: sessionGlucose
             )
-            SessionCurvesSection(samples: samples, postExerciseGlucose: postExerciseGlucose)
+            SessionCurvesSection(samples: samples, glucose: sessionGlucose, postExerciseGlucose: postExerciseGlucose)
             Section(L10n.t("Resum", "Resumen", "Summary")) {
                 if let value = summary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
                 if let value = summary.glucoseChange { LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", value)) }
@@ -476,19 +485,27 @@ private struct SessionDetailView: View {
 
 private struct SessionCurvesSection: View {
     let samples: [GarminActivitySample]
+    let glucose: [StoredGlucoseSample]
     let postExerciseGlucose: [StoredGlucoseSample]
-    private var glucose: [GarminActivitySample] { samples.filter { $0.glucose != nil } }
     private var heartRate: [GarminActivitySample] { samples.filter { $0.heartRate != nil } }
     private var intensity: [GarminActivitySample] { samples.filter { $0.heartRateZone != nil || $0.power != nil } }
     private var elevation: [GarminActivitySample] { samples.filter { $0.altitude != nil || $0.totalAscent != nil } }
     private var sessionStart: Date? { samples.first.map { $0.startTimestamp ?? $0.timestamp } }
     private var sessionEnd: Date? { samples.last?.timestamp }
+    private var timelineDomain: ClosedRange<Date>? {
+        guard let start = sessionStart, let end = sessionEnd else { return nil }
+        return start...max(end, start.addingTimeInterval(60 * 60))
+    }
+    private var visibleDuration: TimeInterval {
+        guard let domain = timelineDomain else { return 60 * 60 }
+        return min(domain.upperBound.timeIntervalSince(domain.lowerBound), 2 * 60 * 60)
+    }
 
     var body: some View {
         if glucose.count >= 2 || heartRate.count >= 2 || intensity.count >= 2 || elevation.count >= 2 {
             Section(L10n.t("Corbes de la sessió", "Curvas de la sesión", "Session curves")) {
                 if glucose.count >= 2 {
-                    curve(title: L10n.t("Glucosa", "Glucosa", "Glucose"), unit: "mg/dL", color: .blue, samples: glucose) { Double($0.glucose!) }
+                    glucoseCurve
                     postExerciseGlucoseCurve
                 }
                 if intensity.count >= 2 {
@@ -524,6 +541,7 @@ private struct SessionCurvesSection: View {
                     )
                     .interpolationMethod(.catmullRom)
                     .foregroundStyle(.blue)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                 }
                 .chartXScale(domain: 0...60)
                 .frame(height: 130)
@@ -542,6 +560,32 @@ private struct SessionCurvesSection: View {
     }
 
     @ViewBuilder
+    private var glucoseCurve: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L10n.t("Glucosa", "Glucosa", "Glucose")).font(.headline)
+            if let timelineDomain {
+                Chart(glucose) { sample in
+                    LineMark(
+                        x: .value(L10n.t("Hora", "Hora", "Time"), sample.timestamp),
+                        y: .value("mg/dL", sample.glucose)
+                    )
+                    .interpolationMethod(.catmullRom)
+                    .foregroundStyle(.blue)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                }
+                .chartXScale(domain: timelineDomain)
+                .chartScrollableAxes(.horizontal)
+                .chartXVisibleDomain(length: visibleDuration)
+                .chartXAxis { timelineAxisMarks }
+                .frame(height: 150)
+                .accessibilityLabel(L10n.t("Glucosa durant la sessió", "Glucosa durante la sesión", "Glucose during the session"))
+                ChartTimeFooter(start: sessionStart, end: sessionEnd)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
     private func curve(
         title: String,
         unit: String,
@@ -551,46 +595,78 @@ private struct SessionCurvesSection: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.headline)
-            Chart(samples) { sample in
-                if let point = value(sample) {
-                    LineMark(
-                        x: .value(L10n.t("Minuts", "Minutos", "Minutes"), Double(sample.elapsedMilliseconds) / 60_000),
-                        y: .value(unit, point)
-                    )
-                    .interpolationMethod(.catmullRom)
-                    .foregroundStyle(color)
+            if let timelineDomain {
+                Chart(samples) { sample in
+                    if let point = value(sample) {
+                        LineMark(
+                            x: .value(L10n.t("Hora", "Hora", "Time"), sample.timestamp),
+                            y: .value(unit, point)
+                        )
+                        .interpolationMethod(.catmullRom)
+                        .foregroundStyle(color.opacity(0.8))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5))
+                    }
                 }
+                .chartXScale(domain: timelineDomain)
+                .chartScrollableAxes(.horizontal)
+                .chartXVisibleDomain(length: visibleDuration)
+                .chartXAxis { timelineAxisMarks }
+                .frame(height: 130)
+                .accessibilityLabel("\(title), \(unit)")
+                ChartTimeFooter(start: sessionStart, end: sessionEnd)
             }
-            .frame(height: 130)
-            .accessibilityLabel("\(title), \(unit)")
-            ChartTimeFooter(start: sessionStart, end: sessionEnd)
         }
         .padding(.vertical, 4)
+    }
+
+    @AxisContentBuilder
+    private var timelineAxisMarks: some AxisContent {
+        if let domain = timelineDomain,
+           domain.upperBound.timeIntervalSince(domain.lowerBound) > 2 * 60 * 60 {
+            AxisMarks(values: .stride(by: .hour, count: 1)) {
+                AxisGridLine()
+                AxisValueLabel(format: .dateTime.hour().minute())
+            }
+        } else {
+            AxisMarks(values: .stride(by: .minute, count: 30)) {
+                AxisGridLine()
+                AxisValueLabel(format: .dateTime.hour().minute())
+            }
+        }
     }
 }
 
 private struct NormalizedActivityChart: View {
     struct Point: Identifiable {
-        let minute: Double
+        let timestamp: Date
         let value: Double
         let metric: String
-        var id: String { "\(metric)-\(minute)" }
+        let color: Color
+        var id: String { "\(metric)-\(timestamp.timeIntervalSince1970)" }
     }
 
     let title: String
     let samples: [GarminActivitySample]
+    let glucose: [StoredGlucoseSample]
     private var sessionStart: Date? { samples.first.map { $0.startTimestamp ?? $0.timestamp } }
     private var sessionEnd: Date? { samples.last?.timestamp }
+    private var timelineDomain: ClosedRange<Date>? {
+        guard let start = sessionStart, let end = sessionEnd else { return nil }
+        return start...max(end, start.addingTimeInterval(60 * 60))
+    }
+    private var visibleDuration: TimeInterval {
+        guard let domain = timelineDomain else { return 60 * 60 }
+        return min(domain.upperBound.timeIntervalSince(domain.lowerBound), 2 * 60 * 60)
+    }
 
-    private var points: [Point] {
-        glucoseSeries +
-        series(L10n.t("Intensitat", "Intensidad", "Intensity"), values: samples.compactMap { sample in
+    private var otherPoints: [Point] {
+        series(L10n.t("Intensitat", "Intensidad", "Intensity"), color: .green, values: samples.compactMap { sample in
             (sample.heartRateZone.map(Double.init) ?? sample.power.map(Double.init)).map { (sample, $0) }
         }) +
-        series(L10n.t("Desnivell", "Desnivel", "Elevation"), values: samples.compactMap { sample in
+        series(L10n.t("Desnivell", "Desnivel", "Elevation"), color: .brown, values: samples.compactMap { sample in
             (sample.totalAscent ?? sample.altitude).map { (sample, $0) }
         }) +
-        series(L10n.t("Pols", "Pulso", "Heart rate"), values: samples.compactMap { sample in sample.heartRate.map { (sample, Double($0)) } })
+        series(L10n.t("Pols", "Pulso", "Heart rate"), color: .purple, values: samples.compactMap { sample in sample.heartRate.map { (sample, Double($0)) } })
     }
 
     var body: some View {
@@ -599,19 +675,50 @@ private struct NormalizedActivityChart: View {
                 Text(title).font(.headline)
                 Text(L10n.t("Les corbes estan normalitzades per comparar quan canvien; l’alçada no representa la unitat real.", "Las curvas están normalizadas para comparar cuándo cambian; la altura no representa la unidad real.", "Curves are normalized to compare when they change; height does not represent the actual unit."))
                     .font(.caption).foregroundStyle(.secondary)
-                if points.isEmpty {
+                if otherPoints.isEmpty && glucoseSeries.isEmpty {
                     Text(L10n.t("No hi ha prou dades.", "No hay suficientes datos.", "Not enough data."))
                         .foregroundStyle(.secondary)
                 } else {
-                    Chart(points) { point in
-                        LineMark(x: .value("min", point.minute), y: .value("normalized", point.value), series: .value("metric", point.metric))
+                    Chart {
+                        ForEach(otherPoints) { point in
+                            LineMark(
+                                x: .value(L10n.t("Hora", "Hora", "Time"), point.timestamp),
+                                y: .value("normalized", point.value),
+                                series: .value("metric", point.metric)
+                            )
                             .interpolationMethod(.catmullRom)
-                            .foregroundStyle(by: .value("metric", point.metric))
+                            .foregroundStyle(point.color.opacity(0.65))
+                            .lineStyle(StrokeStyle(lineWidth: 1.4))
+                        }
+                        ForEach(glucoseSeries) { point in
+                            LineMark(
+                                x: .value(L10n.t("Hora", "Hora", "Time"), point.timestamp),
+                                y: .value("normalized", point.value),
+                                series: .value("metric", point.metric)
+                            )
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(Color.blue)
+                            .lineStyle(StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+                        }
                     }
                     .chartYAxis(.hidden)
                     .chartYScale(domain: 0...1)
+                    .chartXScale(domain: timelineDomain ?? Date()...Date())
+                    .chartScrollableAxes(.horizontal)
+                    .chartXVisibleDomain(length: visibleDuration)
+                    .chartXAxis { timelineAxisMarks }
                     .frame(height: 230)
                     .accessibilityLabel(title)
+                    if let domain = timelineDomain,
+                       domain.upperBound.timeIntervalSince(domain.lowerBound) > 2 * 60 * 60 {
+                        Label(
+                            L10n.t("Llisca horitzontalment per recórrer tota l’activitat.", "Desliza horizontalmente para recorrer toda la actividad.", "Swipe horizontally to explore the full activity."),
+                            systemImage: "arrow.left.and.right"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                    legend
                     ChartTimeFooter(start: sessionStart, end: sessionEnd)
                     TemporaryTargetFooter(samples: samples)
                 }
@@ -619,16 +726,17 @@ private struct NormalizedActivityChart: View {
         }
     }
 
-    private func series(_ name: String, values: [(GarminActivitySample, Double)]) -> [Point] {
+    private func series(_ name: String, color: Color, values: [(GarminActivitySample, Double)]) -> [Point] {
         guard values.count >= 2,
               let minimum = values.map(\.1).min(),
               let maximum = values.map(\.1).max() else { return [] }
         let range = maximum - minimum
         return values.map { sample, value in
             Point(
-                minute: Double(sample.elapsedMilliseconds) / 60_000,
+                timestamp: sample.timestamp,
                 value: range > 0 ? (value - minimum) / range : 0.5,
-                metric: name
+                metric: name,
+                color: color
             )
         }
     }
@@ -637,17 +745,48 @@ private struct NormalizedActivityChart: View {
     /// from being stretched across the whole height of the comparison chart.
     private var glucoseSeries: [Point] {
         guard let start = sessionStart, let end = sessionEnd else { return [] }
-        var seen = Set<Date>()
-        return samples.compactMap { sample in
-            guard let glucose = sample.glucose,
-                  let measuredAt = sample.glucoseTimestamp,
-                  measuredAt >= start, measuredAt <= end,
-                  seen.insert(measuredAt).inserted else { return nil }
+        return glucose.compactMap { sample in
+            guard sample.timestamp >= start, sample.timestamp <= end else { return nil }
             return Point(
-                minute: measuredAt.timeIntervalSince(start) / 60,
-                value: min(1, max(0, (Double(glucose) - 40) / 210)),
-                metric: L10n.t("Glucosa", "Glucosa", "Glucose")
+                timestamp: sample.timestamp,
+                value: min(1, max(0, (Double(sample.glucose) - 40) / 210)),
+                metric: L10n.t("Glucosa", "Glucosa", "Glucose"),
+                color: .blue
             )
+        }
+    }
+
+    private var legend: some View {
+        HStack(spacing: 10) {
+            legendItem(L10n.t("Glucosa", "Glucosa", "Glucose"), color: .blue, lineWidth: 3.5)
+            legendItem(L10n.t("Intensitat", "Intensidad", "Intensity"), color: .green, lineWidth: 1.4)
+            legendItem(L10n.t("Desnivell", "Desnivel", "Elevation"), color: .brown, lineWidth: 1.4)
+            legendItem(L10n.t("Pols", "Pulso", "Heart rate"), color: .purple, lineWidth: 1.4)
+        }
+        .font(.caption2)
+        .minimumScaleFactor(0.7)
+    }
+
+    private func legendItem(_ title: String, color: Color, lineWidth: CGFloat) -> some View {
+        HStack(spacing: 3) {
+            Capsule().fill(color).frame(width: 12, height: lineWidth)
+            Text(title).lineLimit(1)
+        }
+    }
+
+    @AxisContentBuilder
+    private var timelineAxisMarks: some AxisContent {
+        if let domain = timelineDomain,
+           domain.upperBound.timeIntervalSince(domain.lowerBound) > 2 * 60 * 60 {
+            AxisMarks(values: .stride(by: .hour, count: 1)) {
+                AxisGridLine()
+                AxisValueLabel(format: .dateTime.hour().minute())
+            }
+        } else {
+            AxisMarks(values: .stride(by: .minute, count: 30)) {
+                AxisGridLine()
+                AxisValueLabel(format: .dateTime.hour().minute())
+            }
         }
     }
 }
@@ -725,7 +864,8 @@ private struct ComparisonsView: View {
                     ForEach(selectedSummaries) { summary in
                         NormalizedActivityChart(
                             title: summary.activityName + " · " + summary.startedAt.formatted(date: .abbreviated, time: .shortened),
-                            samples: model.activityLog.samples(for: summary)
+                            samples: model.activityLog.samples(for: summary),
+                            glucose: model.activityLog.glucoseDuring(summary)
                         )
                     }
                     Section(L10n.t("Comparació resumida", "Comparación resumida", "Summary comparison")) {
