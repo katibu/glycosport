@@ -40,6 +40,8 @@
 - [x] Mostrar visualment si la identificació està desada i condicionar les accions de connexió i modificació a aquest estat.
 - [x] Agrupar les accions sensibles de CareLink en un acordió i confirmar abans d'eliminar les dades desades.
 - [x] Fusionar la mostra provisional sense hora d'inici amb la sessió Garmin definitiva per evitar duplicats buits.
+- [x] Fer l'eliminació de la identificació CareLink amb lliscament lateral i confirmació, com a les sessions.
+- [x] Fusionar també la mostra final Garmin sense hora d'inici després de pauses i fer visible el control lliscant d'eliminació CareLink.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

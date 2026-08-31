@@ -174,18 +174,35 @@ enum ActivitySessionGrouper {
         let explicitStarts = Array(Set(samples.compactMap(\.startTimestamp))).sorted()
         let grouped = Dictionary(grouping: samples) { sample -> Int in
             let inferred = sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)
-            let candidate = sample.startTimestamp ?? nearestExplicitStart(to: inferred, in: explicitStarts) ?? inferred
+            let candidate = sample.startTimestamp ?? matchingExplicitStart(for: sample, inferred: inferred, in: explicitStarts) ?? inferred
             return Int(candidate.timeIntervalSince1970)
         }
         return grouped.values.map { $0.sorted { $0.timestamp < $1.timestamp } }
     }
 
-    private static func nearestExplicitStart(to inferred: Date, in starts: [Date]) -> Date? {
-        starts
+    private static func matchingExplicitStart(
+        for sample: GarminActivitySample,
+        inferred: Date,
+        in starts: [Date]
+    ) -> Date? {
+        let close = starts
             .map { ($0, abs($0.timeIntervalSince(inferred))) }
             .filter { $0.1 <= 120 }
-            .min { $0.1 < $1.1 }?
-            .0
+            .min { $0.1 < $1.1 }?.0
+        if let close {
+            return close
+        }
+
+        // A stop-state sample may lose startTime. elapsedTime excludes pauses,
+        // so timestamp-elapsed can be far from the real start. Attach it to the
+        // most recent explicit start only when its elapsed duration fits inside
+        // that activity's wall-clock window.
+        let elapsed = TimeInterval(sample.elapsedMilliseconds) / 1_000
+        return starts.reversed().first { start in
+            let wallClock = sample.timestamp.timeIntervalSince(start)
+            guard wallClock >= 0, elapsed > 0 else { return false }
+            return wallClock + 120 >= elapsed && wallClock - elapsed <= 12 * 60 * 60
+        }
     }
 }
 

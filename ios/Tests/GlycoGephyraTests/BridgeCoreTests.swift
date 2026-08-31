@@ -213,6 +213,28 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(ActivitySessionGrouper.groups(samples).count, 2)
     }
 
+    func testActivitySessionGrouperMergesFinalSampleWithoutStartAfterPause() {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let samples = [
+            activitySample(start: start, minute: 0, subSport: 0, zone: 2, glucose: 125),
+            activitySample(start: start, minute: 30, subSport: 0, zone: 2, glucose: 115),
+            activitySample(
+                start: start,
+                minute: 45,
+                subSport: 0,
+                zone: nil,
+                glucose: nil,
+                hasExplicitStart: false,
+                elapsedMinute: 30
+            )
+        ]
+
+        let groups = ActivitySessionGrouper.groups(samples)
+
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(groups.first?.count, 3)
+    }
+
     private func activitySample(
         start: Date,
         minute: Int,
@@ -220,12 +242,13 @@ final class BridgeCoreTests: XCTestCase {
         zone: Int?,
         glucose: Int?,
         sport: Int = 1,
-        hasExplicitStart: Bool = true
+        hasExplicitStart: Bool = true,
+        elapsedMinute: Int? = nil
     ) -> GarminActivitySample {
         GarminActivitySample(
             timestamp: start.addingTimeInterval(TimeInterval(minute * 60)),
             startTimestamp: hasExplicitStart ? start : nil,
-            timerState: 3, elapsedMilliseconds: minute * 60_000, sport: sport, subSport: subSport,
+            timerState: 3, elapsedMilliseconds: (elapsedMinute ?? minute) * 60_000, sport: sport, subSport: subSport,
             heartRate: zone.map { 120 + $0 * 5 }, averageHeartRate: 125, heartRateZone: zone,
             power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,
             calories: nil, altitude: 120, totalAscent: 15, temperature: 21.5, latitude: 41.38, longitude: 2.17,

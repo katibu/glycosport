@@ -963,10 +963,7 @@ private struct SettingsView: View {
                                 )) {
                                     showsCareLinkCredentials = true
                                 }
-                                Button(
-                                    L10n.t("Eliminar dades desades", "Eliminar datos guardados", "Delete saved details"),
-                                    role: .destructive
-                                ) {
+                                SwipeToDeleteControl {
                                     showsDeleteCareLinkConfirmation = true
                                 }
                             }
@@ -1028,6 +1025,61 @@ private struct SettingsView: View {
             .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycogephyra-sessions") { _ in }
             .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycogephyra-sessions") { _ in }
         }
+    }
+}
+
+private struct SwipeToDeleteControl: View {
+    let onDeleteRequested: () -> Void
+    @State private var offset: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geometry in
+            let knobSize: CGFloat = 38
+            let maximum = max(0, geometry.size.width - knobSize - 4)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.red.opacity(0.12))
+                Text(L10n.t(
+                    "Llisca per eliminar les dades",
+                    "Desliza para eliminar los datos",
+                    "Slide to delete details"
+                ))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.red)
+                .frame(maxWidth: .infinity)
+                Circle()
+                    .fill(.red)
+                    .frame(width: knobSize, height: knobSize)
+                    .overlay(Image(systemName: "trash.fill").foregroundStyle(.white))
+                    .offset(x: min(maximum, max(0, offset)))
+                    .gesture(
+                        DragGesture(minimumDistance: 4)
+                            .onChanged { value in
+                                offset = min(maximum, max(0, value.translation.width))
+                            }
+                            .onEnded { _ in
+                                if maximum > 0, offset >= maximum * 0.78 {
+                                    onDeleteRequested()
+                                }
+                                withAnimation(.snappy) { offset = 0 }
+                            }
+                    )
+            }
+        }
+        .frame(height: 42)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.t(
+            "Eliminar dades d’identificació",
+            "Eliminar datos de identificación",
+            "Delete sign-in details"
+        ))
+        .accessibilityHint(L10n.t(
+            "Llisca cap a la dreta; després es demanarà confirmació.",
+            "Desliza hacia la derecha; después se pedirá confirmación.",
+            "Slide right; confirmation will be requested afterwards."
+        ))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onDeleteRequested() }
     }
 }
 
