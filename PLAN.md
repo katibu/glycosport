@@ -33,6 +33,8 @@
 - [x] Afegir sincronització automàtica configurable del Glance amb esdeveniments temporals Garmin.
 - [x] Reconciliar fins a 24 hores d’historial CareLink amb les sessions Garmin registrades sense connexió.
 - [x] Fer navegables horitzontalment les gràfiques llargues i prioritzar visualment la glucosa.
+- [x] Rehidratar i rotar token i cookies CareLink entre Keychain, URLSession i WKWebView.
+- [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.
 - [ ] Mapar la resposta a `GlucoseReading`.

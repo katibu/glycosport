@@ -68,6 +68,39 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertFalse(header.contains("session=old"))
     }
 
+    func testCareLinkStoredCookieMigratesCredentialsWithoutHTTPOnlyField() throws {
+        let data = Data(#"{"name":"auth0","value":"session","domain":"carelink-login.minimed.eu","path":"/","secure":true}"#.utf8)
+
+        let cookie = try JSONDecoder().decode(CareLinkStoredCookie.self, from: data)
+
+        XCTAssertEqual(cookie.name, "auth0")
+        XCTAssertNil(cookie.httpOnly)
+        XCTAssertEqual(cookie.httpCookie?.domain, "carelink-login.minimed.eu")
+    }
+
+    func testCareLinkReauthenticationPrefersNewestRotatedCookieToken() throws {
+        let now = Date()
+        let current = try jwt(expiration: now.addingTimeInterval(1_800))
+        let rotated = try jwt(expiration: now.addingTimeInterval(10_800))
+        let response = try XCTUnwrap(HTTPURLResponse(
+            url: URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!,
+            statusCode: 200,
+            httpVersion: nil,
+            headerFields: ["Authorization": "Bearer \(current)"]
+        ))
+
+        let token = CareLinkReauthenticationResponse.token(
+            data: Data(),
+            response: response,
+            additionalCookies: [
+                CareLinkStoredCookie(name: "auth_tmp_token", value: current, domain: "carelink.minimed.eu"),
+                CareLinkStoredCookie(name: "auth_tmp_token", value: rotated, domain: "carelink.minimed.eu")
+            ]
+        )
+
+        XCTAssertEqual(token, rotated)
+    }
+
     func testCareLinkReauthenticationExtractsNestedJSONToken() throws {
         let expiration = Date().addingTimeInterval(10_800)
         let expected = try jwt(expiration: expiration)
