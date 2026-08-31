@@ -994,8 +994,11 @@ private struct CareLinkCredentialsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var username = ""
     @State private var password = ""
+    @State private var showsPassword = false
     @State private var confirmsStorage = false
     @State private var errorMessage: String?
+    @State private var showsVerification = false
+    @State private var validationSucceeded = false
 
     var body: some View {
         NavigationStack {
@@ -1005,8 +1008,46 @@ private struct CareLinkCredentialsView: View {
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    SecureField(L10n.t("Contrasenya", "Contraseña", "Password"), text: $password)
+                    HStack {
+                        Group {
+                            if showsPassword {
+                                TextField(L10n.t("Contrasenya", "Contraseña", "Password"), text: $password)
+                            } else {
+                                SecureField(L10n.t("Contrasenya", "Contraseña", "Password"), text: $password)
+                            }
+                        }
                         .textContentType(.password)
+                        Button {
+                            showsPassword.toggle()
+                        } label: {
+                            Image(systemName: showsPassword ? "eye.slash" : "eye")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(showsPassword
+                            ? L10n.t("Ocultar contrasenya", "Ocultar contraseña", "Hide password")
+                            : L10n.t("Mostrar contrasenya", "Mostrar contraseña", "Show password"))
+                    }
+                    if session.hasSavedLogin {
+                        Button {
+                            do {
+                                let login = try session.savedLoginForUse()
+                                username = login.username
+                                password = login.password
+                                errorMessage = nil
+                            } catch {
+                                errorMessage = L10n.t(
+                                    "No s’han pogut carregar les dades desades.",
+                                    "No se han podido cargar los datos guardados.",
+                                    "The saved details could not be loaded."
+                                )
+                            }
+                        } label: {
+                            Label(
+                                L10n.t("Carregar dades desades", "Cargar datos guardados", "Load saved details"),
+                                systemImage: "faceid"
+                            )
+                        }
+                    }
                 }
                 Section {
                     Toggle(isOn: $confirmsStorage) {
@@ -1017,15 +1058,28 @@ private struct CareLinkCredentialsView: View {
                         ))
                     }
                     Text(L10n.t(
-                        "La contrasenya no es mostra, no s’inclou als diagnòstics ni a les exportacions i no migra a un altre dispositiu.",
-                        "La contraseña no se muestra, no se incluye en diagnósticos ni exportaciones y no migra a otro dispositivo.",
-                        "The password is never displayed, included in diagnostics or exports, and does not migrate to another device."
+                        "Primer comprovarem les dades al web oficial de CareLink. Només si són correctes es desaran; no s’inclouen als diagnòstics ni a les exportacions i no migren a un altre dispositiu.",
+                        "Primero comprobaremos los datos en la web oficial de CareLink. Solo si son correctos se guardarán; no se incluyen en diagnósticos ni exportaciones y no migran a otro dispositivo.",
+                        "We will first verify the details on the official CareLink website. They are saved only if correct; they are never included in diagnostics or exports and do not migrate to another device."
                     ))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 }
                 if let errorMessage {
                     Section { Text(errorMessage).foregroundStyle(.red) }
+                }
+                if validationSucceeded {
+                    Section {
+                        Label(
+                            L10n.t(
+                                "Dades correctes i desades de manera segura.",
+                                "Datos correctos y guardados de forma segura.",
+                                "The details are correct and have been saved securely."
+                            ),
+                            systemImage: "checkmark.circle.fill"
+                        )
+                        .foregroundStyle(.green)
+                    }
                 }
             }
             .navigationTitle(session.hasSavedLogin
@@ -1037,20 +1091,27 @@ private struct CareLinkCredentialsView: View {
                     Button(L10n.t("Cancel·lar", "Cancelar", "Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.t("Desar", "Guardar", "Save")) {
-                        do {
-                            try session.saveLogin(username: username, password: password)
-                            dismiss()
-                        } catch {
-                            errorMessage = L10n.t(
-                                "No s’han pogut desar les dades. Comprova els camps i torna-ho a provar.",
-                                "No se han podido guardar los datos. Comprueba los campos e inténtalo de nuevo.",
-                                "The details could not be saved. Check the fields and try again."
-                            )
+                    if validationSucceeded {
+                        Button(L10n.t("Fet", "Hecho", "Done")) { dismiss() }
+                    } else {
+                        Button(L10n.t("Comprovar i desar", "Comprobar y guardar", "Verify and save")) {
+                            errorMessage = nil
+                            validationSucceeded = false
+                            showsVerification = true
                         }
+                        .disabled(username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty || !confirmsStorage)
                     }
-                    .disabled(username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty || !confirmsStorage)
                 }
+            }
+            .sheet(isPresented: $showsVerification) {
+                CareLinkLoginView(
+                    session: session,
+                    pendingLogin: CareLinkSavedLogin(
+                        username: username.trimmingCharacters(in: .whitespacesAndNewlines),
+                        password: password
+                    ),
+                    onValidated: { validationSucceeded = true }
+                )
             }
         }
     }

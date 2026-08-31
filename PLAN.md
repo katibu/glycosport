@@ -36,6 +36,7 @@
 - [x] Rehidratar i rotar token i cookies CareLink entre Keychain, URLSession i WKWebView.
 - [x] Afegir desament opcional de la identificació CareLink amb consentiment explícit, protecció Keychain i presència de l’usuari.
 - [x] Permetre canviar o eliminar la identificació desada i emplenar assistidament el web oficial de CareLink.
+- [x] Validar la identificació al web oficial abans de desar-la i permetre mostrar-la només després de l'accés protegit.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

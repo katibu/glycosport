@@ -111,7 +111,7 @@ final class CareLinkBrowserModel: ObservableObject {
         return CareLinkStoredCredential(token: token, cookies: cookies.map(CareLinkStoredCookie.init))
     }
 
-    func fill(login: CareLinkSavedLogin) async throws {
+    func fill(login: CareLinkSavedLogin) async throws -> Bool {
         let username = try Self.javascriptLiteral(login.username)
         let password = try Self.javascriptLiteral(login.password)
         let script = """
@@ -130,7 +130,7 @@ final class CareLinkBrowserModel: ObservableObject {
           return true;
         })();
         """
-        _ = try await webView.evaluateJavaScript(script)
+        return try await webView.evaluateJavaScript(script) as? Bool ?? false
     }
 
     private static func javascriptLiteral(_ value: String) throws -> String {
@@ -146,23 +146,40 @@ final class CareLinkBrowserModel: ObservableObject {
 
 struct CareLinkLoginView: View {
     @ObservedObject var session: CareLinkSession
+    let pendingLogin: CareLinkSavedLogin?
+    let onValidated: (() -> Void)?
     @StateObject private var browser = CareLinkBrowserModel()
     @Environment(\.dismiss) private var dismiss
     @State private var showsBrowser = false
     @State private var autofillError: String?
+    @State private var isChecking = false
+
+    init(
+        session: CareLinkSession,
+        pendingLogin: CareLinkSavedLogin? = nil,
+        onValidated: (() -> Void)? = nil
+    ) {
+        self.session = session
+        self.pendingLogin = pendingLogin
+        self.onValidated = onValidated
+    }
 
     var body: some View {
         NavigationStack {
             Group {
                 if showsBrowser {
                     VStack(spacing: 0) {
-                        if session.hasSavedLogin {
+                        if pendingLogin != nil || session.hasSavedLogin {
                             Button {
                                 Task {
                                     do {
-                                        let login = try session.savedLoginForUse()
-                                        try await browser.fill(login: login)
-                                        autofillError = nil
+                                        let login = try pendingLogin ?? session.savedLoginForUse()
+                                        let filled = try await browser.fill(login: login)
+                                        autofillError = filled ? nil : L10n.t(
+                                            "Espera que aparegui el formulari de CareLink i torna-ho a provar.",
+                                            "Espera a que aparezca el formulario de CareLink y vuelve a intentarlo.",
+                                            "Wait for the CareLink form to appear and try again."
+                                        )
                                     } catch {
                                         autofillError = L10n.t(
                                             "No s’han pogut emplenar les dades. Comprova que el formulari de CareLink sigui visible.",
@@ -173,7 +190,9 @@ struct CareLinkLoginView: View {
                                 }
                             } label: {
                                 Label(
-                                    L10n.t("Emplenar dades desades", "Rellenar datos guardados", "Fill saved details"),
+                                    pendingLogin == nil
+                                        ? L10n.t("Emplenar dades desades", "Rellenar datos guardados", "Fill saved details")
+                                        : L10n.t("Emplenar dades per comprovar", "Rellenar datos para comprobar", "Fill details to verify"),
                                     systemImage: "faceid"
                                 )
                             }
@@ -185,6 +204,18 @@ struct CareLinkLoginView: View {
                                 .font(.footnote)
                                 .foregroundStyle(.red)
                                 .padding(.horizontal)
+                        }
+                        if isChecking {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                Text(L10n.t(
+                                    "Comprovant les dades amb CareLink…",
+                                    "Comprobando los datos con CareLink…",
+                                    "Checking the details with CareLink…"
+                                ))
+                            }
+                            .font(.footnote)
+                            .padding(.vertical, 8)
                         }
                         CareLinkWebView(webView: browser.webView)
                             .ignoresSafeArea(edges: .bottom)
@@ -218,17 +249,38 @@ struct CareLinkLoginView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(L10n.t("Comprovar sessió", "Comprobar sesión", "Check session")) {
                             Task {
+                                isChecking = true
+                                defer { isChecking = false }
                                 guard let credential = await browser.credential() else {
                                     session.reportMissingBrowserSession()
                                     return
                                 }
                                 if await session.accept(credential: credential) {
+                                    if let pendingLogin {
+                                        do {
+                                            try session.saveLogin(
+                                                username: pendingLogin.username,
+                                                password: pendingLogin.password
+                                            )
+                                        } catch {
+                                            autofillError = L10n.t(
+                                                "CareLink ha acceptat les dades, però no s’han pogut desar al Keychain.",
+                                                "CareLink ha aceptado los datos, pero no se han podido guardar en el Llavero.",
+                                                "CareLink accepted the details, but they could not be saved to Keychain."
+                                            )
+                                            return
+                                        }
+                                    }
+                                    onValidated?()
                                     dismiss()
                                 }
                             }
                         }
-                        .disabled(!showsBrowser)
+                        .disabled(!showsBrowser || isChecking)
                     }
+                }
+                .onAppear {
+                    if pendingLogin != nil { showsBrowser = true }
                 }
         }
     }
