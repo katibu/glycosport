@@ -889,6 +889,7 @@ private struct SettingsView: View {
     @AppStorage("profile.alias") private var profileAlias = ""
     @State private var showsCareLinkLogin = false
     @State private var showsCareLinkCredentials = false
+    @State private var showsDeleteCareLinkConfirmation = false
     @State private var exportsCSV = false
     @State private var exportsJSON = false
 
@@ -938,28 +939,40 @@ private struct SettingsView: View {
                     LabeledContent(L10n.t("Dades d’identificació", "Datos de identificación", "Sign-in details")) {
                         SavedLoginIndicator(isSaved: model.careLinkSession.hasSavedLogin)
                     }
-                    if model.careLinkSession.status == .connected {
-                        Button(L10n.t("Desconnectar", "Desconectar", "Disconnect"), role: .destructive) { model.careLinkSession.disconnect() }
-                    } else if model.careLinkSession.hasSavedLogin {
+                    if model.careLinkSession.status != .connected,
+                       model.careLinkSession.hasSavedLogin {
                         Button(L10n.t("Connectar CareLink", "Conectar CareLink", "Connect CareLink")) {
                             model.careLinkSession.beginLogin(); showsCareLinkLogin = true
                         }
                     }
-                    if model.careLinkSession.hasSavedLogin {
-                        Button(L10n.t(
-                            "Modificar dades d’identificació",
-                            "Modificar datos de identificación",
-                            "Edit sign-in details"
-                        )) {
-                            showsCareLinkCredentials = true
+                    if model.careLinkSession.status == .connected || model.careLinkSession.hasSavedLogin {
+                        DisclosureGroup(L10n.t("Gestionar CareLink", "Gestionar CareLink", "Manage CareLink")) {
+                            if model.careLinkSession.status == .connected {
+                                Button(
+                                    L10n.t("Desconnectar", "Desconectar", "Disconnect"),
+                                    role: .destructive
+                                ) {
+                                    model.careLinkSession.disconnect()
+                                }
+                            }
+                            if model.careLinkSession.hasSavedLogin {
+                                Button(L10n.t(
+                                    "Modificar dades d’identificació",
+                                    "Modificar datos de identificación",
+                                    "Edit sign-in details"
+                                )) {
+                                    showsCareLinkCredentials = true
+                                }
+                                Button(
+                                    L10n.t("Eliminar dades desades", "Eliminar datos guardados", "Delete saved details"),
+                                    role: .destructive
+                                ) {
+                                    showsDeleteCareLinkConfirmation = true
+                                }
+                            }
                         }
-                        Button(
-                            L10n.t("Eliminar dades desades", "Eliminar datos guardados", "Delete saved details"),
-                            role: .destructive
-                        ) {
-                            model.careLinkSession.deleteSavedLogin()
-                        }
-                    } else {
+                    }
+                    if !model.careLinkSession.hasSavedLogin {
                         Button(L10n.t(
                             "Afegir dades d’identificació",
                             "Añadir datos de identificación",
@@ -988,6 +1001,29 @@ private struct SettingsView: View {
             .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkCredentials) {
                 CareLinkCredentialsView(session: model.careLinkSession)
+            }
+            .confirmationDialog(
+                L10n.t(
+                    "Eliminar les dades d’identificació?",
+                    "¿Eliminar los datos de identificación?",
+                    "Delete sign-in details?"
+                ),
+                isPresented: $showsDeleteCareLinkConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button(
+                    L10n.t("Eliminar de l’iPhone", "Eliminar del iPhone", "Delete from iPhone"),
+                    role: .destructive
+                ) {
+                    model.careLinkSession.deleteSavedLogin()
+                }
+                Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) {}
+            } message: {
+                Text(L10n.t(
+                    "S’eliminaran de manera irreversible l’usuari i la contrasenya desats a GlycoGephyra. No s’eliminarà ni es modificarà el compte de CareLink.",
+                    "Se eliminarán de forma irreversible el usuario y la contraseña guardados en GlycoGephyra. No se eliminará ni modificará la cuenta de CareLink.",
+                    "The username and password saved in GlycoGephyra will be permanently deleted. Your CareLink account will not be deleted or changed."
+                ))
             }
             .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycogephyra-sessions") { _ in }
             .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycogephyra-sessions") { _ in }
