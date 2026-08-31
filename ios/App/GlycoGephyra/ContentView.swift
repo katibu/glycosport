@@ -888,6 +888,7 @@ private struct SettingsView: View {
     @AppStorage("app.language") private var language = "system"
     @AppStorage("profile.alias") private var profileAlias = ""
     @State private var showsCareLinkLogin = false
+    @State private var showsCareLinkCredentials = false
     @State private var exportsCSV = false
     @State private var exportsJSON = false
 
@@ -942,6 +943,32 @@ private struct SettingsView: View {
                             model.careLinkSession.beginLogin(); showsCareLinkLogin = true
                         }
                     }
+                    LabeledContent(
+                        L10n.t("Identificació desada", "Identificación guardada", "Saved sign-in"),
+                        value: model.careLinkSession.hasSavedLogin
+                            ? L10n.t("Sí", "Sí", "Yes")
+                            : L10n.t("No", "No", "No")
+                    )
+                    Button(model.careLinkSession.hasSavedLogin
+                        ? L10n.t("Canviar dades d’identificació", "Cambiar datos de identificación", "Change sign-in details")
+                        : L10n.t("Desar dades d’identificació", "Guardar datos de identificación", "Save sign-in details")) {
+                        showsCareLinkCredentials = true
+                    }
+                    if model.careLinkSession.hasSavedLogin {
+                        Button(
+                            L10n.t("Eliminar dades desades", "Eliminar datos guardados", "Delete saved details"),
+                            role: .destructive
+                        ) {
+                            model.careLinkSession.deleteSavedLogin()
+                        }
+                    }
+                    Text(L10n.t(
+                        "Opcional. Es protegeixen al Keychain amb Face ID o el codi de l’iPhone i només s’utilitzen per emplenar el web oficial de CareLink quan cal tornar a identificar-se.",
+                        "Opcional. Se protegen en el Llavero con Face ID o el código del iPhone y solo se usan para rellenar la web oficial de CareLink cuando hay que volver a identificarse.",
+                        "Optional. They are protected in Keychain with Face ID or the iPhone passcode and are only used to fill the official CareLink website when you need to sign in again."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
                 Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
                     LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
@@ -953,8 +980,78 @@ private struct SettingsView: View {
             }
             .navigationTitle(L10n.t("Configuració", "Configuración", "Settings"))
             .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
+            .sheet(isPresented: $showsCareLinkCredentials) {
+                CareLinkCredentialsView(session: model.careLinkSession)
+            }
             .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycogephyra-sessions") { _ in }
             .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycogephyra-sessions") { _ in }
+        }
+    }
+}
+
+private struct CareLinkCredentialsView: View {
+    @ObservedObject var session: CareLinkSession
+    @Environment(\.dismiss) private var dismiss
+    @State private var username = ""
+    @State private var password = ""
+    @State private var confirmsStorage = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(L10n.t("Dades de CareLink", "Datos de CareLink", "CareLink details")) {
+                    TextField(L10n.t("Usuari o correu", "Usuario o correo", "Username or email"), text: $username)
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    SecureField(L10n.t("Contrasenya", "Contraseña", "Password"), text: $password)
+                        .textContentType(.password)
+                }
+                Section {
+                    Toggle(isOn: $confirmsStorage) {
+                        Text(L10n.t(
+                            "Autoritzo GlycoGephyra a desar aquestes dades en aquest iPhone",
+                            "Autorizo a GlycoGephyra a guardar estos datos en este iPhone",
+                            "I authorize GlycoGephyra to save these details on this iPhone"
+                        ))
+                    }
+                    Text(L10n.t(
+                        "La contrasenya no es mostra, no s’inclou als diagnòstics ni a les exportacions i no migra a un altre dispositiu.",
+                        "La contraseña no se muestra, no se incluye en diagnósticos ni exportaciones y no migra a otro dispositivo.",
+                        "The password is never displayed, included in diagnostics or exports, and does not migrate to another device."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+                if let errorMessage {
+                    Section { Text(errorMessage).foregroundStyle(.red) }
+                }
+            }
+            .navigationTitle(session.hasSavedLogin
+                ? L10n.t("Canviar identificació", "Cambiar identificación", "Change sign-in")
+                : L10n.t("Desar identificació", "Guardar identificación", "Save sign-in"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.t("Cancel·lar", "Cancelar", "Cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.t("Desar", "Guardar", "Save")) {
+                        do {
+                            try session.saveLogin(username: username, password: password)
+                            dismiss()
+                        } catch {
+                            errorMessage = L10n.t(
+                                "No s’han pogut desar les dades. Comprova els camps i torna-ho a provar.",
+                                "No se han podido guardar los datos. Comprueba los campos e inténtalo de nuevo.",
+                                "The details could not be saved. Check the fields and try again."
+                            )
+                        }
+                    }
+                    .disabled(username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty || !confirmsStorage)
+                }
+            }
         }
     }
 }
@@ -1056,7 +1153,11 @@ private struct CareLinkSection: View {
                     onConnect()
                 }
             }
-            Text(L10n.t("El login es fa al web oficial de CareLink. GlycoGephyra no desa la contrasenya; només conserva el token de sessió al Keychain.", "El inicio de sesión se realiza en la web oficial de CareLink. GlycoGephyra no guarda la contraseña; solo conserva el token de sesión en el llavero.", "Sign-in takes place on the official CareLink website. GlycoGephyra does not store your password; it only keeps the session token in Keychain."))
+            Text(L10n.t(
+                "El login es fa al web oficial de CareLink. Per defecte només es conserva la sessió; pots autoritzar opcionalment el desament protegit de la identificació des de Configuració.",
+                "El inicio de sesión se realiza en la web oficial de CareLink. Por defecto solo se conserva la sesión; puedes autorizar opcionalmente el guardado protegido de la identificación desde Configuración.",
+                "Sign-in takes place on the official CareLink website. By default, only the session is kept; you can optionally authorize protected sign-in storage in Settings."
+            ))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             if !sensorDiagnostics.isEmpty {

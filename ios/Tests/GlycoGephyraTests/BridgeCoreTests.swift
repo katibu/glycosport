@@ -444,4 +444,16 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(metrics.nextCalibrationMinutes, 120)
         XCTAssertEqual(metrics.sensorInRange, true)
     }
+
+    func testCareLinkSavedLoginRoundTripsAsOneAtomicPayload() throws {
+        let original = CareLinkSavedLogin(
+            username: "user+carelink@example.test",
+            password: "a complex 🔐 password"
+        )
+
+        let data = try JSONEncoder().encode(original)
+        let decoded = try JSONDecoder().decode(CareLinkSavedLogin.self, from: data)
+
+        XCTAssertEqual(decoded, original)
+    }
 }

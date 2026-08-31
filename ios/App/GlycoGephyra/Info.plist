@@ -41,6 +41,8 @@
 	<string>GlycoGephyra utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>GlycoGephyra utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>GlycoGephyra utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

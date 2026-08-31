@@ -22,10 +22,13 @@ final class CareLinkSession: ObservableObject {
     @Published private(set) var status: Status = .disconnected
     @Published private(set) var lastError: String?
     @Published var showsLogin = false
+    @Published private(set) var hasSavedLogin: Bool
 
     private let authentication = CareLinkPatientAuthentication()
+    private let savedLoginStore = CareLinkSavedLoginStore()
 
     init() {
+        hasSavedLogin = savedLoginStore.exists
         if authentication.hasStoredToken {
             status = .checking
         }
@@ -97,6 +100,28 @@ final class CareLinkSession: ObservableObject {
         authentication.disconnect()
         status = .disconnected
         lastError = nil
+    }
+
+    func saveLogin(username: String, password: String) throws {
+        let normalizedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalizedUsername.isEmpty, !password.isEmpty else {
+            throw CareLinkSavedLoginError.invalidData
+        }
+        try savedLoginStore.save(CareLinkSavedLogin(username: normalizedUsername, password: password))
+        hasSavedLogin = true
+    }
+
+    func savedLoginForUse() throws -> CareLinkSavedLogin {
+        try savedLoginStore.read(prompt: L10n.t(
+            "Autoritza l’accés a les dades de CareLink",
+            "Autoriza el acceso a los datos de CareLink",
+            "Authorize access to your CareLink details"
+        ))
+    }
+
+    func deleteSavedLogin() {
+        savedLoginStore.delete()
+        hasSavedLogin = false
     }
 
     func latestReading() async throws -> GlucoseReading {
