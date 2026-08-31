@@ -935,31 +935,38 @@ private struct SettingsView: View {
                 }
                 Section("CareLink") {
                     LabeledContent(L10n.t("Sessió", "Sesión", "Session"), value: model.careLinkSession.status.description)
+                    LabeledContent(L10n.t("Dades d’identificació", "Datos de identificación", "Sign-in details")) {
+                        SavedLoginIndicator(isSaved: model.careLinkSession.hasSavedLogin)
+                    }
                     if model.careLinkSession.status == .connected {
                         Button(L10n.t("Actualitzar ara", "Actualizar ahora", "Update now")) { Task { await model.refreshFromCareLink() } }
                         Button(L10n.t("Desconnectar", "Desconectar", "Disconnect"), role: .destructive) { model.careLinkSession.disconnect() }
-                    } else {
+                    } else if model.careLinkSession.hasSavedLogin {
                         Button(L10n.t("Connectar CareLink", "Conectar CareLink", "Connect CareLink")) {
                             model.careLinkSession.beginLogin(); showsCareLinkLogin = true
                         }
                     }
-                    LabeledContent(
-                        L10n.t("Identificació desada", "Identificación guardada", "Saved sign-in"),
-                        value: model.careLinkSession.hasSavedLogin
-                            ? L10n.t("Sí", "Sí", "Yes")
-                            : L10n.t("No", "No", "No")
-                    )
-                    Button(model.careLinkSession.hasSavedLogin
-                        ? L10n.t("Canviar dades d’identificació", "Cambiar datos de identificación", "Change sign-in details")
-                        : L10n.t("Desar dades d’identificació", "Guardar datos de identificación", "Save sign-in details")) {
-                        showsCareLinkCredentials = true
-                    }
                     if model.careLinkSession.hasSavedLogin {
+                        Button(L10n.t(
+                            "Modificar dades d’identificació",
+                            "Modificar datos de identificación",
+                            "Edit sign-in details"
+                        )) {
+                            showsCareLinkCredentials = true
+                        }
                         Button(
                             L10n.t("Eliminar dades desades", "Eliminar datos guardados", "Delete saved details"),
                             role: .destructive
                         ) {
                             model.careLinkSession.deleteSavedLogin()
+                        }
+                    } else {
+                        Button(L10n.t(
+                            "Afegir dades d’identificació",
+                            "Añadir datos de identificación",
+                            "Add sign-in details"
+                        )) {
+                            showsCareLinkCredentials = true
                         }
                     }
                     Text(L10n.t(
@@ -986,6 +993,36 @@ private struct SettingsView: View {
             .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycogephyra-sessions") { _ in }
             .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycogephyra-sessions") { _ in }
         }
+    }
+}
+
+private struct SavedLoginIndicator: View {
+    let isSaved: Bool
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Text(isSaved
+                ? L10n.t("Desades", "Guardados", "Saved")
+                : L10n.t("No desades", "No guardados", "Not saved"))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            ZStack(alignment: isSaved ? .trailing : .leading) {
+                Capsule()
+                    .fill(isSaved ? Color.green : Color.gray.opacity(0.45))
+                    .frame(width: 34, height: 20)
+                Circle()
+                    .fill(.white)
+                    .frame(width: 16, height: 16)
+                    .padding(2)
+                    .shadow(color: .black.opacity(0.15), radius: 1, y: 1)
+            }
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(L10n.t("Dades d’identificació", "Datos de identificación", "Sign-in details"))
+        .accessibilityValue(isSaved
+            ? L10n.t("Desades", "Guardados", "Saved")
+            : L10n.t("No desades", "No guardados", "Not saved"))
     }
 }
 
