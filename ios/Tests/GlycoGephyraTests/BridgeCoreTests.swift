@@ -570,12 +570,24 @@ final class BridgeCoreTests: XCTestCase {
         let start = Date(timeIntervalSince1970: 1_900_000_000)
         let activity = activitySample(start: start, minute: 0, subSport: 0, zone: 2, glucose: nil)
         let glucose = StoredGlucoseSample(timestamp: start, glucose: 123)
-        let export = ActivityExport(version: 2, activitySamples: [activity], glucoseSamples: [glucose])
+        let session = ExportedActivitySession(
+            name: "Volta de prova",
+            startedAt: start,
+            endedAt: start.addingTimeInterval(30 * 60),
+            durationMinutes: 30
+        )
+        let export = ActivityExport(
+            version: 3,
+            activitySamples: [activity],
+            glucoseSamples: [glucose],
+            sessions: [session]
+        )
 
         let data = try JSONEncoder().encode(export)
         let decoded = try JSONDecoder().decode(ActivityExport.self, from: data)
 
         XCTAssertEqual(decoded.activitySamples, [activity])
         XCTAssertEqual(decoded.glucoseSamples, [glucose])
+        XCTAssertEqual(decoded.sessions, [session])
     }
 }

@@ -38,6 +38,19 @@ struct ActivityExport: Codable, Equatable {
     let version: Int
     let activitySamples: [GarminActivitySample]
     let glucoseSamples: [StoredGlucoseSample]
+    let sessions: [ExportedActivitySession]
+}
+
+struct ExportedActivitySession: Codable, Equatable {
+    let name: String
+    let startedAt: Date
+    let endedAt: Date
+    let durationMinutes: Int
+}
+
+struct ActivitySessionMetadata: Codable, Equatable {
+    let sessionStart: Date
+    var customName: String
 }
 
 struct ActivitySummary: Equatable, Identifiable {
@@ -72,9 +85,17 @@ struct ActivitySummary: Equatable, Identifiable {
     let startLongitude: Double?
     let endLatitude: Double?
     let endLongitude: Double?
+    var customName: String? = nil
     var id: Date { startedAt }
 
     var activityName: String {
+        if let customName, !customName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return customName
+        }
+        return garminActivityName
+    }
+
+    var garminActivityName: String {
         if subSport == 19 { return L10n.t("Flexibilitat / ioga", "Flexibilidad / yoga", "Flexibility / yoga") }
         if subSport == 20 { return L10n.t("Força", "Fuerza", "Strength") }
         switch sport {
@@ -235,14 +256,21 @@ final class ActivityLog: ObservableObject {
     }
     var summaries: [ActivitySummary] {
         ActivitySessionGrouper.groups(samples)
-        .compactMap { ActivityAnalyzer.summary(for: $0, glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples)) }
+        .compactMap { group -> ActivitySummary? in
+            guard var summary = ActivityAnalyzer.summary(
+                for: group,
+                glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples)
+            ) else { return nil }
+            summary.customName = metadataName(for: summary.startedAt)
+            return summary
+        }
         .sorted { $0.startedAt > $1.startedAt }
     }
     func recentSummaries(now: Date = Date()) -> [ActivitySummary] {
         summaries.filter { $0.startedAt >= now.addingTimeInterval(-48 * 60 * 60) }
     }
 
-    func needsGlucoseReconciliation(now: Date = Date(), withinHours hours: Int = 7 * 24) -> Bool {
+    func needsGlucoseReconciliation(now: Date = Date(), withinHours hours: Int = 30 * 24) -> Bool {
         let oldest = now.addingTimeInterval(-TimeInterval(hours * 60 * 60))
         return summaries.contains { summary in
             summary.startedAt >= oldest && glucoseDuring(summary).isEmpty
@@ -252,6 +280,8 @@ final class ActivityLog: ObservableObject {
     private let defaultsKey = "garmin.activity.samples.v1"
     private static let filename = "glycogephyra-activity-samples-v1.json"
     private static let glucoseFilename = "glycogephyra-glucose-samples-v1.json"
+    private static let metadataFilename = "glycogephyra-session-metadata-v1.json"
+    private var sessionMetadata: [ActivitySessionMetadata] = []
 
     init() {
         if let data = try? Data(contentsOf: Self.storageURL),
@@ -268,6 +298,10 @@ final class ActivityLog: ObservableObject {
             glucoseSamples = Self.deduplicatedGlucose(stored)
             if glucoseSamples.count != stored.count { persistGlucose() }
         }
+        if let data = try? Data(contentsOf: Self.metadataStorageURL),
+           let stored = try? JSONDecoder.export.decode([ActivitySessionMetadata].self, from: data) {
+            sessionMetadata = stored
+        }
     }
 
     func recordGlucose(_ history: [GlucoseSample], current: GlucoseReading) {
@@ -277,7 +311,7 @@ final class ActivityLog: ObservableObject {
         var byTimestamp: [Date: StoredGlucoseSample] = [:]
         for sample in glucoseSamples { byTimestamp[sample.timestamp] = sample }
         for sample in incoming { byTimestamp[sample.timestamp] = sample }
-        let cutoff = Date().addingTimeInterval(-7 * 24 * 60 * 60)
+        let cutoff = Date().addingTimeInterval(-30 * 24 * 60 * 60)
         glucoseSamples = byTimestamp.values.filter { $0.timestamp >= cutoff }.sorted { $0.timestamp < $1.timestamp }
         persistGlucose()
     }
@@ -316,6 +350,20 @@ final class ActivityLog: ObservableObject {
         guard let first = activitySamples.first, let end = activitySamples.last?.timestamp else { return [] }
         let start = first.startTimestamp ?? first.timestamp
         return Self.fiveMinuteGlucose(glucoseSamples.filter { $0.timestamp >= start && $0.timestamp <= end })
+    }
+
+    func endDate(for summary: ActivitySummary) -> Date {
+        samples(for: summary).map(\.timestamp).max() ?? summary.startedAt
+    }
+
+    func rename(_ summary: ActivitySummary, to name: String) {
+        let normalized = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        sessionMetadata.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
+        if !normalized.isEmpty {
+            sessionMetadata.append(ActivitySessionMetadata(sessionStart: summary.startedAt, customName: normalized))
+        }
+        persistMetadata()
+        objectWillChange.send()
     }
 
     func append(payload: [String: Any], glucoseReading: GlucoseReading?, careLinkMetrics: CareLinkMetrics?) {
@@ -360,6 +408,8 @@ final class ActivityLog: ObservableObject {
         let deletedIDs = Set(deletedSamples.map(\.id))
         samples.removeAll { deletedIDs.contains($0.id) }
         persist()
+        sessionMetadata.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
+        persistMetadata()
         if let deletedEnd {
             let deletedPostEnd = deletedEnd.addingTimeInterval(60 * 60)
             let retainedWindows = summaries.compactMap { retained -> ClosedRange<Date>? in
@@ -377,9 +427,10 @@ final class ActivityLog: ObservableObject {
     }
 
     func csv() -> String {
-        let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes"
+        let header = "session_name,session_start,session_end,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes"
         let rows = summaries.flatMap { summary in
             let sessionGlucose = glucoseDuring(summary)
+            let sessionEnd = endDate(for: summary)
             return ActivitySessionGrouper.exportableSamples(in: samples(for: summary)).map { sample in
                 let recovered = sessionGlucose.min {
                     abs($0.timestamp.timeIntervalSince(sample.timestamp)) <
@@ -390,7 +441,8 @@ final class ActivityLog: ObservableObject {
                 let exportedGlucose = recovered?.glucose ?? sample.glucose
                 let exportedGlucoseTimestamp = recovered?.timestamp ?? sample.glucoseTimestamp
                 return [
-                    iso(summary.startedAt), iso(sample.timestamp), String(format: "%.2f", Double(sample.elapsedMilliseconds) / 60_000),
+                    csvCell(summary.activityName), iso(summary.startedAt), iso(sessionEnd), iso(sample.timestamp),
+                    String(format: "%.2f", Double(sample.elapsedMilliseconds) / 60_000),
                     optional(sample.sport), optional(sample.subSport), summary.classification.rawValue,
                     optional(sample.heartRate), optional(sample.heartRateZone), optional(sample.power), optional(sample.speed),
                     optional(sample.distance), optional(sample.calories), optional(sample.altitude), optional(sample.totalAscent),
@@ -407,7 +459,20 @@ final class ActivityLog: ObservableObject {
         let activitySamples = ActivitySessionGrouper.groups(samples)
             .flatMap(ActivitySessionGrouper.exportableSamples(in:))
             .sorted { $0.timestamp < $1.timestamp }
-        let export = ActivityExport(version: 2, activitySamples: activitySamples, glucoseSamples: glucoseSamples)
+        let exportedSessions = summaries.map {
+            ExportedActivitySession(
+                name: $0.activityName,
+                startedAt: $0.startedAt,
+                endedAt: endDate(for: $0),
+                durationMinutes: $0.durationMinutes
+            )
+        }
+        let export = ActivityExport(
+            version: 3,
+            activitySamples: activitySamples,
+            glucoseSamples: glucoseSamples,
+            sessions: exportedSessions
+        )
         return (try? JSONEncoder.export.encode(export)) ?? Data("{}".utf8)
     }
 
@@ -443,14 +508,31 @@ final class ActivityLog: ObservableObject {
         storageURL.deletingLastPathComponent().appendingPathComponent(glucoseFilename)
     }
 
+    private static var metadataStorageURL: URL {
+        storageURL.deletingLastPathComponent().appendingPathComponent(metadataFilename)
+    }
+
     private func persistGlucose() {
         guard let data = try? JSONEncoder.export.encode(glucoseSamples) else { return }
         try? FileManager.default.createDirectory(at: Self.glucoseStorageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: Self.glucoseStorageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
+    private func metadataName(for start: Date) -> String? {
+        sessionMetadata.first { abs($0.sessionStart.timeIntervalSince(start)) < 1 }?.customName
+    }
+
+    private func persistMetadata() {
+        guard let data = try? JSONEncoder.export.encode(sessionMetadata) else { return }
+        try? FileManager.default.createDirectory(at: Self.metadataStorageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: Self.metadataStorageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
     private func iso(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }
     private func optional<T>(_ value: T?) -> String { value.map { String(describing: $0) } ?? "" }
+    private func csvCell(_ value: String) -> String {
+        "\"\(value.replacingOccurrences(of: "\"", with: "\"\""))\""
+    }
 }
 
 private extension JSONEncoder {

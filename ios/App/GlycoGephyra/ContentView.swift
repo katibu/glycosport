@@ -469,33 +469,96 @@ private struct SessionsView: View {
 }
 
 private struct SessionDetailView: View {
+    @EnvironmentObject private var model: AppModel
     let summary: ActivitySummary
     let samples: [GarminActivitySample]
     let sessionGlucose: [StoredGlucoseSample]
     let postExerciseGlucose: [StoredGlucoseSample]
+    @State private var sessionName = ""
+
+    private var currentSummary: ActivitySummary {
+        model.activityLog.summaries.first {
+            abs($0.startedAt.timeIntervalSince(summary.startedAt)) < 1
+        } ?? summary
+    }
+
+    private var currentGlucose: [StoredGlucoseSample] {
+        let values = model.activityLog.glucoseDuring(currentSummary)
+        return values.isEmpty ? sessionGlucose : values
+    }
+
+    private var currentPostExerciseGlucose: [StoredGlucoseSample] {
+        let values = model.activityLog.glucoseAfter(currentSummary)
+        return values.isEmpty ? postExerciseGlucose : values
+    }
+
+    private var displayedName: String {
+        let normalized = sessionName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return normalized.isEmpty ? currentSummary.activityName : normalized
+    }
 
     var body: some View {
         List {
             Section {
-                LabeledContent(L10n.t("Tipus", "Tipo", "Type"), value: summary.activityName)
-                LabeledContent(L10n.t("Classificació", "Clasificación", "Classification"), value: summary.classification.title)
-                LabeledContent(L10n.t("Inici", "Inicio", "Start"), value: summary.startedAt.formatted(date: .abbreviated, time: .shortened))
-                LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(summary.durationMinutes) min")
+                LabeledContent(L10n.t("Tipus", "Tipo", "Type"), value: currentSummary.garminActivityName)
+                LabeledContent(L10n.t("Classificació", "Clasificación", "Classification"), value: currentSummary.classification.title)
+                LabeledContent(
+                    L10n.t("Data i hora inicial", "Fecha y hora inicial", "Start date and time"),
+                    value: currentSummary.startedAt.formatted(date: .abbreviated, time: .shortened)
+                )
+                LabeledContent(
+                    L10n.t("Data i hora final", "Fecha y hora final", "End date and time"),
+                    value: model.activityLog.endDate(for: currentSummary).formatted(date: .abbreviated, time: .shortened)
+                )
+                LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(currentSummary.durationMinutes) min")
+            }
+            Section(L10n.t("Nom de la sessió", "Nombre de la sesión", "Session name")) {
+                TextField(
+                    L10n.t("Nom personalitzat", "Nombre personalizado", "Custom name"),
+                    text: $sessionName
+                )
+                Button(L10n.t("Desar nom", "Guardar nombre", "Save name")) {
+                    model.activityLog.rename(currentSummary, to: sessionName)
+                }
+                .disabled(sessionName.trimmingCharacters(in: .whitespacesAndNewlines) == (currentSummary.customName ?? ""))
+            }
+            if currentGlucose.isEmpty {
+                Section {
+                    Label(
+                        L10n.t(
+                            "Historial de glucosa CareLink no disponible per a aquesta sessió.",
+                            "Historial de glucosa CareLink no disponible para esta sesión.",
+                            "CareLink glucose history is not available for this session."
+                        ),
+                        systemImage: "drop.triangle"
+                    )
+                    .foregroundStyle(.orange)
+                    if model.careLinkSession.status == .connected {
+                        Button(L10n.t(
+                            "Tornar a recuperar de CareLink",
+                            "Volver a recuperar de CareLink",
+                            "Retry from CareLink"
+                        )) {
+                            Task { await model.reconcileSessionsFromCareLinkIfNeeded(force: true) }
+                        }
+                    }
+                }
             }
             NormalizedActivityChart(
                 title: L10n.t("Relació exercici–glucosa", "Relación ejercicio–glucosa", "Exercise–glucose relationship"),
                 samples: samples,
-                glucose: sessionGlucose
+                glucose: currentGlucose
             )
-            SessionCurvesSection(samples: samples, glucose: sessionGlucose, postExerciseGlucose: postExerciseGlucose)
+            SessionCurvesSection(samples: samples, glucose: currentGlucose, postExerciseGlucose: currentPostExerciseGlucose)
             Section(L10n.t("Resum", "Resumen", "Summary")) {
-                if let value = summary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
-                if let value = summary.glucoseChange { LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", value)) }
-                if let value = summary.averageHeartRate { LabeledContent(L10n.t("Pols mitjà", "Pulso medio", "Average heart rate"), value: "\(value) bpm") }
-                if let value = summary.averageTemperature { LabeledContent(L10n.t("Temperatura", "Temperatura", "Temperature"), value: String(format: "%.1f °C", value)) }
+                if let value = currentSummary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
+                if let value = currentSummary.glucoseChange { LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", value)) }
+                if let value = currentSummary.averageHeartRate { LabeledContent(L10n.t("Pols mitjà", "Pulso medio", "Average heart rate"), value: "\(value) bpm") }
+                if let value = currentSummary.averageTemperature { LabeledContent(L10n.t("Temperatura", "Temperatura", "Temperature"), value: String(format: "%.1f °C", value)) }
             }
         }
-        .navigationTitle(summary.activityName)
+        .navigationTitle(displayedName)
+        .onAppear { sessionName = currentSummary.customName ?? "" }
     }
 }
 

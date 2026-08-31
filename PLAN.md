@@ -46,6 +46,7 @@
 - [x] Incloure la glucosa recuperada posteriorment als exports CSV/JSON i no repetir la sessió destacada a la llista general.
 - [x] Fusionar el missatge final Garmin amb temporitzador reiniciat a zero amb la seva sessió real.
 - [x] Excloure els missatges finals Garmin redundants dels exports CSV i JSON.
+- [x] Permetre anomenar sessions, mostrar inici/final complets i exportar nom, interval i glucosa reconciliada.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

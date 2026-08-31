@@ -101,10 +101,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func reconcileSessionsFromCareLinkIfNeeded(now: Date = Date()) async {
+    func reconcileSessionsFromCareLinkIfNeeded(now: Date = Date(), force: Bool = false) async {
         guard careLinkSession.status == .connected,
               activityLog.needsGlucoseReconciliation(now: now),
-              lastSessionReconciliationAt.map({ now.timeIntervalSince($0) >= 5 * 60 }) ?? true else {
+              force || (lastSessionReconciliationAt.map({ now.timeIntervalSince($0) >= 5 * 60 }) ?? true) else {
             return
         }
         lastSessionReconciliationAt = now
