@@ -186,6 +186,14 @@ enum ActivitySessionGrouper {
         return grouped.values.map { $0.sorted { $0.timestamp < $1.timestamp } }
     }
 
+    static func exportableSamples(in group: [GarminActivitySample]) -> [GarminActivitySample] {
+        let hasExplicitActivity = group.contains { $0.startTimestamp != nil && $0.elapsedMilliseconds > 0 }
+        guard hasExplicitActivity else { return group }
+        return group.filter { sample in
+            !(sample.startTimestamp == nil && sample.elapsedMilliseconds == 0 && sample.timerState != 3)
+        }
+    }
+
     private static func matchingExplicitStart(
         for sample: GarminActivitySample,
         inferred: Date,
@@ -204,6 +212,12 @@ enum ActivitySessionGrouper {
         // most recent explicit start only when its elapsed duration fits inside
         // that activity's wall-clock window.
         let elapsed = TimeInterval(sample.elapsedMilliseconds) / 1_000
+        if elapsed == 0, sample.timerState != 3 {
+            return starts.reversed().first { start in
+                let wallClock = sample.timestamp.timeIntervalSince(start)
+                return wallClock >= 0 && wallClock <= 12 * 60 * 60
+            }
+        }
         return starts.reversed().first { start in
             let wallClock = sample.timestamp.timeIntervalSince(start)
             guard wallClock >= 0, elapsed > 0 else { return false }
@@ -366,7 +380,7 @@ final class ActivityLog: ObservableObject {
         let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes"
         let rows = summaries.flatMap { summary in
             let sessionGlucose = glucoseDuring(summary)
-            return samples(for: summary).map { sample in
+            return ActivitySessionGrouper.exportableSamples(in: samples(for: summary)).map { sample in
                 let recovered = sessionGlucose.min {
                     abs($0.timestamp.timeIntervalSince(sample.timestamp)) <
                         abs($1.timestamp.timeIntervalSince(sample.timestamp))
@@ -390,7 +404,10 @@ final class ActivityLog: ObservableObject {
     }
 
     func jsonData() -> Data {
-        let export = ActivityExport(version: 2, activitySamples: samples, glucoseSamples: glucoseSamples)
+        let activitySamples = ActivitySessionGrouper.groups(samples)
+            .flatMap(ActivitySessionGrouper.exportableSamples(in:))
+            .sorted { $0.timestamp < $1.timestamp }
+        let export = ActivityExport(version: 2, activitySamples: activitySamples, glucoseSamples: glucoseSamples)
         return (try? JSONEncoder.export.encode(export)) ?? Data("{}".utf8)
     }
 

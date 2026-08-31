@@ -235,6 +235,32 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(groups.first?.count, 3)
     }
 
+    func testActivitySessionGrouperMergesZeroedStopSampleShownAsDuplicate() throws {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let samples = [
+            activitySample(start: start, minute: 0, subSport: 0, zone: 2, glucose: 130),
+            activitySample(start: start, minute: 25, subSport: 0, zone: 2, glucose: 115),
+            activitySample(
+                start: start,
+                minute: 25,
+                subSport: 0,
+                zone: nil,
+                glucose: nil,
+                hasExplicitStart: false,
+                elapsedMinute: 0,
+                timerState: 0
+            )
+        ]
+
+        let groups = ActivitySessionGrouper.groups(samples)
+        let summary = ActivityAnalyzer.summary(for: try XCTUnwrap(groups.first))
+
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(summary?.durationMinutes, 25)
+        XCTAssertEqual(summary?.sampleCount, 3)
+        XCTAssertEqual(ActivitySessionGrouper.exportableSamples(in: try XCTUnwrap(groups.first)).count, 2)
+    }
+
     private func activitySample(
         start: Date,
         minute: Int,
@@ -243,12 +269,13 @@ final class BridgeCoreTests: XCTestCase {
         glucose: Int?,
         sport: Int = 1,
         hasExplicitStart: Bool = true,
-        elapsedMinute: Int? = nil
+        elapsedMinute: Int? = nil,
+        timerState: Int = 3
     ) -> GarminActivitySample {
         GarminActivitySample(
             timestamp: start.addingTimeInterval(TimeInterval(minute * 60)),
             startTimestamp: hasExplicitStart ? start : nil,
-            timerState: 3, elapsedMilliseconds: (elapsedMinute ?? minute) * 60_000, sport: sport, subSport: subSport,
+            timerState: timerState, elapsedMilliseconds: (elapsedMinute ?? minute) * 60_000, sport: sport, subSport: subSport,
             heartRate: zone.map { 120 + $0 * 5 }, averageHeartRate: 125, heartRateZone: zone,
             power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,
             calories: nil, altitude: 120, totalAscent: 15, temperature: 21.5, latitude: 41.38, longitude: 2.17,
