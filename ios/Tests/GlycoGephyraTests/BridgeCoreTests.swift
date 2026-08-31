@@ -178,9 +178,53 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(summary?.glucoseChange, -20)
     }
 
-    private func activitySample(start: Date, minute: Int, subSport: Int, zone: Int?, glucose: Int?, sport: Int = 1) -> GarminActivitySample {
+    func testActivitySessionGrouperMergesProvisionalGarminStart() throws {
+        let explicitStart = Date(timeIntervalSince1970: 1_900_000_000)
+        let provisional = activitySample(
+            start: explicitStart.addingTimeInterval(-5),
+            minute: 0,
+            subSport: 0,
+            zone: nil,
+            glucose: nil,
+            hasExplicitStart: false
+        )
+        let recorded = [
+            activitySample(start: explicitStart, minute: 0, subSport: 0, zone: 2, glucose: 125),
+            activitySample(start: explicitStart, minute: 1, subSport: 0, zone: 2, glucose: 123)
+        ]
+
+        let groups = ActivitySessionGrouper.groups([provisional] + recorded)
+        let summary = ActivityAnalyzer.summary(for: try XCTUnwrap(groups.first))
+
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(groups.first?.count, 3)
+        XCTAssertEqual(summary?.startedAt, explicitStart)
+        XCTAssertEqual(summary?.sampleCount, 3)
+    }
+
+    func testActivitySessionGrouperKeepsSeparateNearbyActivities() {
+        let firstStart = Date(timeIntervalSince1970: 1_900_000_000)
+        let secondStart = firstStart.addingTimeInterval(10 * 60)
+        let samples = [
+            activitySample(start: firstStart, minute: 0, subSport: 0, zone: 2, glucose: 125),
+            activitySample(start: secondStart, minute: 0, subSport: 0, zone: 2, glucose: 120)
+        ]
+
+        XCTAssertEqual(ActivitySessionGrouper.groups(samples).count, 2)
+    }
+
+    private func activitySample(
+        start: Date,
+        minute: Int,
+        subSport: Int,
+        zone: Int?,
+        glucose: Int?,
+        sport: Int = 1,
+        hasExplicitStart: Bool = true
+    ) -> GarminActivitySample {
         GarminActivitySample(
-            timestamp: start.addingTimeInterval(TimeInterval(minute * 60)), startTimestamp: start,
+            timestamp: start.addingTimeInterval(TimeInterval(minute * 60)),
+            startTimestamp: hasExplicitStart ? start : nil,
             timerState: 3, elapsedMilliseconds: minute * 60_000, sport: sport, subSport: subSport,
             heartRate: zone.map { 120 + $0 * 5 }, averageHeartRate: 125, heartRateZone: zone,
             power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,

@@ -125,7 +125,8 @@ enum ActivityAnalyzer {
         }
 
         let heartRates = ordered.compactMap(\.heartRate)
-        let sessionStart = first.startTimestamp ?? first.timestamp
+        let sessionStart = ordered.compactMap(\.startTimestamp).min()
+            ?? first.timestamp.addingTimeInterval(-TimeInterval(first.elapsedMilliseconds) / 1_000)
         let sessionEnd = ordered.last?.timestamp ?? first.timestamp
         let reconciledGlucose = storedGlucose
             .filter { $0.timestamp >= sessionStart && $0.timestamp <= sessionEnd }
@@ -135,7 +136,7 @@ enum ActivityAnalyzer {
         let initialGlucose = glucose.first
         let latestGlucose = glucose.last
         return ActivitySummary(
-            startedAt: first.startTimestamp ?? first.timestamp,
+            startedAt: sessionStart,
             durationMinutes: duration,
             classification: classification,
             classificationReason: reason,
@@ -165,6 +166,29 @@ enum ActivityAnalyzer {
     }
 }
 
+enum ActivitySessionGrouper {
+    /// Garmin can emit an initial timer-state sample before `Activity.Info.startTime`
+    /// is available. Associate only those inferred starts that are very close to
+    /// an explicit Garmin start, avoiding a second empty session.
+    static func groups(_ samples: [GarminActivitySample]) -> [[GarminActivitySample]] {
+        let explicitStarts = Array(Set(samples.compactMap(\.startTimestamp))).sorted()
+        let grouped = Dictionary(grouping: samples) { sample -> Int in
+            let inferred = sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)
+            let candidate = sample.startTimestamp ?? nearestExplicitStart(to: inferred, in: explicitStarts) ?? inferred
+            return Int(candidate.timeIntervalSince1970)
+        }
+        return grouped.values.map { $0.sorted { $0.timestamp < $1.timestamp } }
+    }
+
+    private static func nearestExplicitStart(to inferred: Date, in starts: [Date]) -> Date? {
+        starts
+            .map { ($0, abs($0.timeIntervalSince(inferred))) }
+            .filter { $0.1 <= 120 }
+            .min { $0.1 < $1.1 }?
+            .0
+    }
+}
+
 @MainActor
 final class ActivityLog: ObservableObject {
     @Published private(set) var samples: [GarminActivitySample] = []
@@ -173,10 +197,8 @@ final class ActivityLog: ObservableObject {
         ActivityAnalyzer.summary(for: currentActivitySamples, glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples))
     }
     var summaries: [ActivitySummary] {
-        Dictionary(grouping: samples) { sample in
-            Int((sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)).timeIntervalSince1970)
-        }
-        .values.compactMap { ActivityAnalyzer.summary(for: $0, glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples)) }
+        ActivitySessionGrouper.groups(samples)
+        .compactMap { ActivityAnalyzer.summary(for: $0, glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples)) }
         .sorted { $0.startedAt > $1.startedAt }
     }
     func recentSummaries(now: Date = Date()) -> [ActivitySummary] {
@@ -282,19 +304,17 @@ final class ActivityLog: ObservableObject {
     }
 
     func samples(for summary: ActivitySummary) -> [GarminActivitySample] {
-        samples.filter { sample in
-            let start = sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)
-            return abs(start.timeIntervalSince(summary.startedAt)) < 1
-        }.sorted { $0.timestamp < $1.timestamp }
+        ActivitySessionGrouper.groups(samples).first { group in
+            guard let groupSummary = ActivityAnalyzer.summary(for: group) else { return false }
+            return abs(groupSummary.startedAt.timeIntervalSince(summary.startedAt)) < 1
+        } ?? []
     }
 
     func delete(_ summary: ActivitySummary) {
         let deletedSamples = samples(for: summary)
         let deletedEnd = deletedSamples.last?.timestamp
-        samples.removeAll { sample in
-            let start = sample.startTimestamp ?? sample.timestamp.addingTimeInterval(-TimeInterval(sample.elapsedMilliseconds) / 1_000)
-            return abs(start.timeIntervalSince(summary.startedAt)) < 1
-        }
+        let deletedIDs = Set(deletedSamples.map(\.id))
+        samples.removeAll { deletedIDs.contains($0.id) }
         persist()
         if let deletedEnd {
             let deletedPostEnd = deletedEnd.addingTimeInterval(60 * 60)
@@ -334,8 +354,9 @@ final class ActivityLog: ObservableObject {
 
     private var currentActivitySamples: [GarminActivitySample] {
         guard let last = samples.last else { return [] }
-        let start = last.startTimestamp ?? last.timestamp.addingTimeInterval(-TimeInterval(last.elapsedMilliseconds) / 1_000)
-        return samples.filter { ($0.startTimestamp ?? start) == start || $0.timestamp >= start }
+        return ActivitySessionGrouper.groups(samples).first { group in
+            group.contains { $0.id == last.id }
+        } ?? []
     }
 
     private func integer(_ value: Any?) -> Int? {
