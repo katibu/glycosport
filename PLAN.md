@@ -43,6 +43,7 @@
 - [x] Fer l'eliminació de la identificació CareLink amb lliscament lateral i confirmació, com a les sessions.
 - [x] Fusionar també la mostra final Garmin sense hora d'inici després de pauses i fer visible el control lliscant d'eliminació CareLink.
 - [x] Recuperar automàticament l'historial CareLink en obrir Sessions i completar la glucosa d'activitats Garmin registrades sense connexió.
+- [x] Incloure la glucosa recuperada posteriorment als exports CSV/JSON i no repetir la sessió destacada a la llista general.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

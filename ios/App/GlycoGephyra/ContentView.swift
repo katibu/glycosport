@@ -340,8 +340,17 @@ private struct SessionsView: View {
     @State private var pendingDeletion: ActivitySummary?
     @State private var visibleSessionCount = 10
 
+    private var featuredSession: ActivitySummary? {
+        model.activityLog.recentSummaries().first
+    }
+
+    private var remainingSessions: [ActivitySummary] {
+        let featuredID = featuredSession?.id
+        return model.activityLog.summaries.filter { $0.id != featuredID }
+    }
+
     private var visibleSessions: [ActivitySummary] {
-        Array(model.activityLog.summaries.prefix(visibleSessionCount))
+        Array(remainingSessions.prefix(visibleSessionCount))
     }
 
     var body: some View {
@@ -355,7 +364,7 @@ private struct SessionsView: View {
                     )
                 } else {
                     List {
-                        if let latest = model.activityLog.recentSummaries().first {
+                        if let latest = featuredSession {
                             Section(L10n.t("Darreres 48 h", "Últimas 48 h", "Last 48 hours")) {
                                 NavigationLink {
                                     SessionDetailView(
@@ -415,7 +424,7 @@ private struct SessionsView: View {
                                     Button(L10n.t("Eliminar", "Eliminar", "Delete"), role: .destructive) { pendingDeletion = summary }
                                 }
                             }
-                            if visibleSessionCount < model.activityLog.summaries.count {
+                            if visibleSessionCount < remainingSessions.count {
                                 HStack {
                                     Spacer()
                                     ProgressView(L10n.t("Carregant més sessions…", "Cargando más sesiones…", "Loading more sessions…"))
@@ -446,7 +455,7 @@ private struct SessionsView: View {
                 ))
             }
             .onChange(of: model.activityLog.summaries.count) { _, _ in
-                visibleSessionCount = max(10, min(visibleSessionCount, model.activityLog.summaries.count))
+                visibleSessionCount = max(10, min(visibleSessionCount, remainingSessions.count))
             }
             .task {
                 await model.reconcileSessionsFromCareLinkIfNeeded()

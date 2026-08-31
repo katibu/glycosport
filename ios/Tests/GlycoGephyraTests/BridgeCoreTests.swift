@@ -538,4 +538,17 @@ final class BridgeCoreTests: XCTestCase {
 
         XCTAssertEqual(decoded, original)
     }
+
+    func testActivityExportIncludesBackfilledGlucoseSeries() throws {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let activity = activitySample(start: start, minute: 0, subSport: 0, zone: 2, glucose: nil)
+        let glucose = StoredGlucoseSample(timestamp: start, glucose: 123)
+        let export = ActivityExport(version: 2, activitySamples: [activity], glucoseSamples: [glucose])
+
+        let data = try JSONEncoder().encode(export)
+        let decoded = try JSONDecoder().decode(ActivityExport.self, from: data)
+
+        XCTAssertEqual(decoded.activitySamples, [activity])
+        XCTAssertEqual(decoded.glucoseSamples, [glucose])
+    }
 }

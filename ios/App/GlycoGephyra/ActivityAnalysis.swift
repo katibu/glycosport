@@ -34,6 +34,12 @@ struct StoredGlucoseSample: Codable, Equatable, Identifiable {
     var id: Date { timestamp }
 }
 
+struct ActivityExport: Codable, Equatable {
+    let version: Int
+    let activitySamples: [GarminActivitySample]
+    let glucoseSamples: [StoredGlucoseSample]
+}
+
 struct ActivitySummary: Equatable, Identifiable {
     enum Classification: String {
         case aerobic, anaerobic, resistance, prolonged, insufficientData
@@ -359,14 +365,23 @@ final class ActivityLog: ObservableObject {
     func csv() -> String {
         let header = "session_start,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes"
         let rows = summaries.flatMap { summary in
-            samples(for: summary).map { sample in
-                [
+            let sessionGlucose = glucoseDuring(summary)
+            return samples(for: summary).map { sample in
+                let recovered = sessionGlucose.min {
+                    abs($0.timestamp.timeIntervalSince(sample.timestamp)) <
+                        abs($1.timestamp.timeIntervalSince(sample.timestamp))
+                }.flatMap { candidate in
+                    abs(candidate.timestamp.timeIntervalSince(sample.timestamp)) <= 5 * 60 ? candidate : nil
+                }
+                let exportedGlucose = recovered?.glucose ?? sample.glucose
+                let exportedGlucoseTimestamp = recovered?.timestamp ?? sample.glucoseTimestamp
+                return [
                     iso(summary.startedAt), iso(sample.timestamp), String(format: "%.2f", Double(sample.elapsedMilliseconds) / 60_000),
                     optional(sample.sport), optional(sample.subSport), summary.classification.rawValue,
                     optional(sample.heartRate), optional(sample.heartRateZone), optional(sample.power), optional(sample.speed),
                     optional(sample.distance), optional(sample.calories), optional(sample.altitude), optional(sample.totalAscent),
                     optional(sample.temperature), optional(sample.latitude),
-                    optional(sample.longitude), optional(sample.glucose), sample.glucoseTimestamp.map(iso) ?? "",
+                    optional(sample.longitude), optional(exportedGlucose), exportedGlucoseTimestamp.map(iso) ?? "",
                     optional(sample.temporaryTargetMinutes)
                 ].joined(separator: ",")
             }
@@ -374,7 +389,10 @@ final class ActivityLog: ObservableObject {
         return ([header] + rows).joined(separator: "\n")
     }
 
-    func jsonData() -> Data { (try? JSONEncoder.export.encode(samples)) ?? Data("[]".utf8) }
+    func jsonData() -> Data {
+        let export = ActivityExport(version: 2, activitySamples: samples, glucoseSamples: glucoseSamples)
+        return (try? JSONEncoder.export.encode(export)) ?? Data("{}".utf8)
+    }
 
     private var currentActivitySamples: [GarminActivitySample] {
         guard let last = samples.last else { return [] }
