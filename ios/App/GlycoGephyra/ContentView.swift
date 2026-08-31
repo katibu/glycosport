@@ -939,7 +939,6 @@ private struct SettingsView: View {
                         SavedLoginIndicator(isSaved: model.careLinkSession.hasSavedLogin)
                     }
                     if model.careLinkSession.status == .connected {
-                        Button(L10n.t("Actualitzar ara", "Actualizar ahora", "Update now")) { Task { await model.refreshFromCareLink() } }
                         Button(L10n.t("Desconnectar", "Desconectar", "Disconnect"), role: .destructive) { model.careLinkSession.disconnect() }
                     } else if model.careLinkSession.hasSavedLogin {
                         Button(L10n.t("Connectar CareLink", "Conectar CareLink", "Connect CareLink")) {
