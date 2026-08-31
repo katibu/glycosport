@@ -69,7 +69,10 @@ struct CareLinkAPI {
         }
         return CareLinkSnapshot(
             reading: reading,
-            history: CareLinkReadingParser.history(data, now: now),
+            // Keep every historical sample exposed by the periodic endpoint for
+            // delayed Garmin-session reconciliation. The dashboard still limits
+            // its chart to 12/24 h and the Garmin payload keeps only 12 points.
+            history: CareLinkReadingParser.history(data, now: now, hours: 7 * 24, limit: 7 * 288),
             metrics: CareLinkReadingParser.metrics(data),
             availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data),
             sensorDiagnostics: CareLinkReadingParser.sensorDiagnostics(data)

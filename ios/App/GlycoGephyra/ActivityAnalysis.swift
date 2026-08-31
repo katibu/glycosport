@@ -222,6 +222,13 @@ final class ActivityLog: ObservableObject {
         summaries.filter { $0.startedAt >= now.addingTimeInterval(-48 * 60 * 60) }
     }
 
+    func needsGlucoseReconciliation(now: Date = Date(), withinHours hours: Int = 7 * 24) -> Bool {
+        let oldest = now.addingTimeInterval(-TimeInterval(hours * 60 * 60))
+        return summaries.contains { summary in
+            summary.startedAt >= oldest && glucoseDuring(summary).isEmpty
+        }
+    }
+
     private let defaultsKey = "garmin.activity.samples.v1"
     private static let filename = "glycogephyra-activity-samples-v1.json"
     private static let glucoseFilename = "glycogephyra-glucose-samples-v1.json"

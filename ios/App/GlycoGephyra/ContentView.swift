@@ -448,6 +448,13 @@ private struct SessionsView: View {
             .onChange(of: model.activityLog.summaries.count) { _, _ in
                 visibleSessionCount = max(10, min(visibleSessionCount, model.activityLog.summaries.count))
             }
+            .task {
+                await model.reconcileSessionsFromCareLinkIfNeeded()
+            }
+            .onChange(of: model.careLinkSession.status) { _, status in
+                guard status == .connected else { return }
+                Task { await model.reconcileSessionsFromCareLinkIfNeeded() }
+            }
         }
     }
 }

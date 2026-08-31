@@ -17,6 +17,7 @@ final class AppModel: ObservableObject {
     let activityLog = ActivityLog()
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
+    private var lastSessionReconciliationAt: Date?
     private var cancellables = Set<AnyCancellable>()
 
     init(source: any ReadingSource = MockReadingSource()) {
@@ -98,6 +99,16 @@ final class AppModel: ObservableObject {
         if await refreshFromCareLink() {
             sendToGarmin()
         }
+    }
+
+    func reconcileSessionsFromCareLinkIfNeeded(now: Date = Date()) async {
+        guard careLinkSession.status == .connected,
+              activityLog.needsGlucoseReconciliation(now: now),
+              lastSessionReconciliationAt.map({ now.timeIntervalSince($0) >= 5 * 60 }) ?? true else {
+            return
+        }
+        lastSessionReconciliationAt = now
+        _ = await refreshFromCareLink()
     }
 
 }

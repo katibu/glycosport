@@ -382,6 +382,21 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(history.map(\.glucose), [123, 112, 106, 101])
     }
 
+    func testCareLinkHistoryCanRecoverSevenDaysForDelayedSessions() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let values: [[String: Any]] = [1, 24, 72, 144, 192].map { hoursAgo in
+            [
+                "sg": 100 + hoursAgo,
+                "datetime": Int(now.addingTimeInterval(-Double(hoursAgo) * 3_600).timeIntervalSince1970)
+            ]
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["sgs": values])
+
+        let history = CareLinkReadingParser.history(data, now: now, hours: 7 * 24, limit: 7 * 288)
+
+        XCTAssertEqual(history.map(\.glucose), [244, 172, 124, 101])
+    }
+
     func testCareLinkDiagnosticContainsOnlySafeFieldNames() throws {
         let payload: [String: Any] = [
             "activeInsulin": ["amount": 1.25],
