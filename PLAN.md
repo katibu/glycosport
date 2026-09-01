@@ -50,6 +50,7 @@
 - [x] Mostrar glucosa real i franja 70–180 a la gràfica combinada i diagnosticar l'interval històric retornat per CareLink.
 - [x] Verificar credencials noves de CareLink en una sessió web neta, sense reutilitzar una autenticació anterior.
 - [x] Fer que la gràfica principal prioritzi la sèrie de glucosa de l'última resposta CareLink, sense barrejar descàrregues locals acumulades.
+- [x] Fixar la gràfica principal a una finestra mòbil de 24 h i mostrar-ne l'interval exacte sense retallar les etiquetes horàries.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

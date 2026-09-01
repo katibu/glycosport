@@ -194,12 +194,12 @@ private struct GlucoseHistorySection: View {
         let points = segmented(samples: normalized(samples: window.samples))
         let upperLimit = chartUpperLimit(points: points)
 
-        Section(L10n.t("Glucosa · darreres \(window.hours) h", "Glucosa · últimas \(window.hours) h", "Glucose · last \(window.hours) h")) {
+        Section(L10n.t("Glucosa · darreres 24 h", "Glucosa · últimas 24 h", "Glucose · last 24 h")) {
             if points.count >= 2 {
                 Chart {
                     RectangleMark(
                         xStart: .value("start", window.start),
-                        xEnd: .value("end", Date()),
+                        xEnd: .value("end", window.end),
                         yStart: .value("low", 70),
                         yEnd: .value("high", 180)
                     )
@@ -216,10 +216,13 @@ private struct GlucoseHistorySection: View {
                         .interpolationMethod(.linear)
                     }
                 }
-                .chartXScale(domain: window.start...Date())
+                .chartXScale(
+                    domain: window.start...window.end,
+                    range: .plotDimension(startPadding: 8, endPadding: 16)
+                )
                 .chartYScale(domain: 40...upperLimit)
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .hour, count: window.hours == 24 ? 6 : 3)) {
+                    AxisMarks(values: .stride(by: .hour, count: 6)) {
                         AxisGridLine()
                         AxisValueLabel(format: .dateTime.hour())
                     }
@@ -229,16 +232,24 @@ private struct GlucoseHistorySection: View {
                 }
                 .frame(height: 180)
                 .accessibilityLabel(L10n.t("Corba de glucosa", "Curva de glucosa", "Glucose curve"))
-
-                if window.hours == 12 {
-                    Text(L10n.t(
-                        "Encara no hi ha prou historial continu per mostrar 24 hores.",
-                        "Todavía no hay suficiente historial continuo para mostrar 24 horas.",
-                        "There is not enough continuous history to show 24 hours yet."
-                    ))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Text(window.start.formatted(date: .abbreviated, time: .shortened))
+                    Spacer(minLength: 4)
+                    Image(systemName: "arrow.right")
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 4)
+                    Text(window.end.formatted(date: .abbreviated, time: .shortened))
                 }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+                Text(L10n.t(
+                    "Finestra mòbil de 24 hores; els espais sense línia indiquen que CareLink no ha retornat lectures.",
+                    "Ventana móvil de 24 horas; los espacios sin línea indican que CareLink no ha devuelto lecturas.",
+                    "Rolling 24-hour window; gaps indicate that CareLink returned no readings."
+                ))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
             } else {
                 Text(L10n.t(
                     "Calen almenys dues lectures guardades per dibuixar la corba.",
@@ -250,7 +261,7 @@ private struct GlucoseHistorySection: View {
         }
     }
 
-    private var selectedWindow: (hours: Int, start: Date, samples: [StoredGlucoseSample]) {
+    private var selectedWindow: (start: Date, end: Date, samples: [StoredGlucoseSample]) {
         let now = Date()
         let start24 = now.addingTimeInterval(-24 * 60 * 60)
         // Use the series from the latest CareLink response whenever available.
@@ -261,13 +272,7 @@ private struct GlucoseHistorySection: View {
         }
         let source = liveSamples.count >= 2 ? liveSamples : log.glucoseSamples
         let samples24 = source.filter { $0.timestamp >= start24 && $0.timestamp <= now }
-        let coveredHours = Set(samples24.map { Calendar.current.dateComponents([.year, .month, .day, .hour], from: $0.timestamp) })
-        let span = (samples24.last?.timestamp.timeIntervalSince(samples24.first?.timestamp ?? now) ?? 0) / 3_600
-        if coveredHours.count >= 12, span >= 18 {
-            return (24, start24, samples24)
-        }
-        let start12 = now.addingTimeInterval(-12 * 60 * 60)
-        return (12, start12, samples24.filter { $0.timestamp >= start12 })
+        return (start24, now, samples24)
     }
 
     private func segmented(samples: [StoredGlucoseSample]) -> [ChartPoint] {
