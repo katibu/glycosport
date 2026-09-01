@@ -78,7 +78,10 @@ private struct DashboardView: View {
 
                 }
 
-                GlucoseHistorySection(log: model.activityLog)
+                GlucoseHistorySection(
+                    careLinkHistory: model.readingHistory,
+                    log: model.activityLog
+                )
 
                 Section(L10n.t("Teràpia actual", "Terapia actual", "Current therapy")) {
                     LabeledContent(
@@ -177,6 +180,7 @@ private struct DashboardView: View {
 }
 
 private struct GlucoseHistorySection: View {
+    let careLinkHistory: [GlucoseSample]
     @ObservedObject var log: ActivityLog
 
     private struct ChartPoint: Identifiable {
@@ -249,7 +253,14 @@ private struct GlucoseHistorySection: View {
     private var selectedWindow: (hours: Int, start: Date, samples: [StoredGlucoseSample]) {
         let now = Date()
         let start24 = now.addingTimeInterval(-24 * 60 * 60)
-        let samples24 = log.glucoseSamples.filter { $0.timestamp >= start24 && $0.timestamp <= now }
+        // Use the series from the latest CareLink response whenever available.
+        // The persisted store is intentionally broader (session reconciliation)
+        // and must not alter the live dashboard curve by mixing repeated pulls.
+        let liveSamples = careLinkHistory.map {
+            StoredGlucoseSample(timestamp: $0.timestamp, glucose: $0.glucose)
+        }
+        let source = liveSamples.count >= 2 ? liveSamples : log.glucoseSamples
+        let samples24 = source.filter { $0.timestamp >= start24 && $0.timestamp <= now }
         let coveredHours = Set(samples24.map { Calendar.current.dateComponents([.year, .month, .day, .hour], from: $0.timestamp) })
         let span = (samples24.last?.timestamp.timeIntervalSince(samples24.first?.timestamp ?? now) ?? 0) / 3_600
         if coveredHours.count >= 12, span >= 18 {
