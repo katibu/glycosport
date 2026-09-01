@@ -47,6 +47,8 @@
 - [x] Fusionar el missatge final Garmin amb temporitzador reiniciat a zero amb la seva sessió real.
 - [x] Excloure els missatges finals Garmin redundants dels exports CSV i JSON.
 - [x] Permetre anomenar sessions, mostrar inici/final complets i exportar nom, interval i glucosa reconciliada.
+- [x] Mostrar glucosa real i franja 70–180 a la gràfica combinada i diagnosticar l'interval històric retornat per CareLink.
+- [x] Verificar credencials noves de CareLink en una sessió web neta, sense reutilitzar una autenticació anterior.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

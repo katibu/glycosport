@@ -81,9 +81,12 @@ final class CareLinkSavedLoginStore {
 final class CareLinkBrowserModel: ObservableObject {
     let webView: WKWebView
 
-    init() {
+    init(requiresFreshLogin: Bool = false) {
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default()
+        // Credential verification must not inherit an old CareLink token. If it
+        // did, "Check session" could accept the previous account without ever
+        // testing the username and password that the user is trying to save.
+        configuration.websiteDataStore = requiresFreshLogin ? .nonPersistent() : .default()
         webView = WKWebView(frame: .zero, configuration: configuration)
 
         var components = URLComponents(string: "https://carelink.minimed.eu/patient/sso/login")!
@@ -162,6 +165,9 @@ struct CareLinkLoginView: View {
         self.session = session
         self.pendingLogin = pendingLogin
         self.onValidated = onValidated
+        _browser = StateObject(
+            wrappedValue: CareLinkBrowserModel(requiresFreshLogin: pendingLogin != nil)
+        )
     }
 
     var body: some View {

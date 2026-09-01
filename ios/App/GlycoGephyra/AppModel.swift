@@ -8,6 +8,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var careLinkMetrics: CareLinkMetrics?
     @Published private(set) var careLinkFieldPaths: [String] = []
     @Published private(set) var careLinkSensorDiagnostics: [String] = []
+    @Published private(set) var careLinkHistoryRange: ClosedRange<Date>?
+    @Published private(set) var careLinkHistoryCount = 0
     @Published private(set) var sourceName = L10n.t("Dades fictícies", "Datos ficticios", "Sample data")
     @Published private(set) var lastError: String?
     @Published private(set) var careLinkIsLoading = false
@@ -76,6 +78,10 @@ final class AppModel: ObservableObject {
             let snapshot = try await careLinkSession.latestSnapshot()
             reading = snapshot.reading
             readingHistory = snapshot.history
+            careLinkHistoryCount = snapshot.history.count
+            careLinkHistoryRange = snapshot.history.first.flatMap { first in
+                snapshot.history.last.map { first.timestamp...$0.timestamp }
+            }
             activityLog.recordGlucose(snapshot.history, current: snapshot.reading)
             careLinkMetrics = snapshot.metrics
             careLinkFieldPaths = snapshot.availableFieldPaths

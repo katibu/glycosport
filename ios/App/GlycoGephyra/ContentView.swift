@@ -533,6 +533,15 @@ private struct SessionDetailView: View {
                         systemImage: "drop.triangle"
                     )
                     .foregroundStyle(.orange)
+                    if let range = model.careLinkHistoryRange {
+                        Text(L10n.t(
+                            "CareLink ha retornat \(model.careLinkHistoryCount) lectures entre \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) i \(range.upperBound.formatted(date: .abbreviated, time: .shortened)).",
+                            "CareLink ha devuelto \(model.careLinkHistoryCount) lecturas entre \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) y \(range.upperBound.formatted(date: .abbreviated, time: .shortened)).",
+                            "CareLink returned \(model.careLinkHistoryCount) readings between \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) and \(range.upperBound.formatted(date: .abbreviated, time: .shortened))."
+                        ))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
                     if model.careLinkSession.status == .connected {
                         Button(L10n.t(
                             "Tornar a recuperar de CareLink",
@@ -752,17 +761,30 @@ private struct NormalizedActivityChart: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title).font(.headline)
-                Text(L10n.t("Les corbes estan normalitzades per comparar quan canvien; l’alçada no representa la unitat real.", "Las curvas están normalizadas para comparar cuándo cambian; la altura no representa la unidad real.", "Curves are normalized to compare when they change; height does not represent the actual unit."))
+                Text(L10n.t(
+                    "L’eix vertical i l’alçada de la línia blava representen la glucosa real en mg/dL. Intensitat, desnivell i pols estan normalitzats només per comparar quan canvien.",
+                    "El eje vertical y la altura de la línea azul representan la glucosa real en mg/dL. Intensidad, desnivel y pulso están normalizados solo para comparar cuándo cambian.",
+                    "The vertical axis and blue-line height show actual glucose in mg/dL. Intensity, elevation and heart rate are normalized only to compare when they change."
+                ))
                     .font(.caption).foregroundStyle(.secondary)
                 if otherPoints.isEmpty && glucoseSeries.isEmpty {
                     Text(L10n.t("No hi ha prou dades.", "No hay suficientes datos.", "Not enough data."))
                         .foregroundStyle(.secondary)
                 } else {
                     Chart {
+                        if let domain = timelineDomain {
+                            RectangleMark(
+                                xStart: .value("start", domain.lowerBound),
+                                xEnd: .value("end", domain.upperBound),
+                                yStart: .value("low", 70),
+                                yEnd: .value("high", 180)
+                            )
+                            .foregroundStyle(Color.green.opacity(0.12))
+                        }
                         ForEach(otherPoints) { point in
                             LineMark(
                                 x: .value(L10n.t("Hora", "Hora", "Time"), point.timestamp),
-                                y: .value("normalized", point.value),
+                                y: .value("mg/dL", 40 + point.value * (chartUpperLimit - 40)),
                                 series: .value("metric", point.metric)
                             )
                             .interpolationMethod(.catmullRom)
@@ -772,7 +794,7 @@ private struct NormalizedActivityChart: View {
                         ForEach(glucoseSeries) { point in
                             LineMark(
                                 x: .value(L10n.t("Hora", "Hora", "Time"), point.timestamp),
-                                y: .value("normalized", point.value),
+                                y: .value("mg/dL", point.value),
                                 series: .value("metric", point.metric)
                             )
                             .interpolationMethod(.catmullRom)
@@ -780,8 +802,16 @@ private struct NormalizedActivityChart: View {
                             .lineStyle(StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
                         }
                     }
-                    .chartYAxis(.hidden)
-                    .chartYScale(domain: 0...1)
+                    .chartYScale(domain: 40...chartUpperLimit)
+                    .chartYAxis {
+                        AxisMarks(values: yAxisValues) { value in
+                            AxisGridLine()
+                            AxisTick()
+                            AxisValueLabel {
+                                if let number = value.as(Int.self) { Text("\(number)") }
+                            }
+                        }
+                    }
                     .chartXScale(domain: timelineDomain ?? Date()...Date())
                     .chartScrollableAxes(.horizontal)
                     .chartXVisibleDomain(length: visibleDuration)
@@ -828,10 +858,25 @@ private struct NormalizedActivityChart: View {
             guard sample.timestamp >= start, sample.timestamp <= end else { return nil }
             return Point(
                 timestamp: sample.timestamp,
-                value: min(1, max(0, (Double(sample.glucose) - 40) / 210)),
+                value: Double(sample.glucose),
                 metric: L10n.t("Glucosa", "Glucosa", "Glucose"),
                 color: .blue
             )
+        }
+    }
+
+    private var chartUpperLimit: Double {
+        let maximum = glucose.map(\.glucose).max() ?? 250
+        if maximum > 300 { return 450 }
+        if maximum > 250 { return 300 }
+        return 250
+    }
+
+    private var yAxisValues: [Int] {
+        switch Int(chartUpperLimit) {
+        case 450: [40, 70, 100, 180, 300, 450]
+        case 300: [40, 70, 100, 180, 250, 300]
+        default: [40, 70, 100, 180, 250]
         }
     }
 
