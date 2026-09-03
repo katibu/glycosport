@@ -1,5 +1,7 @@
 using Toybox.Graphics;
 using Toybox.Lang;
+using Toybox.Math;
+using Toybox.Sensor;
 using Toybox.Activity;
 using Toybox.Application.Storage;
 using Toybox.Communications;
@@ -11,6 +13,8 @@ class BridgeView extends WatchUi.DataField {
     private var lastActivitySample = -60000;
     private var lastTimerState = null;
     private var lastRefreshRequest = 0;
+    private var rrIntervals = [];
+    private var currentHRV = null;
 
     function initialize() {
         DataField.initialize();
@@ -48,6 +52,7 @@ class BridgeView extends WatchUi.DataField {
             "alt" => info.altitude, "asc" => info.totalAscent
         };
         if (info.startTime != null) { payload["start"] = info.startTime.value(); }
+        if (currentHRV != null) { payload["hrv"] = currentHRV; }
         if (info.currentLocation != null) {
             var coordinates = info.currentLocation.toDegrees();
             if (coordinates != null && coordinates.size() >= 2) {
@@ -85,7 +90,51 @@ class BridgeView extends WatchUi.DataField {
     }
 
     function onShow() as Void {
+        startHRVSampling();
         requestReading(true);
+    }
+
+    function onHide() as Void {
+        try {
+            Sensor.unregisterSensorDataListener();
+        } catch (error) {
+        }
+    }
+
+    private function startHRVSampling() as Void {
+        try {
+            Sensor.registerSensorDataListener(method(:onSensorData), {
+                :period => 1,
+                :heartBeatIntervals => { :enabled => true }
+            });
+        } catch (error) {
+            // HRV is optional: glucose and the remaining activity metrics must continue.
+        }
+    }
+
+    function onSensorData(data as Sensor.SensorData) as Void {
+        if (data.heartRateData == null || data.heartRateData.heartBeatIntervals == null) { return; }
+        var incoming = data.heartRateData.heartBeatIntervals;
+        for (var index = 0; index < incoming.size(); index += 1) {
+            var interval = incoming[index];
+            if (interval instanceof Number && interval >= 250 && interval <= 2000) {
+                rrIntervals.add(interval);
+            }
+        }
+        while (rrIntervals.size() > 120) { rrIntervals.remove(0); }
+        currentHRV = rmssd(rrIntervals);
+    }
+
+    private function rmssd(intervals) {
+        if (intervals.size() < 3) { return null; }
+        var sum = 0.0;
+        var count = 0;
+        for (var index = 1; index < intervals.size(); index += 1) {
+            var difference = intervals[index] - intervals[index - 1];
+            sum += difference * difference;
+            count += 1;
+        }
+        return count > 0 ? Math.sqrt(sum / count) : null;
     }
 
     private function requestReadingIfDue() as Void {

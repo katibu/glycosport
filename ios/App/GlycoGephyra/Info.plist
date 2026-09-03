@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>GlycoGephyra</string>
+	<string>Gycosport</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -38,11 +38,11 @@
 		<string>gcm-ciq</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>GlycoGephyra utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.</string>
+	<string>Gycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>GlycoGephyra utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.</string>
+	<string>Gycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>GlycoGephyra utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.</string>
+	<string>Gycosport utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

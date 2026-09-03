@@ -115,6 +115,73 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(CareLinkReauthenticationResponse.token(data: data, response: response), expected)
     }
 
+    func testCareLinkDashboardParserUsesConfiguredOfficialEndpoint() throws {
+        let data = try JSONSerialization.data(withJSONObject: [
+            "retina.endpoints.config": [
+                "personal": [
+                    "target_url": "https://clcloud.minimed.eu",
+                    "dashboard": ["base_uri": "/connect/retina/v1/personalWebView"]
+                ]
+            ]
+        ])
+
+        XCTAssertEqual(
+            CareLinkDashboardParser.endpoint(data)?.absoluteString,
+            "https://clcloud.minimed.eu/connect/retina/v1/personalWebView"
+        )
+    }
+
+    func testCareLinkDashboardParserFiltersExactSessionPeriodAndDeduplicatesAggregations() throws {
+        let start = Date(timeIntervalSince1970: 1_777_000_000)
+        let inRange = start.addingTimeInterval(300)
+        let data = try JSONSerialization.data(withJSONObject: [
+            "ResponsePayload": [
+                "mgdl": [
+                    "Agg30d": [[
+                        "target": [
+                            ["ts": start.addingTimeInterval(-300).timeIntervalSince1970, "sg": 99],
+                            ["ts": inRange.timeIntervalSince1970, "sg": 123],
+                            ["ts": start.addingTimeInterval(3_900).timeIntervalSince1970, "sg": 140]
+                        ]
+                    ]],
+                    "Agg1d": [[
+                        "target": [["ts": inRange.timeIntervalSince1970, "sg": 123]]
+                    ]]
+                ]
+            ]
+        ])
+
+        let history = CareLinkDashboardParser.history(
+            data,
+            from: start,
+            to: start.addingTimeInterval(3_600)
+        )
+
+        XCTAssertEqual(history, [GlucoseSample(timestamp: inRange, glucose: 123)])
+        XCTAssertEqual(CareLinkDashboardParser.allHistory(data).count, 3)
+    }
+
+    func testCareLinkDashboardParserReadsCurrentSGValueShape() throws {
+        let timestamp = Date(timeIntervalSince1970: 1_777_100_000)
+        let data = try JSONSerialization.data(withJSONObject: [
+            "ResponsePayload": [
+                "mgdl": [
+                    "Agg1d": [[
+                        "from": timestamp.timeIntervalSince1970,
+                        "sg": ["sgVal": [
+                            ["ts": timestamp.timeIntervalSince1970, "sg": 147]
+                        ]]
+                    ]]
+                ]
+            ]
+        ])
+
+        XCTAssertEqual(
+            CareLinkDashboardParser.allHistory(data),
+            [GlucoseSample(timestamp: timestamp, glucose: 147)]
+        )
+    }
+
     func testActivityAnalyzerClassifiesStrengthAsResistance() {
         let start = Date(timeIntervalSince1970: 1_900_000_000)
         let samples = (0..<4).map { index in
@@ -270,7 +337,8 @@ final class BridgeCoreTests: XCTestCase {
         sport: Int = 1,
         hasExplicitStart: Bool = true,
         elapsedMinute: Int? = nil,
-        timerState: Int = 3
+        timerState: Int = 3,
+        hrvRMSSD: Double? = nil
     ) -> GarminActivitySample {
         GarminActivitySample(
             timestamp: start.addingTimeInterval(TimeInterval(minute * 60)),
@@ -280,7 +348,8 @@ final class BridgeCoreTests: XCTestCase {
             power: nil, averagePower: nil, speed: nil, cadence: nil, distance: nil,
             calories: nil, altitude: 120, totalAscent: 15, temperature: 21.5, latitude: 41.38, longitude: 2.17,
             glucose: glucose, glucoseTimestamp: glucose.map { _ in start.addingTimeInterval(TimeInterval(minute * 60)) },
-            temporaryTargetMinutes: nil
+            temporaryTargetMinutes: nil,
+            hrvRMSSD: hrvRMSSD
         )
     }
 
@@ -589,5 +658,67 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(decoded.activitySamples, [activity])
         XCTAssertEqual(decoded.glucoseSamples, [glucose])
         XCTAssertEqual(decoded.sessions, [session])
+    }
+
+    func testSessionHRVCalculatorBuildsNightStartEndAndAverage() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let start = try XCTUnwrap(calendar.date(from: DateComponents(
+            year: 2030, month: 1, day: 2, hour: 10
+        )))
+        let end = start.addingTimeInterval(60 * 60)
+        let values: [(date: Date, milliseconds: Double)] = [
+            (start.addingTimeInterval(-10 * 60 * 60), 40),
+            (start.addingTimeInterval(-5 * 60), 50),
+            (start.addingTimeInterval(20 * 60), 60),
+            (end.addingTimeInterval(-5 * 60), 70)
+        ]
+
+        let result = SessionHRVCalculator.values(
+            samples: values,
+            start: start,
+            end: end,
+            calendar: calendar
+        )
+
+        XCTAssertEqual(result.previousNight, 45)
+        XCTAssertEqual(result.initial, 50)
+        XCTAssertEqual(result.final, 70)
+        XCTAssertEqual(result.average, 65)
+    }
+
+    func testActivityAnalyzerSummarizesGarminRMSSD() throws {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let samples = [
+            activitySample(start: start, minute: 0, subSport: 0, zone: 2, glucose: 120, hrvRMSSD: 42),
+            activitySample(start: start, minute: 1, subSport: 0, zone: 2, glucose: 118, hrvRMSSD: 48),
+            activitySample(start: start, minute: 2, subSport: 0, zone: 2, glucose: 116, hrvRMSSD: 54)
+        ]
+
+        let summary = try XCTUnwrap(ActivityAnalyzer.summary(for: samples))
+
+        XCTAssertEqual(summary.initialHRV, 42)
+        XCTAssertEqual(summary.finalHRV, 54)
+        XCTAssertEqual(summary.averageHRV, 48)
+    }
+
+    func testPreviousSessionExportWithoutHRVRemainsDecodable() throws {
+        let json = """
+        {
+          "name": "Sessió antiga",
+          "startedAt": 1900000000,
+          "endedAt": 1900003600,
+          "durationMinutes": 60
+        }
+        """
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+
+        let session = try decoder.decode(ExportedActivitySession.self, from: Data(json.utf8))
+
+        XCTAssertNil(session.previousNightHRV)
+        XCTAssertNil(session.initialHRV)
+        XCTAssertNil(session.finalHRV)
+        XCTAssertNil(session.averageHRV)
     }
 }

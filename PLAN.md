@@ -51,6 +51,17 @@
 - [x] Verificar credencials noves de CareLink en una sessió web neta, sense reutilitzar una autenticació anterior.
 - [x] Fer que la gràfica principal prioritzi la sèrie de glucosa de l'última resposta CareLink, sense barrejar descàrregues locals acumulades.
 - [x] Fixar la gràfica principal a una finestra mòbil de 24 h i mostrar-ne l'interval exacte sense retallar les etiquetes horàries.
+- [x] Separar la lectura periòdica recent de l’historial Dashboard de CareLink i recuperar fins a 30 dies per a l’interval exacte de cada sessió Garmin.
+- [x] Enviar token i galetes SSO a totes les crides CareLink i rebutjar renovacions falses que no allarguen la caducitat del JWT.
+- [x] Carregar i enviar automàticament la identificació CareLink desada, capturar la sessió durant les redireccions i impedir bucles de login.
+- [x] Separar la recuperació històrica de les actualitzacions periòdiques, mostrar-ne el progrés i persistir el resultat per a sessions i exportacions.
+- [x] Explorar HRV SDNN de Salut i descartar-la com a dependència obligatòria perquè Garmin Connect no hi està necessàriament sincronitzat.
+- [x] Adoptar el nom visible Gycosport mantenint els identificadors interns per compatibilitat.
+- [x] Substituir HealthKit per HRV RMSSD calculada al Garmin durant l'activitat; deixar l'HRV nocturna preparada per a Garmin Connect Health API.
+- [x] Consolidar funcionalitats, arquitectura, decisions i full de ruta a `docs/PROJECT_STATUS.md`.
+- [x] Conservar tota la finestra històrica retornada per CareLink i reutilitzar-la localment per completar altres sessions sense repetir la descàrrega.
+- [x] Sincronitzar automàticament els 30 dies disponibles cada sis hores i conservar sense caducitat la glucosa vinculada a sessions Garmin.
+- [x] Arxivar la glucosa dins de cada sessió, limitar la cau general a 30 dies i demanar confirmació abans de purgar sessions de més de tres mesos.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

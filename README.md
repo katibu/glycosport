@@ -1,24 +1,31 @@
-# GarminMedtronicBridge
+# Gycosport
 
-Prototip local i experimental per mostrar al Garmin Enduro 3 una lectura de glucosa rebuda des d'una app d'iPhone. El primer objectiu és validar el canal iPhone ↔ Garmin amb dades **fictícies**; la integració amb CareLink queda fora d'aquesta primera prova.
+Aplicació local i experimental per consultar glucosa a l'iPhone i al Garmin,
+relacionar-la amb l'activitat esportiva i conservar sessions per analitzar-les.
+El desenvolupament actual funciona amb CareLink, iPhone i Garmin Enduro 3.
 
 > Aquest projecte és només informatiu i de lectura. No administra insulina, no modifica la bomba, no calcula dosis, no substitueix les alarmes oficials i no s'ha d'utilitzar com a única base per prendre decisions terapèutiques.
 
-## Estat
+## Estat actual
 
-Versió inicial `0.1.0`: app iOS compilable, Garmin Companion SDK 1.8.0 integrat i Data Field compilable per a Enduro 3. El canal complet encara s'ha de verificar en dispositius físics.
+Hi ha una aplicació iOS, un Glance i un Data Field Connect IQ. El canal físic
+iPhone–Garmin, les lectures CareLink, les sessions, les gràfiques i les
+exportacions s'han validat iterativament. Consulta
+[`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) per veure funcionalitats,
+arquitectura, limitacions i full de ruta.
 
-## Primer PoC
+## Components
 
-1. L'iPhone crea una lectura fictícia.
-2. L'app companion l'envia mitjançant el Garmin Connect IQ Companion App SDK.
-3. El Data Field la desa i mostra valor, tendència i antiguitat.
-4. El rellotge marca explícitament qualsevol lectura antiga.
+- `ios/`: aplicació iPhone, CareLink, sessions, anàlisi i exportacions.
+- `garmin/`: Data Field d'activitat, glucosa i telemetria esportiva.
+- `garmin-glance/`: consulta ràpida i pantalles detallades al rellotge.
+- `docs/`: arquitectura, decisions, seguretat i estat del producte.
 
 ## Estructura
 
-- `ios/`: nucli Swift provable i punt d'entrada per a la futura app iOS.
-- `garmin/`: esquelet Connect IQ en Monkey C per a l'Enduro 3.
+- `ios/`: nucli Swift provable i aplicació iOS.
+- `garmin/`: Data Field Connect IQ per a l'Enduro 3.
+- `garmin-glance/`: Glance Connect IQ per a l'Enduro 3.
 - `fixtures/anonymized/`: dades exclusivament fictícies.
 - `docs/`: arquitectura, contracte, riscos i decisions.
 - `tools/`: eines locals futures; cap eina envia dades a Internet.
@@ -34,7 +41,8 @@ cd ios
 swift run BridgeCoreChecks
 ```
 
-No s'ha inicialitzat cap repositori Git. No afegeixis credencials, tokens, identificadors de pacient ni respostes completes de CareLink al projecte.
+No afegeixis credencials, tokens, identificadors de pacient ni respostes
+completes de CareLink al repositori.
 
 ## Documents de referència originals
 

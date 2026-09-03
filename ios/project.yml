@@ -26,14 +26,14 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycogephyra
         PRODUCT_NAME: GlycoGephyra
-        INFOPLIST_KEY_CFBundleDisplayName: GlycoGephyra
+        INFOPLIST_KEY_CFBundleDisplayName: Gycosport
         OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"
     info:
       path: App/GlycoGephyra/Info.plist
       properties:
-        CFBundleDisplayName: GlycoGephyra
+        CFBundleDisplayName: Gycosport
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
             CFBundleURLName: com.katibu.glycogephyra
@@ -41,8 +41,8 @@ targets:
               - glycogephyra
         LSApplicationQueriesSchemes:
           - gcm-ciq
-        NSBluetoothAlwaysUsageDescription: GlycoGephyra utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
-        NSBluetoothPeripheralUsageDescription: GlycoGephyra utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
+        NSBluetoothAlwaysUsageDescription: Gycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
+        NSBluetoothPeripheralUsageDescription: Gycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
         UIBackgroundModes:
           - bluetooth-central
         UILaunchScreen: {}

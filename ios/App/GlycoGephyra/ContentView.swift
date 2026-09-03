@@ -158,7 +158,7 @@ private struct DashboardView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("GlycoGephyra")
+            .navigationTitle("Gycosport")
             .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
         }
     }
@@ -355,6 +355,7 @@ private struct SessionsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var pendingDeletion: ActivitySummary?
     @State private var visibleSessionCount = 10
+    @State private var showsThreeMonthCleanup = false
 
     private var featuredSession: ActivitySummary? {
         model.activityLog.recentSummaries().first
@@ -465,15 +466,31 @@ private struct SessionsView: View {
                 Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) { pendingDeletion = nil }
             } message: {
                 Text(L10n.t(
-                    "S’eliminaran de manera irreversible les dades d’aquesta sessió desades a GlycoGephyra. L’activitat original de Garmin no s’eliminarà.",
-                    "Se eliminarán de forma irreversible los datos de esta sesión guardados en GlycoGephyra. La actividad original de Garmin no se eliminará.",
-                    "The data saved for this session in GlycoGephyra will be permanently deleted. The original Garmin activity will not be deleted."
+                    "S’eliminaran de manera irreversible les dades d’aquesta sessió desades a Gycosport. L’activitat original de Garmin no s’eliminarà.",
+                    "Se eliminarán de forma irreversible los datos de esta sesión guardados en Gycosport. La actividad original de Garmin no se eliminará.",
+                    "The data saved for this session in Gycosport will be permanently deleted. The original Garmin activity will not be deleted."
+                ))
+            }
+            .alert(
+                L10n.t("Sessions de més de tres mesos", "Sesiones de más de tres meses", "Sessions older than three months"),
+                isPresented: $showsThreeMonthCleanup
+            ) {
+                Button(L10n.t("Eliminar definitivament", "Eliminar definitivamente", "Delete permanently"), role: .destructive) {
+                    model.activityLog.deleteSessionsOlderThanThreeMonths()
+                }
+                Button(L10n.t("Conservar", "Conservar", "Keep"), role: .cancel) {}
+            } message: {
+                Text(L10n.t(
+                    "Hi ha \(model.activityLog.sessionsOlderThanThreeMonths().count) sessions de més de tres mesos. Si vols conservar-ne la informació, exporta-la abans des de Configuració. Només s’eliminaran si ho confirmes; les activitats originals de Garmin no es modificaran.",
+                    "Hay \(model.activityLog.sessionsOlderThanThreeMonths().count) sesiones de más de tres meses. Si quieres conservar su información, expórtala antes desde Configuración. Solo se eliminarán si lo confirmas; las actividades originales de Garmin no se modificarán.",
+                    "There are \(model.activityLog.sessionsOlderThanThreeMonths().count) sessions older than three months. Export them from Settings first if you want to keep the information. They will be deleted only if you confirm; the original Garmin activities are unchanged."
                 ))
             }
             .onChange(of: model.activityLog.summaries.count) { _, _ in
                 visibleSessionCount = max(10, min(visibleSessionCount, remainingSessions.count))
             }
             .task {
+                showsThreeMonthCleanup = !model.activityLog.sessionsOlderThanThreeMonths().isEmpty
                 await model.reconcileSessionsFromCareLinkIfNeeded()
             }
             .onChange(of: model.careLinkSession.status) { _, status in
@@ -528,6 +545,19 @@ private struct SessionDetailView: View {
                 )
                 LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(currentSummary.durationMinutes) min")
             }
+            Section(L10n.t("Variabilitat cardíaca (RMSSD)", "Variabilidad cardíaca (RMSSD)", "Heart-rate variability (RMSSD)")) {
+                hrvRow(L10n.t("Nit anterior", "Noche anterior", "Previous night"), currentSummary.previousNightHRV)
+                hrvRow(L10n.t("Inici", "Inicio", "Start"), currentSummary.initialHRV)
+                hrvRow(L10n.t("Final", "Final", "End"), currentSummary.finalHRV)
+                hrvRow(L10n.t("Mitjana", "Media", "Average"), currentSummary.averageHRV)
+                Text(L10n.t(
+                    "L’inici, el final i la mitjana es calculen al Garmin durant l’activitat. La nit anterior estarà disponible quan integrem l’API oficial de Garmin Connect.",
+                    "El inicio, el final y la media se calculan en el Garmin durante la actividad. La noche anterior estará disponible al integrar la API oficial de Garmin Connect.",
+                    "Start, end and average are calculated on Garmin during the activity. Previous-night HRV will be available through the official Garmin Connect API."
+                ))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
             Section(L10n.t("Nom de la sessió", "Nombre de la sesión", "Session name")) {
                 TextField(
                     L10n.t("Nom personalitzat", "Nombre personalizado", "Custom name"),
@@ -549,6 +579,15 @@ private struct SessionDetailView: View {
                         systemImage: "drop.triangle"
                     )
                     .foregroundStyle(.orange)
+                    if let requested = model.careLinkHistoryRequestedRange {
+                        Text(L10n.t(
+                            "Període demanat: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened)).",
+                            "Periodo solicitado: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened)).",
+                            "Requested period: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened))."
+                        ))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
                     if let range = model.careLinkHistoryRange {
                         Text(L10n.t(
                             "CareLink ha retornat \(model.careLinkHistoryCount) lectures entre \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) i \(range.upperBound.formatted(date: .abbreviated, time: .shortened)).",
@@ -564,8 +603,23 @@ private struct SessionDetailView: View {
                             "Volver a recuperar de CareLink",
                             "Retry from CareLink"
                         )) {
-                            Task { await model.reconcileSessionsFromCareLinkIfNeeded(force: true) }
+                            Task { await model.reconcileSessionFromCareLink(currentSummary) }
                         }
+                        .disabled(model.careLinkHistoryIsLoading)
+                    }
+                    if model.careLinkHistoryIsLoading {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text(L10n.t(
+                                "Recuperant i desant la glucosa…",
+                                "Recuperando y guardando la glucosa…",
+                                "Recovering and saving glucose…"
+                            ))
+                        }
+                    } else if let message = model.careLinkHistoryMessage {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(model.careLinkHistoryCount > 0 ? .green : .orange)
                     }
                 }
             }
@@ -584,6 +638,15 @@ private struct SessionDetailView: View {
         }
         .navigationTitle(displayedName)
         .onAppear { sessionName = currentSummary.customName ?? "" }
+    }
+
+    @ViewBuilder
+    private func hrvRow(_ label: String, _ value: Double?) -> some View {
+        LabeledContent(
+            label,
+            value: value.map { String(format: "%.0f ms", $0) }
+                ?? L10n.t("No disponible", "No disponible", "Unavailable")
+        )
     }
 }
 
@@ -1157,13 +1220,13 @@ private struct SettingsView: View {
                 Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) {}
             } message: {
                 Text(L10n.t(
-                    "S’eliminaran de manera irreversible l’usuari i la contrasenya desats a GlycoGephyra. No s’eliminarà ni es modificarà el compte de CareLink.",
-                    "Se eliminarán de forma irreversible el usuario y la contraseña guardados en GlycoGephyra. No se eliminará ni modificará la cuenta de CareLink.",
-                    "The username and password saved in GlycoGephyra will be permanently deleted. Your CareLink account will not be deleted or changed."
+                    "S’eliminaran de manera irreversible l’usuari i la contrasenya desats a Gycosport. No s’eliminarà ni es modificarà el compte de CareLink.",
+                    "Se eliminarán de forma irreversible el usuario y la contraseña guardados en Gycosport. No se eliminará ni modificará la cuenta de CareLink.",
+                    "The username and password saved in Gycosport will be permanently deleted. Your CareLink account will not be deleted or changed."
                 ))
             }
-            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycogephyra-sessions") { _ in }
-            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycogephyra-sessions") { _ in }
+            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "gycosport-sessions") { _ in }
+            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "gycosport-sessions") { _ in }
         }
     }
 }
@@ -1316,9 +1379,9 @@ private struct CareLinkCredentialsView: View {
                 Section {
                     Toggle(isOn: $confirmsStorage) {
                         Text(L10n.t(
-                            "Autoritzo GlycoGephyra a desar aquestes dades en aquest iPhone",
-                            "Autorizo a GlycoGephyra a guardar estos datos en este iPhone",
-                            "I authorize GlycoGephyra to save these details on this iPhone"
+                            "Autoritzo Gycosport a desar aquestes dades en aquest iPhone",
+                            "Autorizo a Gycosport a guardar estos datos en este iPhone",
+                            "I authorize Gycosport to save these details on this iPhone"
                         ))
                     }
                     Text(L10n.t(

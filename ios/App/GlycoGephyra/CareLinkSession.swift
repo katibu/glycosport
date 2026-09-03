@@ -133,14 +133,23 @@ final class CareLinkSession: ObservableObject {
             status = .disconnected
             throw CareLinkAPIError.authenticationRequired
         }
-        let token = await authentication.tokenForRequest()
+        guard let credential = await authentication.credentialForRequest() else {
+            status = .disconnected
+            throw CareLinkAPIError.authenticationRequired
+        }
         do {
-            return try await CareLinkAPI(token: token).latestSnapshot()
+            let snapshot = try await CareLinkAPI(credential: credential).latestSnapshot()
+            status = .connected
+            lastError = nil
+            return snapshot
         } catch CareLinkAPIError.authenticationRequired {
             do {
                 status = .verifying
-                let renewedToken = try await authentication.renew(previousToken: token)
-                let snapshot = try await CareLinkAPI(token: renewedToken).latestSnapshot()
+                _ = try await authentication.renew(previousToken: credential.token)
+                guard let renewedCredential = authentication.storedCredential else {
+                    throw CareLinkAPIError.authenticationRequired
+                }
+                let snapshot = try await CareLinkAPI(credential: renewedCredential).latestSnapshot()
                 status = .connected
                 lastError = nil
                 return snapshot
@@ -150,6 +159,42 @@ final class CareLinkSession: ObservableObject {
             } catch {
                 // A failed renewal caused by connectivity or a temporary SSO
                 // outage must not discard an otherwise recoverable session.
+                status = .connected
+                throw error
+            }
+        }
+    }
+
+    func glucoseHistory(from start: Date, to end: Date) async throws -> [GlucoseSample] {
+        guard authentication.hasStoredToken else {
+            status = .disconnected
+            throw CareLinkAPIError.authenticationRequired
+        }
+        guard let credential = await authentication.credentialForRequest() else {
+            status = .disconnected
+            throw CareLinkAPIError.authenticationRequired
+        }
+        do {
+            let history = try await CareLinkAPI(credential: credential).glucoseHistory(from: start, to: end)
+            status = .connected
+            lastError = nil
+            return history
+        } catch CareLinkAPIError.authenticationRequired {
+            do {
+                status = .verifying
+                _ = try await authentication.renew(previousToken: credential.token)
+                guard let renewedCredential = authentication.storedCredential else {
+                    throw CareLinkAPIError.authenticationRequired
+                }
+                let history = try await CareLinkAPI(credential: renewedCredential)
+                    .glucoseHistory(from: start, to: end)
+                status = .connected
+                lastError = nil
+                return history
+            } catch CareLinkAPIError.authenticationRequired {
+                status = .sessionExpired
+                throw CareLinkAPIError.authenticationRequired
+            } catch {
                 status = .connected
                 throw error
             }
@@ -182,11 +227,14 @@ private final class CareLinkPatientAuthentication {
         }
     }
 
-    /// Returns the best usable credential without allowing a failed preventive
-    /// renewal to invalidate a token that is still accepted by CareLink.
-    func tokenForRequest(now: Date = Date()) async -> String {
-        guard let token = storedToken else { return "" }
-        return await proactivelyRenewIfNeeded(token, now: now)
+    /// Returns the complete credential so requests carry both the bearer token
+    /// and the SSO cookies. A failed preventive renewal never discards the
+    /// credential that CareLink has not rejected yet.
+    func credentialForRequest(now: Date = Date()) async -> CareLinkStoredCredential? {
+        guard let credential = storedCredential else { return nil }
+        let token = await proactivelyRenewIfNeeded(credential.token, now: now)
+        if let refreshed = storedCredential, refreshed.token == token { return refreshed }
+        return credential.merging(token: token, cookies: [])
     }
 
     func renew(previousToken: String) async throws -> String {
@@ -275,7 +323,7 @@ private struct CareLinkPatientReauthentication {
             response: http,
             additionalCookies: rotatedCookies
         ),
-              CareLinkPatientToken.isValid(token) else {
+              CareLinkPatientToken.isBetterReplacement(token, than: credential.token) else {
             throw CareLinkAPIError.authenticationRequired
         }
         return credential.merging(token: token, cookies: rotatedCookies)
@@ -364,8 +412,7 @@ private final class CareLinkPatientSilentLogin {
                 $0.name == "auth_tmp_token" &&
                     $0.domain.hasSuffix("minimed.eu") &&
                     !$0.value.isEmpty &&
-                    $0.value != credential.token &&
-                    CareLinkPatientToken.isValid($0.value)
+                    CareLinkPatientToken.isBetterReplacement($0.value, than: credential.token)
             }).max(by: {
                 (CareLinkPatientToken.expiration($0.value) ?? .distantPast) <
                     (CareLinkPatientToken.expiration($1.value) ?? .distantPast)
@@ -521,7 +568,7 @@ struct CareLinkStoredCredential: Codable, Equatable {
         return values.keys.sorted().map { "\($0)=\(values[$0]!)" }.joined(separator: "; ")
     }
 
-    fileprivate func install(in storage: HTTPCookieStorage) {
+    func install(in storage: HTTPCookieStorage) {
         for cookie in cookies.compactMap(\.httpCookie) {
             storage.setCookie(cookie)
         }

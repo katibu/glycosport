@@ -1,7 +1,7 @@
 <strings>
-    <string id="AppName">GlycoGephyra</string>
+    <string id="AppName">Gycosport Data Field</string>
     <string id="NoData">SENSE DADES</string>
-    <string id="Glyco">Glyco</string>
+    <string id="Glyco">Gycosport</string>
     <string id="TemporaryTarget">OBJ. TEMP.  $1$</string>
     <string id="NotActive">NO ACTIU</string>
     <string id="Finished">FINALITZAT</string>
