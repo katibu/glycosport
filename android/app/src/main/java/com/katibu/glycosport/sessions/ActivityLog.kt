@@ -26,6 +26,7 @@ class ActivityLog private constructor(context: Context) {
     private val _interventions = MutableStateFlow(load("interventions.json", ::decodeIntervention).sortedBy { it.timestamp })
     private val names = loadNames().toMutableMap()
     private val archives = loadArchives().toMutableMap()
+    private val hrvArchives = loadHrv().toMutableMap()
     private val _summaries = MutableStateFlow<List<ActivitySummary>>(emptyList())
     private var groupsByStart: Map<Long, List<ActivitySample>> = emptyMap()
     private var fiveMinuteGlucose: List<StoredGlucose> = emptyList()
@@ -118,6 +119,26 @@ class ActivityLog private constructor(context: Context) {
 
     fun deleteIntervention(intervention: Intervention) = setInterventions(_interventions.value.filterNot { it.id == intervention.id })
 
+    sealed interface HrvImportResult {
+        data class Imported(val sessionStart: Long, val values: HrvCalculator.SessionValues) : HrvImportResult
+        data class NoMatchingSession(val start: Long?) : HrvImportResult
+        data class NoBeatToBeatData(val beats: Int) : HrvImportResult
+    }
+
+    /** Attaches the RMSSD of a Garmin FIT file to the session that started at the same time (±3 min). */
+    @Synchronized
+    fun importHrv(activity: FitActivity): HrvImportResult {
+        val start = activity.start ?: return HrvImportResult.NoMatchingSession(null)
+        val summary = _summaries.value.minByOrNull { abs(it.startedAt - start) }
+            ?.takeIf { abs(it.startedAt - start) <= 180 } ?: return HrvImportResult.NoMatchingSession(start)
+        val values = HrvCalculator.sessionValues(activity.rrIntervalsMs)
+        if (values.initial == null && values.final == null && values.average == null) return HrvImportResult.NoBeatToBeatData(values.beats)
+        hrvArchives[summary.startedAt] = values
+        saveHrv()
+        rebuild()
+        return HrvImportResult.Imported(summary.startedAt, values)
+    }
+
     fun rename(summary: ActivitySummary, name: String) {
         val normalized = name.trim()
         if (normalized.isEmpty()) names.remove(summary.startedAt) else names[summary.startedAt] = normalized
@@ -132,6 +153,7 @@ class ActivityLog private constructor(context: Context) {
         save("samples.json", _samples.value, ::encodeSample)
         names.remove(summary.startedAt); saveNames()
         archives.remove(summary.startedAt); saveArchives()
+        if (hrvArchives.remove(summary.startedAt) != null) saveHrv()
         setInterventions(_interventions.value.filterNot { abs(it.sessionStart - summary.startedAt) < 1 })
         rebuild()
     }
@@ -201,7 +223,15 @@ class ActivityLog private constructor(context: Context) {
         groupsByStart = groups.mapNotNull { group -> ActivityAnalyzer.summary(group)?.let { it.startedAt to group } }
             .distinctBy { it.first }.toMap()
         _summaries.value = groups.mapNotNull { group ->
-            ActivityAnalyzer.summary(group, fiveMinuteGlucose)?.let { it.copy(customName = names[it.startedAt]) }
+            ActivityAnalyzer.summary(group, fiveMinuteGlucose)?.let { summary ->
+                val hrv = hrvArchives[summary.startedAt]
+                summary.copy(
+                    customName = names[summary.startedAt],
+                    initialHRV = hrv?.initial ?: summary.initialHRV,
+                    finalHRV = hrv?.final ?: summary.finalHRV,
+                    averageHRV = hrv?.average ?: summary.averageHRV,
+                )
+            }
         }.sortedByDescending { it.startedAt }
     }
 
@@ -258,6 +288,22 @@ class ActivityLog private constructor(context: Context) {
         File(directory, "archives.json").writeText(json.toString())
     }
 
+    private fun loadHrv(): Map<Long, HrvCalculator.SessionValues> = runCatching {
+        val json = JSONObject(File(directory, "hrv.json").readText())
+        json.keys().asSequence().associate { key ->
+            val j = json.getJSONObject(key)
+            key.toLong() to HrvCalculator.SessionValues(j.optDoubleOrNull("initial"), j.optDoubleOrNull("final"), j.optDoubleOrNull("average"), j.optInt("beats"))
+        }
+    }.getOrDefault(emptyMap())
+
+    private fun saveHrv() {
+        val json = JSONObject()
+        hrvArchives.forEach { (start, v) ->
+            json.put(start.toString(), JSONObject().put("initial", v.initial).put("final", v.final).put("average", v.average).put("beats", v.beats))
+        }
+        File(directory, "hrv.json").writeText(json.toString())
+    }
+
     companion object {
         @Volatile private var instance: ActivityLog? = null
 
@@ -308,6 +354,6 @@ class ActivityLog private constructor(context: Context) {
 
         private fun JSONObject.optLongOrNull(key: String): Long? = if (isNull(key)) null else optLong(key)
         private fun JSONObject.optIntOrNull(key: String): Int? = if (isNull(key)) null else optInt(key)
-        private fun JSONObject.optDoubleOrNull(key: String): Double? = if (isNull(key)) null else optDouble(key)
+        fun JSONObject.optDoubleOrNull(key: String): Double? = if (isNull(key)) null else optDouble(key)
     }
 }
