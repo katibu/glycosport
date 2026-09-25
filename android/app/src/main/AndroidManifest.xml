@@ -22,6 +22,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Shares session exports (CSV/JSON) written to the private cache. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/exports" />
+        </provider>
+
         <!-- Local glucose source (ADR-008). Read only. -->
         <service
             android:name=".source.MiniMedNotificationListener"

@@ -9,6 +9,7 @@ import com.katibu.glycosport.core.GarminPayload
 import com.katibu.glycosport.core.AppLanguage
 import com.katibu.glycosport.core.GlucoseReading
 import com.katibu.glycosport.core.Preferences
+import com.katibu.glycosport.sessions.ActivityLog
 import com.katibu.glycosport.source.ReadingRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -68,15 +69,23 @@ class GarminBridge private constructor(private val context: Context) {
                 }
                 for (app in apps) {
                     connectIQ.registerForAppEvents(device, app) { _, _, messages, _ ->
-                        if (messages.any(::isRefreshRequest)) answerRefresh()
+                        messages.forEach(::handleMessage)
                     }
                 }
             }
         }
     }
 
-    private fun isRefreshRequest(message: Any?): Boolean =
-        (message as? Map<*, *>)?.get("cmd") == "refresh"
+    /** Same commands as on iOS: refresh, activity telemetry and quick entries. */
+    private fun handleMessage(message: Any?) {
+        val payload = message as? Map<*, *> ?: return
+        if ((payload["v"] as? Number)?.toInt() != 1) return
+        when (payload["cmd"]) {
+            "refresh" -> answerRefresh()
+            "activity" -> ActivityLog.get(context).append(payload, ReadingRepository.get(context).latest.value)
+            "intervention" -> ActivityLog.get(context).addGarminIntervention(payload)
+        }
+    }
 
     /** The watch asked: answer with what this phone already has. */
     private fun answerRefresh() {

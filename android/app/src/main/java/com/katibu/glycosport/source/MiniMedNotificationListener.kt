@@ -5,6 +5,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.katibu.glycosport.BuildConfig
 import com.katibu.glycosport.garmin.GarminBridge
+import com.katibu.glycosport.sessions.ActivityLog
 import com.katibu.glycosport.core.Preferences
 import com.katibu.glycosport.core.t
 
@@ -30,6 +31,7 @@ class MiniMedNotificationListener : NotificationListenerService() {
         when (val result = MiniMedNotificationParser.parse(snapshot, now, acceptedPackages)) {
             is ParseResult.Reading -> {
                 val isNew = repository.offer(result.reading)
+                if (isNew) ActivityLog.get(this).recordGlucose(listOf(result.reading))
                 repository.record(capture(snapshot, accepted = true, if (isNew) t("lectura nova", "lectura nueva", "new reading") else t("mateixa lectura", "misma lectura", "same reading")))
                 if (isNew && Preferences.get(this).garminAutoSend.value) GarminBridge.get(this).send(result.reading)
             }

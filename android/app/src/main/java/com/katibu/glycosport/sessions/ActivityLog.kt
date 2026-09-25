@@ -1,0 +1,313 @@
+package com.katibu.glycosport.sessions
+
+import android.content.Context
+import com.katibu.glycosport.core.GlucoseReading
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.util.Locale
+import kotlin.math.abs
+
+/**
+ * Sessions from Garmin Data Field telemetry, kept only on this phone. Port of
+ * the iPhone's ActivityLog: same grouping, glucose association, entries,
+ * names, deletion and export.
+ */
+class ActivityLog private constructor(context: Context) {
+    private val directory = File(context.filesDir, "sessions").apply { mkdirs() }
+
+    private val _samples = MutableStateFlow(load("samples.json", ::decodeSample))
+    private val _glucose = MutableStateFlow(GlucoseBuckets.deduplicated(load("glucose.json", ::decodeGlucose)))
+    private val _interventions = MutableStateFlow(load("interventions.json", ::decodeIntervention).sortedBy { it.timestamp })
+    private val names = loadNames().toMutableMap()
+    private val archives = loadArchives().toMutableMap()
+    private val _summaries = MutableStateFlow<List<ActivitySummary>>(emptyList())
+    private var groupsByStart: Map<Long, List<ActivitySample>> = emptyMap()
+    private var fiveMinuteGlucose: List<StoredGlucose> = emptyList()
+
+    val summaries: StateFlow<List<ActivitySummary>> = _summaries.asStateFlow()
+    val interventions: StateFlow<List<Intervention>> = _interventions.asStateFlow()
+
+    init { rebuild() }
+
+    fun recentSummaries(now: Long = System.currentTimeMillis() / 1000) =
+        _summaries.value.filter { it.startedAt >= now - 48 * 3600 }
+
+    fun samplesFor(summary: ActivitySummary): List<ActivitySample> = groupsByStart[summary.startedAt] ?: emptyList()
+
+    fun endDate(summary: ActivitySummary): Long = samplesFor(summary).maxOfOrNull { it.timestamp } ?: summary.startedAt
+
+    fun glucoseDuring(summary: ActivitySummary): List<StoredGlucose> {
+        val samples = samplesFor(summary)
+        val first = samples.firstOrNull() ?: return emptyList()
+        val start = first.startTimestamp ?: first.timestamp
+        val end = samples.last().timestamp
+        return glucoseFor(summary).filter { it.timestamp in start..end }
+    }
+
+    fun glucoseAfter(summary: ActivitySummary): List<StoredGlucose> {
+        val end = samplesFor(summary).lastOrNull()?.timestamp ?: return emptyList()
+        return glucoseFor(summary).filter { it.timestamp > end && it.timestamp <= end + 3600 }
+    }
+
+    fun interventionsFor(summary: ActivitySummary) =
+        _interventions.value.filter { abs(it.sessionStart - summary.startedAt) < 1 }.sortedBy { it.timestamp }
+
+    /** Glucose read from MiniMed Mobile, for sessions and their following hour. */
+    @Synchronized
+    fun recordGlucose(readings: List<GlucoseReading>) {
+        if (readings.isEmpty()) return
+        val cutoff = System.currentTimeMillis() / 1000 - 30L * 24 * 3600
+        val merged = GlucoseBuckets.deduplicated(_glucose.value + readings.map { StoredGlucose(it.sourceTimestamp, it.glucoseMgdl) })
+        _glucose.value = merged.filter { it.timestamp >= cutoff }
+        save("glucose.json", _glucose.value, ::encodeGlucose)
+        archiveGlucose(merged)
+        rebuild()
+    }
+
+    /** "activity" message from the Data Field (same keys as on iOS). */
+    @Synchronized
+    fun append(payload: Map<*, *>, latest: GlucoseReading?) {
+        val timestamp = long(payload["ts"]) ?: return
+        val state = int(payload["state"]) ?: return
+        val elapsed = long(payload["elapsed"]) ?: return
+        val fresh = latest?.takeIf { abs(timestamp - it.sourceTimestamp) <= 10 * 60 }
+        val sample = ActivitySample(
+            timestamp = timestamp, startTimestamp = long(payload["start"]), timerState = state, elapsedMilliseconds = elapsed,
+            sport = int(payload["sport"]), subSport = int(payload["sub"]),
+            heartRate = int(payload["hr"]), averageHeartRate = int(payload["ahr"]), heartRateZone = int(payload["zone"]),
+            power = int(payload["pwr"]), averagePower = int(payload["apwr"]), speed = double(payload["spd"]),
+            cadence = int(payload["cad"]), distance = double(payload["dist"]), calories = int(payload["cal"]),
+            altitude = double(payload["alt"]), totalAscent = double(payload["asc"]), temperature = double(payload["temp"]),
+            latitude = double(payload["lat"]), longitude = double(payload["lon"]),
+            glucose = fresh?.glucoseMgdl, glucoseTimestamp = fresh?.sourceTimestamp, hrvRMSSD = double(payload["hrv"]),
+        )
+        val current = _samples.value
+        _samples.value = if (current.lastOrNull()?.id == sample.id) current.dropLast(1) + sample else current + sample
+        save("samples.json", _samples.value, ::encodeSample)
+        rebuild()
+        archiveGlucose(_glucose.value)
+    }
+
+    /** "intervention" message: a quick CH/insulin entry made on the watch. */
+    @Synchronized
+    fun addGarminIntervention(payload: Map<*, *>) {
+        val timestamp = long(payload["ts"]) ?: return
+        val kind = Intervention.Kind.fromWire(payload["kind"] as? String) ?: return
+        val amount = double(payload["amount"])?.takeIf { it > 0 } ?: return
+        val explicitStart = long(payload["start"])
+        val summary = explicitStart?.let { start -> _summaries.value.firstOrNull { abs(it.startedAt - start) < 120 } }
+            ?: _summaries.value.firstOrNull { timestamp >= it.startedAt && timestamp <= endDate(it) + 3600 }
+        val sessionStart = summary?.startedAt ?: explicitStart ?: return
+        val duplicate = _interventions.value.any {
+            it.source == Intervention.Source.GARMIN && it.kind == kind && abs(it.timestamp - timestamp) < 2
+        }
+        if (duplicate) return
+        setInterventions(_interventions.value + Intervention(sessionStart = sessionStart, timestamp = timestamp, kind = kind, amount = amount, source = Intervention.Source.GARMIN))
+    }
+
+    fun addIntervention(summary: ActivitySummary, timestamp: Long, kind: Intervention.Kind, amount: Double) {
+        if (amount <= 0) return
+        setInterventions(_interventions.value + Intervention(sessionStart = summary.startedAt, timestamp = timestamp, kind = kind, amount = amount))
+    }
+
+    fun deleteIntervention(intervention: Intervention) = setInterventions(_interventions.value.filterNot { it.id == intervention.id })
+
+    fun rename(summary: ActivitySummary, name: String) {
+        val normalized = name.trim()
+        if (normalized.isEmpty()) names.remove(summary.startedAt) else names[summary.startedAt] = normalized
+        saveNames()
+        rebuild()
+    }
+
+    @Synchronized
+    fun delete(summary: ActivitySummary) {
+        val ids = samplesFor(summary).map { it.id }.toSet()
+        _samples.value = _samples.value.filterNot { it.id in ids }
+        save("samples.json", _samples.value, ::encodeSample)
+        names.remove(summary.startedAt); saveNames()
+        archives.remove(summary.startedAt); saveArchives()
+        setInterventions(_interventions.value.filterNot { abs(it.sessionStart - summary.startedAt) < 1 })
+        rebuild()
+    }
+
+    fun sessionsOlderThanThreeMonths(now: ZonedDateTime = ZonedDateTime.now()): List<ActivitySummary> {
+        val cutoff = now.minusMonths(3).toEpochSecond()
+        return _summaries.value.filter { it.startedAt < cutoff }
+    }
+
+    fun deleteSessionsOlderThanThreeMonths() = sessionsOlderThanThreeMonths().forEach(::delete)
+
+    fun csv(): String {
+        val header = "record_type,session_name,session_start,session_end,hrv_initial_rmssd_ms,hrv_final_rmssd_ms,hrv_average_rmssd_ms,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes,event_type,event_amount,event_unit,event_source"
+        val rows = _summaries.value.flatMap { summary ->
+            val sessionGlucose = glucoseDuring(summary)
+            val end = endDate(summary)
+            SessionGrouper.exportableSamples(samplesFor(summary)).map { sample ->
+                val recovered = sessionGlucose.minByOrNull { abs(it.timestamp - sample.timestamp) }
+                    ?.takeIf { abs(it.timestamp - sample.timestamp) <= 300 }
+                listOf(
+                    "activity_sample", cell(summary.activityName), iso(summary.startedAt), iso(end),
+                    opt(summary.initialHRV), opt(summary.finalHRV), opt(summary.averageHRV), iso(sample.timestamp),
+                    String.format(Locale.ROOT, "%.2f", sample.elapsedMilliseconds / 60_000.0),
+                    opt(sample.sport), opt(sample.subSport), summary.classification.wire,
+                    opt(sample.heartRate), opt(sample.heartRateZone), opt(sample.power), opt(sample.speed), opt(sample.distance),
+                    opt(sample.calories), opt(sample.altitude), opt(sample.totalAscent), opt(sample.temperature),
+                    opt(sample.latitude), opt(sample.longitude), opt(recovered?.glucose ?: sample.glucose),
+                    (recovered?.timestamp ?: sample.glucoseTimestamp)?.let(::iso) ?: "", opt(sample.temporaryTargetMinutes), "", "", "", "",
+                ).joinToString(",")
+            }
+        }
+        val events = _summaries.value.flatMap { summary ->
+            val end = endDate(summary)
+            interventionsFor(summary).map { event ->
+                listOf(
+                    "intervention", cell(summary.activityName), iso(summary.startedAt), iso(end),
+                    opt(summary.initialHRV), opt(summary.finalHRV), opt(summary.averageHRV), iso(event.timestamp),
+                    String.format(Locale.ROOT, "%.2f", (event.timestamp - summary.startedAt) / 60.0), "", "", summary.classification.wire,
+                    "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+                    event.kind.wire, String.format(Locale.ROOT, "%.1f", event.amount), event.kind.unit, event.source.wire,
+                ).joinToString(",")
+            }
+        }
+        return (listOf(header) + rows + events).joinToString("\n")
+    }
+
+    fun json(): String = JSONObject()
+        .put("version", 5)
+        .put("activitySamples", JSONArray(SessionGrouper.groups(_samples.value).flatMap(SessionGrouper::exportableSamples).sortedBy { it.timestamp }.map(::encodeSample)))
+        .put("glucoseSamples", JSONArray(GlucoseBuckets.deduplicated(_glucose.value + archives.values.flatten()).map(::encodeGlucose)))
+        .put("sessions", JSONArray(_summaries.value.map {
+            JSONObject().put("name", it.activityName).put("startedAt", iso(it.startedAt)).put("endedAt", iso(endDate(it))).put("durationMinutes", it.durationMinutes)
+        }))
+        .put("interventions", JSONArray(_interventions.value.map(::encodeIntervention)))
+        .toString(2)
+
+    // Derived state
+
+    private fun glucoseFor(summary: ActivitySummary): List<StoredGlucose> {
+        val archived = archives[summary.startedAt].orEmpty()
+        return if (archived.isEmpty()) fiveMinuteGlucose else GlucoseBuckets.fiveMinute(GlucoseBuckets.deduplicated(archived + _glucose.value))
+    }
+
+    private fun rebuild() {
+        val groups = SessionGrouper.groups(_samples.value)
+        fiveMinuteGlucose = GlucoseBuckets.fiveMinute(_glucose.value)
+        groupsByStart = groups.mapNotNull { group -> ActivityAnalyzer.summary(group)?.let { it.startedAt to group } }
+            .distinctBy { it.first }.toMap()
+        _summaries.value = groups.mapNotNull { group ->
+            ActivityAnalyzer.summary(group, fiveMinuteGlucose)?.let { it.copy(customName = names[it.startedAt]) }
+        }.sortedByDescending { it.startedAt }
+    }
+
+    /** Session glucose (with its following hour) is kept beyond the 30-day cache. */
+    private fun archiveGlucose(candidates: List<StoredGlucose>) {
+        var changed = false
+        for ((start, group) in groupsByStart) {
+            val end = (group.lastOrNull()?.timestamp ?: continue) + 3600
+            val matching = candidates.filter { it.timestamp in start..end }
+            if (matching.isEmpty()) continue
+            val merged = GlucoseBuckets.deduplicated(archives[start].orEmpty() + matching)
+            if (merged != archives[start]) { archives[start] = merged; changed = true }
+        }
+        if (changed) saveArchives()
+    }
+
+    private fun setInterventions(list: List<Intervention>) {
+        _interventions.value = list.sortedBy { it.timestamp }
+        save("interventions.json", _interventions.value, ::encodeIntervention)
+    }
+
+    // Persistence (private app storage)
+
+    private fun <T> load(name: String, decode: (JSONObject) -> T): List<T> = runCatching {
+        val array = JSONArray(File(directory, name).readText())
+        (0 until array.length()).map { decode(array.getJSONObject(it)) }
+    }.getOrDefault(emptyList())
+
+    private fun <T> save(name: String, items: List<T>, encode: (T) -> JSONObject) {
+        val file = File(directory, name)
+        val temp = File(directory, "$name.tmp")
+        temp.writeText(JSONArray(items.map(encode)).toString())
+        temp.renameTo(file)
+    }
+
+    private fun loadNames(): Map<Long, String> = runCatching {
+        val json = JSONObject(File(directory, "names.json").readText())
+        json.keys().asSequence().associate { it.toLong() to json.getString(it) }
+    }.getOrDefault(emptyMap())
+
+    private fun saveNames() = File(directory, "names.json").writeText(JSONObject(names.mapKeys { it.key.toString() }).toString())
+
+    private fun loadArchives(): Map<Long, List<StoredGlucose>> = runCatching {
+        val json = JSONObject(File(directory, "archives.json").readText())
+        json.keys().asSequence().associate { key ->
+            val array = json.getJSONArray(key)
+            key.toLong() to (0 until array.length()).map { decodeGlucose(array.getJSONObject(it)) }
+        }
+    }.getOrDefault(emptyMap())
+
+    private fun saveArchives() {
+        val json = JSONObject()
+        archives.forEach { (start, samples) -> json.put(start.toString(), JSONArray(samples.map(::encodeGlucose))) }
+        File(directory, "archives.json").writeText(json.toString())
+    }
+
+    companion object {
+        @Volatile private var instance: ActivityLog? = null
+
+        fun get(context: Context): ActivityLog =
+            instance ?: synchronized(this) { instance ?: ActivityLog(context.applicationContext).also { instance = it } }
+
+        private fun iso(seconds: Long) = Instant.ofEpochSecond(seconds).toString()
+        private fun opt(value: Any?) = value?.toString() ?: ""
+        private fun cell(value: String) = "\"" + value.replace("\"", "\"\"") + "\""
+
+        // Connect IQ numbers arrive as Integer, Long, Float or Double.
+        fun long(value: Any?): Long? = (value as? Number)?.toLong()
+        fun int(value: Any?): Int? = (value as? Number)?.toInt()
+        fun double(value: Any?): Double? = (value as? Number)?.toDouble()
+
+        fun encodeSample(s: ActivitySample): JSONObject = JSONObject().apply {
+            put("ts", s.timestamp); put("start", s.startTimestamp); put("state", s.timerState); put("elapsed", s.elapsedMilliseconds)
+            put("sport", s.sport); put("sub", s.subSport); put("hr", s.heartRate); put("ahr", s.averageHeartRate); put("zone", s.heartRateZone)
+            put("pwr", s.power); put("apwr", s.averagePower); put("spd", s.speed); put("cad", s.cadence); put("dist", s.distance)
+            put("cal", s.calories); put("alt", s.altitude); put("asc", s.totalAscent); put("temp", s.temperature)
+            put("lat", s.latitude); put("lon", s.longitude); put("sg", s.glucose); put("sgts", s.glucoseTimestamp)
+            put("tt", s.temporaryTargetMinutes); put("hrv", s.hrvRMSSD)
+        }
+
+        fun decodeSample(j: JSONObject) = ActivitySample(
+            timestamp = j.getLong("ts"), startTimestamp = j.optLongOrNull("start"), timerState = j.getInt("state"), elapsedMilliseconds = j.getLong("elapsed"),
+            sport = j.optIntOrNull("sport"), subSport = j.optIntOrNull("sub"), heartRate = j.optIntOrNull("hr"), averageHeartRate = j.optIntOrNull("ahr"),
+            heartRateZone = j.optIntOrNull("zone"), power = j.optIntOrNull("pwr"), averagePower = j.optIntOrNull("apwr"), speed = j.optDoubleOrNull("spd"),
+            cadence = j.optIntOrNull("cad"), distance = j.optDoubleOrNull("dist"), calories = j.optIntOrNull("cal"), altitude = j.optDoubleOrNull("alt"),
+            totalAscent = j.optDoubleOrNull("asc"), temperature = j.optDoubleOrNull("temp"), latitude = j.optDoubleOrNull("lat"),
+            longitude = j.optDoubleOrNull("lon"), glucose = j.optIntOrNull("sg"), glucoseTimestamp = j.optLongOrNull("sgts"),
+            temporaryTargetMinutes = j.optIntOrNull("tt"), hrvRMSSD = j.optDoubleOrNull("hrv"),
+        )
+
+        fun encodeGlucose(g: StoredGlucose): JSONObject = JSONObject().put("ts", g.timestamp).put("sg", g.glucose)
+        fun decodeGlucose(j: JSONObject) = StoredGlucose(j.getLong("ts"), j.getInt("sg"))
+
+        fun encodeIntervention(i: Intervention): JSONObject = JSONObject()
+            .put("id", i.id).put("sessionStart", i.sessionStart).put("ts", i.timestamp)
+            .put("kind", i.kind.wire).put("amount", i.amount).put("source", i.source.wire)
+
+        fun decodeIntervention(j: JSONObject) = Intervention(
+            id = j.getString("id"), sessionStart = j.getLong("sessionStart"), timestamp = j.getLong("ts"),
+            kind = Intervention.Kind.fromWire(j.getString("kind")) ?: Intervention.Kind.CARBOHYDRATES,
+            amount = j.getDouble("amount"),
+            source = if (j.optString("source") == "garmin") Intervention.Source.GARMIN else Intervention.Source.MANUAL,
+        )
+
+        private fun JSONObject.optLongOrNull(key: String): Long? = if (isNull(key)) null else optLong(key)
+        private fun JSONObject.optIntOrNull(key: String): Int? = if (isNull(key)) null else optInt(key)
+        private fun JSONObject.optDoubleOrNull(key: String): Double? = if (isNull(key)) null else optDouble(key)
+    }
+}

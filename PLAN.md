@@ -93,5 +93,6 @@ No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni d
 - [ ] Prova de concepte: llegir la notificació de MiniMed Mobile a Android (glucosa, tendència, hora, pantalla bloquejada, estalvi de bateria).
 - [ ] Decidir si la via local és viable segons el resultat de la prova.
 - [x] Esquelet d'app Android (Kotlin, Compose, IBM Plex) amb lector de notificacions, mateixa frescor i mateix contracte Garmin; circuit provat a l'emulador amb una notificació de prova.
+- [x] Sessions a Android com a l'iPhone: telemetria i anotacions del Data Field, agrupació, classificació, CH/insulina amb resposta de glucosa, corbes, comparatives i exportació CSV/JSON.
 - [ ] Provar-la en un Android real amb MiniMed Mobile i ajustar el lector al format real.
 - [ ] Font opcional: lectures difoses localment per xDrip+.

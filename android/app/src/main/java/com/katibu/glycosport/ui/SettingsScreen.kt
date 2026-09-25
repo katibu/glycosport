@@ -80,6 +80,10 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                         ActionRow(t("Notificació de prova (depuració)", "Notificación de prueba (depuración)", "Test notification (debug)")) {
                             DebugNotification.post(context)
                         }
+                        Divider()
+                        ActionRow(t("Sessió de prova (depuració)", "Sesión de prueba (depuración)", "Test session (debug)")) {
+                            DebugSession.create(context)
+                        }
                     }
                     Divider()
                     FootnoteRow(t(
@@ -155,6 +159,24 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                         listOf("system" to "Sistema", "ca" to "Català", "es" to "Español", "en" to "English"),
                         language, preferences::setLanguage,
                     )
+                }
+            }
+            item {
+                val sessions by com.katibu.glycosport.sessions.ActivityLog.get(context).summaries.collectAsStateWithLifecycle()
+                Section(t("Dades i exportació", "Datos y exportación", "Data and export")) {
+                    LabeledRow(t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), "${sessions.size}")
+                    Divider()
+                    ActionRow(t("Exportar CSV", "Exportar CSV", "Export CSV")) {
+                        shareExport(context, "glycosport-sessions.csv", "text/csv", com.katibu.glycosport.sessions.ActivityLog.get(context).csv())
+                    }
+                    Divider()
+                    ActionRow(t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) {
+                        shareExport(context, "glycosport-sessions.json", "application/json", com.katibu.glycosport.sessions.ActivityLog.get(context).json())
+                    }
+                    Divider()
+                    FootnoteRow(t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.",
+                        "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.",
+                        "Files may contain glucose and location. Share them only with trusted people."))
                 }
             }
             item {

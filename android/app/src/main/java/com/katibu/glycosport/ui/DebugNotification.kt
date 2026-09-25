@@ -36,3 +36,38 @@ object DebugNotification {
         manager.notify(1, notification)
     }
 }
+
+/**
+ * Debug builds only: a fictitious 45-minute run with heart rate, zones,
+ * altitude, glucose every 5 minutes and one CH entry, so the Sessions screens
+ * can be seen on an emulator without a Garmin watch.
+ */
+object DebugSession {
+    fun create(context: Context) {
+        if (!BuildConfig.DEBUG) return
+        val log = com.katibu.glycosport.sessions.ActivityLog.get(context)
+        val now = System.currentTimeMillis() / 1000
+        val start = now - 55 * 60
+        for (minute in 0..45) {
+            val ts = start + minute * 60L
+            val hr = 110 + (minute * 1.3).toInt() + if (minute in 20..30) 20 else 0
+            log.append(
+                mapOf(
+                    "v" to 1, "cmd" to "activity", "ts" to ts, "start" to start, "state" to if (minute == 45) 3 else 1,
+                    "elapsed" to minute * 60_000L, "sport" to 1, "hr" to hr, "zone" to if (hr > 160) 4 else if (hr > 130) 3 else 2,
+                    "alt" to 120.0 + minute * 2.5, "asc" to minute * 2.5, "temp" to 18.0,
+                ),
+                null,
+            )
+        }
+        val readings = (0..13).map { i ->
+            val ts = start + i * 300L
+            com.katibu.glycosport.core.GlucoseReading(158 - i * 4, com.katibu.glycosport.core.GlucoseReading.Unit.MGDL,
+                com.katibu.glycosport.core.GlucoseReading.Trend.DOWN_RIGHT, ts, ts)
+        }
+        log.recordGlucose(readings)
+        log.summaries.value.firstOrNull { it.startedAt == start }?.let {
+            log.addIntervention(it, start + 20 * 60, com.katibu.glycosport.sessions.Intervention.Kind.CARBOHYDRATES, 20.0)
+        }
+    }
+}
