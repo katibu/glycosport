@@ -69,6 +69,12 @@ struct CareLinkAPI {
         let role = rawRole.uppercased().contains("CARE_PARTNER") ? "carepartner" : "patient"
         let body = ["patientId": patientID, "username": profile.username, "role": role]
         let data = try await request(url: endpoint, method: "POST", body: body)
+        return try Self.snapshot(from: data, now: now)
+    }
+
+    /// Interprets a periodic CareLink payload. Shared by the patient web
+    /// session and CareLink Connect, which return the same patient data.
+    static func snapshot(from data: Data, now: Date = Date()) throws -> CareLinkSnapshot {
         let reading: GlucoseReading
         do {
             reading = try CareLinkReadingParser.parse(data, receivedAt: now)
@@ -247,6 +253,8 @@ enum CareLinkDashboardParser {
 
 enum CareLinkAPIError: Error, Equatable {
     case authenticationRequired, unavailable, invalidResponse
+    /// The 30-day Dashboard history exists only for the patient web session.
+    case historyRequiresPatientSession
     case invalidReading(String)
     case invalidHistory(String)
     case http(Int)

@@ -119,6 +119,7 @@ final class AppModel: ObservableObject {
 
     func reconcileSessionsFromCareLinkIfNeeded(now: Date = Date(), force: Bool = false) async {
         guard careLinkSession.status == .connected,
+              careLinkSession.supportsDashboardHistory,
               activityLog.needsGlucoseReconciliation(now: now),
               force || (lastSessionReconciliationAt.map({ now.timeIntervalSince($0) >= 5 * 60 }) ?? true) else {
             return
@@ -166,7 +167,8 @@ final class AppModel: ObservableObject {
     /// background. Six-hour throttling survives app restarts; session-linked
     /// samples are retained locally after they leave CareLink's 30-day window.
     func syncThirtyDayCareLinkHistoryIfNeeded(now: Date = Date(), force: Bool = false) async {
-        guard careLinkSession.status == .connected else { return }
+        guard careLinkSession.status == .connected,
+              careLinkSession.supportsDashboardHistory else { return }
         let defaults = UserDefaults.standard
         let lastSync = defaults.object(forKey: fullHistorySyncKey) as? Date
         guard force || lastSync.map({ now.timeIntervalSince($0) >= 6 * 60 * 60 }) ?? true else { return }
@@ -233,6 +235,14 @@ final class AppModel: ObservableObject {
                 "CareLink ha devuelto un error HTTP al recuperar el historial",
                 "CareLink returned an HTTP error while recovering history"
             ) + " \(status)."
+            lastError = careLinkHistoryMessage
+            return false
+        } catch CareLinkAPIError.historyRequiresPatientSession {
+            careLinkHistoryMessage = L10n.t(
+                "L’historial de 30 dies necessita també la sessió web de pacient de CareLink. CareLink Connect només dona les darreres 24 h.",
+                "El historial de 30 días necesita también la sesión web de paciente de CareLink. CareLink Connect solo ofrece las últimas 24 h.",
+                "The 30-day history also needs the CareLink patient web session. CareLink Connect only provides the last 24 h."
+            )
             lastError = careLinkHistoryMessage
             return false
         } catch CareLinkAPIError.invalidHistory(let diagnostic) {

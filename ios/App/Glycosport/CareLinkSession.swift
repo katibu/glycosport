@@ -23,18 +23,63 @@ final class CareLinkSession: ObservableObject {
     @Published private(set) var lastError: String?
     @Published var showsLogin = false
     @Published private(set) var hasSavedLogin: Bool
+    /// True when CareLink Connect (OAuth with refresh token) is the active
+    /// connection. The patient web session remains as a fallback and is the
+    /// only source of the 30-day Dashboard history.
+    @Published private(set) var usesConnect: Bool
+    /// Which sign-in to offer when a new login is required.
+    @Published private(set) var prefersConnect: Bool
 
     private let authentication = CareLinkPatientAuthentication()
     private let savedLoginStore = CareLinkSavedLoginStore()
+    private let connect = CareLinkConnectClient()
+    private static let prefersConnectKey = "carelink.connection.prefersConnect"
 
     init() {
         hasSavedLogin = savedLoginStore.exists
-        if authentication.hasStoredToken {
+        usesConnect = connect.hasCredential
+        prefersConnect = UserDefaults.standard.bool(forKey: Self.prefersConnectKey)
+        if usesConnect {
+            // A refresh token needs no network check to be usable.
+            status = .connected
+        } else if authentication.hasStoredToken {
             status = .checking
         }
     }
 
+    var supportsDashboardHistory: Bool { authentication.hasStoredToken }
+
+    func completeConnectSignIn(
+        code: String,
+        pkce: CareLinkPKCE,
+        configuration: CareLinkConnectConfiguration
+    ) async -> Bool {
+        status = .verifying
+        do {
+            try await connect.signIn(code: code, pkce: pkce, configuration: configuration)
+            usesConnect = true
+            prefersConnect = true
+            UserDefaults.standard.set(true, forKey: Self.prefersConnectKey)
+            status = .connected
+            lastError = nil
+            showsLogin = false
+            return true
+        } catch {
+            status = authentication.hasStoredToken ? .connected : .disconnected
+            lastError = L10n.t(
+                "CareLink Connect no ha acceptat aquest compte.",
+                "CareLink Connect no ha aceptado esta cuenta.",
+                "CareLink Connect did not accept this account."
+            )
+            return false
+        }
+    }
+
     func restore() async {
+        if usesConnect {
+            status = .connected
+            return
+        }
         guard authentication.hasStoredToken else {
             status = .disconnected
             return
@@ -57,7 +102,7 @@ final class CareLinkSession: ObservableObject {
     /// Best-effort foreground maintenance. Network failures preserve the saved
     /// credential; only an explicit CareLink rejection expires the session.
     func maintain() async {
-        guard authentication.hasStoredToken else { return }
+        guard !usesConnect, authentication.hasStoredToken else { return }
         do {
             _ = try await authentication.restore()
             status = .connected
@@ -98,8 +143,16 @@ final class CareLinkSession: ObservableObject {
 
     func disconnect() {
         authentication.disconnect()
+        Task { await connect.disconnect() }
+        usesConnect = false
         status = .disconnected
         lastError = nil
+    }
+
+    /// Chooses the sign-in offered next time; it does not end a session.
+    func setPrefersConnect(_ value: Bool) {
+        prefersConnect = value
+        UserDefaults.standard.set(value, forKey: Self.prefersConnectKey)
     }
 
     func saveLogin(username: String, password: String) throws {
@@ -129,6 +182,19 @@ final class CareLinkSession: ObservableObject {
     }
 
     func latestSnapshot() async throws -> CareLinkSnapshot {
+        if usesConnect {
+            do {
+                let payload = try await connect.latestPayload()
+                let snapshot = try CareLinkAPI.snapshot(from: payload, now: Date())
+                status = .connected
+                lastError = nil
+                return snapshot
+            } catch CareLinkAPIError.authenticationRequired {
+                usesConnect = connect.hasCredential
+                status = .sessionExpired
+                throw CareLinkAPIError.authenticationRequired
+            }
+        }
         guard authentication.hasStoredToken else {
             status = .disconnected
             throw CareLinkAPIError.authenticationRequired
@@ -166,6 +232,19 @@ final class CareLinkSession: ObservableObject {
     }
 
     func glucoseHistory(from start: Date, to end: Date) async throws -> [GlucoseSample] {
+        if usesConnect {
+            // History uses the patient web session when one also exists. Its
+            // failures must not change the status of the Connect session.
+            guard authentication.hasStoredToken,
+                  let credential = await authentication.credentialForRequest() else {
+                throw CareLinkAPIError.historyRequiresPatientSession
+            }
+            do {
+                return try await CareLinkAPI(credential: credential).glucoseHistory(from: start, to: end)
+            } catch CareLinkAPIError.authenticationRequired {
+                throw CareLinkAPIError.historyRequiresPatientSession
+            }
+        }
         guard authentication.hasStoredToken else {
             status = .disconnected
             throw CareLinkAPIError.authenticationRequired

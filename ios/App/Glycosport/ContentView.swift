@@ -46,7 +46,11 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $showsRequiredCareLinkLogin) {
-            CareLinkLoginView(session: model.careLinkSession)
+            if model.careLinkSession.prefersConnect {
+                CareLinkConnectLoginView(session: model.careLinkSession)
+            } else {
+                CareLinkLoginView(session: model.careLinkSession)
+            }
         }
     }
 
@@ -1430,6 +1434,7 @@ private struct SettingsView: View {
     @AppStorage("app.language") private var language = "system"
     @AppStorage("profile.alias") private var profileAlias = ""
     @State private var showsCareLinkLogin = false
+    @State private var showsCareLinkConnectLogin = false
     @State private var showsCareLinkCredentials = false
     @State private var showsDeleteCareLinkConfirmation = false
     @State private var exportsCSV = false
@@ -1478,6 +1483,37 @@ private struct SettingsView: View {
                 }
                 Section("CareLink") {
                     LabeledContent(L10n.t("Sessió", "Sesión", "Session"), value: model.careLinkSession.status.description)
+                    LabeledContent(
+                        L10n.t("Connexió", "Conexión", "Connection"),
+                        value: model.careLinkSession.usesConnect
+                            ? "CareLink Connect"
+                            : L10n.t("Web de pacient", "Web de paciente", "Patient website")
+                    )
+                    if !model.careLinkSession.usesConnect {
+                        Button(L10n.t(
+                            "Connectar amb CareLink Connect (proves)",
+                            "Conectar con CareLink Connect (pruebas)",
+                            "Connect with CareLink Connect (testing)"
+                        )) {
+                            showsCareLinkConnectLogin = true
+                        }
+                    } else if model.careLinkSession.prefersConnect {
+                        Button(L10n.t(
+                            "Tornar a la sessió web de pacient",
+                            "Volver a la sesión web de paciente",
+                            "Go back to the patient web session"
+                        )) {
+                            model.careLinkSession.setPrefersConnect(false)
+                            model.careLinkSession.disconnect()
+                        }
+                    }
+                    Text(L10n.t(
+                        "CareLink Connect es renova sol, també en segon pla, sense tornar a demanar la contrasenya. Pot requerir un compte de Care Partner vinculat al pacient. L’historial de 30 dies continua necessitant la sessió web de pacient.",
+                        "CareLink Connect se renueva solo, también en segundo plano, sin volver a pedir la contraseña. Puede requerir una cuenta de Care Partner vinculada al paciente. El historial de 30 días sigue necesitando la sesión web de paciente.",
+                        "CareLink Connect renews itself, also in the background, without asking for the password again. It may require a Care Partner account linked to the patient. The 30-day history still needs the patient web session."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                     LabeledContent(L10n.t("Dades d’identificació", "Datos de identificación", "Sign-in details")) {
                         SavedLoginIndicator(isSaved: model.careLinkSession.hasSavedLogin)
                     }
@@ -1538,6 +1574,7 @@ private struct SettingsView: View {
             }
             .navigationTitle(L10n.t("Configuració", "Configuración", "Settings"))
             .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
+            .sheet(isPresented: $showsCareLinkConnectLogin) { CareLinkConnectLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkCredentials) {
                 CareLinkCredentialsView(session: model.careLinkSession)
             }
