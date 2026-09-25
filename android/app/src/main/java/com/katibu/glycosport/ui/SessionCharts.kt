@@ -46,7 +46,8 @@ object ChartPalette {
     val intensity = Color(0xFFF0E342)
     val elevation = Color(0xFF40D6A1)
     val heartRate = Color(0xFFFF7AC7)
-    val carbohydrates = Color(0xFF5EEBD4)
+    // Orange, clearly apart from elevation (green) and intensity (yellow).
+    val carbohydrates = Color(0xFFFF8C42)
     val insulin = Color(0xFFA6B5FC)
 }
 

@@ -984,9 +984,10 @@ private enum SessionChartPalette {
         light: UIColor(red: 0.65, green: 0.12, blue: 0.45, alpha: 1),
         dark: UIColor(red: 1.00, green: 0.48, blue: 0.78, alpha: 1)
     )
+    // Orange, clearly apart from elevation (green) and intensity (yellow).
     static let carbohydrates = adaptive(
-        light: UIColor(red: 0.00, green: 0.42, blue: 0.40, alpha: 1),
-        dark: UIColor(red: 0.37, green: 0.92, blue: 0.83, alpha: 1)
+        light: UIColor(red: 0.76, green: 0.25, blue: 0.05, alpha: 1),
+        dark: UIColor(red: 1.00, green: 0.55, blue: 0.26, alpha: 1)
     )
     static let insulin = adaptive(
         light: UIColor(red: 0.20, green: 0.28, blue: 0.65, alpha: 1),

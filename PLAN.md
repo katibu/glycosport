@@ -96,3 +96,4 @@ No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni d
 - [x] Sessions a Android com a l'iPhone: telemetria i anotacions del Data Field, agrupació, classificació, CH/insulina amb resposta de glucosa, corbes, comparatives i exportació CSV/JSON.
 - [ ] Provar-la en un Android real amb MiniMed Mobile i ajustar el lector al format real.
 - [ ] Font opcional: lectures difoses localment per xDrip+.
+- [x] Distingir el color del CH (taronja) del desnivell (verd) a les gràfiques de sessions, a iOS i Android.
