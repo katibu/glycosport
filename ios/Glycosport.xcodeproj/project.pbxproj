@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0DF1CA27F2C2CA73C00748C9 /* FitImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC03728C9980F4B145E8A16 /* FitImport.swift */; };
 		141A269F2F2A4F916FD47CD4 /* IBMPlexSans-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B353C7C0876F0CC6EF56936F /* IBMPlexSans-Medium.ttf */; };
 		26DE1B4645AF82A833DAD50F /* IBMPlexSansCondensed-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 2EEE2EF7CCC11382EAA12791 /* IBMPlexSansCondensed-SemiBold.ttf */; };
 		2B7AA53413F0B855C5BF0814 /* CareLinkConnectLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0691E02C02B492ADF4BBC620 /* CareLinkConnectLoginView.swift */; };
@@ -26,6 +27,7 @@
 		98E3896B5A37E84EF1A52347 /* ActivityAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */; };
 		9F738D44C264018DB1EC4249 /* IBMPlexSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8246119B2BC38108C392A504 /* IBMPlexSans-SemiBold.ttf */; };
 		9F93A499F9B8606270D54173 /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C5D6F448D3D0EFA9DDC9BC4 /* SyncTests.swift */; };
+		AE9AB4F6B641703C181FC0C3 /* FitImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D5866F8A4222763FED9097 /* FitImportTests.swift */; };
 		B1E64980BBFDEB714DD92C0B /* ReadingSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98957B60E90F1F7A75B5F720 /* ReadingSource.swift */; };
 		C02F92541E866EBA146EDD45 /* CareLinkConnect.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B6DEF0B0A4176CE213A0AD /* CareLinkConnect.swift */; };
 		C03DF4F7E9FBA35F99C54BD3 /* FontTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEDEB81C852DFD5AF1EA5F78 /* FontTests.swift */; };
@@ -60,6 +62,7 @@
 		425176DA18722640FDB8B9AC /* Glycosport.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Glycosport.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		49E91AD81FD3617D48BB071B /* GlycosportApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlycosportApp.swift; sourceTree = "<group>"; };
 		4DEA3ED54E9E39E4C2E1DC2D /* CareLinkSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkSession.swift; sourceTree = "<group>"; };
+		5DC03728C9980F4B145E8A16 /* FitImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitImport.swift; sourceTree = "<group>"; };
 		5FD550E8A4B95A84312C940E /* Freshness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freshness.swift; sourceTree = "<group>"; };
 		8246119B2BC38108C392A504 /* IBMPlexSans-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSans-SemiBold.ttf"; sourceTree = "<group>"; };
 		82627D1F5624305C907B72B8 /* Sync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sync.swift; sourceTree = "<group>"; };
@@ -81,6 +84,7 @@
 		C7083BFCC2B4C5FE2D7D6DA2 /* HealthExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthExportTests.swift; sourceTree = "<group>"; };
 		CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataPathTests.swift; sourceTree = "<group>"; };
 		CB9C5FFC4EA2AF9A8D4B03D1 /* GarminBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminBridge.swift; sourceTree = "<group>"; };
+		D5D5866F8A4222763FED9097 /* FitImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitImportTests.swift; sourceTree = "<group>"; };
 		D9C68A589DF8BC2616DEC746 /* IBMPlexMono-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexMono-Regular.ttf"; sourceTree = "<group>"; };
 		E5B6DEF0B0A4176CE213A0AD /* CareLinkConnect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkConnect.swift; sourceTree = "<group>"; };
 		EBA44DC5405E001F8F325156 /* HealthExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthExport.swift; sourceTree = "<group>"; };
@@ -147,6 +151,7 @@
 				C4819DF7F33A5B4AC83FB3EF /* ContentView.swift */,
 				A527FA61794BDF8C57E44E3C /* DashboardComponents.swift */,
 				8CB230A6B2ED34D054CCEF79 /* DesignSystem.swift */,
+				5DC03728C9980F4B145E8A16 /* FitImport.swift */,
 				CB9C5FFC4EA2AF9A8D4B03D1 /* GarminBridge.swift */,
 				A6ED99F6BC2F8E729FB41518 /* Glycosport.entitlements */,
 				49E91AD81FD3617D48BB071B /* GlycosportApp.swift */,
@@ -166,6 +171,7 @@
 				20E35CAEC86D62FCED2E84DB /* BridgeCoreTests.swift */,
 				B9D624D5DD0E540903B65386 /* CareLinkConnectTests.swift */,
 				CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */,
+				D5D5866F8A4222763FED9097 /* FitImportTests.swift */,
 				FEDEB81C852DFD5AF1EA5F78 /* FontTests.swift */,
 				C7083BFCC2B4C5FE2D7D6DA2 /* HealthExportTests.swift */,
 				97D8CD026BEDCCB948F4E9C9 /* ReadingSafetyTests.swift */,
@@ -299,6 +305,7 @@
 				DBBB99F76BFA63EB9E900D03 /* ContentView.swift in Sources */,
 				D0AB69CDD2F097D2370F0945 /* DashboardComponents.swift in Sources */,
 				D95FCAD15617C6A87FCEFBFE /* DesignSystem.swift in Sources */,
+				0DF1CA27F2C2CA73C00748C9 /* FitImport.swift in Sources */,
 				34F2CFC6D7FD9FC12E488D3B /* Freshness.swift in Sources */,
 				6753B386718AFF9D46B9AF8E /* GarminBridge.swift in Sources */,
 				C3E66DB05A0A2475499B552B /* GlucoseReading.swift in Sources */,
@@ -316,6 +323,7 @@
 				473456028555ED9E726C0869 /* BridgeCoreTests.swift in Sources */,
 				5F9029796BF489E1D0171750 /* CareLinkConnectTests.swift in Sources */,
 				82C6479DF5862E0C7B844B67 /* DataPathTests.swift in Sources */,
+				AE9AB4F6B641703C181FC0C3 /* FitImportTests.swift in Sources */,
 				C03DF4F7E9FBA35F99C54BD3 /* FontTests.swift in Sources */,
 				546C925F5D825A842A58563E /* HealthExportTests.swift in Sources */,
 				4E4A57B10AF44337DED86A71 /* ReadingSafetyTests.swift in Sources */,

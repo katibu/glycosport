@@ -22,6 +22,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var careLinkIsLoading = false
     @Published private(set) var careLinkHistoryIsLoading = false
     @Published private(set) var careLinkHistoryMessage: String?
+    /// Outcome of the last FIT import, shown as an alert.
+    @Published var fitImportMessage: String?
 
     let garminBridge = GarminBridge()
     let careLinkSession = CareLinkSession()
@@ -256,6 +258,44 @@ final class AppModel: ObservableObject {
         }
     }
     #endif
+
+    /// Imports beat-to-beat HRV from a Garmin FIT (or zipped FIT) file.
+    func importFIT(from url: URL) {
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        let time: (Date) -> String = { $0.formatted(date: .abbreviated, time: .shortened) }
+        do {
+            let activity = try FitFile.activity(from: Data(contentsOf: url))
+            switch activityLog.importHRV(from: activity) {
+            case let .imported(start, values):
+                let format: (Double?) -> String = { $0.map { String(format: "%.0f ms", $0) } ?? "—" }
+                fitImportMessage = L10n.t(
+                    "HRV importada a la sessió de \(time(start)): inici \(format(values.initial)), final \(format(values.final)), mitjana \(format(values.average)) · \(values.beats) batecs.",
+                    "HRV importada en la sesión de \(time(start)): inicio \(format(values.initial)), final \(format(values.final)), media \(format(values.average)) · \(values.beats) latidos.",
+                    "HRV imported into the \(time(start)) session: start \(format(values.initial)), end \(format(values.final)), average \(format(values.average)) · \(values.beats) beats."
+                )
+            case let .noMatchingSession(start):
+                let when = start.map(time) ?? "—"
+                fitImportMessage = L10n.t(
+                    "Cap sessió de Glycosport comença a \(when) (±3 min). El fitxer ha de ser de la mateixa activitat que va registrar el Data Field.",
+                    "Ninguna sesión de Glycosport empieza a las \(when) (±3 min). El archivo debe ser de la misma actividad que registró el Data Field.",
+                    "No Glycosport session starts at \(when) (±3 min). The file must be from the same activity the Data Field recorded."
+                )
+            case let .noBeatToBeatData(beats):
+                fitImportMessage = L10n.t(
+                    "El fitxer no conté prou intervals entre batecs (\(beats)). Cal activar el registre d’HRV al rellotge; sovint només funciona amb una banda de pit.",
+                    "El archivo no contiene suficientes intervalos entre latidos (\(beats)). Hay que activar el registro de HRV en el reloj; a menudo solo funciona con una banda de pecho.",
+                    "The file does not contain enough beat-to-beat intervals (\(beats)). Enable HRV logging on the watch; it often requires a chest strap."
+                )
+            }
+        } catch {
+            fitImportMessage = L10n.t(
+                "No s’ha pogut llegir el fitxer: ha de ser un FIT d’activitat de Garmin o un .zip que en contingui un.",
+                "No se ha podido leer el archivo: debe ser un FIT de actividad de Garmin o un .zip que lo contenga.",
+                "The file could not be read: it must be a Garmin activity FIT file or a .zip containing one."
+            )
+        }
+    }
 
     /// Applies the unit chosen in Ajustos ("auto" keeps CareLink's).
     private func displayed(_ reading: GlucoseReading) -> GlucoseReading {

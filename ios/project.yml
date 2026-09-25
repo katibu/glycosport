@@ -52,6 +52,19 @@ targets:
         NSBluetoothPeripheralUsageDescription: Glycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
         NSFaceIDUsageDescription: Glycosport utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.
         NSHealthUpdateUsageDescription: Glycosport desa a Apple Salut, si ho actives, la glucosa llegida de CareLink i els hidrats de carboni i la insulina que anotes a les sessions.
+        # Open or share .fit / .zip activity files with Glycosport (HRV import).
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.garmin.fit
+            UTTypeDescription: Garmin FIT activity
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [fit, FIT]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Garmin FIT activity
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.garmin.fit, public.zip-archive]
+        LSSupportsOpeningDocumentsInPlace: false
         UIAppFonts:
           - IBMPlexSans-Regular.ttf
           - IBMPlexSans-Medium.ttf
