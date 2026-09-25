@@ -362,6 +362,10 @@ private extension GlucoseReading {
             "status": status.rawValue
         ]
         payload["lang"] = L10n.language
+        // The user's target range, so the watch colours the value like the phone.
+        let defaults = UserDefaults.standard
+        payload["rl"] = defaults.object(forKey: GlucoseRange.lowKey) as? Int ?? GlucoseRange.defaultLow
+        payload["rh"] = defaults.object(forKey: GlucoseRange.highKey) as? Int ?? GlucoseRange.defaultHigh
         let compactHistory = history.suffix(12).map {
             [Int($0.timestamp.timeIntervalSince1970), $0.glucose]
         }

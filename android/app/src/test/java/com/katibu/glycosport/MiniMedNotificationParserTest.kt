@@ -98,6 +98,8 @@ class MiniMedNotificationParserTest {
         assertEquals(112, payload["sg"])
         assertEquals("flat", payload["trend"])
         assertEquals("ok", payload["status"])
+        assertEquals(70, payload["rl"])
+        assertEquals(180, payload["rh"])
         assertEquals(1, payload["v"])
     }
 }

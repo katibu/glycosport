@@ -130,9 +130,9 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                     LabeledRow(t("Frescor", "Frescura", "Freshness"), t("recent ≤ 10 min · obsoleta > 15 min", "reciente ≤ 10 min · antigua > 15 min", "recent ≤ 10 min · stale > 15 min"))
                     Divider()
                     FootnoteRow(t(
-                        "La franja només es dibuixa a les gràfiques; no és una recomanació. La frescor és fixa per seguretat i és la mateixa a l’iPhone, a Android i al Garmin.",
-                        "La franja solo se dibuja en las gráficas; no es una recomendación. La frescura es fija por seguridad y es la misma en el iPhone, en Android y en el Garmin.",
-                        "The range is only drawn on the charts; it is not a recommendation. Freshness is fixed for safety and is the same on iPhone, Android and the Garmin.",
+                        "La franja es dibuixa a les gràfiques i dona color a la lectura, al telèfon i al Garmin: blanc dins la franja, taronja per sobre fins a 250 mg/dL, vermell per sota o per sobre de 250. No és una recomanació. La frescor és fixa per seguretat i és la mateixa a l’iPhone, a Android i al Garmin.",
+                        "La franja se dibuja en las gráficas y da color a la lectura, en el teléfono y en el Garmin: blanco dentro de la franja, naranja por encima hasta 250 mg/dL, rojo por debajo o por encima de 250. No es una recomendación. La frescura es fija por seguridad y es la misma en el iPhone, en Android y en el Garmin.",
+                        "The range is drawn on the charts and colours the reading on the phone and the Garmin: white in range, orange above it up to 250 mg/dL, red below it or above 250. It is not a recommendation. Freshness is fixed for safety and is the same on iPhone, Android and the Garmin.",
                     ))
                 }
             }

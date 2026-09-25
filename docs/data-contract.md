@@ -25,8 +25,21 @@ Versió inicial: `1`.
 | `ts` | enter | sí | Timestamp Unix de la font |
 | `received` | enter | sí | Timestamp Unix de recepció a l'iPhone |
 | `status` | text | sí | `ok`, `delayed`, `authError` o `unavailable` |
+| `rl`, `rh` | enter | no | Franja objectiu de l'usuari en mg/dL (per defecte 70 i 180) |
 
 Tendències permeses: `doubleUp`, `up`, `upRight`, `flat`, `downRight`, `down`, `doubleDown`, `unknown`.
+
+## Color de la lectura
+
+Mateixa regla a l'iPhone (`GlucoseRange`), Android (`GlucoseLevel`) i Garmin (`GlucoseColor.mc`):
+
+| Glucosa (mg/dL) | Color |
+|---|---|
+| dins de `rl`–`rh` | blanc |
+| per sobre de `rh`, fins a 250 | taronja fosc (`#E06619`; `#FF5500` al Garmin) |
+| per sota de `rl` o per sobre de 250 | vermell gerd (`#E30B5C`; `#FF0055` al Garmin) |
+
+Una lectura antiga es continua mostrant en gris i sense aquest color.
 
 ## Frescor
 

@@ -100,7 +100,11 @@ class GarminBridge private constructor(private val context: Context) {
         val now = System.currentTimeMillis() / 1000
         // Same rule as the iPhone: a stale reading is not sent as current.
         if (!FreshnessPolicy.isDisplayable(reading.sourceTimestamp, now)) return
-        val payload = GarminPayload.build(Preferences.get(context).displayed(reading), now, AppLanguage.resolved())
+        val preferences = Preferences.get(context)
+        val payload = GarminPayload.build(
+            preferences.displayed(reading), now, AppLanguage.resolved(),
+            preferences.targetLow.value, preferences.targetHigh.value,
+        )
         val connected = devices().filter {
             runCatching { connectIQ.getDeviceStatus(it) == IQDevice.IQDeviceStatus.CONNECTED }.getOrDefault(false)
         }

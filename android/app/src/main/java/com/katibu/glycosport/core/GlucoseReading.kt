@@ -67,7 +67,7 @@ object FreshnessPolicy {
 
 /** Message for the Garmin Data Field and Glance: the same keys the iPhone sends. */
 object GarminPayload {
-    fun build(reading: GlucoseReading, now: Long, language: String): Map<String, Any> {
+    fun build(reading: GlucoseReading, now: Long, language: String, rangeLow: Int = 70, rangeHigh: Int = 180): Map<String, Any> {
         val freshness = FreshnessPolicy.classify(reading.sourceTimestamp, now)
         return mapOf(
             "v" to GlucoseReading.SCHEMA_VERSION,
@@ -80,6 +80,9 @@ object GarminPayload {
             "received" to reading.receivedTimestamp.toInt(),
             "status" to if (freshness == ReadingFreshness.RECENT) "ok" else "delayed",
             "lang" to language,
+            // The user's target range, so the watch colours the value like the phone.
+            "rl" to rangeLow,
+            "rh" to rangeHigh,
         )
     }
 }

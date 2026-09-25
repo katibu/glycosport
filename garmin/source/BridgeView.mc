@@ -168,7 +168,7 @@ class BridgeView extends WatchUi.DataField {
             state = STATE_DELAYED;
         }
         var data = reading as Lang.Dictionary;
-        drawReading(dc, glucoseText(data), data["trend"], data["tt"], age / 60, state);
+        drawReading(dc, glucoseText(data), data["trend"], data["tt"], age / 60, state, GlucoseColor.forReading(data));
     }
 
     private function drawNoData(dc as Graphics.Dc) as Void {
@@ -355,7 +355,7 @@ class BridgeView extends WatchUi.DataField {
         flushPendingInterventions();
     }
 
-    private function drawReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, ageMinutes, state) as Void {
+    private function drawReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, ageMinutes, state, valueColor) as Void {
         var width = dc.getWidth();
         var height = dc.getHeight();
         var compact = height < 70;
@@ -373,7 +373,7 @@ class BridgeView extends WatchUi.DataField {
         }
 
         // A stale value is never the main figure: it moves to the small line.
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.setColor(state == STATE_STALE ? Graphics.COLOR_WHITE : valueColor, Graphics.COLOR_BLACK);
         dc.drawText(state == STATE_STALE ? width / 2 : glucoseX, glucoseY, glucoseFont,
             state == STATE_STALE ? "--" : glucose, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
@@ -381,7 +381,7 @@ class BridgeView extends WatchUi.DataField {
             var arrowX = compact ? width * 0.60 : width * 0.72;
             var arrowY = compact ? height / 2 : glucoseY;
             var arrowSize = compact ? 10 : (medium ? 15 : 20);
-            drawTrendArrow(dc, trend, arrowX, arrowY, arrowSize);
+            drawTrendArrow(dc, trend, arrowX, arrowY, arrowSize, valueColor);
         }
 
         if (compact) {
@@ -459,7 +459,7 @@ class BridgeView extends WatchUi.DataField {
 
     private function localized(resource) { return WatchUi.loadResource(resource).toString(); }
 
-    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
+    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size, color) as Void {
         var direction = 0;
         var diagonal = false;
         var doubleArrow = false;
@@ -469,7 +469,7 @@ class BridgeView extends WatchUi.DataField {
             diagonal = trend.equals("upRight") || trend.equals("downRight");
             doubleArrow = trend.equals("doubleUp") || trend.equals("doubleDown");
         }
-        dc.setColor(direction == 0 ? Graphics.COLOR_GREEN : Graphics.COLOR_RED, Graphics.COLOR_BLACK);
+        dc.setColor(color, Graphics.COLOR_BLACK);
         dc.setPenWidth(4);
         if (direction == 0) {
             dc.drawLine(x - size, y, x + size, y);

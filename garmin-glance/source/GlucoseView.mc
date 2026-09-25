@@ -69,8 +69,10 @@ class GlucoseView extends WatchUi.View {
             // An old value is never the main figure on screen.
             dc.drawText(dc.getWidth() / 2, 42, Graphics.FONT_NUMBER_MEDIUM, "--", Graphics.TEXT_JUSTIFY_CENTER);
         } else {
+            var valueColor = GlucoseColor.forReading(reading);
+            dc.setColor(valueColor, Graphics.COLOR_BLACK);
             dc.drawText(dc.getWidth() * 0.44, 42, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17);
+            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17, valueColor);
         }
         if (age != null) {
             dc.setColor(age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -248,20 +250,19 @@ class GlucoseView extends WatchUi.View {
         return "--";
     }
 
-    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size) as Void {
+    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size, color) as Void {
         var direction = 0;
         if (trend != null) {
             if (trend.equals("doubleUp") || trend.equals("up") || trend.equals("upRight")) { direction = -1; }
             if (trend.equals("doubleDown") || trend.equals("down") || trend.equals("downRight")) { direction = 1; }
         }
         dc.setPenWidth(6);
+        dc.setColor(color, Graphics.COLOR_BLACK);
         if (direction == 0) {
-            dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_BLACK);
             dc.drawLine(x - size, y, x + size, y);
             dc.drawLine(x + size, y, x + size - 11, y - 10);
             dc.drawLine(x + size, y, x + size - 11, y + 10);
         } else {
-            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_BLACK);
             var endY = y + (direction * size);
             dc.drawLine(x, y - (direction * size), x, endY);
             dc.drawLine(x, endY, x - 10, endY - (direction * 11));
