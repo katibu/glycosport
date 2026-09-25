@@ -133,3 +133,34 @@ final class CareLinkConnectTests: XCTestCase {
         XCTAssertEqual(snapshot.reading.trend, .up)
     }
 }
+
+final class CareLinkConnectPayloadTests: XCTestCase {
+    /// Shape reported by a real CareLink Connect response: readings carry
+    /// `timestamp` instead of `datetime`.
+    func testConnectReadingsWithTimestampKeyAreParsed() throws {
+        let madrid = TimeZone(identifier: "Europe/Madrid")!
+        let utc = ISO8601DateFormatter()
+        let data = try JSONSerialization.data(withJSONObject: [
+            "lastSG": ["sg": 131, "timestamp": "2026-07-01T16:30:00.000Z", "sensorState": "NO_ERROR_MESSAGE"],
+            "sgs": [
+                ["sg": 128, "timestamp": "2026-07-01T16:25:00.000Z"],
+                ["sg": 131, "timestamp": "2026-07-01T16:30:00.000Z"]
+            ],
+            "lastSGTrend": "UP"
+        ])
+        let now = utc.date(from: "2026-07-01T14:31:00Z")!
+        let snapshot = try CareLinkReadingParser.$pumpTimeZone.withValue(madrid) {
+            try CareLinkAPI.snapshot(from: data, now: now)
+        }
+
+        XCTAssertEqual(snapshot.reading.glucose, 131)
+        XCTAssertEqual(snapshot.reading.sourceTimestamp, utc.date(from: "2026-07-01T14:30:00Z"))
+        XCTAssertEqual(snapshot.history.count, 2)
+    }
+
+    func testDiagnosticListsFieldNamesOnly() throws {
+        let data = try JSONSerialization.data(withJSONObject: ["lastSG": ["sg": 0, "stamp": "x"]])
+        let diagnostic = CareLinkReadingParser.payloadDiagnostic(data)
+        XCTAssertTrue(diagnostic.contains("lastSG.camps=sg|stamp"))
+    }
+}

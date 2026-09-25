@@ -339,7 +339,7 @@ enum CareLinkReadingParser {
         let oldest = now.addingTimeInterval(-TimeInterval(max(1, hours) * 60 * 60))
         return values.compactMap { item -> GlucoseSample? in
             guard let value = number(item["sg"]), value > 0,
-                  let timestamp = date(item["datetime"]),
+                  let timestamp = sampleDate(item),
                   timestamp >= oldest,
                   timestamp <= now.addingTimeInterval(60) else { return nil }
             return GlucoseSample(timestamp: timestamp, glucose: mgdl(value, in: root))
@@ -355,13 +355,14 @@ enum CareLinkReadingParser {
         let last = root["lastSG"] as? [String: Any]
         let samples = root["sgs"] as? [[String: Any]]
         let positiveSamples = samples?.filter { (number($0["sg"]) ?? 0) > 0 }.count ?? 0
-        let datedSamples = samples?.filter { date($0["datetime"]) != nil }.count ?? 0
+        let datedSamples = samples?.filter { sampleDate($0) != nil }.count ?? 0
         return [
             "lastSG=\(typeName(root["lastSG"]))",
             "lastSG.sg=\(typeName(last?["sg"]))",
             "sgPositiva=\((number(last?["sg"]) ?? 0) > 0)",
             "lastSG.datetime=\(typeName(last?["datetime"]))",
-            "dataLastSG=\(date(last?["datetime"]) != nil)",
+            "lastSG.camps=\(last.map { $0.keys.sorted().joined(separator: "|") } ?? "absent")",
+            "dataLastSG=\(last.flatMap(sampleDate) != nil)",
             "dataSensor=\(date(root["lastSensorTS"]) != nil)",
             "sgs=\(samples?.count ?? 0)",
             "sgsPositives=\(positiveSamples)",
@@ -462,7 +463,8 @@ enum CareLinkReadingParser {
             nextCalibrationMinutes: calibration,
             sensorCalibrationFree: bool(root["calFreeSensor"]),
             sensorInRange: bool(root["conduitSensorInRange"]),
-            lastMedicalDeviceUpdate: serverDate(root["lastMedicalDeviceDataUpdateServerTime"]),
+            lastMedicalDeviceUpdate: serverDate(root["lastMedicalDeviceDataUpdateServerTime"])
+                ?? serverDate(root["lastConduitUpdateServerDateTime"]),
             lastConduitUpdate: serverDate(root["lastConduitUpdateServerTime"])
                 ?? date(root["lastConduitDateTime"]),
             pumpCommunicationState: root["pumpCommunicationState"] as? String,
@@ -531,14 +533,14 @@ enum CareLinkReadingParser {
     private static func glucoseValue(in root: [String: Any]) -> Int? {
         if let last = root["lastSG"] as? [String: Any],
            let value = number(last["sg"]), value > 0,
-           date(last["datetime"]) != nil {
+           sampleDate(last) != nil {
             return mgdl(value, in: root)
         }
         if let values = root["sgs"] as? [[String: Any]],
            let latest = values.filter({
-               (number($0["sg"]) ?? 0) > 0 && date($0["datetime"]) != nil
+               (number($0["sg"]) ?? 0) > 0 && sampleDate($0) != nil
            }).max(by: {
-               date($0["datetime"])! < date($1["datetime"])!
+               sampleDate($0)! < sampleDate($1)!
            }),
            let value = number(latest["sg"]) { return mgdl(value, in: root) }
         return nil
@@ -547,12 +549,12 @@ enum CareLinkReadingParser {
     private static func sourceDate(in root: [String: Any]) -> Date? {
         if let last = root["lastSG"] as? [String: Any],
            (number(last["sg"]) ?? 0) > 0,
-           let value = date(last["datetime"]) {
+           let value = sampleDate(last) {
             return value
         }
         if let values = root["sgs"] as? [[String: Any]],
            let latest = values.filter({ (number($0["sg"]) ?? 0) > 0 })
-            .compactMap({ date($0["datetime"]) }).max() {
+            .compactMap({ sampleDate($0) }).max() {
             return latest
         }
         if let value = date(root["lastSensorTS"]) { return value }
@@ -620,6 +622,15 @@ enum CareLinkReadingParser {
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return fractional.date(from: string) ?? ISO8601DateFormatter().date(from: string)
+    }
+
+    /// A reading's own time. The patient endpoint names it `datetime`;
+    /// CareLink Connect uses `timestamp`.
+    private static func sampleDate(_ item: [String: Any]) -> Date? {
+        for key in ["datetime", "timestamp", "dateTime"] {
+            if let value = date(item[key]) { return value }
+        }
+        return nil
     }
 
     private static func date(_ value: Any?) -> Date? {

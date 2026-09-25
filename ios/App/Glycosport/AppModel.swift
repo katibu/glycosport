@@ -155,6 +155,11 @@ final class AppModel: ObservableObject {
     func performSync(trigger: SyncTrigger, now: Date = Date()) async -> SyncOutcome {
         guard !careLinkIsLoading else { return .skipped }
         let inBackground = UIApplication.shared.applicationState == .background
+        // A watch request wakes the app for only a few seconds. Without extra
+        // time iOS suspends it mid-request and the answer arrives minutes
+        // later (seen as 7-25 min latencies in the sync log).
+        let backgroundTime = BackgroundTime(active: inBackground)
+        defer { backgroundTime.end() }
         let status = careLinkSession.status
         guard status != .disconnected, status != .sessionExpired else {
             if trigger != .foreground {
@@ -193,6 +198,13 @@ final class AppModel: ObservableObject {
         }
         lastCareLinkFetchAt = Date()
         consecutiveSyncFailures = 0
+        let connection = careLinkSession.usesConnect ? "Connect" : "Web"
+        let uploadGap = careLinkMetrics?.lastMedicalDeviceUpdate.map {
+            Int(reading.sourceTimestamp.timeIntervalSince($0))
+        }
+        let timingDetail = uploadGap.map {
+            "\(connection) · " + L10n.t("lectura vs pujada", "lectura vs subida", "reading vs upload") + " \($0) s"
+        } ?? connection
         let isNew = reading.sourceTimestamp != previous
         // An explicit request from the watch or the user is always answered;
         // new readings are pushed unless the user turned that off.
@@ -204,7 +216,7 @@ final class AppModel: ObservableObject {
         log(
             trigger, inBackground, outcome,
             readingAge: Int(Date().timeIntervalSince(reading.sourceTimestamp)),
-            latency: latency, sent: shouldSend, now: now
+            latency: latency, sent: shouldSend, detail: timingDetail, now: now
         )
         return outcome
     }
@@ -401,4 +413,24 @@ final class AppModel: ObservableObject {
         }
     }
 
+}
+
+/// Asks iOS for the short extension apps get to finish work after being
+/// woken in the background, and gives it back as soon as the sync ends.
+@MainActor
+private final class BackgroundTime {
+    private var identifier: UIBackgroundTaskIdentifier = .invalid
+
+    init(active: Bool) {
+        guard active else { return }
+        identifier = UIApplication.shared.beginBackgroundTask(withName: "CareLinkSync") { [weak self] in
+            self?.end()
+        }
+    }
+
+    func end() {
+        guard identifier != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(identifier)
+        identifier = .invalid
+    }
 }
