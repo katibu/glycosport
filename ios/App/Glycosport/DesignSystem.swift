@@ -44,6 +44,25 @@ enum GlucoseRange {
     static let highKey = "chart.targetHigh"
     static let defaultLow = 70
     static let defaultHigh = 180
+    /// Above this the high is shown as critical, like a low.
+    static let criticalHigh = 250
+
+    enum Level: Equatable { case inRange, high, critical }
+
+    static func level(mgdl: Int, low: Int, high: Int) -> Level {
+        if mgdl < low || mgdl > criticalHigh { return .critical }
+        if mgdl > high { return .high }
+        return .inRange
+    }
+
+    /// White in range, dark orange above it up to 250, raspberry below range or above 250.
+    static func color(mgdl: Int, low: Int, high: Int) -> Color {
+        switch level(mgdl: mgdl, low: low, high: high) {
+        case .inRange: .white
+        case .high: Color(red: 0.878, green: 0.400, blue: 0.098)       // #E06619
+        case .critical: Color(red: 0.890, green: 0.043, blue: 0.361)   // #E30B5C
+        }
+    }
 }
 
 enum AppTab: CaseIterable, Identifiable {

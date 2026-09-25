@@ -116,11 +116,14 @@ struct DataPathStatus: Equatable {
 struct GlucoseHeroCard: View {
     let reading: GlucoseReading
     let now: Date
+    @AppStorage(GlucoseRange.lowKey) private var targetLow = GlucoseRange.defaultLow
+    @AppStorage(GlucoseRange.highKey) private var targetHigh = GlucoseRange.defaultHigh
 
     var body: some View {
         let freshness = FreshnessPolicy.standard.classify(sourceTimestamp: reading.sourceTimestamp, now: now)
         let isCurrent = freshness == .recent || freshness == .delayed
         let ageMinutes = max(0, Int(now.timeIntervalSince(reading.sourceTimestamp) / 60))
+        let valueColor = isCurrent ? GlucoseRange.color(mgdl: reading.glucose, low: targetLow, high: targetHigh) : Color.secondary
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(isCurrent
@@ -137,11 +140,11 @@ struct GlucoseHeroCard: View {
                     .monospacedDigit()
                     // An old value stays visible for context but is crossed out.
                     .strikethrough(!isCurrent, color: .secondary)
-                    .foregroundStyle(isCurrent ? Color.primary : Color.secondary)
+                    .foregroundStyle(valueColor)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(isCurrent ? reading.trend.symbol : "—")
                         .font(.plex(.largeTitle, .semibold))
-                        .foregroundStyle(isCurrent ? Color.primary : Color.secondary)
+                        .foregroundStyle(valueColor)
                     Text(reading.unitLabel)
                         .font(.plex(.subheadline))
                         .foregroundStyle(.secondary)

@@ -83,3 +83,18 @@ object GarminPayload {
         )
     }
 }
+
+/** Same rule as the iPhone: in range, high up to 250 mg/dL, critical below range or above 250. */
+enum class GlucoseLevel {
+    IN_RANGE, HIGH, CRITICAL;
+
+    companion object {
+        const val CRITICAL_HIGH = 250
+
+        fun of(mgdl: Int, low: Int, high: Int): GlucoseLevel = when {
+            mgdl < low || mgdl > CRITICAL_HIGH -> CRITICAL
+            mgdl > high -> HIGH
+            else -> IN_RANGE
+        }
+    }
+}

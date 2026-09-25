@@ -24,6 +24,8 @@ object Tokens {
     val accent = Color(0xFF6CC9D8)
     val warning = Color(0xFFE8A33D)
     val warningGround = Color(0xFF2A2213)
+    val glucoseHigh = Color(0xFFE06619)      // dark orange
+    val glucoseCritical = Color(0xFFE30B5C)  // raspberry
 }
 
 /** IBM Plex, bundled under the SIL Open Font License (assets/IBM-Plex-LICENSE.txt). */

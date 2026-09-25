@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.katibu.glycosport.core.FreshnessPolicy
+import com.katibu.glycosport.core.GlucoseLevel
 import com.katibu.glycosport.core.GlucoseReading
 import com.katibu.glycosport.core.Preferences
 import com.katibu.glycosport.core.ReadingFreshness
@@ -90,7 +92,7 @@ fun NowScreen() {
                         color = Tokens.secondaryText,
                     )
                 } else {
-                    Hero(reading, now)
+                    Hero(reading, now, low, high)
                 }
             }
         }
@@ -148,10 +150,15 @@ private fun TherapyRow(title: String, value: String) {
 }
 
 @Composable
-private fun Hero(reading: GlucoseReading, now: Long) {
+private fun Hero(reading: GlucoseReading, now: Long, low: Int, high: Int) {
     val freshness = FreshnessPolicy.classify(reading.sourceTimestamp, now)
     val current = freshness == ReadingFreshness.RECENT || freshness == ReadingFreshness.DELAYED
     val ageMinutes = maxOf(0, (now - reading.sourceTimestamp) / 60)
+    val valueColor = if (!current) Tokens.secondaryText else when (GlucoseLevel.of(reading.glucoseMgdl, low, high)) {
+        GlucoseLevel.IN_RANGE -> Color.White
+        GlucoseLevel.HIGH -> Tokens.glucoseHigh
+        GlucoseLevel.CRITICAL -> Tokens.glucoseCritical
+    }
     val label = when (freshness) {
         ReadingFreshness.RECENT -> t("Actual", "Actual", "Current")
         ReadingFreshness.DELAYED -> t("Retardada", "Retrasada", "Delayed")
@@ -171,11 +178,11 @@ private fun Hero(reading: GlucoseReading, now: Long) {
         Text(
             reading.displayValue,
             fontFamily = PlexCondensed, fontWeight = FontWeight.SemiBold, fontSize = 96.sp,
-            color = if (current) Tokens.text else Tokens.secondaryText,
+            color = valueColor,
             textDecoration = if (current) null else TextDecoration.LineThrough,
         )
         Column(Modifier.padding(start = 12.dp, bottom = 14.dp)) {
-            Text(if (current) reading.trend.symbol else "—", fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
+            Text(if (current) reading.trend.symbol else "—", color = valueColor, fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
             Text(reading.unit.label, color = Tokens.secondaryText, fontSize = 15.sp)
         }
     }

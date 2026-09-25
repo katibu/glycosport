@@ -25,7 +25,8 @@ object DebugNotification {
             return
         }
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Prova", NotificationManager.IMPORTANCE_LOW))
-        val value = listOf(98, 112, 126, 143).random()
+        // Covers every colour band: low, in range, high, above 250.
+        val value = listOf(62, 112, 143, 205, 268).random()
         val arrow = listOf("↗", "→", "↘").random()
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_sync)

@@ -38,6 +38,7 @@
 		D7FF1E9C407529B29E7A2E3F /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = FB7C1C53626FB1C6CBB3B11D /* LICENSE.txt */; };
 		D95FCAD15617C6A87FCEFBFE /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CB230A6B2ED34D054CCEF79 /* DesignSystem.swift */; };
 		DBBB99F76BFA63EB9E900D03 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4819DF7F33A5B4AC83FB3EF /* ContentView.swift */; };
+		E58E4B5634F87745F0EF8CB2 /* GlucoseRangeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E158BE9AAB00B2348E32B8D /* GlucoseRangeTests.swift */; };
 		E67BD1B78F9B259CF5211E11 /* IBMPlexMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D9C68A589DF8BC2616DEC746 /* IBMPlexMono-Regular.ttf */; };
 		E7008F3B69AD26464434372D /* HealthExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA44DC5405E001F8F325156 /* HealthExport.swift */; };
 		E9E689AAFDB1B380F16B0A6F /* CareLinkLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C2E7777560B1F853061375 /* CareLinkLoginView.swift */; };
@@ -57,6 +58,7 @@
 		0691E02C02B492ADF4BBC620 /* CareLinkConnectLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkConnectLoginView.swift; sourceTree = "<group>"; };
 		1DDE27606781EA822D929D1B /* GlycosportTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GlycosportTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		20E35CAEC86D62FCED2E84DB /* BridgeCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeCoreTests.swift; sourceTree = "<group>"; };
+		2E158BE9AAB00B2348E32B8D /* GlucoseRangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseRangeTests.swift; sourceTree = "<group>"; };
 		2EEE2EF7CCC11382EAA12791 /* IBMPlexSansCondensed-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansCondensed-SemiBold.ttf"; sourceTree = "<group>"; };
 		3593E8B2B847F8011E9958E9 /* CareLinkAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkAPI.swift; sourceTree = "<group>"; };
 		425176DA18722640FDB8B9AC /* Glycosport.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Glycosport.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -173,6 +175,7 @@
 				CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */,
 				D5D5866F8A4222763FED9097 /* FitImportTests.swift */,
 				FEDEB81C852DFD5AF1EA5F78 /* FontTests.swift */,
+				2E158BE9AAB00B2348E32B8D /* GlucoseRangeTests.swift */,
 				C7083BFCC2B4C5FE2D7D6DA2 /* HealthExportTests.swift */,
 				97D8CD026BEDCCB948F4E9C9 /* ReadingSafetyTests.swift */,
 				8C5D6F448D3D0EFA9DDC9BC4 /* SyncTests.swift */,
@@ -325,6 +328,7 @@
 				82C6479DF5862E0C7B844B67 /* DataPathTests.swift in Sources */,
 				AE9AB4F6B641703C181FC0C3 /* FitImportTests.swift in Sources */,
 				C03DF4F7E9FBA35F99C54BD3 /* FontTests.swift in Sources */,
+				E58E4B5634F87745F0EF8CB2 /* GlucoseRangeTests.swift in Sources */,
 				546C925F5D825A842A58563E /* HealthExportTests.swift in Sources */,
 				4E4A57B10AF44337DED86A71 /* ReadingSafetyTests.swift in Sources */,
 				9F93A499F9B8606270D54173 /* SyncTests.swift in Sources */,
