@@ -81,7 +81,7 @@ final class GarminBridge: NSObject, ObservableObject {
             lastError = "El Garmin encara no està preparat per rebre dades."
             return
         }
-        guard Date().timeIntervalSince(reading.sourceTimestamp) <= 600 else {
+        guard FreshnessPolicy.standard.isDisplayable(sourceTimestamp: reading.sourceTimestamp, now: Date()) else {
             sendStaleMiniMedStatusToGlance(reading, history: history, metrics: metrics)
             return
         }
@@ -99,7 +99,7 @@ final class GarminBridge: NSObject, ObservableObject {
     ) {
         guard let glanceApp,
               let updatedAt = metrics?.lastMedicalDeviceUpdate else {
-            lastError = "No s’envia al Garmin perquè la lectura té més de 10 minuts."
+            lastError = "No s’envia al Garmin perquè la lectura té més de 15 minuts."
             return
         }
         sdk?.sendMessage(

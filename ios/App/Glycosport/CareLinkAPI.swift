@@ -265,15 +265,54 @@ enum CareLinkReadingParser {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let glucose = glucoseValue(in: root), glucose > 0,
               let sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
+        // A reading cannot be newer than this phone's clock, nor newer than
+        // CareLink's own record of the latest upload. Clamping such a value to
+        // "now" would present an old reading as fresh (for example a pump
+        // local time read as UTC), so it is rejected instead.
+        let tolerance = FreshnessPolicy.clockSkewTolerance
+        let serverTime = latestServerTime(in: root)
+        if sourceDate > receivedAt.addingTimeInterval(tolerance) ||
+            serverTime.map({ sourceDate > $0.addingTimeInterval(tolerance) }) == true {
+            throw CareLinkAPIError.invalidReading(
+                timestampDiagnostic(sourceDate: sourceDate, serverTime: serverTime, receivedAt: receivedAt)
+            )
+        }
         let safeDate = min(sourceDate, receivedAt)
+        let freshness = FreshnessPolicy.standard.classify(sourceTimestamp: safeDate, now: receivedAt)
         return try GlucoseReading(
             glucose: glucose,
             unit: unit(in: root),
             trend: trend(in: root),
             sourceTimestamp: safeDate,
             receivedTimestamp: receivedAt,
-            status: receivedAt.timeIntervalSince(safeDate) > 600 ? .delayed : .ok
+            status: freshness == .recent ? .ok : .delayed
         )
+    }
+
+    private static func latestServerTime(in root: [String: Any]) -> Date? {
+        [
+            date(root["lastMedicalDeviceDataUpdateServerTime"]),
+            date(root["lastConduitUpdateServerTime"]),
+            date(root["lastConduitUpdateServerDateTime"])
+        ].compactMap { $0 }.max()
+    }
+
+    /// Offsets only; never values or identifiers. Lets a real response reveal
+    /// whether CareLink timestamps carry a wrong time zone.
+    private static func timestampDiagnostic(sourceDate: Date, serverTime: Date?, receivedAt: Date) -> String {
+        let phoneOffset = Int(sourceDate.timeIntervalSince(receivedAt))
+        let serverOffset = serverTime.map { String(Int(sourceDate.timeIntervalSince($0))) } ?? "absent"
+        return "horaLecturaFutura: respecteIPhone=\(phoneOffset)s, respecteServidor=\(serverOffset)s"
+    }
+
+    /// CareLink reports sensor glucose in mg/dL. Values below 30 cannot be a
+    /// sensor mg/dL reading (the sensor floor is 40), so with mmol/L selected
+    /// they are converted defensively instead of being mislabelled.
+    private static func mgdl(_ value: Double, in root: [String: Any]) -> Int {
+        if value < 30, unit(in: root) == .mmol {
+            return Int((value * GlucoseReading.mgdlPerMmol).rounded())
+        }
+        return Int(value.rounded())
     }
 
     static func history(_ data: Data, now: Date, hours: Int = 24, limit: Int = 288) -> [GlucoseSample] {
@@ -285,7 +324,7 @@ enum CareLinkReadingParser {
                   let timestamp = date(item["datetime"]),
                   timestamp >= oldest,
                   timestamp <= now.addingTimeInterval(60) else { return nil }
-            return GlucoseSample(timestamp: timestamp, glucose: Int(value.rounded()))
+            return GlucoseSample(timestamp: timestamp, glucose: mgdl(value, in: root))
         }
         .sorted { $0.timestamp < $1.timestamp }
         .suffix(limit)
@@ -475,7 +514,7 @@ enum CareLinkReadingParser {
         if let last = root["lastSG"] as? [String: Any],
            let value = number(last["sg"]), value > 0,
            date(last["datetime"]) != nil {
-            return Int(value.rounded())
+            return mgdl(value, in: root)
         }
         if let values = root["sgs"] as? [[String: Any]],
            let latest = values.filter({
@@ -483,7 +522,7 @@ enum CareLinkReadingParser {
            }).max(by: {
                date($0["datetime"])! < date($1["datetime"])!
            }),
-           let value = number(latest["sg"]) { return Int(value.rounded()) }
+           let value = number(latest["sg"]) { return mgdl(value, in: root) }
         return nil
     }
 

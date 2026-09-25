@@ -2,6 +2,7 @@ using Toybox.Application.Storage;
 using Toybox.Communications;
 using Toybox.Graphics;
 using Toybox.Lang;
+using Toybox.Time;
 using Toybox.WatchUi;
 
 class GlucoseView extends WatchUi.View {
@@ -52,9 +53,20 @@ class GlucoseView extends WatchUi.View {
 
     private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
+        var age = Freshness.ageSeconds(reading["ts"], Time.now().value());
         dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.GlucoseHeader), Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(dc.getWidth() * 0.44, 42, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17);
+        if (age == null || age > Freshness.DELAYED_SECONDS) {
+            // An old value is never the main figure on screen.
+            dc.drawText(dc.getWidth() / 2, 42, Graphics.FONT_NUMBER_MEDIUM, "--", Graphics.TEXT_JUSTIFY_CENTER);
+        } else {
+            dc.drawText(dc.getWidth() * 0.44, 42, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17);
+        }
+        if (age != null) {
+            dc.setColor(age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(dc.getWidth() / 2, 98, Graphics.FONT_XTINY, (age / 60).toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        }
         drawHistory(dc, reading["h"]);
     }
 

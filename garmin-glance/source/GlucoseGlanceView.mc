@@ -42,10 +42,15 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
             dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_GLANCE, compactText(null, "ACTUALITZANT", "ACTUALIZANDO", "UPDATING"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
-        var ageMinutes = (Time.now().value() - reading["ts"]) / 60;
+        var age = Freshness.ageSeconds(reading["ts"], Time.now().value());
+        if (age == null) {
+            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_GLANCE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            return;
+        }
+        var ageMinutes = age / 60;
         var miniMedTimestamp = reading["mu"];
         var miniMedAgeMinutes = miniMedTimestamp instanceof Number ? (Time.now().value() - miniMedTimestamp) / 60 : null;
-        var miniMedIsStale = miniMedAgeMinutes instanceof Number && miniMedAgeMinutes > 10;
+        var miniMedIsStale = miniMedAgeMinutes instanceof Number && miniMedAgeMinutes * 60 > Freshness.RECENT_SECONDS;
         var valueY = dc.getHeight() * 0.29;
         var ageY = dc.getHeight() * 0.82;
 
@@ -54,7 +59,7 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
 
         drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18);
 
-        dc.setColor(miniMedIsStale || ageMinutes > 10 ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(miniMedIsStale || age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (miniMedIsStale) {
             dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.73, Graphics.FONT_GLANCE, compactText(reading, "Sense dades servidor", "Sin datos servidor", "No server data"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.88, Graphics.FONT_GLANCE, "CareLink: " + miniMedAgeMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);

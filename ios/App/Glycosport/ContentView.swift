@@ -1840,8 +1840,11 @@ private struct ReadingDetails: View {
             let uploadAgeMinutes = metrics?.lastMedicalDeviceUpdate.map {
                 max(0, Int(context.date.timeIntervalSince($0) / 60))
             }
+            let policy = FreshnessPolicy.standard
+            let recentMinutes = Int(policy.recentThrough / 60)
+            let freshness = policy.classify(sourceTimestamp: reading.sourceTimestamp, now: context.date)
             let careLinkHasNoRecentData = sourceName == "CareLink" &&
-                (uploadAgeMinutes.map { $0 > 10 } ?? (ageMinutes > 10))
+                (uploadAgeMinutes.map { $0 > recentMinutes } ?? (freshness != .recent))
             if careLinkHasNoRecentData {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(L10n.t("Sense dades recents del servidor CareLink", "Sin datos recientes del servidor CareLink", "No recent data from the CareLink server"), systemImage: "exclamationmark.triangle.fill")
@@ -1860,10 +1863,13 @@ private struct ReadingDetails: View {
                 }
             } else {
                 Group {
-                    LabeledContent(L10n.t("Glucosa", "Glucosa", "Glucose"), value: "\(reading.glucose) \(reading.unit == .mgdl ? "mg/dL" : "mmol/L")")
+                    LabeledContent(L10n.t("Glucosa", "Glucosa", "Glucose"), value: "\(reading.displayValue) \(reading.unitLabel)")
                     LabeledContent(L10n.t("Tendència", "Tendencia", "Trend"), value: reading.trend.symbol)
                     LabeledContent(L10n.t("Antiguitat", "Antigüedad", "Age"), value: "\(ageMinutes) min")
-                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: L10n.t("Actual", "Actual", "Current"))
+                    // The pump can keep uploading while the sensor has no new
+                    // value, so the reading's own age decides this row.
+                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: freshness.label)
+                        .foregroundStyle(freshness == .recent ? Color.primary : Color.orange)
                 }
             }
         }
@@ -1955,12 +1961,13 @@ private struct CareLinkUploadStatus: View {
         VStack(alignment: .leading, spacing: 8) {
             if let updatedAt = metrics.lastMedicalDeviceUpdate {
                 let ageMinutes = max(0, Int(Date().timeIntervalSince(updatedAt) / 60))
+                let isLate = updatedAt.addingTimeInterval(FreshnessPolicy.standard.recentThrough) < Date()
                     LabeledContent(
                         L10n.t("Última pujada MiniMed", "Última subida de MiniMed", "Last MiniMed upload"),
                         value: "\(updatedAt.formatted(date: .omitted, time: .shortened)) · " + L10n.t("fa", "hace", "") + " \(ageMinutes) min"
                     )
-                    .foregroundStyle(ageMinutes > 10 ? .orange : .green)
-                    if ageMinutes > 10 {
+                    .foregroundStyle(isLate ? .orange : .green)
+                    if isLate {
                         Label(L10n.t("MiniMed Mobile no està enviant dades recents a CareLink.", "MiniMed Mobile no está enviando datos recientes a CareLink.", "MiniMed Mobile is not sending recent data to CareLink."), systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote)
                             .foregroundStyle(.orange)
@@ -1986,6 +1993,17 @@ private struct CareLinkUploadStatus: View {
                     LabeledContent(L10n.t("Conduit a l’abast", "Conduit al alcance", "Conduit in range"), value: inRange ? L10n.t("Sí", "Sí", "Yes") : L10n.t("No", "No", "No"))
                         .foregroundStyle(inRange ? Color.primary : Color.orange)
             }
+        }
+    }
+}
+
+private extension ReadingFreshness {
+    var label: String {
+        switch self {
+        case .recent: L10n.t("Actual", "Actual", "Current")
+        case .delayed: L10n.t("Retardada", "Retrasada", "Delayed")
+        case .stale: L10n.t("Dada antiga", "Dato antiguo", "Old reading")
+        case .invalid: L10n.t("Hora no vàlida", "Hora no válida", "Invalid time")
         }
     }
 }

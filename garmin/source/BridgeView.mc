@@ -157,10 +157,10 @@ class BridgeView extends WatchUi.DataField {
         var glucose = reading["sg"];
         var timestamp = reading["ts"];
         if (!(glucose instanceof Number) || !(timestamp instanceof Number)) { return; }
-        var age = Time.now().value() - timestamp;
-        if (age < 0) { age = 0; }
+        var age = Freshness.ageSeconds(timestamp, Time.now().value());
+        if (age == null) { return; }
         var ageMinutes = age / 60;
-        var isStale = age > 600;
+        var isStale = age > Freshness.RECENT_SECONDS;
         drawReading(dc, glucose, reading["trend"], reading["tt"], ageMinutes, isStale);
     }
 
