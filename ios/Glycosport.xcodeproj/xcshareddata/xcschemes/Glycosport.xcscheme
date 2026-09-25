@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "2660"
-   version = "1.3">
+   LastUpgradeVersion = "1430"
+   version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
-      buildImplicitDependencies = "YES">
+      buildImplicitDependencies = "YES"
+      runPostActionsOnFailure = "NO">
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"
@@ -14,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "397B431F89EE69EF7CF2C767"
-               BuildableName = "GlycoGephyra.app"
-               BlueprintName = "GlycoGephyra"
-               ReferencedContainer = "container:GlycoGephyra.xcodeproj">
+               BlueprintIdentifier = "A5FFC14D32F7B0DF3033137D"
+               BuildableName = "Glycosport.app"
+               BlueprintName = "Glycosport"
+               ReferencedContainer = "container:Glycosport.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -28,10 +29,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "15AEEFC106F491872FCCF49C"
-               BuildableName = "GlycoGephyraTests.xctest"
-               BlueprintName = "GlycoGephyraTests"
-               ReferencedContainer = "container:GlycoGephyra.xcodeproj">
+               BlueprintIdentifier = "E0224D21B58AC60CB9F579AB"
+               BuildableName = "GlycosportTests.xctest"
+               BlueprintName = "GlycosportTests"
+               ReferencedContainer = "container:Glycosport.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -40,14 +41,15 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES">
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      onlyGenerateCoverageForSpecifiedTargets = "NO">
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "397B431F89EE69EF7CF2C767"
-            BuildableName = "GlycoGephyra.app"
-            BlueprintName = "GlycoGephyra"
-            ReferencedContainer = "container:GlycoGephyra.xcodeproj">
+            BlueprintIdentifier = "A5FFC14D32F7B0DF3033137D"
+            BuildableName = "Glycosport.app"
+            BlueprintName = "Glycosport"
+            ReferencedContainer = "container:Glycosport.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -56,13 +58,15 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "15AEEFC106F491872FCCF49C"
-               BuildableName = "GlycoGephyraTests.xctest"
-               BlueprintName = "GlycoGephyraTests"
-               ReferencedContainer = "container:GlycoGephyra.xcodeproj">
+               BlueprintIdentifier = "E0224D21B58AC60CB9F579AB"
+               BuildableName = "GlycosportTests.xctest"
+               BlueprintName = "GlycosportTests"
+               ReferencedContainer = "container:Glycosport.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
+      <CommandLineArguments>
+      </CommandLineArguments>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
@@ -78,10 +82,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "397B431F89EE69EF7CF2C767"
-            BuildableName = "GlycoGephyra.app"
-            BlueprintName = "GlycoGephyra"
-            ReferencedContainer = "container:GlycoGephyra.xcodeproj">
+            BlueprintIdentifier = "A5FFC14D32F7B0DF3033137D"
+            BuildableName = "Glycosport.app"
+            BlueprintName = "Glycosport"
+            ReferencedContainer = "container:Glycosport.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -95,10 +99,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "397B431F89EE69EF7CF2C767"
-            BuildableName = "GlycoGephyra.app"
-            BlueprintName = "GlycoGephyra"
-            ReferencedContainer = "container:GlycoGephyra.xcodeproj">
+            BlueprintIdentifier = "A5FFC14D32F7B0DF3033137D"
+            BuildableName = "Glycosport.app"
+            BlueprintName = "Glycosport"
+            ReferencedContainer = "container:Glycosport.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

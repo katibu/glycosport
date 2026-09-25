@@ -1,4 +1,4 @@
-# Gycosport
+# Glycosport
 
 Aplicació local i experimental per consultar glucosa a l'iPhone i al Garmin,
 relacionar-la amb l'activitat esportiva i conservar sessions per analitzar-les.

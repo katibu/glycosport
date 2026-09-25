@@ -1,4 +1,4 @@
-name: GlycoGephyra
+name: Glycosport
 options:
   minimumXcodeGenVersion: 2.46.0
   deploymentTarget:
@@ -12,12 +12,14 @@ settings:
     SWIFT_VERSION: 6.0
     SWIFT_STRICT_CONCURRENCY: complete
     DEVELOPMENT_TEAM: H4V8K4N96X
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
 targets:
-  GlycoGephyra:
+  Glycosport:
     type: application
     platform: iOS
     sources:
-      - path: App/GlycoGephyra
+      - path: App/Glycosport
       - path: Sources/BridgeCore
     dependencies:
       - package: ConnectIQ
@@ -25,15 +27,15 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycogephyra
-        PRODUCT_NAME: GlycoGephyra
-        INFOPLIST_KEY_CFBundleDisplayName: Gycosport
+        PRODUCT_NAME: Glycosport
+        INFOPLIST_KEY_CFBundleDisplayName: Glycosport
         OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"
     info:
-      path: App/GlycoGephyra/Info.plist
+      path: App/Glycosport/Info.plist
       properties:
-        CFBundleDisplayName: Gycosport
+        CFBundleDisplayName: Glycosport
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
             CFBundleURLName: com.katibu.glycogephyra
@@ -41,30 +43,30 @@ targets:
               - glycogephyra
         LSApplicationQueriesSchemes:
           - gcm-ciq
-        NSBluetoothAlwaysUsageDescription: Gycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
-        NSBluetoothPeripheralUsageDescription: Gycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
+        NSBluetoothAlwaysUsageDescription: Glycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
+        NSBluetoothPeripheralUsageDescription: Glycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
         UIBackgroundModes:
           - bluetooth-central
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-  GlycoGephyraTests:
+  GlycosportTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: Tests/GlycoGephyraTests
+      - path: Tests/GlycosportTests
     dependencies:
-      - target: GlycoGephyra
+      - target: Glycosport
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycogephyra.tests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  GlycoGephyra:
+  Glycosport:
     build:
       targets:
-        GlycoGephyra: all
-        GlycoGephyraTests: [test]
+        Glycosport: all
+        GlycosportTests: [test]
     test:
       targets:
-        - GlycoGephyraTests
+        - GlycosportTests

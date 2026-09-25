@@ -7,7 +7,7 @@
 - [x] Afegir dades de prova fictícies.
 - [x] Instal·lar i verificar Xcode complet.
 - [x] Instal·lar i verificar Connect IQ SDK 9.2.0 i SDK de l'Enduro 3.
-- [x] Crear el target iOS `GlycoGephyra` (`com.katibu.glycogephyra`).
+- [x] Crear el target iOS (ara `Glycosport`, bundle ID intern `com.katibu.glycogephyra`).
 - [x] Afegir Garmin Connect IQ Companion App SDK 1.8.0 al target iOS.
 
 ## PoC 1 — iPhone ↔ Garmin
@@ -56,7 +56,7 @@
 - [x] Carregar i enviar automàticament la identificació CareLink desada, capturar la sessió durant les redireccions i impedir bucles de login.
 - [x] Separar la recuperació històrica de les actualitzacions periòdiques, mostrar-ne el progrés i persistir el resultat per a sessions i exportacions.
 - [x] Explorar HRV SDNN de Salut i descartar-la com a dependència obligatòria perquè Garmin Connect no hi està necessàriament sincronitzat.
-- [x] Adoptar el nom visible Gycosport mantenint els identificadors interns per compatibilitat.
+- [x] Adoptar el nom Glycosport (visible, projecte Xcode, target i carpetes) mantenint els identificadors interns per compatibilitat.
 - [x] Validar HRV RMSSD al Data Field i retirar el listener directe en confirmar que l'Enduro 3 el denega; mantenir el model preparat per a Garmin Connect Health API/FIT.
 - [x] Consolidar funcionalitats, arquitectura, decisions i full de ruta a `docs/PROJECT_STATUS.md`.
 - [x] Unificar la paleta de les gràfiques: glucosa blava, intensitat ambre, desnivell verd i pols magenta.

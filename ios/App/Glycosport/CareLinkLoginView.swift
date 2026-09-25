@@ -279,9 +279,9 @@ struct CareLinkLoginView: View {
                         Label("CareLink", systemImage: "person.crop.circle.badge.key")
                     } description: {
                         Text(L10n.t(
-                            "Cal connectar CareLink per obtenir les lectures. Gycosport obrirà el web oficial de Medtronic.",
-                            "Es necesario conectar CareLink para obtener las lecturas. Gycosport abrirá la web oficial de Medtronic.",
-                            "Connect CareLink to retrieve readings. Gycosport will open Medtronic’s official website."
+                            "Cal connectar CareLink per obtenir les lectures. Glycosport obrirà el web oficial de Medtronic.",
+                            "Es necesario conectar CareLink para obtener las lecturas. Glycosport abrirá la web oficial de Medtronic.",
+                            "Connect CareLink to retrieve readings. Glycosport will open Medtronic’s official website."
                         ))
                     } actions: {
                         Button(L10n.t("Obrir CareLink", "Abrir CareLink", "Open CareLink")) {

@@ -1,15 +1,15 @@
-# Gycosport — estat funcional i arquitectura
+# Glycosport — estat funcional i arquitectura
 
 Actualitzat: 3 de setembre de 2026.
 
 ## Propòsit
 
-Gycosport és una aplicació informativa i de només lectura que relaciona glucosa,
+Glycosport és una aplicació informativa i de només lectura que relaciona glucosa,
 teràpia i activitat esportiva. El desenvolupament actual se centra en iPhone i
 Garmin Enduro 3, però el domini està pensat per incorporar Android, Suunto,
 COROS i altres ecosistemes sense lligar l'anàlisi a un únic fabricant.
 
-Gycosport no controla la bomba, no administra insulina, no calcula dosis i no
+Glycosport no controla la bomba, no administra insulina, no calcula dosis i no
 substitueix les aplicacions, alarmes ni dispositius mèdics oficials.
 
 ## Components actuals
@@ -66,14 +66,14 @@ substitueix les aplicacions, alarmes ni dispositius mèdics oficials.
 ## Flux de dades
 
 ```text
-MiniMed 780G → MiniMed Mobile → CareLink → Gycosport iPhone
+MiniMed 780G → MiniMed Mobile → CareLink → Glycosport iPhone
                                               ↕
                                       Garmin Connect Mobile
                                               ↕
                                  Enduro 3 Glance / Data Field
 ```
 
-L'Enduro 3 envia telemetria esportiva a Gycosport. Gycosport conserva les
+L'Enduro 3 envia telemetria esportiva a Glycosport. Glycosport conserva les
 sessions localment, recupera la glucosa que falti i genera l'anàlisi conjunta.
 
 ## HRV: decisió actual
@@ -93,7 +93,7 @@ d'aquest tipus d'aplicació. Per preservar l'estabilitat de la glucosa:
 
 Connect IQ i Garmin Connect Developer Program són programes diferents. Es pot
 desenvolupar i publicar una aplicació Connect IQ sense accés a les API de Garmin
-Connect. Gycosport sol·licitarà el programa oficial per perfeccionar:
+Connect. Glycosport sol·licitarà el programa oficial per perfeccionar:
 
 - HRV nocturna i valors de referència;
 - recuperació d'HRV i FIT per a sessions antigues;
@@ -106,9 +106,10 @@ dependència difícil de verificar.
 
 ## Persistència i compatibilitat
 
-Es mantenen temporalment els identificadors interns `com.katibu.glycogephyra`,
-el URL scheme `glycogephyra` i els UUID Connect IQ existents. El nom visible és
-Gycosport. Aquesta decisió conserva el Keychain, les dades locals, la selecció de
+El projecte, el target i les carpetes es diuen Glycosport. Es mantenen
+temporalment els identificadors interns `com.katibu.glycogephyra`, els serveis de
+Keychain `com.katibu.glycogephyra.*`, el URL scheme `glycogephyra`, la carpeta de
+dades `Application Support/GlycoGephyra` i els UUID Connect IQ existents. Aquesta decisió conserva el Keychain, les dades locals, la selecció de
 dispositiu i les instal·lacions Garmin existents. Els identificadors només es
 migraran amb una migració explícita i provada.
 

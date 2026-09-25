@@ -1,5 +1,5 @@
 import XCTest
-@testable import GlycoGephyra
+@testable import Glycosport
 
 final class BridgeCoreTests: XCTestCase {
     private func jwt(expiration: Date) throws -> String {

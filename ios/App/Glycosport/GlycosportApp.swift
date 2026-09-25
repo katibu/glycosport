@@ -12,7 +12,7 @@ final class AppURLRouter: ObservableObject {
 }
 
 @MainActor
-final class GlycoGephyraAppDelegate: NSObject, UIApplicationDelegate {
+final class GlycosportAppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
         open url: URL,
@@ -24,9 +24,9 @@ final class GlycoGephyraAppDelegate: NSObject, UIApplicationDelegate {
 }
 
 @main
-struct GlycoGephyraApp: App {
+struct GlycosportApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    @UIApplicationDelegateAdaptor(GlycoGephyraAppDelegate.self) private var appDelegate
+    @UIApplicationDelegateAdaptor(GlycosportAppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
     @StateObject private var urlRouter = AppURLRouter.shared
 

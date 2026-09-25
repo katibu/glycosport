@@ -88,7 +88,7 @@ struct CareLinkAPI {
     }
 
     /// Loads the historical series used by CareLink's own Dashboard and keeps
-    /// only the exact interval requested by GlycoGephyra. Unlike the periodic
+    /// only the exact interval requested by Glycosport. Unlike the periodic
     /// endpoint, this source exposes up to 30 days of glucose history.
     func glucoseHistory(from start: Date, to end: Date) async throws -> [GlucoseSample] {
         guard start < end else { return [] }

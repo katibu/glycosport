@@ -159,7 +159,7 @@ private struct DashboardView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("Gycosport")
+            .navigationTitle("Glycosport")
             .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
         }
     }
@@ -467,9 +467,9 @@ private struct SessionsView: View {
                 Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) { pendingDeletion = nil }
             } message: {
                 Text(L10n.t(
-                    "S’eliminaran de manera irreversible les dades d’aquesta sessió desades a Gycosport. L’activitat original de Garmin no s’eliminarà.",
-                    "Se eliminarán de forma irreversible los datos de esta sesión guardados en Gycosport. La actividad original de Garmin no se eliminará.",
-                    "The data saved for this session in Gycosport will be permanently deleted. The original Garmin activity will not be deleted."
+                    "S’eliminaran de manera irreversible les dades d’aquesta sessió desades a Glycosport. L’activitat original de Garmin no s’eliminarà.",
+                    "Se eliminarán de forma irreversible los datos de esta sesión guardados en Glycosport. La actividad original de Garmin no se eliminará.",
+                    "The data saved for this session in Glycosport will be permanently deleted. The original Garmin activity will not be deleted."
                 ))
             }
             .alert(
@@ -656,9 +656,9 @@ private struct SessionDetailView: View {
                 }
 
                 Text(L10n.t(
-                    "Registra només el que ja has ingerit o administrat. Gycosport no calcula ni recomana dosis.",
-                    "Registra únicamente lo que ya hayas ingerido o administrado. Gycosport no calcula ni recomienda dosis.",
-                    "Only log what you have already consumed or administered. Gycosport does not calculate or recommend doses."
+                    "Registra només el que ja has ingerit o administrat. Glycosport no calcula ni recomana dosis.",
+                    "Registra únicamente lo que ya hayas ingerido o administrado. Glycosport no calcula ni recomienda dosis.",
+                    "Only log what you have already consumed or administered. Glycosport does not calculate or recommend doses."
                 ))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -769,9 +769,9 @@ private struct SessionDetailView: View {
             Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) {}
         } message: {
             Text(L10n.t(
-                "S’eliminarà definitivament aquesta anotació de Gycosport.",
-                "Esta anotación se eliminará definitivamente de Gycosport.",
-                "This entry will be permanently deleted from Gycosport."
+                "S’eliminarà definitivament aquesta anotació de Glycosport.",
+                "Esta anotación se eliminará definitivamente de Glycosport.",
+                "This entry will be permanently deleted from Glycosport."
             ))
         }
     }
@@ -1559,9 +1559,9 @@ private struct SettingsView: View {
                 Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) {}
             } message: {
                 Text(L10n.t(
-                    "S’eliminaran de manera irreversible l’usuari i la contrasenya desats a Gycosport. No s’eliminarà ni es modificarà el compte de CareLink.",
-                    "Se eliminarán de forma irreversible el usuario y la contraseña guardados en Gycosport. No se eliminará ni modificará la cuenta de CareLink.",
-                    "The username and password saved in Gycosport will be permanently deleted. Your CareLink account will not be deleted or changed."
+                    "S’eliminaran de manera irreversible l’usuari i la contrasenya desats a Glycosport. No s’eliminarà ni es modificarà el compte de CareLink.",
+                    "Se eliminarán de forma irreversible el usuario y la contraseña guardados en Glycosport. No se eliminará ni modificará la cuenta de CareLink.",
+                    "The username and password saved in Glycosport will be permanently deleted. Your CareLink account will not be deleted or changed."
                 ))
             }
             .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "gycosport-sessions") { _ in }
@@ -1718,9 +1718,9 @@ private struct CareLinkCredentialsView: View {
                 Section {
                     Toggle(isOn: $confirmsStorage) {
                         Text(L10n.t(
-                            "Autoritzo Gycosport a desar aquestes dades en aquest iPhone",
-                            "Autorizo a Gycosport a guardar estos datos en este iPhone",
-                            "I authorize Gycosport to save these details on this iPhone"
+                            "Autoritzo Glycosport a desar aquestes dades en aquest iPhone",
+                            "Autorizo a Glycosport a guardar estos datos en este iPhone",
+                            "I authorize Glycosport to save these details on this iPhone"
                         ))
                     }
                     Text(L10n.t(

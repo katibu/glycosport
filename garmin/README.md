@@ -1,4 +1,4 @@
-# Gycosport Data Field
+# Glycosport Data Field
 
 Data Field per a Enduro 3. Compila amb Connect IQ SDK 9.2.0 i implementa la recepció, validació i persistència del payload enviat per l'app iOS.
 
@@ -27,5 +27,5 @@ La vista compacta conserva només la informació essencial de glucosa.
 
 La quantitat ràpida es configura als ajustos del Data Field a Garmin Connect o
 Connect IQ. Si l'iPhone no està disponible, les anotacions queden en cua al
-rellotge i s'envien a Gycosport quan torna la connexió. Aquesta funció només
+rellotge i s'envien a Glycosport quan torna la connexió. Aquesta funció només
 registra fets; no calcula ni recomana dosis.
