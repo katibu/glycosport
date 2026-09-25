@@ -279,9 +279,9 @@ enum CareLinkReadingParser {
 
     private static func latestServerTime(in root: [String: Any]) -> Date? {
         [
-            date(root["lastMedicalDeviceDataUpdateServerTime"]),
-            date(root["lastConduitUpdateServerTime"]),
-            date(root["lastConduitUpdateServerDateTime"])
+            serverDate(root["lastMedicalDeviceDataUpdateServerTime"]),
+            serverDate(root["lastConduitUpdateServerTime"]),
+            serverDate(root["lastConduitUpdateServerDateTime"])
         ].compactMap { $0 }.max()
     }
 
@@ -432,8 +432,8 @@ enum CareLinkReadingParser {
             nextCalibrationMinutes: calibration,
             sensorCalibrationFree: bool(root["calFreeSensor"]),
             sensorInRange: bool(root["conduitSensorInRange"]),
-            lastMedicalDeviceUpdate: date(root["lastMedicalDeviceDataUpdateServerTime"]),
-            lastConduitUpdate: date(root["lastConduitUpdateServerTime"])
+            lastMedicalDeviceUpdate: serverDate(root["lastMedicalDeviceDataUpdateServerTime"]),
+            lastConduitUpdate: serverDate(root["lastConduitUpdateServerTime"])
                 ?? date(root["lastConduitDateTime"]),
             pumpCommunicationState: root["pumpCommunicationState"] as? String,
             conduitInRange: bool(root["conduitInRange"]),
@@ -576,7 +576,13 @@ enum CareLinkReadingParser {
         return nil
     }
 
-    private static func date(_ value: Any?) -> Date? {
+    /// Time zone of the pump's clock. The pump is set to local time, so the
+    /// phone's zone is used; tests override it.
+    @TaskLocal static var pumpTimeZone: TimeZone = .current
+
+    /// `…ServerTime` fields are stamped by CareLink itself in real UTC,
+    /// whether they arrive as epoch numbers or ISO 8601 text.
+    private static func serverDate(_ value: Any?) -> Date? {
         if let number = number(value) {
             return Date(timeIntervalSince1970: number > 10_000_000_000 ? number / 1000 : number)
         }
@@ -584,5 +590,36 @@ enum CareLinkReadingParser {
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return fractional.date(from: string) ?? ISO8601DateFormatter().date(from: string)
+    }
+
+    private static func date(_ value: Any?) -> Date? {
+        // Numeric fields (`…ServerTime`, epoch seconds or ms) are real UTC.
+        if let number = number(value) {
+            return Date(timeIntervalSince1970: number > 10_000_000_000 ? number / 1000 : number)
+        }
+        guard let string = value as? String else { return nil }
+        return pumpClockDate(string, timeZone: pumpTimeZone)
+    }
+
+    /// Text timestamps (`lastSG.datetime`, `sgs[].datetime`) carry the pump's
+    /// wall-clock time with a UTC suffix: a Spanish summer reading taken at
+    /// 16:30 arrives as "16:30Z", two hours in the future (confirmed on a real
+    /// response: +7107 s vs the iPhone, +7149 s vs CareLink's upload time).
+    /// The printed wall clock is read in the pump's time zone and any suffix
+    /// is ignored. If Medtronic ever sends true UTC instead, readings would
+    /// look older, never fresher, and the checks in `parse` still apply.
+    static func pumpClockDate(_ string: String, timeZone: TimeZone) -> Date? {
+        let wallClock = string.replacingOccurrences(
+            of: #"(Z|[+-]\d{2}:?\d{2})$"#, with: "", options: .regularExpression
+        )
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = timeZone
+        for format in ["yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss"] {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: wallClock) { return date }
+        }
+        return nil
     }
 }

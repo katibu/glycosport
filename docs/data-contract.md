@@ -44,3 +44,13 @@ i copiada a `garmin/source/Freshness.mc` i `garmin-glance/source/Freshness.mc`
 L'iPhone també rebutja una lectura més nova que la darrera pujada que CareLink
 té registrada (`lastMedicalDeviceDataUpdateServerTime`), perquè indica una hora
 mal interpretada (per exemple, hora local de la bomba llegida com a UTC).
+
+## Hores de CareLink
+
+- Els camps de text de la bomba (`lastSG.datetime`, `sgs[].datetime`) porten
+  l'hora de rellotge de la bomba amb un sufix UTC fals. Verificat amb una
+  resposta real a l'estiu: +7107 s respecte a l'iPhone i +7149 s respecte a la
+  pujada (UTC+2). Es llegeixen com a hora local amb el fus horari de l'iPhone.
+- Els camps `…ServerTime` els posa CareLink en UTC real i es llegeixen tal qual.
+- Si Medtronic arreglés el sufix, les lectures semblarien més antigues, mai més
+  recents, i els controls d'hora futura continuen actius.

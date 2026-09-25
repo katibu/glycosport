@@ -73,3 +73,68 @@ final class ReadingSafetyTests: XCTestCase {
         XCTAssertEqual(GlucoseReading.displayValue(mgdl: 98, unit: .mgdl), "98")
     }
 }
+
+/// CareLink text timestamps are the pump's local wall clock labelled as UTC.
+final class PumpClockTests: XCTestCase {
+    private let madrid = TimeZone(identifier: "Europe/Madrid")!
+    private let utc = ISO8601DateFormatter()
+
+    private func parse(_ payload: [String: Any], receivedAt: Date) throws -> GlucoseReading {
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        return try CareLinkReadingParser.$pumpTimeZone.withValue(madrid) {
+            try CareLinkReadingParser.parse(data, receivedAt: receivedAt)
+        }
+    }
+
+    func testSummerReadingLabelledUTCIsReadAsSpanishLocalTime() throws {
+        // Real case: taken at 16:30 CEST (14:30Z), sent as "16:30Z".
+        let receivedAt = utc.date(from: "2026-07-01T14:31:30Z")!
+        let reading = try parse([
+            "lastSG": ["sg": 140, "datetime": "2026-07-01T16:30:00.000Z"],
+            "lastMedicalDeviceDataUpdateServerTime": Int(utc.date(from: "2026-07-01T14:31:00Z")!.timeIntervalSince1970 * 1000)
+        ], receivedAt: receivedAt)
+
+        XCTAssertEqual(reading.sourceTimestamp, utc.date(from: "2026-07-01T14:30:00Z"))
+        XCTAssertEqual(reading.status, .ok)
+    }
+
+    func testWinterOffsetIsOneHour() {
+        XCTAssertEqual(
+            CareLinkReadingParser.pumpClockDate("2026-01-15T09:00:00Z", timeZone: madrid),
+            utc.date(from: "2026-01-15T08:00:00Z")
+        )
+    }
+
+    func testOffsetSuffixIsIgnoredInFavourOfTheWallClock() {
+        XCTAssertEqual(
+            CareLinkReadingParser.pumpClockDate("2026-07-01T16:30:00.000-00:00", timeZone: madrid),
+            utc.date(from: "2026-07-01T14:30:00Z")
+        )
+    }
+
+    func testTwoHourOldReadingIsNotMistakenForAFreshOne() throws {
+        // Sensor lost for two hours while the pump keeps uploading: the old
+        // value must come out two hours old, not "0 min".
+        let receivedAt = utc.date(from: "2026-07-01T14:31:00Z")!
+        let reading = try parse([
+            "lastSG": ["sg": 140, "datetime": "2026-07-01T14:30:00Z"],
+            "lastMedicalDeviceDataUpdateServerTime": Int(receivedAt.timeIntervalSince1970 * 1000)
+        ], receivedAt: receivedAt)
+
+        XCTAssertEqual(
+            FreshnessPolicy.standard.classify(sourceTimestamp: reading.sourceTimestamp, now: receivedAt),
+            .stale
+        )
+    }
+
+    func testHistoryUsesTheSameClock() throws {
+        let now = utc.date(from: "2026-07-01T14:31:00Z")!
+        let data = try JSONSerialization.data(withJSONObject: [
+            "sgs": [["sg": 120, "datetime": "2026-07-01T16:25:00.000Z"]]
+        ])
+        let history = CareLinkReadingParser.$pumpTimeZone.withValue(madrid) {
+            CareLinkReadingParser.history(data, now: now)
+        }
+        XCTAssertEqual(history.map(\.timestamp), [utc.date(from: "2026-07-01T14:25:00Z")!])
+    }
+}
