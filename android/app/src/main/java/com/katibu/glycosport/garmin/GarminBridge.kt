@@ -6,12 +6,13 @@ import com.garmin.android.connectiq.IQApp
 import com.garmin.android.connectiq.IQDevice
 import com.katibu.glycosport.core.FreshnessPolicy
 import com.katibu.glycosport.core.GarminPayload
+import com.katibu.glycosport.core.AppLanguage
 import com.katibu.glycosport.core.GlucoseReading
+import com.katibu.glycosport.core.Preferences
 import com.katibu.glycosport.source.ReadingRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Locale
 
 /**
  * Sends readings to the existing Connect IQ Data Field and Glance through
@@ -90,7 +91,7 @@ class GarminBridge private constructor(private val context: Context) {
         val now = System.currentTimeMillis() / 1000
         // Same rule as the iPhone: a stale reading is not sent as current.
         if (!FreshnessPolicy.isDisplayable(reading.sourceTimestamp, now)) return
-        val payload = GarminPayload.build(reading, now, language())
+        val payload = GarminPayload.build(Preferences.get(context).displayed(reading), now, AppLanguage.resolved())
         val connected = devices().filter {
             runCatching { connectIQ.getDeviceStatus(it) == IQDevice.IQDeviceStatus.CONNECTED }.getOrDefault(false)
         }
@@ -112,12 +113,6 @@ class GarminBridge private constructor(private val context: Context) {
                 }.onFailure { _detail.value = "Enviament: ${it.javaClass.simpleName}" }
             }
         }
-    }
-
-    private fun language(): String = when (Locale.getDefault().language) {
-        "ca" -> "ca"
-        "es" -> "es"
-        else -> "en"
     }
 
     companion object {

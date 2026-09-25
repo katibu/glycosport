@@ -1,0 +1,301 @@
+package com.katibu.glycosport.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Watch
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.katibu.glycosport.core.FreshnessPolicy
+import com.katibu.glycosport.core.GlucoseReading
+import com.katibu.glycosport.core.Preferences
+import com.katibu.glycosport.core.ReadingFreshness
+import com.katibu.glycosport.core.t
+import com.katibu.glycosport.garmin.GarminBridge
+import com.katibu.glycosport.source.ReadingRepository
+import java.text.DateFormat
+import java.util.Date
+
+/** "Ara", the same card layout as the iPhone. */
+@Composable
+fun NowScreen() {
+    val context = LocalContext.current
+    val repository = ReadingRepository.get(context)
+    val preferences = Preferences.get(context)
+    val latest by repository.latest.collectAsStateWithLifecycle()
+    val history by repository.history.collectAsStateWithLifecycle()
+    val unit by preferences.unit.collectAsStateWithLifecycle()
+    val low by preferences.targetLow.collectAsStateWithLifecycle()
+    val high by preferences.targetHigh.collectAsStateWithLifecycle()
+    val garmin by GarminBridge.get(context).state.collectAsStateWithLifecycle()
+    val now = rememberNow()
+    // Recomputed when the reading or the chosen unit changes.
+    val reading = remember(latest, unit) { latest?.let { preferences.displayed(it) } }
+
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Glycosport", fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, modifier = Modifier.weight(1f))
+                Text(
+                    t("NOMÉS LECTURA", "SOLO LECTURA", "READ ONLY"),
+                    fontFamily = PlexMono, fontSize = 11.sp, color = Tokens.secondaryText,
+                    modifier = Modifier.border(1.dp, Tokens.border, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+        }
+        item {
+            Card(padding = 20) {
+                if (reading == null) {
+                    Text(
+                        t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."),
+                        color = Tokens.secondaryText,
+                    )
+                } else {
+                    Hero(reading, now)
+                }
+            }
+        }
+        item { Card { DataPath(dataPathStates(context, reading, now, garmin)) } }
+        item {
+            Card {
+                Text(t("Glucosa · darreres 24 h", "Glucosa · últimas 24 h", "Glucose · last 24 h"), fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                GlucoseChart(history, low, high, now)
+            }
+        }
+        item {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                    .border(1.dp, Tokens.border, RoundedCornerShape(14.dp))
+                    .clickable(enabled = latest != null, role = Role.Button) { latest?.let { GarminBridge.get(context).send(it) } },
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Watch, contentDescription = null, tint = if (latest != null) Tokens.text else Tokens.tertiaryText)
+                Text("  Garmin", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = if (latest != null) Tokens.text else Tokens.tertiaryText)
+            }
+        }
+        item {
+            Text(
+                t("Informatiu. La bomba i les seves alarmes són sempre la referència. No s’ha d’utilitzar per prendre decisions terapèutiques.",
+                    "Informativo. La bomba y sus alarmas son siempre la referencia. No debe utilizarse para tomar decisiones terapéuticas.",
+                    "Informational. The pump and its alarms are always the reference. Do not use it to make therapy decisions."),
+                color = Tokens.tertiaryText, fontSize = 12.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Hero(reading: GlucoseReading, now: Long) {
+    val freshness = FreshnessPolicy.classify(reading.sourceTimestamp, now)
+    val current = freshness == ReadingFreshness.RECENT || freshness == ReadingFreshness.DELAYED
+    val ageMinutes = maxOf(0, (now - reading.sourceTimestamp) / 60)
+    val label = when (freshness) {
+        ReadingFreshness.RECENT -> t("Actual", "Actual", "Current")
+        ReadingFreshness.DELAYED -> t("Retardada", "Retrasada", "Delayed")
+        ReadingFreshness.STALE -> t("Dada antiga", "Dato antiguo", "Old reading")
+        ReadingFreshness.INVALID -> t("Hora no vàlida", "Hora no válida", "Invalid time")
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (current) t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose") else t("Última lectura coneguda", "Última lectura conocida", "Last known reading"),
+            color = Tokens.secondaryText, fontSize = 15.sp, modifier = Modifier.weight(1f),
+        )
+        Text("● $label", color = if (freshness == ReadingFreshness.RECENT) Tokens.accent else Tokens.warning, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    }
+    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics {
+        contentDescription = "${reading.displayValue} ${reading.unit.label}, $label"
+    }) {
+        Text(
+            reading.displayValue,
+            fontFamily = PlexCondensed, fontWeight = FontWeight.SemiBold, fontSize = 96.sp,
+            color = if (current) Tokens.text else Tokens.secondaryText,
+            textDecoration = if (current) null else TextDecoration.LineThrough,
+        )
+        Column(Modifier.padding(start = 12.dp, bottom = 14.dp)) {
+            Text(if (current) reading.trend.symbol else "—", fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
+            Text(reading.unit.label, color = Tokens.secondaryText, fontSize = 15.sp)
+        }
+    }
+    val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(reading.sourceTimestamp * 1000))
+    Text(
+        t("Fa $ageMinutes min · mesurada a les $time", "Hace $ageMinutes min · medida a las $time", "$ageMinutes min ago · measured at $time"),
+        color = if (freshness == ReadingFreshness.RECENT) Tokens.text else Tokens.warning, fontSize = 15.sp,
+    )
+    FreshnessBar(now - reading.sourceTimestamp)
+}
+
+@Composable
+private fun FreshnessBar(ageSeconds: Long) {
+    val zone = when {
+        ageSeconds <= FreshnessPolicy.RECENT_SECONDS -> 0
+        ageSeconds <= FreshnessPolicy.DELAYED_SECONDS -> 1
+        else -> 2
+    }
+    val idle = Tokens.tertiaryText.copy(alpha = 0.35f)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Box(Modifier.weight(2f).fillMaxSize().background(if (zone == 0) Tokens.accent else idle, RoundedCornerShape(3.dp)))
+            Box(Modifier.weight(1f).fillMaxSize().background(if (zone == 1) Tokens.warning else idle, RoundedCornerShape(3.dp)))
+            Box(Modifier.weight(1f).fillMaxSize().background(if (zone == 2) Tokens.warning else idle, RoundedCornerShape(3.dp)))
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Text("0", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(2f))
+            Text("10 min", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            Text("15 min", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+enum class NodeState { OK, WARNING, BROKEN, UNKNOWN }
+
+private data class PathStatus(val nodes: List<Pair<String, NodeState>>, val message: String?)
+
+private fun dataPathStates(
+    context: android.content.Context,
+    reading: GlucoseReading?,
+    now: Long,
+    garmin: GarminBridge.State,
+): PathStatus {
+    val access = hasNotificationAccess(context)
+    val freshness = reading?.let { FreshnessPolicy.classify(it.sourceTimestamp, now) }
+    val miniMed = when {
+        !access -> NodeState.BROKEN
+        reading == null -> NodeState.UNKNOWN
+        freshness == ReadingFreshness.RECENT -> NodeState.OK
+        freshness == ReadingFreshness.DELAYED -> NodeState.WARNING
+        else -> NodeState.BROKEN
+    }
+    val pump = when (miniMed) {
+        NodeState.OK -> NodeState.OK
+        NodeState.WARNING -> NodeState.WARNING
+        else -> NodeState.UNKNOWN
+    }
+    val watch = when (garmin) {
+        GarminBridge.State.READY, GarminBridge.State.SENT -> NodeState.OK
+        GarminBridge.State.STARTING -> NodeState.WARNING
+        GarminBridge.State.NO_WATCH -> NodeState.UNKNOWN
+        GarminBridge.State.ERROR -> NodeState.BROKEN
+    }
+    val message = when {
+        !access -> t("Cal permetre que Glycosport llegeixi les notificacions (Ajustos → Font de dades).",
+            "Hay que permitir que Glycosport lea las notificaciones (Ajustes → Fuente de datos).",
+            "Allow Glycosport to read notifications (Settings → Data source).")
+        miniMed == NodeState.BROKEN -> t("MiniMed Mobile no publica lectures noves. Mira la bomba.",
+            "MiniMed Mobile no publica lecturas nuevas. Mira la bomba.",
+            "MiniMed Mobile is not posting new readings. Check the pump.")
+        watch == NodeState.BROKEN -> t("Garmin Connect no està disponible en aquest telèfon.",
+            "Garmin Connect no está disponible en este teléfono.",
+            "Garmin Connect is not available on this phone.")
+        else -> null
+    }
+    return PathStatus(
+        listOf(
+            t("Bomba", "Bomba", "Pump") to pump,
+            "MiniMed Mobile" to miniMed,
+            t("Telèfon", "Teléfono", "Phone") to NodeState.OK,
+            "Garmin" to watch,
+        ),
+        message,
+    )
+}
+
+@Composable
+private fun DataPath(status: PathStatus) {
+    Text(t("Camí de la dada", "Camino del dato", "Data path"), color = Tokens.secondaryText, fontSize = 15.sp)
+    Row(Modifier.fillMaxWidth()) {
+        for ((title, state) in status.nodes) {
+            Column(
+                Modifier.weight(1f).semantics { contentDescription = "$title: $state" },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                val (icon, tint) = when (state) {
+                    NodeState.OK -> Icons.Filled.CheckCircle to Tokens.accent
+                    NodeState.WARNING -> Icons.Filled.Error to Tokens.warning
+                    NodeState.BROKEN -> Icons.Filled.Cancel to Tokens.warning
+                    NodeState.UNKNOWN -> Icons.Outlined.Circle to Tokens.tertiaryText
+                }
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                Text(title, fontSize = 11.sp, textAlign = TextAlign.Center, color = if (state == NodeState.UNKNOWN) Tokens.secondaryText else Tokens.text)
+            }
+        }
+    }
+    status.message?.let { Text(it, color = Tokens.warning, fontSize = 13.sp) }
+}
+
+/** 24 h line with the target band, like the iPhone chart. */
+@Composable
+private fun GlucoseChart(history: List<GlucoseReading>, low: Int, high: Int, now: Long) {
+    val start = now - 24 * 3600
+    val points = history.filter { it.sourceTimestamp >= start }
+    if (points.size < 2) {
+        Text(
+            t("Calen almenys dues lectures guardades per dibuixar la corba.", "Hacen falta al menos dos lecturas guardadas para dibujar la curva.", "At least two saved readings are needed to draw the curve."),
+            color = Tokens.secondaryText, fontSize = 15.sp,
+        )
+        return
+    }
+    val maxValue = maxOf(250, points.maxOf { it.glucoseMgdl } + 20).toFloat()
+    val minValue = 40f
+    Canvas(Modifier.fillMaxWidth().height(160.dp)) {
+        fun y(value: Float) = size.height * (1 - (value - minValue) / (maxValue - minValue))
+        fun x(timestamp: Long) = size.width * ((timestamp - start).toFloat() / (24 * 3600))
+        drawRect(
+            color = Tokens.accent.copy(alpha = 0.12f),
+            topLeft = Offset(0f, y(high.toFloat())),
+            size = androidx.compose.ui.geometry.Size(size.width, y(low.toFloat()) - y(high.toFloat())),
+        )
+        val path = Path()
+        points.forEachIndexed { index, reading ->
+            val point = Offset(x(reading.sourceTimestamp), y(reading.glucoseMgdl.toFloat()))
+            if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+        }
+        drawPath(path, color = Tokens.accent, style = Stroke(width = 3.dp.toPx()))
+    }
+    Row(Modifier.fillMaxWidth()) {
+        Text("−24 h", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
+        Text("$low–$high mg/dL", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+        Text(t("ara", "ahora", "now"), color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+    }
+}

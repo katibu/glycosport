@@ -30,7 +30,10 @@ class ReadingRepository private constructor(context: Context) {
     private val preferences = context.getSharedPreferences("readings", Context.MODE_PRIVATE)
     private val _latest = MutableStateFlow(loadLatest())
     private val _captures = MutableStateFlow(loadCaptures())
+    private val _history = MutableStateFlow(loadHistory())
     val latest: StateFlow<GlucoseReading?> = _latest.asStateFlow()
+    /** Readings of the last 24 h, oldest first, for the chart. */
+    val history: StateFlow<List<GlucoseReading>> = _history.asStateFlow()
     val captures: StateFlow<List<CapturedNotification>> = _captures.asStateFlow()
 
     /** Returns true when [reading] is new and should be sent to the watch. */
@@ -43,7 +46,13 @@ class ReadingRepository private constructor(context: Context) {
         ) return false
         if (current != null && reading.sourceTimestamp < current.sourceTimestamp) return false
         _latest.value = reading
-        preferences.edit().putString(LATEST, encode(reading).toString()).apply()
+        val oldest = reading.sourceTimestamp - 24 * 3600
+        val history = (_history.value + reading).filter { it.sourceTimestamp >= oldest }.takeLast(HISTORY_CAPACITY)
+        _history.value = history
+        preferences.edit()
+            .putString(LATEST, encode(reading).toString())
+            .putString(HISTORY, JSONArray(history.map(::encode)).toString())
+            .apply()
         return true
     }
 
@@ -62,6 +71,14 @@ class ReadingRepository private constructor(context: Context) {
     private fun loadLatest(): GlucoseReading? =
         preferences.getString(LATEST, null)?.let { runCatching { decodeReading(JSONObject(it)) }.getOrNull() }
 
+    private fun loadHistory(): List<GlucoseReading> =
+        preferences.getString(HISTORY, null)?.let { raw ->
+            runCatching {
+                val array = JSONArray(raw)
+                (0 until array.length()).map { decodeReading(array.getJSONObject(it)) }
+            }.getOrNull()
+        } ?: emptyList()
+
     private fun loadCaptures(): List<CapturedNotification> =
         preferences.getString(CAPTURES, null)?.let { raw ->
             runCatching {
@@ -73,7 +90,9 @@ class ReadingRepository private constructor(context: Context) {
     companion object {
         private const val LATEST = "latest"
         private const val CAPTURES = "captures"
+        private const val HISTORY = "history"
         const val CAPACITY = 50
+        const val HISTORY_CAPACITY = 24 * 12 + 12
 
         @Volatile private var instance: ReadingRepository? = null
 
