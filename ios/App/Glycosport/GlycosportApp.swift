@@ -1,3 +1,4 @@
+import BackgroundTasks
 import SwiftUI
 import UIKit
 
@@ -15,6 +16,15 @@ final class AppURLRouter: ObservableObject {
 final class GlycosportAppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        // iOS requires background task handlers before launch completes.
+        BackgroundRefresh.register()
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
         open url: URL,
         options: [UIApplication.OpenURLOptionsKey: Any] = [:]
     ) -> Bool {
@@ -23,11 +33,48 @@ final class GlycosportAppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
+/// Opportunistic CareLink updates while the app is not on screen. iOS decides
+/// when (and whether) they run; the sync log records what actually happens.
+enum BackgroundRefresh {
+    static let identifier = "com.katibu.glycogephyra.refresh"
+
+    private final class WorkHolder: @unchecked Sendable {
+        var work: Task<Void, Never>?
+    }
+
+    static func register() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { task in
+            // Delivered on the main queue (`using: .main`), so the task never
+            // crosses threads before `handle` takes ownership of it.
+            nonisolated(unsafe) let task = task
+            MainActor.assumeIsolated { handle(task) }
+        }
+    }
+
+    @MainActor
+    static func schedule() {
+        let request = BGAppRefreshTaskRequest(identifier: identifier)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: SyncSchedule.uploadInterval)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    @MainActor
+    private static func handle(_ task: BGTask) {
+        schedule()
+        let holder = WorkHolder()
+        task.expirationHandler = { holder.work?.cancel() }
+        holder.work = Task { @MainActor in
+            await AppModel.shared.performSync(trigger: .backgroundTask)
+            task.setTaskCompleted(success: !Task.isCancelled)
+        }
+    }
+}
+
 @main
 struct GlycosportApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @UIApplicationDelegateAdaptor(GlycosportAppDelegate.self) private var appDelegate
-    @StateObject private var model = AppModel()
+    @StateObject private var model = AppModel.shared
     @StateObject private var urlRouter = AppURLRouter.shared
 
     var body: some Scene {
@@ -42,22 +89,24 @@ struct GlycosportApp: App {
                     urlRouter.pendingURL = nil
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    guard phase == .active else { return }
-                    Task {
-                        await model.careLinkSession.maintain()
-                        if model.careLinkSession.status == .connected {
-                            _ = await model.refreshFromCareLink()
+                    switch phase {
+                    case .active:
+                        Task {
+                            await model.careLinkSession.maintain()
+                            await model.performSync(trigger: .appActive)
                         }
+                    case .background:
+                        BackgroundRefresh.schedule()
+                    default:
+                        break
                     }
                 }
                 .task {
+                    // Follows CareLink's five-minute upload cycle while visible.
                     while !Task.isCancelled {
-                        try? await Task.sleep(for: .seconds(30 * 60))
+                        try? await Task.sleep(for: .seconds(model.nextSyncDelay()))
                         guard !Task.isCancelled, scenePhase == .active else { continue }
-                        await model.careLinkSession.maintain()
-                        if model.careLinkSession.status == .connected {
-                            _ = await model.refreshFromCareLink()
-                        }
+                        await model.performSync(trigger: .foreground)
                     }
                 }
         }

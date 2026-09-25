@@ -21,7 +21,9 @@
 - [x] Bloquejar l’enviament de lectures de més de 10 minuts.
 - [x] Afegir l’acció manual «Actualitzar i enviar al Garmin».
 - [ ] Afegir ACK, número de seqüència i retry limitat.
-- [ ] Provar desconnexió, reconnexió i iPhone bloquejat.
+- [x] Llegir CareLink automàticament just després de cada pujada de MiniMed Mobile (cicle de 5 min) i enviar al Garmin cada lectura nova.
+- [x] Afegir refresc oportunista en segon pla (BGAppRefreshTask) i un registre de sincronització sense valors de glucosa per mesurar-lo.
+- [ ] Provar desconnexió, reconnexió i iPhone bloquejat, i revisar el registre de sincronització després d'una nit i d'una activitat.
 - [ ] Fer una prova d'activitat de dues hores i registrar latència i bateria.
 
 ## PoC 2 — CareLink controlat

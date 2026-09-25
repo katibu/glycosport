@@ -1,8 +1,12 @@
 import Foundation
 import Combine
+import UIKit
 
 @MainActor
 final class AppModel: ObservableObject {
+    /// Shared so iOS background tasks reach the same state as the UI.
+    static let shared = AppModel()
+
     @Published private(set) var reading: GlucoseReading?
     @Published private(set) var readingHistory: [GlucoseSample] = []
     @Published private(set) var careLinkMetrics: CareLinkMetrics?
@@ -20,6 +24,9 @@ final class AppModel: ObservableObject {
     let garminBridge = GarminBridge()
     let careLinkSession = CareLinkSession()
     let activityLog = ActivityLog()
+    let syncLog = SyncLog()
+    let connectivity = ConnectivityMonitor()
+    private var consecutiveSyncFailures = 0
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
     private var lastSessionReconciliationAt: Date?
@@ -28,10 +35,12 @@ final class AppModel: ObservableObject {
 
     init(source: any ReadingSource = MockReadingSource()) {
         self.source = source
-        Publishers.Merge3(
+        Publishers.Merge5(
             activityLog.objectWillChange,
             careLinkSession.objectWillChange,
-            garminBridge.objectWillChange
+            garminBridge.objectWillChange,
+            syncLog.objectWillChange,
+            connectivity.objectWillChange
         )
         .sink { [weak self] _ in self?.objectWillChange.send() }
         .store(in: &cancellables)
@@ -44,7 +53,7 @@ final class AppModel: ObservableObject {
                 guard self.garminBridge.status != .sending,
                       self.lastGarminRefreshRequestAt.map({ now.timeIntervalSince($0) > 5 }) ?? true else { return }
                 self.lastGarminRefreshRequestAt = now
-                await self.refreshCareLinkAndSend()
+                await self.performSync(trigger: .garminRequest)
             }
         }
         garminBridge.onActivitySample = { [weak self] payload in
@@ -112,9 +121,74 @@ final class AppModel: ObservableObject {
     }
 
     func refreshCareLinkAndSend() async {
-        if await refreshFromCareLink() {
-            sendToGarmin()
+        await performSync(trigger: .manual)
+    }
+
+    /// Single entry point for every CareLink update that may reach the watch.
+    /// New readings go to Garmin automatically; each attempt is logged with
+    /// timing only, to measure how iOS schedules the app in the background.
+    @discardableResult
+    func performSync(trigger: SyncTrigger, now: Date = Date()) async -> SyncOutcome {
+        guard !careLinkIsLoading else { return .skipped }
+        let inBackground = UIApplication.shared.applicationState == .background
+        let status = careLinkSession.status
+        guard status != .disconnected, status != .sessionExpired else {
+            if trigger != .foreground {
+                log(trigger, inBackground, .authenticationRequired, now: now)
+            }
+            return .authenticationRequired
         }
+        guard connectivity.isOnline else {
+            consecutiveSyncFailures += 1
+            log(trigger, inBackground, .offline, now: now)
+            return .offline
+        }
+        let previous = reading?.sourceTimestamp
+        let started = Date()
+        let succeeded = await refreshFromCareLink()
+        let latency = Int(Date().timeIntervalSince(started) * 1000)
+        guard succeeded, let reading else {
+            consecutiveSyncFailures += 1
+            let outcome: SyncOutcome = careLinkSession.status == .sessionExpired ? .authenticationRequired : .failed
+            log(trigger, inBackground, outcome, latency: latency, now: now)
+            return outcome
+        }
+        consecutiveSyncFailures = 0
+        let isNew = reading.sourceTimestamp != previous
+        // An explicit request from the watch or the user is always answered.
+        let shouldSend = garminBridge.canSend && (isNew || trigger == .garminRequest || trigger == .manual)
+        if shouldSend { sendToGarmin() }
+        let outcome: SyncOutcome = isNew ? .newReading : .unchanged
+        log(
+            trigger, inBackground, outcome,
+            readingAge: Int(Date().timeIntervalSince(reading.sourceTimestamp)),
+            latency: latency, sent: shouldSend, now: now
+        )
+        return outcome
+    }
+
+    /// Delay before the next automatic update while the app is on screen.
+    func nextSyncDelay(now: Date = Date()) -> TimeInterval {
+        SyncSchedule.nextDelay(
+            lastUpload: careLinkMetrics?.lastMedicalDeviceUpdate ?? reading?.sourceTimestamp,
+            now: now,
+            consecutiveFailures: consecutiveSyncFailures
+        )
+    }
+
+    private func log(
+        _ trigger: SyncTrigger,
+        _ inBackground: Bool,
+        _ outcome: SyncOutcome,
+        readingAge: Int? = nil,
+        latency: Int? = nil,
+        sent: Bool = false,
+        now: Date
+    ) {
+        syncLog.append(SyncEvent(
+            date: now, trigger: trigger, inBackground: inBackground, outcome: outcome,
+            readingAgeSeconds: readingAge, latencyMilliseconds: latency, sentToGarmin: sent
+        ))
     }
 
     func reconcileSessionsFromCareLinkIfNeeded(now: Date = Date(), force: Bool = false) async {

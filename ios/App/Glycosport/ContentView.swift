@@ -1564,6 +1564,23 @@ private struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 }
+                Section(L10n.t("Sincronització", "Sincronización", "Sync")) {
+                    NavigationLink {
+                        SyncLogView(log: model.syncLog)
+                    } label: {
+                        LabeledContent(
+                            L10n.t("Registre", "Registro", "Log"),
+                            value: "\(model.syncLog.events.count)"
+                        )
+                    }
+                    Text(L10n.t(
+                        "Amb l’app oberta, Glycosport llegeix CareLink just després de cada pujada de MiniMed Mobile (cada 5 min). En segon pla, iOS decideix quan la deixa funcionar; el registre mostra què passa realment.",
+                        "Con la app abierta, Glycosport lee CareLink justo después de cada subida de MiniMed Mobile (cada 5 min). En segundo plano, iOS decide cuándo la deja funcionar; el registro muestra qué ocurre realmente.",
+                        "While open, Glycosport reads CareLink right after each MiniMed Mobile upload (every 5 min). In the background, iOS decides when it may run; the log shows what actually happens."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
                 Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
                     LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
                     Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
@@ -2019,6 +2036,82 @@ private extension GlucoseReading.Trend {
         case .down: "↓"
         case .doubleDown: "⇊"
         case .unknown: "?"
+        }
+    }
+}
+
+private struct SyncLogView: View {
+    @ObservedObject var log: SyncLog
+
+    var body: some View {
+        let summary = log.summary
+        List {
+            Section(L10n.t("Resum", "Resumen", "Summary")) {
+                LabeledContent(L10n.t("Intents", "Intentos", "Attempts"), value: "\(summary.total)")
+                LabeledContent(
+                    L10n.t("En segon pla", "En segundo plano", "In background"),
+                    value: "\(summary.backgroundSucceeded) / \(summary.background)"
+                )
+                LabeledContent(
+                    L10n.t("Antiguitat mitjana en rebre-la", "Antigüedad mediana al recibirla", "Median age when received"),
+                    value: summary.medianReadingAgeSeconds.map { "\($0 / 60) min" } ?? "—"
+                )
+                LabeledContent(
+                    L10n.t("Interval més llarg sense dades", "Intervalo más largo sin datos", "Longest gap without data"),
+                    value: summary.longestGapSeconds.map { "\($0 / 60) min" } ?? "—"
+                )
+            }
+            Section(L10n.t("Darrers intents", "Últimos intentos", "Latest attempts")) {
+                ForEach(log.events.suffix(100).reversed()) { event in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(event.date.formatted(date: .abbreviated, time: .standard))
+                            Spacer()
+                            Text(event.outcome.label)
+                                .foregroundStyle(event.outcome.isSuccess ? Color.primary : Color.orange)
+                        }
+                        .font(.subheadline)
+                        Text([
+                            event.trigger.label,
+                            event.inBackground ? L10n.t("segon pla", "segundo plano", "background") : nil,
+                            event.readingAgeSeconds.map { L10n.t("lectura de fa", "lectura de hace", "reading") + " \($0 / 60) min" },
+                            event.latencyMilliseconds.map { "\($0) ms" },
+                            event.sentToGarmin ? "Garmin" : nil
+                        ].compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Section {
+                Text(L10n.t(
+                    "Només conté hores, antiguitats i latències; cap valor de glucosa ni identificador.",
+                    "Solo contiene horas, antigüedades y latencias; ningún valor de glucosa ni identificador.",
+                    "Contains only times, ages and latencies; no glucose values or identifiers."
+                ))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                Button(L10n.t("Esborrar registre", "Borrar registro", "Clear log"), role: .destructive) { log.clear() }
+            }
+        }
+        .navigationTitle(L10n.t("Sincronització", "Sincronización", "Sync"))
+        .toolbar {
+            ShareLink(item: log.csv, preview: SharePreview("glycosport-sync.csv"))
+        }
+    }
+}
+
+private extension SyncOutcome {
+    var isSuccess: Bool { self == .newReading || self == .unchanged }
+
+    var label: String {
+        switch self {
+        case .newReading: L10n.t("Lectura nova", "Lectura nueva", "New reading")
+        case .unchanged: L10n.t("Sense canvis", "Sin cambios", "No change")
+        case .offline: L10n.t("Sense connexió", "Sin conexión", "Offline")
+        case .authenticationRequired: L10n.t("Cal iniciar sessió", "Hay que iniciar sesión", "Sign-in needed")
+        case .failed: L10n.t("Error", "Error", "Error")
+        case .skipped: L10n.t("Omès", "Omitido", "Skipped")
         }
     }
 }

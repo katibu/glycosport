@@ -45,8 +45,12 @@ targets:
           - gcm-ciq
         NSBluetoothAlwaysUsageDescription: Glycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
         NSBluetoothPeripheralUsageDescription: Glycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
+        NSFaceIDUsageDescription: Glycosport utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.
         UIBackgroundModes:
           - bluetooth-central
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.katibu.glycogephyra.refresh
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
