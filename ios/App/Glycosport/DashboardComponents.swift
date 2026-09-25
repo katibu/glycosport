@@ -126,15 +126,14 @@ struct GlucoseHeroCard: View {
                 Text(isCurrent
                      ? L10n.t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose")
                      : L10n.t("Última lectura coneguda", "Última lectura conocida", "Last known reading"))
-                    .font(.subheadline)
+                    .font(.plex(.subheadline))
                     .foregroundStyle(.secondary)
                 Spacer()
                 FreshnessBadge(freshness: freshness)
             }
             HStack(alignment: .lastTextBaseline, spacing: 12) {
                 Text(reading.displayValue)
-                    .font(.system(size: 88, weight: .semibold))
-                    .fontWidth(.condensed)
+                    .font(.plexCondensed(size: 96))
                     .monospacedDigit()
                     // An old value stays visible for context but is crossed out.
                     .strikethrough(!isCurrent, color: .secondary)
@@ -144,7 +143,7 @@ struct GlucoseHeroCard: View {
                         .font(.system(size: 34, weight: .bold))
                         .foregroundStyle(isCurrent ? Color.primary : Color.secondary)
                     Text(reading.unitLabel)
-                        .font(.subheadline)
+                        .font(.plex(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -153,7 +152,7 @@ struct GlucoseHeroCard: View {
                 + Text(" · " + L10n.t("mesurada a les ", "medida a las ", "measured at ")
                        + reading.sourceTimestamp.formatted(date: .omitted, time: .shortened))
                     .foregroundStyle(.secondary))
-                .font(.subheadline)
+                .font(.plex(.subheadline))
                 .foregroundStyle(freshness == .recent ? Color.primary : Theme.warning)
             FreshnessBar(ageSeconds: now.timeIntervalSince(reading.sourceTimestamp))
         }
@@ -169,7 +168,7 @@ private struct FreshnessBadge: View {
         let isRecent = freshness == .recent
         Label(freshness.label, systemImage: isRecent ? "circle.fill" : "exclamationmark.triangle.fill")
             .labelStyle(.titleAndIcon)
-            .font(.caption.weight(.semibold))
+            .font(.plex(.caption, .semibold))
             .foregroundStyle(isRecent ? Theme.accent : Theme.warning)
             .imageScale(.small)
     }
@@ -203,7 +202,7 @@ private struct FreshnessBar: View {
                 }
             }
             .frame(height: 12)
-            .font(.caption2.monospacedDigit())
+            .font(.plex(.caption2).monospacedDigit())
             .foregroundStyle(.secondary)
         }
         .accessibilityHidden(true)
@@ -215,13 +214,13 @@ struct OfflineBanner: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.t("Sense connexió a Internet", "Sin conexión a Internet", "No Internet connection"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.plex(.subheadline, .semibold))
                 Text(L10n.t(
                     "Es mostra l’última lectura coneguda. Es reprendrà sola quan torni la cobertura.",
                     "Se muestra la última lectura conocida. Se reanudará sola cuando vuelva la cobertura.",
                     "Showing the last known reading. It resumes by itself when coverage returns."
                 ))
-                .font(.footnote)
+                .font(.plex(.footnote))
             }
         } icon: {
             Image(systemName: "wifi.slash")
@@ -236,7 +235,7 @@ struct DataPathView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.t("Camí de la dada", "Camino del dato", "Data path"))
-                .font(.subheadline)
+                .font(.plex(.subheadline))
                 .foregroundStyle(.secondary)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(DataPathNode.allCases, id: \.self) { node in
@@ -244,7 +243,7 @@ struct DataPathView: View {
                     VStack(spacing: 6) {
                         DataPathIcon(state: state)
                         Text(node.title)
-                            .font(.caption2)
+                            .font(.plex(.caption2))
                             .multilineTextAlignment(.center)
                             .foregroundStyle(state == .unknown ? Color.secondary : Color.primary)
                     }
@@ -255,7 +254,7 @@ struct DataPathView: View {
             }
             if let message = status.message {
                 Text(message)
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(Theme.warning)
             }
         }

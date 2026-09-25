@@ -25,7 +25,8 @@
 - [ ] Validar visualment el Data Field i el Glance nous a l'Enduro 3.
 - [x] Escriure opcionalment a Apple Salut la glucosa de CareLink i el CH i la insulina de les sessions, sense duplicats i esborrant les anotacions eliminades.
 - [x] Comprovar a l'iPhone si MiniMed Mobile escriu glucosa a Apple Salut: no ho fa (només hi apareix Glycosport), així que Salut no és una font sense Internet.
-- [x] Aplicar el disseny: fons fosc, targetes, pantalla Ara, i barra pròpia de quatre pestanyes (Ara, Sessions, Connexions, Ajustos) en lloc de la barra de vidre del sistema.
+- [x] Aplicar el disseny: fons fosc, targetes, pantalla Ara i barra pròpia de pestanyes (Ara, Sessions, Ajustos) en lloc de la barra de vidre del sistema.
+- [x] Tipografia IBM Plex (OFL) a tota l'app i Ajustos amb CareLink, Garmin, Apple Salut, unitats, franja de la gràfica, sincronització, dades i versió.
 - [ ] Afegir ACK, número de seqüència i retry limitat.
 - [x] Llegir CareLink automàticament just després de cada pujada de MiniMed Mobile (cicle de 5 min) i enviar al Garmin cada lectura nova.
 - [x] Afegir refresc oportunista en segon pla (BGAppRefreshTask) i un registre de sincronització sense valors de glucosa per mesurar-lo.

@@ -49,6 +49,15 @@
 	<string>Glycosport utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Glycosport desa a Apple Salut, si ho actives, la glucosa llegida de CareLink i els hidrats de carboni i la insulina que anotes a les sessions.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>IBMPlexSans-Regular.ttf</string>
+		<string>IBMPlexSans-Medium.ttf</string>
+		<string>IBMPlexSans-SemiBold.ttf</string>
+		<string>IBMPlexSansCondensed-SemiBold.ttf</string>
+		<string>IBMPlexMono-Regular.ttf</string>
+		<string>IBMPlexMono-Medium.ttf</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

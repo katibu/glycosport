@@ -101,5 +101,13 @@ public extension GlucoseReading {
     }
 
     var displayValue: String { Self.displayValue(mgdl: glucose, unit: unit) }
+
+    /// Same reading shown in another unit (the value itself stays mg/dL).
+    func withUnit(_ unit: Unit) -> GlucoseReading {
+        (try? GlucoseReading(
+            version: version, glucose: glucose, unit: unit, trend: trend,
+            sourceTimestamp: sourceTimestamp, receivedTimestamp: receivedTimestamp, status: status
+        )) ?? self
+    }
     var unitLabel: String { unit == .mgdl ? "mg/dL" : "mmol/L" }
 }

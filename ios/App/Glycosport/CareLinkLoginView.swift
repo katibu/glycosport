@@ -256,7 +256,7 @@ struct CareLinkLoginView: View {
                         }
                         if let autofillError {
                             Text(autofillError)
-                                .font(.footnote)
+                                .font(.plex(.footnote))
                                 .foregroundStyle(.red)
                                 .padding(.horizontal)
                         }
@@ -269,7 +269,7 @@ struct CareLinkLoginView: View {
                                     "Checking the details with CareLink…"
                                 ))
                             }
-                            .font(.footnote)
+                            .font(.plex(.footnote))
                             .padding(.vertical, 8)
                         }
                         CareLinkWebView(webView: browser.webView)

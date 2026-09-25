@@ -1,11 +1,12 @@
 # Components de tercers
 
-Encara no s'ha incorporat codi de tercers.
+Components de tercers inclosos al producte:
 
 | Component previst | Ús | Llicència | Estat |
 |---|---|---|---|
 | Garmin Connect IQ Companion App SDK for iOS | Comunicació iPhone ↔ Garmin | TODO verificar en integrar | No incorporat |
-| Garmin Connect IQ SDK | Compilació de l'app del rellotge | TODO verificar | Instal·lació local pendent |
+| Garmin Connect IQ SDK | Compilació de l'app del rellotge | TODO verificar | Instal·lat localment |
+| IBM Plex Sans, Sans Condensed i Mono 6 fonts TTF de github.com/IBM/plex | Tipografia de l'app iPhone | SIL Open Font License 1.1 (`ios/App/Glycosport/Fonts/LICENSE.txt`) | Incorporat |
 
 No s'ha de copiar codi AGPL o GPL al producte sense una decisió explícita de compatibilitat de llicències.
 

@@ -35,8 +35,16 @@ extension View {
     }
 }
 
+/// Target band drawn on glucose charts. Display only, not a recommendation.
+enum GlucoseRange {
+    static let lowKey = "chart.targetLow"
+    static let highKey = "chart.targetHigh"
+    static let defaultLow = 70
+    static let defaultHigh = 180
+}
+
 enum AppTab: CaseIterable, Identifiable {
-    case now, sessions, connections, settings
+    case now, sessions, settings
 
     var id: Self { self }
 
@@ -44,7 +52,6 @@ enum AppTab: CaseIterable, Identifiable {
         switch self {
         case .now: L10n.t("Ara", "Ahora", "Now")
         case .sessions: L10n.t("Sessions", "Sesiones", "Sessions")
-        case .connections: L10n.t("Connexions", "Conexiones", "Connections")
         case .settings: L10n.t("Ajustos", "Ajustes", "Settings")
         }
     }
@@ -53,7 +60,6 @@ enum AppTab: CaseIterable, Identifiable {
         switch self {
         case .now: selected ? "clock.fill" : "clock"
         case .sessions: "figure.run"
-        case .connections: "point.3.connected.trianglepath.dotted"
         case .settings: "slider.horizontal.3"
         }
     }
@@ -76,7 +82,7 @@ struct GlycosportTabBar: View {
                             .font(.system(size: 20, weight: .medium))
                             .frame(height: 24)
                         Text(tab.title)
-                            .font(.caption2.weight(.medium))
+                            .font(.plex(.caption2, .medium))
                     }
                     .frame(maxWidth: .infinity, minHeight: 49)
                     .contentShape(Rectangle())
@@ -89,5 +95,60 @@ struct GlycosportTabBar: View {
         .padding(.top, 6)
         .background(Theme.bar.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Theme.border.frame(height: 1) }
+    }
+}
+
+/// IBM Plex, bundled in Fonts/ under the SIL Open Font License (Fonts/LICENSE.txt).
+/// PostScript names, which IBM abbreviates (Medm, SmBld, Cond).
+enum PlexFont {
+    static let regular = "IBMPlexSans"
+    static let medium = "IBMPlexSans-Medm"
+    static let semibold = "IBMPlexSans-SmBld"
+    static let condensed = "IBMPlexSansCond-SmBld"
+    static let mono = "IBMPlexMono"
+    static let monoMedium = "IBMPlexMono-Medm"
+
+    static let all = [regular, medium, semibold, condensed, mono, monoMedium]
+
+    static func name(for weight: Font.Weight) -> String {
+        switch weight {
+        case .regular, .light, .thin, .ultraLight: regular
+        case .medium: medium
+        default: semibold
+        }
+    }
+
+    /// Base sizes of the system text styles, so Plex scales with Dynamic Type.
+    static func size(for style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle: 34
+        case .title: 28
+        case .title2: 22
+        case .title3: 20
+        case .headline, .body: 17
+        case .callout: 16
+        case .subheadline: 15
+        case .footnote: 13
+        case .caption: 12
+        case .caption2: 11
+        @unknown default: 17
+        }
+    }
+}
+
+extension Font {
+    /// IBM Plex Sans for a system text style. Headlines are semibold, as in iOS.
+    static func plex(_ style: Font.TextStyle, _ weight: Font.Weight? = nil) -> Font {
+        let resolved = weight ?? (style == .headline ? .semibold : .regular)
+        return .custom(PlexFont.name(for: resolved), size: PlexFont.size(for: style), relativeTo: style)
+    }
+
+    static func plexMono(_ style: Font.TextStyle, _ weight: Font.Weight = .regular) -> Font {
+        .custom(weight == .regular ? PlexFont.mono : PlexFont.monoMedium, size: PlexFont.size(for: style), relativeTo: style)
+    }
+
+    /// Condensed figures for the large glucose value.
+    static func plexCondensed(size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        .custom(PlexFont.condensed, size: size, relativeTo: style)
     }
 }

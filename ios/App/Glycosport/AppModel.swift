@@ -6,6 +6,8 @@ import UIKit
 final class AppModel: ObservableObject {
     /// Shared so iOS background tasks reach the same state as the UI.
     static let shared = AppModel()
+    static let displayUnitKey = "display.unit"
+    static let garminAutoSendKey = "garmin.autoSend"
 
     @Published private(set) var reading: GlucoseReading?
     @Published private(set) var readingHistory: [GlucoseSample] = []
@@ -84,7 +86,7 @@ final class AppModel: ObservableObject {
 
     func refresh() async {
         do {
-            reading = try await source.latestReading()
+            reading = displayed(try await source.latestReading())
             sourceName = source.displayName
             lastError = nil
         } catch {
@@ -108,7 +110,7 @@ final class AppModel: ObservableObject {
         defer { careLinkIsLoading = false }
         do {
             let snapshot = try await careLinkSession.latestSnapshot()
-            reading = snapshot.reading
+            reading = displayed(snapshot.reading)
             readingHistory = snapshot.history
             careLinkHistoryCount = snapshot.history.count
             careLinkHistoryRange = snapshot.history.first.flatMap { first in
@@ -176,8 +178,11 @@ final class AppModel: ObservableObject {
         }
         consecutiveSyncFailures = 0
         let isNew = reading.sourceTimestamp != previous
-        // An explicit request from the watch or the user is always answered.
-        let shouldSend = garminBridge.canSend && (isNew || trigger == .garminRequest || trigger == .manual)
+        // An explicit request from the watch or the user is always answered;
+        // new readings are pushed unless the user turned that off.
+        let autoSend = UserDefaults.standard.object(forKey: Self.garminAutoSendKey) as? Bool ?? true
+        let shouldSend = garminBridge.canSend &&
+            ((isNew && autoSend) || trigger == .garminRequest || trigger == .manual)
         if shouldSend { sendToGarmin() }
         let outcome: SyncOutcome = isNew ? .newReading : .unchanged
         log(
@@ -186,6 +191,25 @@ final class AppModel: ObservableObject {
             latency: latency, sent: shouldSend, now: now
         )
         return outcome
+    }
+
+    /// Applies the unit chosen in Ajustos ("auto" keeps CareLink's).
+    private func displayed(_ reading: GlucoseReading) -> GlucoseReading {
+        switch UserDefaults.standard.string(forKey: Self.displayUnitKey) {
+        case "mgdl": reading.withUnit(.mgdl)
+        case "mmol": reading.withUnit(.mmol)
+        default: reading
+        }
+    }
+
+    func applyDisplayUnit() {
+        guard let reading else { return }
+        let choice = UserDefaults.standard.string(forKey: Self.displayUnitKey) ?? "auto"
+        if choice == "auto" {
+            Task { await refreshFromCareLink() }
+        } else {
+            self.reading = displayed(reading)
+        }
     }
 
     /// Delay before the next automatic update while the app is on screen.

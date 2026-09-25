@@ -66,7 +66,6 @@ struct ContentView: View {
         switch tab {
         case .now: DashboardView()
         case .sessions: SessionsView()
-        case .connections: ConnectionsView()
         case .settings: SettingsView()
         }
     }
@@ -101,7 +100,7 @@ private struct DashboardView: View {
                                 GlucoseHeroCard(reading: reading, now: context.date)
                                 if model.sourceName != "CareLink" {
                                     Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
-                                        .font(.footnote)
+                                        .font(.plex(.footnote))
                                         .foregroundStyle(Theme.warning)
                                 }
                             } else {
@@ -152,13 +151,13 @@ private struct DashboardView: View {
 
                 if let error = model.lastError ?? model.garminBridge.lastError {
                     Text(error)
-                        .font(.footnote)
+                        .font(.plex(.footnote))
                         .foregroundStyle(Theme.warning)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 Text(L10n.t("Informatiu. La bomba i les seves alarmes són sempre la referència. No s’ha d’utilitzar per prendre decisions terapèutiques.", "Informativo. La bomba y sus alarmas son siempre la referencia. No debe utilizarse para tomar decisiones terapéuticas.", "Informational. The pump and its alarms are always the reference. Do not use it to make therapy decisions."))
-                    .font(.caption)
+                    .font(.plex(.caption))
                     .foregroundStyle(Theme.tertiaryText)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -174,10 +173,10 @@ private struct DashboardView: View {
     private var header: some View {
         HStack {
             Text("Glycosport")
-                .font(.title2.weight(.semibold))
+                .font(.plex(.title2, .semibold))
             Spacer()
             Text(L10n.t("NOMÉS LECTURA", "SOLO LECTURA", "READ ONLY"))
-                .font(.caption2.monospaced())
+                .font(.plexMono(.caption2))
                 .foregroundStyle(Theme.secondaryText)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
@@ -192,7 +191,7 @@ private struct DashboardView: View {
             Spacer()
             Text(value).monospacedDigit()
         }
-        .font(.subheadline)
+        .font(.plex(.subheadline))
     }
 
     private var actions: some View {
@@ -207,7 +206,7 @@ private struct DashboardView: View {
                         Label(L10n.t("Actualitzar", "Actualizar", "Update"), systemImage: "arrow.clockwise")
                     }
                 }
-                .font(.headline)
+                .font(.plex(.headline))
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(Theme.background)
                 .background(Theme.text, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -226,7 +225,7 @@ private struct DashboardView: View {
                     default: Label("Garmin", systemImage: "applewatch")
                     }
                 }
-                .font(.headline)
+                .font(.plex(.headline))
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(garminSendIsAvailable ? Theme.text : Theme.tertiaryText)
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.border))
@@ -253,6 +252,8 @@ private struct DashboardView: View {
 }
 
 private struct GlucoseHistorySection: View {
+    @AppStorage(GlucoseRange.lowKey) private var targetLow = GlucoseRange.defaultLow
+    @AppStorage(GlucoseRange.highKey) private var targetHigh = GlucoseRange.defaultHigh
     let careLinkHistory: [GlucoseSample]
     @ObservedObject var log: ActivityLog
 
@@ -273,8 +274,8 @@ private struct GlucoseHistorySection: View {
                     RectangleMark(
                         xStart: .value("start", window.start),
                         xEnd: .value("end", window.end),
-                        yStart: .value("low", 70),
-                        yEnd: .value("high", 180)
+                        yStart: .value("low", targetLow),
+                        yEnd: .value("high", targetHigh)
                     )
                     .foregroundStyle(Color.green.opacity(0.18))
 
@@ -313,7 +314,7 @@ private struct GlucoseHistorySection: View {
                     Spacer(minLength: 4)
                     Text(window.end.formatted(date: .abbreviated, time: .shortened))
                 }
-                .font(.caption)
+                .font(.plex(.caption))
                 .foregroundStyle(.secondary)
                 .accessibilityElement(children: .combine)
                 Text(L10n.t(
@@ -321,7 +322,7 @@ private struct GlucoseHistorySection: View {
                     "Ventana móvil de 24 horas; los espacios sin línea indican que CareLink no ha devuelto lecturas.",
                     "Rolling 24-hour window; gaps indicate that CareLink returned no readings."
                 ))
-                .font(.caption2)
+                .font(.plex(.caption2))
                 .foregroundStyle(.secondary)
             } else {
                 Text(L10n.t(
@@ -398,7 +399,7 @@ private struct ActivityAnalysisSection: View {
             if let summary = log.currentSummary {
                 LabeledContent(L10n.t("Tipus estimat", "Tipo estimado", "Estimated type"), value: summary.classification.title)
                 Text(summary.classificationReason)
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
                 LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(summary.durationMinutes) min")
                 if let value = summary.averageHeartRate {
@@ -414,7 +415,7 @@ private struct ActivityAnalysisSection: View {
                     LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", change))
                 }
                 Text(L10n.t("\(summary.sampleCount) mostres locals correlacionades. La classificació és orientativa i no és una recomanació terapèutica.", "\(summary.sampleCount) muestras locales correlacionadas. La clasificación es orientativa y no es una recomendación terapéutica.", "\(summary.sampleCount) correlated local samples. Classification is indicative and is not therapeutic advice."))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
             } else {
                 Text(L10n.t("Inicia una activitat amb el Data Field Glyco actiu. Les dades apareixeran aquí.", "Inicia una actividad con el Data Field Glyco activo. Los datos aparecerán aquí.", "Start an activity with the Glyco Data Field active. Data will appear here."))
@@ -465,10 +466,10 @@ private struct SessionsView: View {
                                     )
                                 } label: {
                                     VStack(alignment: .leading, spacing: 5) {
-                                        Text(latest.activityName).font(.headline)
+                                        Text(latest.activityName).font(.plex(.headline))
                                         Text(latest.startedAt.formatted(date: .abbreviated, time: .shortened))
                                         Text("\(latest.durationMinutes) min · \(latest.classification.title)")
-                                            .font(.caption).foregroundStyle(.secondary)
+                                            .font(.plex(.caption)).foregroundStyle(.secondary)
                                     }
                                 }
                             }
@@ -500,14 +501,14 @@ private struct SessionsView: View {
                                     )
                                 } label: {
                                     VStack(alignment: .leading, spacing: 5) {
-                                        Text(summary.activityName).font(.headline)
+                                        Text(summary.activityName).font(.plex(.headline))
                                         Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
                                         HStack {
                                             Label("\(summary.durationMinutes) min", systemImage: "clock")
                                             if let glucose = summary.averageGlucose {
                                                 Label("\(glucose) mg/dL", systemImage: "drop")
                                             }
-                                        }.font(.caption)
+                                        }.font(.plex(.caption))
                                     }
                                 }
                                 .swipeActions {
@@ -638,7 +639,7 @@ private struct SessionDetailView: View {
                         "La HRV medida mediante RMSSD refleja la variación entre latidos y aporta una ventana sobre la respuesta del sistema nervioso autónomo. En el deporte con diabetes, seguir su tendencia respecto a tu nivel habitual puede ayudar a contextualizar la recuperación, el estrés fisiológico y la respuesta a la carga de entrenamiento. Tiene más valor cuando se interpreta junto con la glucosa, el descanso y la intensidad del ejercicio.",
                         "HRV measured using RMSSD reflects beat-to-beat variation and offers a window into the autonomic nervous system response. In sport with diabetes, following its trend against your usual baseline can help contextualize recovery, physiological stress and the response to training load. It is most useful when interpreted alongside glucose, rest and exercise intensity."
                     ))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
 
                     Label {
@@ -650,7 +651,7 @@ private struct SessionDetailView: View {
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill")
                     }
-                    .font(.footnote.weight(.semibold))
+                    .font(.plex(.footnote, .semibold))
                     .foregroundStyle(.orange)
 
                     Text(L10n.t(
@@ -658,14 +659,14 @@ private struct SessionDetailView: View {
                         "El inicio, el final y la media se calculan en el Garmin durante la actividad. El dato de la noche anterior estará disponible al integrar la API oficial de Garmin Connect.",
                         "Start, end and average are calculated on Garmin during the activity. Previous-night data will be available after integrating the official Garmin Connect API."
                     ))
-                    .font(.caption)
+                    .font(.plex(.caption))
                     .foregroundStyle(.secondary)
                 } label: {
                     Label(
                         L10n.t("Variabilitat cardíaca (RMSSD/HRV)", "Variabilidad cardíaca (RMSSD/HRV)", "Heart-rate variability (RMSSD/HRV)"),
                         systemImage: "waveform.path.ecg"
                     )
-                    .font(.headline)
+                    .font(.plex(.headline))
                 }
             }
             Section(L10n.t("Nom de la sessió", "Nombre de la sesión", "Session name")) {
@@ -691,7 +692,7 @@ private struct SessionDetailView: View {
                         "Todavía no se ha registrado ninguna ingesta ni administración de insulina.",
                         "No carbohydrate intake or insulin administration has been logged yet."
                     ))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
                 } else {
                     ForEach(currentInterventions) { intervention in
@@ -705,7 +706,7 @@ private struct SessionDetailView: View {
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text(interventionAmount(intervention))
                                     Text(intervention.timestamp.formatted(date: .omitted, time: .shortened))
-                                        .font(.caption)
+                                        .font(.plex(.caption))
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -714,7 +715,7 @@ private struct SessionDetailView: View {
                                 glucose: currentGlucose + currentPostExerciseGlucose
                             ) {
                                 Text(glucoseResponseText(response))
-                                    .font(.caption)
+                                    .font(.plex(.caption))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -733,7 +734,7 @@ private struct SessionDetailView: View {
                     "Registra únicamente lo que ya hayas ingerido o administrado. Glycosport no calcula ni recomienda dosis.",
                     "Only log what you have already consumed or administered. Glycosport does not calculate or recommend doses."
                 ))
-                .font(.caption)
+                .font(.plex(.caption))
                 .foregroundStyle(.secondary)
             }
             if currentGlucose.isEmpty {
@@ -753,7 +754,7 @@ private struct SessionDetailView: View {
                             "Periodo solicitado: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened)).",
                             "Requested period: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened))."
                         ))
-                        .font(.footnote)
+                        .font(.plex(.footnote))
                         .foregroundStyle(.secondary)
                     }
                     if let range = model.careLinkHistoryRange {
@@ -762,7 +763,7 @@ private struct SessionDetailView: View {
                             "CareLink ha devuelto \(model.careLinkHistoryCount) lecturas entre \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) y \(range.upperBound.formatted(date: .abbreviated, time: .shortened)).",
                             "CareLink returned \(model.careLinkHistoryCount) readings between \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) and \(range.upperBound.formatted(date: .abbreviated, time: .shortened))."
                         ))
-                        .font(.footnote)
+                        .font(.plex(.footnote))
                         .foregroundStyle(.secondary)
                     }
                     if model.careLinkSession.status == .connected {
@@ -786,7 +787,7 @@ private struct SessionDetailView: View {
                         }
                     } else if let message = model.careLinkHistoryMessage {
                         Text(message)
-                            .font(.footnote)
+                            .font(.plex(.footnote))
                             .foregroundStyle(model.careLinkHistoryCount > 0 ? .green : .orange)
                     }
                 }
@@ -928,7 +929,7 @@ private struct InterventionEntrySheet: View {
                         "Esta es una anotación de lo que ya ha sucedido; no es una recomendación terapéutica.",
                         "This records what has already happened; it is not therapeutic advice."
                     ))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
                 }
             }
@@ -1040,7 +1041,7 @@ private struct SessionCurvesSection: View {
     private var postExerciseGlucoseCurve: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(L10n.t("Glucosa: hora posterior", "Glucosa: hora posterior", "Glucose: following hour"))
-                .font(.headline)
+                .font(.plex(.headline))
             if let end = sessionEnd, !postExerciseGlucose.isEmpty {
                 Chart(postExerciseGlucose) { sample in
                     LineMark(
@@ -1060,7 +1061,7 @@ private struct SessionCurvesSection: View {
                     "Todavía no hay lecturas guardadas durante la hora posterior.",
                     "No readings have been saved during the following hour yet."
                 ))
-                .font(.caption)
+                .font(.plex(.caption))
                 .foregroundStyle(.secondary)
             }
         }
@@ -1070,7 +1071,7 @@ private struct SessionCurvesSection: View {
     @ViewBuilder
     private var glucoseCurve: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(L10n.t("Glucosa", "Glucosa", "Glucose")).font(.headline)
+            Text(L10n.t("Glucosa", "Glucosa", "Glucose")).font(.plex(.headline))
             if let timelineDomain {
                 Chart(glucose) { sample in
                     LineMark(
@@ -1106,7 +1107,7 @@ private struct SessionCurvesSection: View {
         value: @escaping (GarminActivitySample) -> Double?
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.headline)
+            Text(title).font(.plex(.headline))
             if let timelineDomain {
                 Chart(samples) { sample in
                     if let point = value(sample) {
@@ -1143,7 +1144,7 @@ private struct SessionCurvesSection: View {
             ))
             .annotation(position: .top, spacing: 2) {
                 Image(systemName: intervention.kind == .carbohydrates ? "fork.knife" : "syringe")
-                    .font(.caption2)
+                    .font(.plex(.caption2))
                     .accessibilityLabel(intervention.kind.title)
             }
     }
@@ -1166,6 +1167,8 @@ private struct SessionCurvesSection: View {
 }
 
 private struct NormalizedActivityChart: View {
+    @AppStorage(GlucoseRange.lowKey) private var targetLow = GlucoseRange.defaultLow
+    @AppStorage(GlucoseRange.highKey) private var targetHigh = GlucoseRange.defaultHigh
     struct Point: Identifiable {
         let timestamp: Date
         let value: Double
@@ -1203,13 +1206,13 @@ private struct NormalizedActivityChart: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text(title).font(.headline)
+                Text(title).font(.plex(.headline))
                 Text(L10n.t(
                     "L’eix vertical i l’alçada de la línia blava representen la glucosa real en mg/dL. Intensitat, desnivell i pols estan normalitzats només per comparar quan canvien.",
                     "El eje vertical y la altura de la línea azul representan la glucosa real en mg/dL. Intensidad, desnivel y pulso están normalizados solo para comparar cuándo cambian.",
                     "The vertical axis and blue-line height show actual glucose in mg/dL. Intensity, elevation and heart rate are normalized only to compare when they change."
                 ))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.plex(.caption)).foregroundStyle(.secondary)
                 if otherPoints.isEmpty && glucoseSeries.isEmpty {
                     Text(L10n.t("No hi ha prou dades.", "No hay suficientes datos.", "Not enough data."))
                         .foregroundStyle(.secondary)
@@ -1219,8 +1222,8 @@ private struct NormalizedActivityChart: View {
                             RectangleMark(
                                 xStart: .value("start", domain.lowerBound),
                                 xEnd: .value("end", domain.upperBound),
-                                yStart: .value("low", 70),
-                                yEnd: .value("high", 180)
+                                yStart: .value("low", targetLow),
+                                yEnd: .value("high", targetHigh)
                             )
                             .foregroundStyle(Color.green.opacity(0.12))
                         }
@@ -1255,7 +1258,7 @@ private struct NormalizedActivityChart: View {
                                 ))
                                 .annotation(position: .top, spacing: 2) {
                                     Text(eventLabel(intervention))
-                                        .font(.caption2.bold())
+                                        .font(.plex(.caption2, .semibold))
                                         .padding(.horizontal, 4)
                                         .padding(.vertical, 2)
                                         .background(.regularMaterial, in: Capsule())
@@ -1284,7 +1287,7 @@ private struct NormalizedActivityChart: View {
                             L10n.t("Llisca horitzontalment per recórrer tota l’activitat.", "Desliza horizontalmente para recorrer toda la actividad.", "Swipe horizontally to explore the full activity."),
                             systemImage: "arrow.left.and.right"
                         )
-                        .font(.caption)
+                        .font(.plex(.caption))
                         .foregroundStyle(.secondary)
                     }
                     legend
@@ -1352,7 +1355,7 @@ private struct NormalizedActivityChart: View {
             legendItem(L10n.t("Desnivell", "Desnivel", "Elevation"), color: SessionChartPalette.elevation, lineWidth: 2.2, dash: [8, 4])
             legendItem(L10n.t("Pols", "Pulso", "Heart rate"), color: SessionChartPalette.heartRate, lineWidth: 2.2, dash: [2, 3])
         }
-        .font(.caption2)
+        .font(.plex(.caption2))
         .minimumScaleFactor(0.7)
     }
 
@@ -1363,7 +1366,7 @@ private struct NormalizedActivityChart: View {
             Label(L10n.t("Insulina", "Insulina", "Insulin"), systemImage: "syringe")
                 .foregroundStyle(SessionChartPalette.insulin)
         }
-        .font(.caption2)
+        .font(.plex(.caption2))
         .accessibilityElement(children: .combine)
     }
 
@@ -1418,7 +1421,7 @@ private struct ChartTimeFooter: View {
                 Spacer()
                 Label(end.formatted(date: .omitted, time: .shortened), systemImage: "stop.fill")
             }
-            .font(.caption2)
+            .font(.plex(.caption2))
             .foregroundStyle(.secondary)
             .accessibilityElement(children: .combine)
         }
@@ -1444,7 +1447,7 @@ private struct TemporaryTargetFooter: View {
                 ": \(interval.start.formatted(date: .omitted, time: .shortened))–\(interval.end.formatted(date: .omitted, time: .shortened))",
                 systemImage: "target"
             )
-            .font(.caption)
+            .font(.plex(.caption))
             .foregroundStyle(.secondary)
         }
     }
@@ -1467,7 +1470,7 @@ private struct ComparisonsView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(summary.activityName)
-                                    Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                                    Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.plex(.caption)).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: selected.contains(summary.startedAt) ? "checkmark.circle.fill" : "circle")
@@ -1488,8 +1491,8 @@ private struct ComparisonsView: View {
                     Section(L10n.t("Comparació resumida", "Comparación resumida", "Summary comparison")) {
                         ForEach(selectedSummaries) { summary in
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(summary.activityName).font(.headline)
-                                Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption)
+                                Text(summary.activityName).font(.plex(.headline))
+                                Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.plex(.caption))
                                 Text("\(summary.durationMinutes) min · " + (summary.averageGlucose.map { "\($0) mg/dL" } ?? "—"))
                             }
                         }
@@ -1505,81 +1508,27 @@ private struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("app.language") private var language = "system"
     @AppStorage("profile.alias") private var profileAlias = ""
+    @AppStorage(AppModel.displayUnitKey) private var displayUnit = "auto"
+    @AppStorage(GlucoseRange.lowKey) private var targetLow = GlucoseRange.defaultLow
+    @AppStorage(GlucoseRange.highKey) private var targetHigh = GlucoseRange.defaultHigh
+    @AppStorage(AppModel.garminAutoSendKey) private var garminAutoSend = true
     @State private var exportsCSV = false
     @State private var exportsJSON = false
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section(L10n.t("Perfil", "Perfil", "Profile")) {
-                    TextField(L10n.t("Nom o àlies", "Nombre o alias", "Name or alias"), text: $profileAlias)
-                    Text(L10n.t("L’àlies només es desa en aquest iPhone.", "El alias solo se guarda en este iPhone.", "The alias is stored only on this iPhone."))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                Section(L10n.t("Idioma", "Idioma", "Language")) {
-                    Picker(L10n.t("Idioma de l’aplicació", "Idioma de la aplicación", "App language"), selection: $language) {
-                        Text("Sistema").tag("system")
-                        Text("Català").tag("ca")
-                        Text("Español").tag("es")
-                        Text("English").tag("en")
-                    }
-                }
-                Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
-                    LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
-                    Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
-                    Button(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) { exportsJSON = true }
-                    Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                Section {
-                    Text(L10n.t("Glycosport és informatiu i només de lectura: no controla la bomba, no calcula dosis i no substitueix les alarmes oficials.", "Glycosport es informativo y solo de lectura: no controla la bomba, no calcula dosis y no sustituye las alarmas oficiales.", "Glycosport is informational and read only: it does not control the pump, calculate doses or replace official alarms."))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            .glycosportScreen()
-            .navigationTitle(L10n.t("Ajustos", "Ajustes", "Settings"))
-            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycosport-sessions") { _ in }
-            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycosport-sessions") { _ in }
-        }
-    }
-}
-
-/// Everything the data path depends on: watch, CareLink, Apple Health, sync.
-private struct ConnectionsView: View {
-    @EnvironmentObject private var model: AppModel
     @State private var showsCareLinkLogin = false
     @State private var showsCareLinkConnectLogin = false
     @State private var showsCareLinkCredentials = false
     @State private var showsDeleteCareLinkConfirmation = false
 
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String ?? "—"
+        return "\(short) (\(build))"
+    }
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("Garmin") {
-                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: model.garminBridge.status.description)
-                    if let name = model.garminBridge.deviceName { LabeledContent(L10n.t("Rellotge", "Reloj", "Watch"), value: name) }
-                    Button(L10n.t("Aparellar o canviar rellotge", "Emparejar o cambiar reloj", "Pair or change watch")) { model.garminBridge.selectDevice() }
-                    Toggle(
-                        L10n.t("Actualització automàtica del Glance", "Actualización automática del Glance", "Automatic Glance updates"),
-                        isOn: Binding(
-                            get: { model.garminBridge.autoSyncEnabled },
-                            set: { model.garminBridge.setAutoSync(enabled: $0) }
-                        )
-                    )
-                    if model.garminBridge.autoSyncEnabled {
-                        Picker(
-                            L10n.t("Interval", "Intervalo", "Interval"),
-                            selection: Binding(
-                                get: { model.garminBridge.autoSyncInterval },
-                                set: { model.garminBridge.setAutoSync(enabled: true, interval: $0) }
-                            )
-                        ) {
-                            ForEach([5, 10, 15, 30], id: \.self) { value in
-                                Text("\(value) min").tag(value)
-                            }
-                        }
-                    }
-                }
                 Section("CareLink") {
                     LabeledContent(L10n.t("Sessió", "Sesión", "Session"), value: model.careLinkSession.status.description)
                     LabeledContent(
@@ -1611,7 +1560,7 @@ private struct ConnectionsView: View {
                         "CareLink Connect se renueva solo, también en segundo plano, sin volver a pedir la contraseña. Puede requerir una cuenta de Care Partner vinculada al paciente. El historial de 30 días sigue necesitando la sesión web de paciente.",
                         "CareLink Connect renews itself, also in the background, without asking for the password again. It may require a Care Partner account linked to the patient. The 30-day history still needs the patient web session."
                     ))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
                     LabeledContent(L10n.t("Dades d’identificació", "Datos de identificación", "Sign-in details")) {
                         SavedLoginIndicator(isSaved: model.careLinkSession.hasSavedLogin)
@@ -1660,8 +1609,37 @@ private struct ConnectionsView: View {
                         "Opcional. Se protegen en el Llavero con Face ID o el código del iPhone y solo se usan para rellenar la web oficial de CareLink cuando hay que volver a identificarse.",
                         "Optional. They are protected in Keychain with Face ID or the iPhone passcode and are only used to fill the official CareLink website when you need to sign in again."
                     ))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
+                }
+                Section("Garmin") {
+                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: model.garminBridge.status.description)
+                    if let name = model.garminBridge.deviceName { LabeledContent(L10n.t("Rellotge", "Reloj", "Watch"), value: name) }
+                    Button(L10n.t("Aparellar o canviar rellotge", "Emparejar o cambiar reloj", "Pair or change watch")) { model.garminBridge.selectDevice() }
+                    Toggle(
+                        L10n.t("Enviar cada lectura nova", "Enviar cada lectura nueva", "Send every new reading"),
+                        isOn: $garminAutoSend
+                    )
+                    Toggle(
+                        L10n.t("Actualització automàtica del Glance", "Actualización automática del Glance", "Automatic Glance updates"),
+                        isOn: Binding(
+                            get: { model.garminBridge.autoSyncEnabled },
+                            set: { model.garminBridge.setAutoSync(enabled: $0) }
+                        )
+                    )
+                    if model.garminBridge.autoSyncEnabled {
+                        Picker(
+                            L10n.t("Interval", "Intervalo", "Interval"),
+                            selection: Binding(
+                                get: { model.garminBridge.autoSyncInterval },
+                                set: { model.garminBridge.setAutoSync(enabled: true, interval: $0) }
+                            )
+                        ) {
+                            ForEach([5, 10, 15, 30], id: \.self) { value in
+                                Text("\(value) min").tag(value)
+                            }
+                        }
+                    }
                 }
                 if HealthExport.isAvailable {
                     Section("Apple Salut") {
@@ -1681,7 +1659,7 @@ private struct ConnectionsView: View {
                             )
                         )
                         if let error = model.health.lastError {
-                            Text(error).font(.footnote).foregroundStyle(.orange)
+                            Text(error).font(.plex(.footnote)).foregroundStyle(.orange)
                         } else if let exportedAt = model.health.lastExportAt {
                             LabeledContent(
                                 L10n.t("Darrera glucosa desada", "Última glucosa guardada", "Last glucose saved"),
@@ -1693,9 +1671,32 @@ private struct ConnectionsView: View {
                             "Solo escribe: glucosa de CareLink (nunca datos ficticios), y los CH y la insulina que anotas en las sesiones. No lee nada. Si borras una anotación, también se borra de Salud.",
                             "Write only: CareLink glucose (never sample data), and the carbohydrates and insulin you log in sessions. It reads nothing. Deleting an entry also removes it from Health."
                         ))
-                        .font(.footnote)
+                        .font(.plex(.footnote))
                         .foregroundStyle(.secondary)
                     }
+                }
+                Section(L10n.t("Glucosa", "Glucosa", "Glucose")) {
+                    Picker(L10n.t("Unitats", "Unidades", "Units"), selection: $displayUnit) {
+                        Text(L10n.t("Com a CareLink", "Como en CareLink", "As in CareLink")).tag("auto")
+                        Text("mg/dL").tag("mgdl")
+                        Text("mmol/L").tag("mmol")
+                    }
+                    Stepper(value: $targetLow, in: 54...100, step: 1) {
+                        LabeledContent(L10n.t("Franja: mínim", "Franja: mínimo", "Range: low"), value: "\(targetLow) mg/dL")
+                    }
+                    Stepper(value: $targetHigh, in: 120...250, step: 5) {
+                        LabeledContent(L10n.t("Franja: màxim", "Franja: máximo", "Range: high"), value: "\(targetHigh) mg/dL")
+                    }
+                    LabeledContent(
+                        L10n.t("Frescor", "Frescura", "Freshness"),
+                        value: L10n.t("recent ≤ 10 min · obsoleta > 15 min", "reciente ≤ 10 min · antigua > 15 min", "recent ≤ 10 min · stale > 15 min")
+                    )
+                    Text(L10n.t(
+                        "La franja només es dibuixa a les gràfiques; no és una recomanació. La frescor és fixa per seguretat i és la mateixa a l’iPhone i al Garmin.",
+                        "La franja solo se dibuja en las gráficas; no es una recomendación. La frescura es fija por seguridad y es la misma en el iPhone y el Garmin.",
+                        "The range is only drawn on the charts; it is not a recommendation. Freshness is fixed for safety and is the same on the iPhone and the Garmin."
+                    ))
+                    .font(.plex(.footnote)).foregroundStyle(.secondary)
                 }
                 Section(L10n.t("Sincronització", "Sincronización", "Sync")) {
                     NavigationLink {
@@ -1711,12 +1712,39 @@ private struct ConnectionsView: View {
                         "Con la app abierta, Glycosport lee CareLink justo después de cada subida de MiniMed Mobile (cada 5 min). En segundo plano, iOS decide cuándo la deja funcionar; el registro muestra qué ocurre realmente.",
                         "While open, Glycosport reads CareLink right after each MiniMed Mobile upload (every 5 min). In the background, iOS decides when it may run; the log shows what actually happens."
                     ))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
+                }
+                Section(L10n.t("Perfil", "Perfil", "Profile")) {
+                    TextField(L10n.t("Nom o àlies", "Nombre o alias", "Name or alias"), text: $profileAlias)
+                    Text(L10n.t("L’àlies només es desa en aquest iPhone.", "El alias solo se guarda en este iPhone.", "The alias is stored only on this iPhone."))
+                        .font(.plex(.footnote)).foregroundStyle(.secondary)
+                }
+                Section(L10n.t("Idioma", "Idioma", "Language")) {
+                    Picker(L10n.t("Idioma de l’aplicació", "Idioma de la aplicación", "App language"), selection: $language) {
+                        Text("Sistema").tag("system")
+                        Text("Català").tag("ca")
+                        Text("Español").tag("es")
+                        Text("English").tag("en")
+                    }
+                }
+                Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
+                    LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
+                    Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
+                    Button(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) { exportsJSON = true }
+                    Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
+                        .font(.plex(.footnote)).foregroundStyle(.secondary)
+                }
+                Section(L10n.t("Sobre Glycosport", "Acerca de Glycosport", "About Glycosport")) {
+                    LabeledContent(L10n.t("Versió", "Versión", "Version"), value: Self.version)
+                    LabeledContent(L10n.t("Tipografia", "Tipografía", "Typeface"), value: "IBM Plex · SIL OFL 1.1")
+                    Text(L10n.t("Glycosport és informatiu i només de lectura: no controla la bomba, no calcula dosis i no substitueix les alarmes oficials.", "Glycosport es informativo y solo de lectura: no controla la bomba, no calcula dosis y no sustituye las alarmas oficiales.", "Glycosport is informational and read only: it does not control the pump, calculate doses or replace official alarms."))
+                        .font(.plex(.footnote)).foregroundStyle(.secondary)
                 }
             }
             .glycosportScreen()
-            .navigationTitle(L10n.t("Connexions", "Conexiones", "Connections"))
+            .navigationTitle(L10n.t("Ajustos", "Ajustes", "Settings"))
+            .onChange(of: displayUnit) { _, _ in model.applyDisplayUnit() }
             .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkConnectLogin) { CareLinkConnectLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkCredentials) {
@@ -1745,9 +1773,12 @@ private struct ConnectionsView: View {
                     "The username and password saved in Glycosport will be permanently deleted. Your CareLink account will not be deleted or changed."
                 ))
             }
+            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycosport-sessions") { _ in }
+            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycosport-sessions") { _ in }
         }
     }
 }
+
 
 private struct SwipeToDeleteControl: View {
     let onDeleteRequested: () -> Void
@@ -1765,7 +1796,7 @@ private struct SwipeToDeleteControl: View {
                     "Desliza para eliminar los datos",
                     "Slide to delete details"
                 ))
-                .font(.footnote.weight(.medium))
+                .font(.plex(.footnote, .medium))
                 .foregroundStyle(.red)
                 .frame(maxWidth: .infinity)
                 Circle()
@@ -1812,7 +1843,7 @@ private struct SavedLoginIndicator: View {
             Text(isSaved
                 ? L10n.t("Desades", "Guardados", "Saved")
                 : L10n.t("No desades", "No guardados", "Not saved"))
-                .font(.subheadline)
+                .font(.plex(.subheadline))
                 .foregroundStyle(.secondary)
             ZStack(alignment: isSaved ? .trailing : .leading) {
                 Capsule()
@@ -1907,7 +1938,7 @@ private struct CareLinkCredentialsView: View {
                         "Primero comprobaremos los datos en la web oficial de CareLink. Solo si son correctos se guardarán; no se incluyen en diagnósticos ni exportaciones y no migran a otro dispositivo.",
                         "We will first verify the details on the official CareLink website. They are saved only if correct; they are never included in diagnostics or exports and do not migrate to another device."
                     ))
-                    .font(.footnote)
+                    .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
                 }
                 if let errorMessage {
@@ -2028,7 +2059,7 @@ private struct SyncLogView: View {
                             Text(event.outcome.label)
                                 .foregroundStyle(event.outcome.isSuccess ? Color.primary : Color.orange)
                         }
-                        .font(.subheadline)
+                        .font(.plex(.subheadline))
                         Text([
                             event.trigger.label,
                             event.inBackground ? L10n.t("segon pla", "segundo plano", "background") : nil,
@@ -2036,7 +2067,7 @@ private struct SyncLogView: View {
                             event.latencyMilliseconds.map { "\($0) ms" },
                             event.sentToGarmin ? "Garmin" : nil
                         ].compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption)
+                        .font(.plex(.caption))
                         .foregroundStyle(.secondary)
                     }
                 }
@@ -2047,7 +2078,7 @@ private struct SyncLogView: View {
                     "Solo contiene horas, antigüedades y latencias; ningún valor de glucosa ni identificador.",
                     "Contains only times, ages and latencies; no glucose values or identifiers."
                 ))
-                .font(.footnote)
+                .font(.plex(.footnote))
                 .foregroundStyle(.secondary)
                 Button(L10n.t("Esborrar registre", "Borrar registro", "Clear log"), role: .destructive) { log.clear() }
             }

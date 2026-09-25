@@ -77,6 +77,17 @@ struct GlycosportApp: App {
     @StateObject private var model = AppModel.shared
     @StateObject private var urlRouter = AppURLRouter.shared
 
+    init() {
+        // Navigation titles are UIKit-drawn; give them the same typeface.
+        let appearance = UINavigationBar.appearance()
+        if let large = UIFont(name: PlexFont.semibold, size: 34) {
+            appearance.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large)]
+        }
+        if let inline = UIFont(name: PlexFont.semibold, size: 17) {
+            appearance.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline)]
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -84,6 +95,7 @@ struct GlycosportApp: App {
                 // App-wide, so sheets (CareLink sign-in) match as well.
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
+                .font(.plex(.body))
                 .onOpenURL { url in
                     urlRouter.receive(url)
                 }
