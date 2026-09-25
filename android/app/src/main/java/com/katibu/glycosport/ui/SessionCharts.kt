@@ -17,7 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Vaccines
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +69,8 @@ fun TimelineChart(
 ) {
     val domainEnd = maxOf(end, start + 3600)
     val measurer = rememberTextMeasurer()
+    val carbsIcon = rememberVectorPainter(Icons.Filled.Restaurant)
+    val insulinIcon = rememberVectorPainter(Icons.Filled.Vaccines)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val visibleSeconds = minOf(domainEnd - start, 2 * 3600L).coerceAtLeast(1)
         val totalWidth = maxWidth * ((domainEnd - start).toFloat() / visibleSeconds)
@@ -100,6 +108,17 @@ fun TimelineChart(
                         pathEffect = PathEffect.dashPathEffect(if (event.kind == Intervention.Kind.CARBOHYDRATES) floatArrayOf(18f, 9f) else floatArrayOf(6f, 9f)))
                     drawText(measurer, "${event.kind.shortTitle} ${event.formattedAmount}", Offset(px + 4, 2f),
                         style = TextStyle(fontFamily = PlexSans, fontSize = 10.sp, color = color))
+                    // The moment of the entry, marked at the base with its icon.
+                    val radius = 11.dp.toPx()
+                    val centre = Offset(px, plotHeight - radius - 2.dp.toPx())
+                    drawCircle(Tokens.card, radius, centre)
+                    drawCircle(color, radius, centre, style = Stroke(1.5.dp.toPx()))
+                    val iconSize = 13.dp.toPx()
+                    translate(centre.x - iconSize / 2, centre.y - iconSize / 2) {
+                        with(if (event.kind == Intervention.Kind.CARBOHYDRATES) carbsIcon else insulinIcon) {
+                            draw(Size(iconSize, iconSize), colorFilter = ColorFilter.tint(color))
+                        }
+                    }
                 }
             }
         }

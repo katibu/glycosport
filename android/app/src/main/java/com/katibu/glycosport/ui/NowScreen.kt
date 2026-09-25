@@ -94,13 +94,27 @@ fun NowScreen() {
                 }
             }
         }
-        item { Card { DataPath(dataPathStates(context, reading, now, garmin)) } }
+        // Order, as on the iPhone: value, therapy, 24 h chart, data path.
+        item {
+            Card {
+                TherapyRow(t("Insulina activa", "Insulina activa", "Active insulin"), "—")
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(1.dp).background(Tokens.border))
+                TherapyRow(t("Objectiu temporal", "Objetivo temporal", "Temporary target"), "—")
+                Text(
+                    t("La notificació de MiniMed Mobile no inclou aquestes dades; arribaran amb CareLink.",
+                        "La notificación de MiniMed Mobile no incluye estos datos; llegarán con CareLink.",
+                        "MiniMed Mobile's notification does not include these values; they will come with CareLink."),
+                    color = Tokens.tertiaryText, fontSize = 12.sp,
+                )
+            }
+        }
         item {
             Card {
                 Text(t("Glucosa · darreres 24 h", "Glucosa · últimas 24 h", "Glucose · last 24 h"), fontSize = 17.sp, fontWeight = FontWeight.Medium)
                 GlucoseChart(history, low, high, now)
             }
         }
+        item { Card { DataPath(dataPathStates(context, reading, now, garmin)) } }
         item {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 52.dp)
@@ -122,6 +136,14 @@ fun NowScreen() {
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun TherapyRow(title: String, value: String) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(title, color = Tokens.secondaryText, fontSize = 15.sp, modifier = Modifier.weight(1f))
+        Text(value, fontSize = 15.sp)
     }
 }
 

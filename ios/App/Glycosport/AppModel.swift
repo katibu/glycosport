@@ -84,6 +84,9 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-demoReading") {
             Task { await refresh() }
         }
+        if ProcessInfo.processInfo.arguments.contains("-demoSession") {
+            addDemoSession()
+        }
         #endif
     }
 
@@ -228,6 +231,31 @@ final class AppModel: ObservableObject {
         )
         return outcome
     }
+
+    #if DEBUG
+    /// Simulator only: a fictitious 45-minute run with one CH entry, the same
+    /// one the Android debug build offers.
+    private func addDemoSession() {
+        let now = Date().timeIntervalSince1970
+        let start = Int(now) - 55 * 60
+        for minute in 0...45 {
+            let heartRate = 110 + Int(Double(minute) * 1.3) + (20...30 ~= minute ? 20 : 0)
+            activityLog.append(payload: [
+                "ts": start + minute * 60, "start": start, "state": minute == 45 ? 3 : 1,
+                "elapsed": minute * 60_000, "sport": 1, "hr": heartRate,
+                "zone": heartRate > 160 ? 4 : (heartRate > 130 ? 3 : 2),
+                "alt": 120.0 + Double(minute) * 2.5, "asc": Double(minute) * 2.5, "temp": 18.0
+            ], glucoseReading: nil, careLinkMetrics: nil)
+        }
+        activityLog.recordGlucose((0...13).map {
+            GlucoseSample(timestamp: Date(timeIntervalSince1970: TimeInterval(start + $0 * 300)), glucose: 158 - $0 * 4)
+        })
+        if let summary = activityLog.summaries.first(where: { Int($0.startedAt.timeIntervalSince1970) == start }) {
+            activityLog.addIntervention(to: summary, at: summary.startedAt.addingTimeInterval(20 * 60), kind: .carbohydrates, amount: 20)
+            activityLog.addIntervention(to: summary, at: summary.startedAt.addingTimeInterval(35 * 60), kind: .insulin, amount: 1.5)
+        }
+    }
+    #endif
 
     /// Applies the unit chosen in Ajustos ("auto" keeps CareLink's).
     private func displayed(_ reading: GlucoseReading) -> GlucoseReading {

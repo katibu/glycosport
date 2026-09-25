@@ -93,46 +93,23 @@ private struct DashboardView: View {
                         .background(Theme.warningGround, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
 
+                // Order: current value, therapy, 24 h chart, data path.
                 TimelineView(.periodic(from: .now, by: 30)) { context in
-                    VStack(spacing: 16) {
-                        VStack(alignment: .leading, spacing: 14) {
-                            if let reading = model.reading {
-                                GlucoseHeroCard(reading: reading, now: context.date)
-                                if model.sourceName != "CareLink" {
-                                    Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
-                                        .font(.plex(.footnote))
-                                        .foregroundStyle(Theme.warning)
-                                }
-                            } else {
-                                Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
-                                    .foregroundStyle(Theme.secondaryText)
+                    VStack(alignment: .leading, spacing: 14) {
+                        if let reading = model.reading {
+                            GlucoseHeroCard(reading: reading, now: context.date)
+                            if model.sourceName != "CareLink" {
+                                Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
+                                    .font(.plex(.footnote))
+                                    .foregroundStyle(Theme.warning)
                             }
+                        } else {
+                            Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
+                                .foregroundStyle(Theme.secondaryText)
                         }
-                        .glycosportCard(padding: 20)
-
-                        DataPathView(status: DataPathStatus.evaluate(
-                            reading: model.reading,
-                            lastUpload: model.careLinkMetrics?.lastMedicalDeviceUpdate,
-                            pumpInRange: model.careLinkMetrics?.medicalDeviceInRange,
-                            isOnline: model.connectivity.isOnline,
-                            careLinkStatus: model.careLinkSession.status,
-                            lastSyncFailed: model.syncLog.events.last.map {
-                                $0.outcome == .failed || $0.outcome == .offline
-                            } ?? false,
-                            garminStatus: model.garminBridge.status,
-                            now: context.date
-                        ))
-                        .glycosportCard()
                     }
+                    .glycosportCard(padding: 20)
                 }
-
-                VStack(alignment: .leading, spacing: 10) {
-                    GlucoseHistorySection(
-                        careLinkHistory: model.readingHistory,
-                        log: model.activityLog
-                    )
-                }
-                .glycosportCard()
 
                 VStack(spacing: 12) {
                     therapyRow(
@@ -146,6 +123,30 @@ private struct DashboardView: View {
                     )
                 }
                 .glycosportCard()
+
+                VStack(alignment: .leading, spacing: 10) {
+                    GlucoseHistorySection(
+                        careLinkHistory: model.readingHistory,
+                        log: model.activityLog
+                    )
+                }
+                .glycosportCard()
+
+                TimelineView(.periodic(from: .now, by: 30)) { context in
+                    DataPathView(status: DataPathStatus.evaluate(
+                        reading: model.reading,
+                        lastUpload: model.careLinkMetrics?.lastMedicalDeviceUpdate,
+                        pumpInRange: model.careLinkMetrics?.medicalDeviceInRange,
+                        isOnline: model.connectivity.isOnline,
+                        careLinkStatus: model.careLinkSession.status,
+                        lastSyncFailed: model.syncLog.events.last.map {
+                            $0.outcome == .failed || $0.outcome == .offline
+                        } ?? false,
+                        garminStatus: model.garminBridge.status,
+                        now: context.date
+                    ))
+                    .glycosportCard()
+                }
 
                 actions
 
@@ -1091,6 +1092,7 @@ private struct SessionCurvesSection: View {
                         interventionRule(intervention)
                     }
                 }
+                .chartYScale(domain: 40...glucoseUpperLimit)
                 .chartXScale(domain: timelineDomain)
                 .chartScrollableAxes(.horizontal)
                 .chartXVisibleDomain(length: visibleDuration)
@@ -1138,6 +1140,11 @@ private struct SessionCurvesSection: View {
         .padding(.vertical, 4)
     }
 
+    /// Fixed floor so entry icons always sit at the base of the glucose curve.
+    private var glucoseUpperLimit: Double {
+        max(200, Double((glucose.map(\.glucose).max() ?? 180) + 20))
+    }
+
     @ChartContentBuilder
     private func interventionRule(_ intervention: SessionIntervention) -> some ChartContent {
         RuleMark(x: .value(L10n.t("Esdeveniment", "Evento", "Event"), intervention.timestamp))
@@ -1148,11 +1155,12 @@ private struct SessionCurvesSection: View {
                 lineWidth: 2,
                 dash: intervention.kind == .carbohydrates ? [6, 3] : [2, 3]
             ))
-            .annotation(position: .top, spacing: 2) {
-                Image(systemName: intervention.kind == .carbohydrates ? "fork.knife" : "syringe")
-                    .font(.plex(.caption2))
-                    .accessibilityLabel(intervention.kind.title)
-            }
+        PointMark(
+            x: .value(L10n.t("Esdeveniment", "Evento", "Event"), intervention.timestamp),
+            y: .value("mg/dL", 40 + (glucoseUpperLimit - 40) * 0.06)
+        )
+        .symbol { InterventionBadge(kind: intervention.kind) }
+        .accessibilityLabel(intervention.kind.title)
     }
 
     @AxisContentBuilder
@@ -1269,6 +1277,13 @@ private struct NormalizedActivityChart: View {
                                         .padding(.vertical, 2)
                                         .background(.regularMaterial, in: Capsule())
                                 }
+                            // The moment of the entry, marked at the base with its icon.
+                            PointMark(
+                                x: .value(L10n.t("Esdeveniment", "Evento", "Event"), intervention.timestamp),
+                                y: .value("mg/dL", 40 + (chartUpperLimit - 40) * 0.05)
+                            )
+                            .symbol { InterventionBadge(kind: intervention.kind) }
+                            .accessibilityLabel(eventLabel(intervention))
                         }
                     }
                     .chartYScale(domain: 40...chartUpperLimit)
@@ -2115,5 +2130,21 @@ private extension SyncOutcome {
         case .failed: L10n.t("Error", "Error", "Error")
         case .skipped: L10n.t("Omès", "Omitido", "Skipped")
         }
+    }
+}
+
+/// Fork and knife for carbohydrates, syringe for insulin, on a small disc so
+/// it stays readable over the chart lines.
+private struct InterventionBadge: View {
+    let kind: SessionIntervention.Kind
+
+    var body: some View {
+        let color = kind == .carbohydrates ? SessionChartPalette.carbohydrates : SessionChartPalette.insulin
+        Image(systemName: kind == .carbohydrates ? "fork.knife" : "syringe")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(color)
+            .frame(width: 22, height: 22)
+            .background(Theme.card, in: Circle())
+            .overlay(Circle().stroke(color, lineWidth: 1.5))
     }
 }
