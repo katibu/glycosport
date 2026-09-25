@@ -140,7 +140,7 @@ struct GlucoseHeroCard: View {
                     .foregroundStyle(isCurrent ? Color.primary : Color.secondary)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(isCurrent ? reading.trend.symbol : "—")
-                        .font(.system(size: 34, weight: .bold))
+                        .font(.plex(.largeTitle, .semibold))
                         .foregroundStyle(isCurrent ? Color.primary : Color.secondary)
                     Text(reading.unitLabel)
                         .font(.plex(.subheadline))

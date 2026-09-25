@@ -28,10 +28,13 @@ extension View {
     }
 
     /// Lists and forms on the Glycosport ground instead of system black.
+    /// Titles are inline: iOS 26 draws large titles in the system font
+    /// regardless of the navigation bar appearance, inline ones use Plex.
     func glycosportScreen() -> some View {
         self
             .scrollContentBackground(.hidden)
             .background(Theme.background.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 

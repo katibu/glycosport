@@ -298,11 +298,15 @@ private struct GlucoseHistorySection: View {
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .hour, count: 6)) {
                         AxisGridLine()
-                        AxisValueLabel(format: .dateTime.hour())
+                        AxisValueLabel(format: .dateTime.hour()).font(.plex(.caption2))
                     }
                 }
                 .chartYAxis {
-                    AxisMarks(position: .leading, values: yAxisValues(upperLimit: upperLimit))
+                    AxisMarks(position: .leading, values: yAxisValues(upperLimit: upperLimit)) {
+                        AxisGridLine()
+                        AxisTick()
+                        AxisValueLabel().font(.plex(.caption2))
+                    }
                 }
                 .frame(height: 180)
                 .accessibilityLabel(L10n.t("Corba de glucosa", "Curva de glucosa", "Glucose curve"))
@@ -448,11 +452,13 @@ private struct SessionsView: View {
         NavigationStack {
             Group {
                 if model.activityLog.summaries.isEmpty {
-                    ContentUnavailableView(
-                        L10n.t("Encara no hi ha sessions", "Todavía no hay sesiones", "No sessions yet"),
-                        systemImage: "figure.run",
-                        description: Text(L10n.t("Inicia una activitat Garmin amb el Data Field Glyco.", "Inicia una actividad Garmin con el Data Field Glyco.", "Start a Garmin activity with the Glyco Data Field."))
-                    )
+                    ContentUnavailableView {
+                        Label(L10n.t("Encara no hi ha sessions", "Todavía no hay sesiones", "No sessions yet"), systemImage: "figure.run")
+                            .font(.plex(.title2, .semibold))
+                    } description: {
+                        Text(L10n.t("Inicia una activitat Garmin amb el Data Field Glyco.", "Inicia una actividad Garmin con el Data Field Glyco.", "Start a Garmin activity with the Glyco Data Field."))
+                            .font(.plex(.body))
+                    }
                 } else {
                     List {
                         if let latest = featuredSession {
@@ -1155,12 +1161,12 @@ private struct SessionCurvesSection: View {
            domain.upperBound.timeIntervalSince(domain.lowerBound) > 2 * 60 * 60 {
             AxisMarks(values: .stride(by: .hour, count: 1)) {
                 AxisGridLine()
-                AxisValueLabel(format: .dateTime.hour().minute())
+                AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }
         } else {
             AxisMarks(values: .stride(by: .minute, count: 30)) {
                 AxisGridLine()
-                AxisValueLabel(format: .dateTime.hour().minute())
+                AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }
         }
     }
@@ -1271,7 +1277,7 @@ private struct NormalizedActivityChart: View {
                             AxisGridLine()
                             AxisTick()
                             AxisValueLabel {
-                                if let number = value.as(Int.self) { Text("\(number)") }
+                                if let number = value.as(Int.self) { Text("\(number)").font(.plex(.caption2)) }
                             }
                         }
                     }
@@ -1399,12 +1405,12 @@ private struct NormalizedActivityChart: View {
            domain.upperBound.timeIntervalSince(domain.lowerBound) > 2 * 60 * 60 {
             AxisMarks(values: .stride(by: .hour, count: 1)) {
                 AxisGridLine()
-                AxisValueLabel(format: .dateTime.hour().minute())
+                AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }
         } else {
             AxisMarks(values: .stride(by: .minute, count: 30)) {
                 AxisGridLine()
-                AxisValueLabel(format: .dateTime.hour().minute())
+                AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }
         }
     }
@@ -2017,13 +2023,13 @@ extension ReadingFreshness {
 extension GlucoseReading.Trend {
     var symbol: String {
         switch self {
-        case .doubleUp: "⇈"
+        case .doubleUp: "↑↑"
         case .up: "↑"
         case .upRight: "↗"
         case .flat: "→"
         case .downRight: "↘"
         case .down: "↓"
-        case .doubleDown: "⇊"
+        case .doubleDown: "↓↓"
         case .unknown: "?"
         }
     }

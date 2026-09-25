@@ -113,8 +113,9 @@ struct CareLinkConnectLoginView: View {
                 case .failed(let message):
                     ContentUnavailableView {
                         Label("CareLink Connect", systemImage: "exclamationmark.triangle")
+                            .font(.plex(.title2, .semibold))
                     } description: {
-                        Text(message)
+                        Text(message).font(.plex(.body))
                     } actions: {
                         Button(L10n.t("Tancar", "Cerrar", "Close")) { dismiss() }
                     }

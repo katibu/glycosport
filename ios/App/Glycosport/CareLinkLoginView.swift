@@ -278,12 +278,14 @@ struct CareLinkLoginView: View {
                 } else {
                     ContentUnavailableView {
                         Label("CareLink", systemImage: "person.crop.circle.badge.key")
+                            .font(.plex(.title2, .semibold))
                     } description: {
                         Text(L10n.t(
                             "Cal connectar CareLink per obtenir les lectures. Glycosport obrirà el web oficial de Medtronic.",
                             "Es necesario conectar CareLink para obtener las lecturas. Glycosport abrirá la web oficial de Medtronic.",
                             "Connect CareLink to retrieve readings. Glycosport will open Medtronic’s official website."
                         ))
+                        .font(.plex(.body))
                     } actions: {
                         Button(L10n.t("Obrir CareLink", "Abrir CareLink", "Open CareLink")) {
                             showsBrowser = true

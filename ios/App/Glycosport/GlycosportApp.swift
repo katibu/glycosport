@@ -78,14 +78,35 @@ struct GlycosportApp: App {
     @StateObject private var urlRouter = AppURLRouter.shared
 
     init() {
-        // Navigation titles are UIKit-drawn; give them the same typeface.
-        let appearance = UINavigationBar.appearance()
-        if let large = UIFont(name: PlexFont.semibold, size: 34) {
-            appearance.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large)]
+        // Navigation titles and bar buttons are drawn by UIKit, outside
+        // SwiftUI's font environment; give them the same typeface.
+        guard let large = UIFont(name: PlexFont.semibold, size: 34),
+              let inline = UIFont(name: PlexFont.semibold, size: 17),
+              let button = UIFont(name: PlexFont.regular, size: 17) else { return }
+        let largeFont = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large)
+        let inlineFont = UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline)
+        let buttonFont = UIFontMetrics(forTextStyle: .body).scaledFont(for: button)
+
+        let bar = UINavigationBarAppearance()
+        bar.configureWithTransparentBackground()
+        bar.largeTitleTextAttributes = [.font: largeFont]
+        bar.titleTextAttributes = [.font: inlineFont]
+        for style in [bar.buttonAppearance, bar.backButtonAppearance, bar.doneButtonAppearance] {
+            style.normal.titleTextAttributes = [.font: buttonFont]
         }
-        if let inline = UIFont(name: PlexFont.semibold, size: 17) {
-            appearance.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline)]
-        }
+        let scrolled = bar.copy()
+        scrolled.configureWithDefaultBackground()
+        scrolled.largeTitleTextAttributes = bar.largeTitleTextAttributes
+        scrolled.titleTextAttributes = bar.titleTextAttributes
+        scrolled.buttonAppearance = bar.buttonAppearance
+        scrolled.backButtonAppearance = bar.backButtonAppearance
+        scrolled.doneButtonAppearance = bar.doneButtonAppearance
+
+        let navigation = UINavigationBar.appearance()
+        navigation.scrollEdgeAppearance = bar
+        navigation.standardAppearance = scrolled
+        navigation.compactAppearance = scrolled
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: UIFontMetrics(forTextStyle: .footnote).scaledFont(for: UIFont(name: PlexFont.medium, size: 13) ?? button)], for: .normal)
     }
 
     var body: some Scene {
