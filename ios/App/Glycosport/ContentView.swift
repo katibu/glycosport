@@ -1583,6 +1583,40 @@ private struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 }
+                if HealthExport.isAvailable {
+                    Section("Apple Salut") {
+                        Toggle(
+                            L10n.t("Desar a Apple Salut", "Guardar en Apple Salud", "Save to Apple Health"),
+                            isOn: Binding(
+                                get: { model.health.isEnabled },
+                                set: { enabled in
+                                    Task {
+                                        await model.health.setEnabled(enabled)
+                                        if enabled {
+                                            await model.health.sync(interventions: model.activityLog.interventions)
+                                            await model.refreshFromCareLink()
+                                        }
+                                    }
+                                }
+                            )
+                        )
+                        if let error = model.health.lastError {
+                            Text(error).font(.footnote).foregroundStyle(.orange)
+                        } else if let exportedAt = model.health.lastExportAt {
+                            LabeledContent(
+                                L10n.t("Darrera glucosa desada", "Última glucosa guardada", "Last glucose saved"),
+                                value: exportedAt.formatted(date: .omitted, time: .shortened)
+                            )
+                        }
+                        Text(L10n.t(
+                            "Només escriu: glucosa de CareLink (mai dades fictícies), i el CH i la insulina que anotes a les sessions. No en llegeix res. Si esborres una anotació, també s’esborra de Salut.",
+                            "Solo escribe: glucosa de CareLink (nunca datos ficticios), y los CH y la insulina que anotas en las sesiones. No lee nada. Si borras una anotación, también se borra de Salud.",
+                            "Write only: CareLink glucose (never sample data), and the carbohydrates and insulin you log in sessions. It reads nothing. Deleting an entry also removes it from Health."
+                        ))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
+                }
                 Section(L10n.t("Sincronització", "Sincronización", "Sync")) {
                     NavigationLink {
                         SyncLogView(log: model.syncLog)

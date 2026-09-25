@@ -32,6 +32,11 @@ targets:
         OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"
+    entitlements:
+      path: App/Glycosport/Glycosport.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: App/Glycosport/Info.plist
       properties:
@@ -46,6 +51,7 @@ targets:
         NSBluetoothAlwaysUsageDescription: Glycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
         NSBluetoothPeripheralUsageDescription: Glycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.
         NSFaceIDUsageDescription: Glycosport utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.
+        NSHealthUpdateUsageDescription: Glycosport desa a Apple Salut, si ho actives, la glucosa llegida de CareLink i els hidrats de carboni i la insulina que anotes a les sessions.
         UIBackgroundModes:
           - bluetooth-central
           - fetch

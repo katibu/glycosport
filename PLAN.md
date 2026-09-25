@@ -23,6 +23,8 @@
 - [x] Redissenyar la lectura principal: valor gran, barra de frescor, avís sense cobertura i camí de la dada (bomba → MiniMed Mobile → CareLink → iPhone → Garmin).
 - [x] Redissenyar el Data Field amb quatre estats (recent, retardada, obsoleta, sense dades) i unitats mmol/L.
 - [ ] Validar visualment el Data Field i el Glance nous a l'Enduro 3.
+- [x] Escriure opcionalment a Apple Salut la glucosa de CareLink i el CH i la insulina de les sessions, sense duplicats i esborrant les anotacions eliminades.
+- [ ] Comprovar a l'iPhone si MiniMed Mobile escriu glucosa a Apple Salut (Salut → Perfil → Apps); si ho fa, avaluar-la com a font sense Internet.
 - [ ] Afegir ACK, número de seqüència i retry limitat.
 - [x] Llegir CareLink automàticament just després de cada pujada de MiniMed Mobile (cicle de 5 min) i enviar al Garmin cada lectura nova.
 - [x] Afegir refresc oportunista en segon pla (BGAppRefreshTask) i un registre de sincronització sense valors de glucosa per mesurar-lo.

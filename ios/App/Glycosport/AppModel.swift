@@ -26,6 +26,7 @@ final class AppModel: ObservableObject {
     let activityLog = ActivityLog()
     let syncLog = SyncLog()
     let connectivity = ConnectivityMonitor()
+    let health = HealthExport()
     private var consecutiveSyncFailures = 0
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
@@ -44,6 +45,15 @@ final class AppModel: ObservableObject {
         )
         .sink { [weak self] _ in self?.objectWillChange.send() }
         .store(in: &cancellables)
+        health.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        // Session CH/insulin entries are mirrored to Apple Health when enabled.
+        activityLog.$interventions
+            .sink { [weak self] interventions in
+                Task { await self?.health.sync(interventions: interventions) }
+            }
+            .store(in: &cancellables)
         garminBridge.onRefreshRequested = { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
@@ -110,6 +120,11 @@ final class AppModel: ObservableObject {
             careLinkSensorDiagnostics = snapshot.sensorDiagnostics
             sourceName = "CareLink"
             lastError = nil
+            // Only real CareLink readings reach Apple Health, never sample data.
+            let current = GlucoseSample(timestamp: snapshot.reading.sourceTimestamp, glucose: snapshot.reading.glucose)
+            Task { [weak self] in
+                await self?.health.export(glucose: snapshot.history + [current])
+            }
             Task { [weak self] in
                 await self?.syncThirtyDayCareLinkHistoryIfNeeded()
             }
