@@ -33,6 +33,9 @@ struct SyncEvent: Codable, Equatable, Identifiable, Sendable {
     let readingAgeSeconds: Int?
     let latencyMilliseconds: Int?
     let sentToGarmin: Bool
+    /// Why a request failed (step, endpoint, HTTP code, token time left).
+    /// Optional so logs written by earlier versions still decode.
+    var detail: String? = nil
 }
 
 @MainActor
@@ -73,10 +76,11 @@ final class SyncLog: ObservableObject {
                 event.outcome.rawValue,
                 event.readingAgeSeconds.map(String.init) ?? "",
                 event.latencyMilliseconds.map(String.init) ?? "",
-                event.sentToGarmin ? "1" : "0"
+                event.sentToGarmin ? "1" : "0",
+                "\"" + (event.detail ?? "").replacingOccurrences(of: "\"", with: "'") + "\""
             ].joined(separator: ",")
         }
-        return (["date,trigger,state,outcome,reading_age_s,latency_ms,sent_to_garmin"] + rows).joined(separator: "\n")
+        return (["date,trigger,state,outcome,reading_age_s,latency_ms,sent_to_garmin,detail"] + rows).joined(separator: "\n")
     }
 
     private func persist() {

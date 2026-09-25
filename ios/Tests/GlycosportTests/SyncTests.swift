@@ -60,3 +60,27 @@ final class SyncTests: XCTestCase {
         XCTAssertFalse(log.csv.contains("sg"), "The export holds timing only")
     }
 }
+
+final class CareLinkAuthTraceTests: XCTestCase {
+    func testTraceMasksLongNumbersAndExpires() {
+        let trace = CareLinkAuthTrace()
+        let url = URL(string: "https://carelink.minimed.eu/patient/12345678/data")!
+        trace.record("dades \(CareLinkAuthTrace.endpoint(url)) HTTP 403")
+
+        XCTAssertEqual(trace.latest(), "dades carelink.minimed.eu/patient/…/data HTTP 403")
+        XCTAssertNil(trace.latest(now: Date().addingTimeInterval(300)))
+    }
+
+    func testTokenTimeLeftIsDescribedWithoutTheToken() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let payload = try JSONSerialization.data(withJSONObject: ["exp": now.addingTimeInterval(-15 * 60).timeIntervalSince1970])
+        let token = "h.\(CareLinkPKCE.base64URL(payload)).s"
+        XCTAssertEqual(CareLinkPatientToken.remainingDescription(token, now: now), "token caducat fa 15 min")
+    }
+
+    func testOldLogsWithoutDetailStillDecode() throws {
+        let json = #"[{"date":0,"trigger":"foreground","inBackground":false,"outcome":"unchanged","sentToGarmin":false}]"#
+        let events = try JSONDecoder().decode([SyncEvent].self, from: Data(json.utf8))
+        XCTAssertNil(events.first?.detail)
+    }
+}

@@ -141,7 +141,10 @@ struct CareLinkAPI {
         }
         let (data, response) = try await Self.perform(request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
-        if http.statusCode == 401 || http.statusCode == 403 { throw CareLinkAPIError.authenticationRequired }
+        if http.statusCode == 401 || http.statusCode == 403 {
+            CareLinkAuthTrace.shared.record("dades \(CareLinkAuthTrace.endpoint(url)) HTTP \(http.statusCode)")
+            throw CareLinkAPIError.authenticationRequired
+        }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
         return data
     }
@@ -236,6 +239,33 @@ enum CareLinkDashboardParser {
             return Double(value.trimmingCharacters(in: .whitespacesAndNewlines))
         }
         return nil
+    }
+}
+
+/// Last reason CareLink refused the session: step, endpoint and HTTP code,
+/// never tokens, cookies or identifiers. Shown in the sync log so a
+/// disconnection can be explained with evidence.
+final class CareLinkAuthTrace: @unchecked Sendable {
+    static let shared = CareLinkAuthTrace()
+    private let lock = NSLock()
+    private var entry: (date: Date, text: String)?
+
+    func record(_ text: String) {
+        lock.lock(); defer { lock.unlock() }
+        entry = (Date(), text)
+    }
+
+    /// The most recent failure, if it happened within `window` seconds.
+    func latest(within window: TimeInterval = 120, now: Date = Date()) -> String? {
+        lock.lock(); defer { lock.unlock() }
+        guard let entry, now.timeIntervalSince(entry.date) <= window else { return nil }
+        return entry.text
+    }
+
+    /// Host and path with long digit runs (possible identifiers) masked.
+    static func endpoint(_ url: URL) -> String {
+        let path = url.path.replacingOccurrences(of: #"\d{5,}"#, with: "…", options: .regularExpression)
+        return (url.host ?? "") + path
     }
 }
 

@@ -342,6 +342,7 @@ private final class CareLinkPatientAuthentication {
         let (_, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
         if http.statusCode == 401 || http.statusCode == 403 {
+            CareLinkAuthTrace.shared.record("verificació HTTP \(http.statusCode), \(CareLinkPatientToken.remainingDescription(credential.token))")
             throw CareLinkAPIError.authenticationRequired
         }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
@@ -385,6 +386,7 @@ private struct CareLinkPatientReauthentication {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
         if http.statusCode == 401 || http.statusCode == 403 {
+            CareLinkAuthTrace.shared.record("renovació (reauth) HTTP \(http.statusCode), \(CareLinkPatientToken.remainingDescription(credential.token))")
             throw CareLinkAPIError.authenticationRequired
         }
         guard (200..<300).contains(http.statusCode) else {
@@ -398,6 +400,7 @@ private struct CareLinkPatientReauthentication {
             additionalCookies: rotatedCookies
         ),
               CareLinkPatientToken.isBetterReplacement(token, than: credential.token) else {
+            CareLinkAuthTrace.shared.record("renovació (reauth) sense token nou, \(CareLinkPatientToken.remainingDescription(credential.token))")
             throw CareLinkAPIError.authenticationRequired
         }
         return credential.merging(token: token, cookies: rotatedCookies)
@@ -501,6 +504,7 @@ private final class CareLinkPatientSilentLogin {
             }
         }
         webView.stopLoading()
+        CareLinkAuthTrace.shared.record("login silenciós sense token en 20 s, \(CareLinkPatientToken.remainingDescription(credential.token))")
         throw CareLinkAPIError.unavailable
     }
 }
@@ -525,6 +529,13 @@ enum CareLinkPatientToken {
               let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let expiration = (payload["exp"] as? NSNumber)?.doubleValue else { return nil }
         return Date(timeIntervalSince1970: expiration)
+    }
+
+    /// "token caduca en 42 min" / "token caducat fa 15 min", for diagnostics.
+    static func remainingDescription(_ token: String, now: Date = Date()) -> String {
+        guard let expiration = expiration(token) else { return "token sense caducitat llegible" }
+        let minutes = Int(expiration.timeIntervalSince(now) / 60)
+        return minutes >= 0 ? "token caduca en \(minutes) min" : "token caducat fa \(-minutes) min"
     }
 
     static func isValid(_ token: String, now: Date = Date()) -> Bool {

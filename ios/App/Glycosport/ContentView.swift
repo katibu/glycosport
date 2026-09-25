@@ -2075,14 +2075,20 @@ private struct SyncLogView: View {
                         ].compactMap { $0 }.joined(separator: " · "))
                         .font(.plex(.caption))
                         .foregroundStyle(.secondary)
+                        if let detail = event.detail {
+                            Text(detail)
+                                .font(.plexMono(.caption2))
+                                .foregroundStyle(event.outcome.isSuccess ? Theme.tertiaryText : Theme.warning)
+                                .textSelection(.enabled)
+                        }
                     }
                 }
             }
             Section {
                 Text(L10n.t(
-                    "Només conté hores, antiguitats i latències; cap valor de glucosa ni identificador.",
-                    "Solo contiene horas, antigüedades y latencias; ningún valor de glucosa ni identificador.",
-                    "Contains only times, ages and latencies; no glucose values or identifiers."
+                    "Només conté hores, antiguitats, latències i el motiu dels errors (pas, adreça i codi HTTP); cap valor de glucosa, token ni identificador.",
+                    "Solo contiene horas, antigüedades, latencias y el motivo de los errores (paso, dirección y código HTTP); ningún valor de glucosa, token ni identificador.",
+                    "Contains only times, ages, latencies and error reasons (step, address and HTTP code); no glucose values, tokens or identifiers."
                 ))
                 .font(.plex(.footnote))
                 .foregroundStyle(.secondary)

@@ -30,6 +30,7 @@ final class AppModel: ObservableObject {
     let connectivity = ConnectivityMonitor()
     let health = HealthExport()
     private var consecutiveSyncFailures = 0
+    private var lastCareLinkFetchAt: Date?
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
     private var lastSessionReconciliationAt: Date?
@@ -166,6 +167,19 @@ final class AppModel: ObservableObject {
             log(trigger, inBackground, .offline, now: now)
             return .offline
         }
+        // The watch, the timer and the app can ask within seconds of each other;
+        // CareLink only changes every five minutes, so answer from memory.
+        if trigger != .manual, let reading, let lastFetch = lastCareLinkFetchAt,
+           now.timeIntervalSince(lastFetch) < 60 {
+            let answersWatch = trigger == .garminRequest && garminBridge.canSend
+            if answersWatch { sendToGarmin() }
+            if trigger != .foreground {
+                log(trigger, inBackground, .unchanged,
+                    readingAge: Int(now.timeIntervalSince(reading.sourceTimestamp)),
+                    sent: answersWatch, detail: L10n.t("des de la memòria (<1 min)", "desde la memoria (<1 min)", "from memory (<1 min)"), now: now)
+            }
+            return .unchanged
+        }
         let previous = reading?.sourceTimestamp
         let started = Date()
         let succeeded = await refreshFromCareLink()
@@ -173,9 +187,11 @@ final class AppModel: ObservableObject {
         guard succeeded, let reading else {
             consecutiveSyncFailures += 1
             let outcome: SyncOutcome = careLinkSession.status == .sessionExpired ? .authenticationRequired : .failed
-            log(trigger, inBackground, outcome, latency: latency, now: now)
+            log(trigger, inBackground, outcome, latency: latency,
+                detail: CareLinkAuthTrace.shared.latest() ?? lastError, now: now)
             return outcome
         }
+        lastCareLinkFetchAt = Date()
         consecutiveSyncFailures = 0
         let isNew = reading.sourceTimestamp != previous
         // An explicit request from the watch or the user is always answered;
@@ -228,11 +244,13 @@ final class AppModel: ObservableObject {
         readingAge: Int? = nil,
         latency: Int? = nil,
         sent: Bool = false,
+        detail: String? = nil,
         now: Date
     ) {
         syncLog.append(SyncEvent(
             date: now, trigger: trigger, inBackground: inBackground, outcome: outcome,
-            readingAgeSeconds: readingAge, latencyMilliseconds: latency, sentToGarmin: sent
+            readingAgeSeconds: readingAge, latencyMilliseconds: latency, sentToGarmin: sent,
+            detail: detail
         ))
     }
 

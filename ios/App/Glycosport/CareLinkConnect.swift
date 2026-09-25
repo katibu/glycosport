@@ -403,8 +403,12 @@ enum CareLinkConnectHTTP {
         // share cookies with the patient web session.
         let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
-        if http.statusCode == 401 || http.statusCode == 403 { throw CareLinkAPIError.authenticationRequired }
+        if http.statusCode == 401 || http.statusCode == 403 {
+            CareLinkAuthTrace.shared.record("Connect \(isTokenEndpoint ? "renovació" : "dades") \(CareLinkAuthTrace.endpoint(request.url!)) HTTP \(http.statusCode)")
+            throw CareLinkAPIError.authenticationRequired
+        }
         if isTokenEndpoint, http.statusCode == 400, isInvalidGrant(data) {
+            CareLinkAuthTrace.shared.record("Connect renovació rebutjada (refresh token no vàlid)")
             throw CareLinkAPIError.authenticationRequired
         }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
