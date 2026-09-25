@@ -55,9 +55,13 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         var ageY = dc.getHeight() * 0.82;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(dc.getWidth() * 0.43, valueY, Graphics.FONT_LARGE, reading["sg"].toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
-        drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18);
+        if (age > Freshness.DELAYED_SECONDS) {
+            // A stale value is never shown as the current figure.
+            dc.drawText(dc.getWidth() * 0.43, valueY, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        } else {
+            dc.drawText(dc.getWidth() * 0.43, valueY, Graphics.FONT_LARGE, glucoseText(reading), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18);
+        }
 
         dc.setColor(miniMedIsStale || age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (miniMedIsStale) {
@@ -68,6 +72,15 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
             var ageSuffix = compactText(reading, " min", " min", " min ago");
             dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, agePrefix + ageMinutes.toString() + ageSuffix, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+    }
+
+    // sg is always mg/dL; `unit` is only the display preference.
+    private function glucoseText(reading) {
+        var unit = reading["unit"];
+        if (unit != null && unit.equals("mmol") && reading["sg"] instanceof Number) {
+            return (reading["sg"] / 18.016).format("%.1f");
+        }
+        return reading["sg"].toString();
     }
 
     private function compactText(reading, catalan, spanish, english) {

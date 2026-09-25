@@ -64,6 +64,12 @@ final class AppModel: ObservableObject {
             self?.activityLog.addGarminIntervention(payload: payload)
         }
         Task { await careLinkSession.restore() }
+        #if DEBUG
+        // Simulator screenshots without a CareLink account.
+        if ProcessInfo.processInfo.arguments.contains("-demoReading") {
+            Task { await refresh() }
+        }
+        #endif
     }
 
     func refresh() async {

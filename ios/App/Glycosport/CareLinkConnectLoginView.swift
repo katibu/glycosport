@@ -29,8 +29,8 @@ final class CareLinkConnectLoginModel: NSObject, ObservableObject, WKNavigationD
         do {
             let configuration = try await CareLinkConnectConfiguration.resolve()
             self.configuration = configuration
+            // Stays in .loading (spinner) until the sign-in page has rendered.
             webView.load(URLRequest(url: configuration.authorizationURL(pkce: pkce)))
-            phase = .signingIn
         } catch {
             phase = .failed(L10n.t(
                 "No s’ha pogut obtenir la configuració de CareLink. Comprova la connexió.",
@@ -50,6 +50,10 @@ final class CareLinkConnectLoginModel: NSObject, ObservableObject, WKNavigationD
             return
         }
         decisionHandler(.cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if phase == .loading { phase = .signingIn }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

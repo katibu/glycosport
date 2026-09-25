@@ -8,6 +8,11 @@ using Toybox.Time;
 using Toybox.UserProfile;
 using Toybox.WatchUi;
 
+// Reading states, from Freshness.mc thresholds.
+const STATE_RECENT = 0;
+const STATE_DELAYED = 1;
+const STATE_STALE = 2;
+
 class BridgeView extends WatchUi.DataField {
     private var lastActivitySample = -60000;
     private var lastTimerState = null;
@@ -146,22 +151,53 @@ class BridgeView extends WatchUi.DataField {
             armedAmount = null;
         }
         var reading = Storage.getValue("reading");
-        if (reading == null || !(reading instanceof Dictionary)) {
-            dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            if (dc.getHeight() >= 70) {
-                dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 24, Graphics.FONT_XTINY, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            }
+        var age = null;
+        if (reading instanceof Dictionary && reading["sg"] instanceof Number) {
+            age = Freshness.ageSeconds(reading["ts"], now);
+        }
+        if (age == null) {
+            // Nothing received, an invalid message or a timestamp from the
+            // future: never a zero and never a blank field.
+            drawNoData(dc);
             return;
         }
+        var state = STATE_RECENT;
+        if (age > Freshness.DELAYED_SECONDS) {
+            state = STATE_STALE;
+        } else if (age > Freshness.RECENT_SECONDS) {
+            state = STATE_DELAYED;
+        }
+        var data = reading as Lang.Dictionary;
+        drawReading(dc, glucoseText(data), data["trend"], data["tt"], age / 60, state);
+    }
 
-        var glucose = reading["sg"];
-        var timestamp = reading["ts"];
-        if (!(glucose instanceof Number) || !(timestamp instanceof Number)) { return; }
-        var age = Freshness.ageSeconds(timestamp, Time.now().value());
-        if (age == null) { return; }
-        var ageMinutes = age / 60;
-        var isStale = age > Freshness.RECENT_SECONDS;
-        drawReading(dc, glucose, reading["trend"], reading["tt"], ageMinutes, isStale);
+    private function drawNoData(dc as Graphics.Dc) as Void {
+        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
+        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (dc.getHeight() >= 70) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 24, Graphics.FONT_XTINY, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    // sg is always mg/dL; `unit` is only the display preference.
+    private function glucoseText(reading as Lang.Dictionary) as Lang.String {
+        var unit = reading["unit"];
+        if (unit != null && unit.equals("mmol")) {
+            return (reading["sg"] / 18.016).format("%.1f");
+        }
+        return reading["sg"].toString();
+    }
+
+    // Amber label with dark text: readable on the MIP display in sunlight.
+    private function drawBadge(dc as Graphics.Dc, x, y, text) as Void {
+        var size = dc.getTextDimensions(text, Graphics.FONT_XTINY);
+        var badgeWidth = size[0] + 10;
+        var badgeHeight = size[1];
+        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_BLACK);
+        dc.fillRoundedRectangle(x - badgeWidth / 2, y - badgeHeight / 2, badgeWidth, badgeHeight, 4);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_ORANGE);
+        dc.drawText(x, y, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function handleTap(x) as Lang.Boolean {
@@ -319,7 +355,7 @@ class BridgeView extends WatchUi.DataField {
         flushPendingInterventions();
     }
 
-    private function drawReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, ageMinutes, isStale) as Void {
+    private function drawReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, ageMinutes, state) as Void {
         var width = dc.getWidth();
         var height = dc.getHeight();
         var compact = height < 70;
@@ -336,23 +372,38 @@ class BridgeView extends WatchUi.DataField {
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
+        // A stale value is never the main figure: it moves to the small line.
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(glucoseX, glucoseY, glucoseFont, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(state == STATE_STALE ? width / 2 : glucoseX, glucoseY, glucoseFont,
+            state == STATE_STALE ? "--" : glucose, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        var arrowX = compact ? width * 0.60 : width * 0.72;
-        var arrowY = compact ? height / 2 : glucoseY;
-        var arrowSize = compact ? 10 : (medium ? 15 : 20);
-        drawTrendArrow(dc, trend, arrowX, arrowY, arrowSize);
+        if (state != STATE_STALE) {
+            var arrowX = compact ? width * 0.60 : width * 0.72;
+            var arrowY = compact ? height / 2 : glucoseY;
+            var arrowSize = compact ? 10 : (medium ? 15 : 20);
+            drawTrendArrow(dc, trend, arrowX, arrowY, arrowSize);
+        }
 
-        dc.setColor(isStale ? Graphics.COLOR_RED : Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
         if (compact) {
-            dc.drawText(width * 0.84, height / 2, Graphics.FONT_XTINY, ageMinutes.toString() + "m", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            var shortAge = ageMinutes.toString() + "m";
+            if (state == STATE_RECENT) {
+                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+                dc.drawText(width * 0.84, height / 2, Graphics.FONT_XTINY, shortAge, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            } else {
+                drawBadge(dc, width * 0.84, height / 2, shortAge);
+            }
         } else {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(width / 2, medium ? height * 0.67 : height * 0.64, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            dc.setColor(isStale ? Graphics.COLOR_RED : Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-            var ageText = Lang.format(localized(isStale ? Rez.Strings.StaleReadingAge : Rez.Strings.ReadingAge), [ageMinutes]);
-            dc.drawText(width / 2, medium ? height * 0.80 : height * 0.76, Graphics.FONT_XTINY, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            var ageY = medium ? height * 0.80 : height * 0.76;
+            if (state == STATE_RECENT) {
+                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+                dc.drawText(width / 2, ageY, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            } else if (state == STATE_DELAYED) {
+                drawBadge(dc, width / 2, ageY, Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]));
+            } else {
+                drawBadge(dc, width / 2, ageY, glucose + "  " + Lang.format(localized(Rez.Strings.StaleReadingAge), [ageMinutes]));
+            }
 
             // Keep actions well inside the round bezel. The whole left/right
             // halves remain tappable, while the icons sit in the safe center.

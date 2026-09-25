@@ -69,18 +69,37 @@ private struct DashboardView: View {
         NavigationStack {
             List {
                 Section(L10n.t("Lectura", "Lectura", "Reading")) {
-                    if let reading = model.reading {
-                        ReadingDetails(
-                            reading: reading,
-                            sourceName: model.sourceName,
-                            metrics: model.careLinkMetrics
-                        )
-                        LabeledContent(L10n.t("Font", "Fuente", "Source"), value: model.sourceName)
-                    } else {
-                        Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
-                            .foregroundStyle(.secondary)
+                    if !model.connectivity.isOnline {
+                        OfflineBanner()
                     }
+                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                        if let reading = model.reading {
+                            GlucoseHeroCard(reading: reading, now: context.date)
+                        } else {
+                            Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    if model.reading != nil {
+                        LabeledContent(L10n.t("Font", "Fuente", "Source"), value: model.sourceName)
+                    }
+                }
 
+                Section {
+                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                        DataPathView(status: DataPathStatus.evaluate(
+                            reading: model.reading,
+                            lastUpload: model.careLinkMetrics?.lastMedicalDeviceUpdate,
+                            pumpInRange: model.careLinkMetrics?.medicalDeviceInRange,
+                            isOnline: model.connectivity.isOnline,
+                            careLinkStatus: model.careLinkSession.status,
+                            lastSyncFailed: model.syncLog.events.last.map {
+                                $0.outcome == .failed || $0.outcome == .offline
+                            } ?? false,
+                            garminStatus: model.garminBridge.status,
+                            now: context.date
+                        ))
+                    }
                 }
 
                 GlucoseHistorySection(
@@ -1846,53 +1865,6 @@ private struct ExportDocument: FileDocument {
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
-private struct ReadingDetails: View {
-    let reading: GlucoseReading
-    let sourceName: String
-    let metrics: CareLinkMetrics?
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            let ageMinutes = max(0, Int(context.date.timeIntervalSince(reading.sourceTimestamp) / 60))
-            let uploadAgeMinutes = metrics?.lastMedicalDeviceUpdate.map {
-                max(0, Int(context.date.timeIntervalSince($0) / 60))
-            }
-            let policy = FreshnessPolicy.standard
-            let recentMinutes = Int(policy.recentThrough / 60)
-            let freshness = policy.classify(sourceTimestamp: reading.sourceTimestamp, now: context.date)
-            let careLinkHasNoRecentData = sourceName == "CareLink" &&
-                (uploadAgeMinutes.map { $0 > recentMinutes } ?? (freshness != .recent))
-            if careLinkHasNoRecentData {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(L10n.t("Sense dades recents del servidor CareLink", "Sin datos recientes del servidor CareLink", "No recent data from the CareLink server"), systemImage: "exclamationmark.triangle.fill")
-                        .font(.headline)
-                        .foregroundStyle(.orange)
-                    if let updatedAt = metrics?.lastMedicalDeviceUpdate,
-                       let uploadAgeMinutes {
-                        Text(L10n.t("Última pujada MiniMed", "Última subida de MiniMed", "Last MiniMed upload") + ": \(updatedAt.formatted(date: .omitted, time: .shortened)) · " + L10n.t("fa", "hace", "") + " \(uploadAgeMinutes) min")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text(L10n.t("L’última lectura disponible té \(ageMinutes) minuts.", "La última lectura disponible tiene \(ageMinutes) minutos.", "The latest available reading is \(ageMinutes) minutes old."))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            } else {
-                Group {
-                    LabeledContent(L10n.t("Glucosa", "Glucosa", "Glucose"), value: "\(reading.displayValue) \(reading.unitLabel)")
-                    LabeledContent(L10n.t("Tendència", "Tendencia", "Trend"), value: reading.trend.symbol)
-                    LabeledContent(L10n.t("Antiguitat", "Antigüedad", "Age"), value: "\(ageMinutes) min")
-                    // The pump can keep uploading while the sensor has no new
-                    // value, so the reading's own age decides this row.
-                    LabeledContent(L10n.t("Estat", "Estado", "Status"), value: freshness.label)
-                        .foregroundStyle(freshness == .recent ? Color.primary : Color.orange)
-                }
-            }
-        }
-    }
-}
-
 private struct CareLinkSection: View {
     @ObservedObject var session: CareLinkSession
     let isLoading: Bool
@@ -2014,7 +1986,7 @@ private struct CareLinkUploadStatus: View {
     }
 }
 
-private extension ReadingFreshness {
+extension ReadingFreshness {
     var label: String {
         switch self {
         case .recent: L10n.t("Actual", "Actual", "Current")
@@ -2025,7 +1997,7 @@ private extension ReadingFreshness {
     }
 }
 
-private extension GlucoseReading.Trend {
+extension GlucoseReading.Trend {
     var symbol: String {
         switch self {
         case .doubleUp: "⇈"

@@ -17,6 +17,7 @@
 		6468CCF9F055FD4508ECE75A /* CareLinkAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3593E8B2B847F8011E9958E9 /* CareLinkAPI.swift */; };
 		66095CE5A2585BEBDBE16810 /* GlycosportApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E91AD81FD3617D48BB071B /* GlycosportApp.swift */; };
 		6753B386718AFF9D46B9AF8E /* GarminBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9C5FFC4EA2AF9A8D4B03D1 /* GarminBridge.swift */; };
+		82C6479DF5862E0C7B844B67 /* DataPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */; };
 		98E3896B5A37E84EF1A52347 /* ActivityAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */; };
 		9F93A499F9B8606270D54173 /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C5D6F448D3D0EFA9DDC9BC4 /* SyncTests.swift */; };
 		B1E64980BBFDEB714DD92C0B /* ReadingSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98957B60E90F1F7A75B5F720 /* ReadingSource.swift */; };
@@ -24,6 +25,7 @@
 		C3E66DB05A0A2475499B552B /* GlucoseReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1159B173DBC8502C4605E1D /* GlucoseReading.swift */; };
 		C583E3D810CEA63C5FA716DB /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = BCE24877D1C85B66B3DDAADF /* ConnectIQ */; };
 		CD0AF69FFBF83B309BFAB8D5 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C20FE68D750641668839BA /* AppModel.swift */; };
+		D0AB69CDD2F097D2370F0945 /* DashboardComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A527FA61794BDF8C57E44E3C /* DashboardComponents.swift */; };
 		DBBB99F76BFA63EB9E900D03 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4819DF7F33A5B4AC83FB3EF /* ContentView.swift */; };
 		E9E689AAFDB1B380F16B0A6F /* CareLinkLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C2E7777560B1F853061375 /* CareLinkLoginView.swift */; };
 /* End PBXBuildFile section */
@@ -53,10 +55,12 @@
 		8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAnalysis.swift; sourceTree = "<group>"; };
 		97D8CD026BEDCCB948F4E9C9 /* ReadingSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSafetyTests.swift; sourceTree = "<group>"; };
 		98957B60E90F1F7A75B5F720 /* ReadingSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSource.swift; sourceTree = "<group>"; };
+		A527FA61794BDF8C57E44E3C /* DashboardComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardComponents.swift; sourceTree = "<group>"; };
 		B7C2E7777560B1F853061375 /* CareLinkLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkLoginView.swift; sourceTree = "<group>"; };
 		B9D624D5DD0E540903B65386 /* CareLinkConnectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkConnectTests.swift; sourceTree = "<group>"; };
 		C1159B173DBC8502C4605E1D /* GlucoseReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseReading.swift; sourceTree = "<group>"; };
 		C4819DF7F33A5B4AC83FB3EF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataPathTests.swift; sourceTree = "<group>"; };
 		CB9C5FFC4EA2AF9A8D4B03D1 /* GarminBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminBridge.swift; sourceTree = "<group>"; };
 		E5B6DEF0B0A4176CE213A0AD /* CareLinkConnect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkConnect.swift; sourceTree = "<group>"; };
 		F22A6EC1F0D399896D01830A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -104,6 +108,7 @@
 				B7C2E7777560B1F853061375 /* CareLinkLoginView.swift */,
 				4DEA3ED54E9E39E4C2E1DC2D /* CareLinkSession.swift */,
 				C4819DF7F33A5B4AC83FB3EF /* ContentView.swift */,
+				A527FA61794BDF8C57E44E3C /* DashboardComponents.swift */,
 				CB9C5FFC4EA2AF9A8D4B03D1 /* GarminBridge.swift */,
 				49E91AD81FD3617D48BB071B /* GlycosportApp.swift */,
 				F22A6EC1F0D399896D01830A /* Info.plist */,
@@ -119,6 +124,7 @@
 			children = (
 				20E35CAEC86D62FCED2E84DB /* BridgeCoreTests.swift */,
 				B9D624D5DD0E540903B65386 /* CareLinkConnectTests.swift */,
+				CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */,
 				97D8CD026BEDCCB948F4E9C9 /* ReadingSafetyTests.swift */,
 				8C5D6F448D3D0EFA9DDC9BC4 /* SyncTests.swift */,
 			);
@@ -230,6 +236,7 @@
 				E9E689AAFDB1B380F16B0A6F /* CareLinkLoginView.swift in Sources */,
 				5BD63519E4DE09B323C2AF66 /* CareLinkSession.swift in Sources */,
 				DBBB99F76BFA63EB9E900D03 /* ContentView.swift in Sources */,
+				D0AB69CDD2F097D2370F0945 /* DashboardComponents.swift in Sources */,
 				34F2CFC6D7FD9FC12E488D3B /* Freshness.swift in Sources */,
 				6753B386718AFF9D46B9AF8E /* GarminBridge.swift in Sources */,
 				C3E66DB05A0A2475499B552B /* GlucoseReading.swift in Sources */,
@@ -245,6 +252,7 @@
 			files = (
 				473456028555ED9E726C0869 /* BridgeCoreTests.swift in Sources */,
 				5F9029796BF489E1D0171750 /* CareLinkConnectTests.swift in Sources */,
+				82C6479DF5862E0C7B844B67 /* DataPathTests.swift in Sources */,
 				4E4A57B10AF44337DED86A71 /* ReadingSafetyTests.swift in Sources */,
 				9F93A499F9B8606270D54173 /* SyncTests.swift in Sources */,
 			);
