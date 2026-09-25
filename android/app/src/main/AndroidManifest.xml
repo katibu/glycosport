@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- MiniMed Mobile must be visible to read its notifications (package visibility). -->
+    <queries>
+        <package android:name="com.medtronic.diabetes.minimedmobile.eu" />
+        <package android:name="com.medtronic.diabetes.minimedmobile.us" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="Glycosport"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Glycosport">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Local glucose source (ADR-008). Read only. -->
+        <service
+            android:name=".source.MiniMedNotificationListener"
+            android:exported="true"
+            android:label="Glycosport"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
