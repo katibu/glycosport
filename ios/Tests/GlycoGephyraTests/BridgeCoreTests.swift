@@ -658,6 +658,62 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(decoded.activitySamples, [activity])
         XCTAssertEqual(decoded.glucoseSamples, [glucose])
         XCTAssertEqual(decoded.sessions, [session])
+        XCTAssertTrue(decoded.interventions.isEmpty)
+    }
+
+    func testActivityExportIncludesCarbohydrateAndInsulinInterventions() throws {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let interventions = [
+            SessionIntervention(
+                sessionStart: start,
+                timestamp: start.addingTimeInterval(10 * 60),
+                kind: .carbohydrates,
+                amount: 20
+            ),
+            SessionIntervention(
+                sessionStart: start,
+                timestamp: start.addingTimeInterval(25 * 60),
+                kind: .insulin,
+                amount: 1.5
+            )
+        ]
+        let export = ActivityExport(
+            version: 5,
+            activitySamples: [],
+            glucoseSamples: [],
+            sessions: [],
+            interventions: interventions
+        )
+
+        let data = try JSONEncoder().encode(export)
+        let decoded = try JSONDecoder().decode(ActivityExport.self, from: data)
+
+        XCTAssertEqual(decoded.interventions, interventions)
+        XCTAssertEqual(decoded.interventions.map(\.kind), [.carbohydrates, .insulin])
+        XCTAssertEqual(decoded.interventions.map(\.amount), [20, 1.5])
+    }
+
+    func testInterventionAnalyzerCalculatesGlucoseChangesAt15_30And60Minutes() throws {
+        let start = Date(timeIntervalSince1970: 1_900_000_000)
+        let intervention = SessionIntervention(
+            sessionStart: start,
+            timestamp: start.addingTimeInterval(10 * 60),
+            kind: .carbohydrates,
+            amount: 15
+        )
+        let glucose = [
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(5 * 60), glucose: 100),
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(25 * 60), glucose: 112),
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(40 * 60), glucose: 125),
+            StoredGlucoseSample(timestamp: start.addingTimeInterval(70 * 60), glucose: 118)
+        ]
+
+        let response = try XCTUnwrap(InterventionAnalyzer.glucoseResponse(to: intervention, glucose: glucose))
+
+        XCTAssertEqual(response.baseline, 100)
+        XCTAssertEqual(response.change(after: 15), 12)
+        XCTAssertEqual(response.change(after: 30), 25)
+        XCTAssertEqual(response.change(after: 60), 18)
     }
 
     func testSessionHRVCalculatorBuildsNightStartEndAndAverage() throws {

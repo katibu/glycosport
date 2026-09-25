@@ -20,3 +20,6 @@ xcuserdata/
 # Local reference documents; keep personal/source material out of Git history
 Projecte_MiniMed_780G_iPhone_Garmin_Enduro3.docx
 Quintero Segura, Arnaldo.pdf
+
+# Connect IQ crash logs
+CIQ_LOG.*

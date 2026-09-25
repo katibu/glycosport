@@ -1,9 +1,8 @@
 using Toybox.Graphics;
 using Toybox.Lang;
-using Toybox.Math;
-using Toybox.Sensor;
 using Toybox.Activity;
 using Toybox.Application.Storage;
+using Toybox.Application.Properties;
 using Toybox.Communications;
 using Toybox.Time;
 using Toybox.UserProfile;
@@ -13,8 +12,14 @@ class BridgeView extends WatchUi.DataField {
     private var lastActivitySample = -60000;
     private var lastTimerState = null;
     private var lastRefreshRequest = 0;
-    private var rrIntervals = [];
-    private var currentHRV = null;
+    private var currentStartTime = null;
+    private var lastWidth = 0;
+    private var armedKind = null;
+    private var armedAmount = null;
+    private var armedAt = 0;
+    private var feedbackText = null;
+    private var feedbackUntil = 0;
+    private var interventionSending = false;
 
     function initialize() {
         DataField.initialize();
@@ -31,12 +36,14 @@ class BridgeView extends WatchUi.DataField {
         } catch (error) {
         }
         requestReadingIfDue();
+        flushPendingInterventions();
     }
 
     private function sendActivitySample(info as Activity.Info) as Void {
         var state = info.timerState;
         var elapsed = info.elapsedTime;
         if (state == null || elapsed == null) { return; }
+        if (info.startTime != null) { currentStartTime = info.startTime.value(); }
         var stateChanged = lastTimerState == null || state != lastTimerState;
         lastTimerState = state;
         if (!stateChanged && (state != Activity.TIMER_STATE_ON || elapsed - lastActivitySample < 60000)) { return; }
@@ -52,7 +59,6 @@ class BridgeView extends WatchUi.DataField {
             "alt" => info.altitude, "asc" => info.totalAscent
         };
         if (info.startTime != null) { payload["start"] = info.startTime.value(); }
-        if (currentHRV != null) { payload["hrv"] = currentHRV; }
         if (info.currentLocation != null) {
             var coordinates = info.currentLocation.toDegrees();
             if (coordinates != null && coordinates.size() >= 2) {
@@ -90,51 +96,10 @@ class BridgeView extends WatchUi.DataField {
     }
 
     function onShow() as Void {
-        startHRVSampling();
         requestReading(true);
     }
 
     function onHide() as Void {
-        try {
-            Sensor.unregisterSensorDataListener();
-        } catch (error) {
-        }
-    }
-
-    private function startHRVSampling() as Void {
-        try {
-            Sensor.registerSensorDataListener(method(:onSensorData), {
-                :period => 1,
-                :heartBeatIntervals => { :enabled => true }
-            });
-        } catch (error) {
-            // HRV is optional: glucose and the remaining activity metrics must continue.
-        }
-    }
-
-    function onSensorData(data as Sensor.SensorData) as Void {
-        if (data.heartRateData == null || data.heartRateData.heartBeatIntervals == null) { return; }
-        var incoming = data.heartRateData.heartBeatIntervals;
-        for (var index = 0; index < incoming.size(); index += 1) {
-            var interval = incoming[index];
-            if (interval instanceof Number && interval >= 250 && interval <= 2000) {
-                rrIntervals.add(interval);
-            }
-        }
-        while (rrIntervals.size() > 120) { rrIntervals.remove(0); }
-        currentHRV = rmssd(rrIntervals);
-    }
-
-    private function rmssd(intervals) {
-        if (intervals.size() < 3) { return null; }
-        var sum = 0.0;
-        var count = 0;
-        for (var index = 1; index < intervals.size(); index += 1) {
-            var difference = intervals[index] - intervals[index - 1];
-            sum += difference * difference;
-            count += 1;
-        }
-        return count > 0 ? Math.sqrt(sum / count) : null;
     }
 
     private function requestReadingIfDue() as Void {
@@ -159,8 +124,27 @@ class BridgeView extends WatchUi.DataField {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
+        lastWidth = dc.getWidth();
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
+        var now = Time.now().value();
+        if (feedbackText != null && now <= feedbackUntil) {
+            if (armedKind != null) {
+                drawInterventionEditor(dc);
+                return;
+            }
+            dc.drawText(dc.getWidth() / 2, dc.getHeight() * 0.40, Graphics.FONT_SMALL,
+                feedbackText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+            dc.drawText(dc.getWidth() / 2, dc.getHeight() * 0.64, Graphics.FONT_XTINY,
+                localized(Rez.Strings.EventSaved),
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            return;
+        }
+        if (armedKind != null && now > armedAt + 15) {
+            armedKind = null;
+            armedAmount = null;
+        }
         var reading = Storage.getValue("reading");
         if (reading == null || !(reading instanceof Dictionary)) {
             dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -180,6 +164,161 @@ class BridgeView extends WatchUi.DataField {
         drawReading(dc, glucose, reading["trend"], reading["tt"], ageMinutes, isStale);
     }
 
+    function handleTap(x) as Lang.Boolean {
+        if (lastWidth <= 0) { return false; }
+        var now = Time.now().value();
+        if (armedKind != null && armedAmount != null && now - armedAt <= 15) {
+            if (x < lastWidth / 3) {
+                adjustArmedAmount(-1);
+                armedAt = now;
+                updateArmedFeedback();
+                feedbackUntil = now + 15;
+            } else if (x > (lastWidth * 2) / 3) {
+                adjustArmedAmount(1);
+                armedAt = now;
+                updateArmedFeedback();
+                feedbackUntil = now + 15;
+            } else {
+                var saved = saveIntervention(armedKind, armedAmount, now);
+                var savedKind = armedKind;
+                armedKind = null;
+                armedAmount = null;
+                feedbackText = saved
+                    ? (savedKind.equals("carbohydrates")
+                        ? localized(Rez.Strings.CarbsSaved)
+                        : localized(Rez.Strings.InsulinSaved))
+                    : localized(Rez.Strings.EventSaveFailed);
+                feedbackUntil = now + 4;
+            }
+        } else {
+            armedKind = x < lastWidth / 2 ? "carbohydrates" : "insulin";
+            armedAmount = configuredAmount(armedKind);
+            armedAt = now;
+            updateArmedFeedback();
+            feedbackUntil = now + 15;
+        }
+        WatchUi.requestUpdate();
+        return true;
+    }
+
+    private function adjustArmedAmount(direction) as Void {
+        var step = armedKind.equals("carbohydrates") ? 5 : 0.5;
+        var minimum = armedKind.equals("carbohydrates") ? 5 : 0.5;
+        var maximum = armedKind.equals("carbohydrates") ? 200 : 50;
+        var adjusted = armedAmount + (step * direction);
+        if (adjusted < minimum) { adjusted = minimum; }
+        if (adjusted > maximum) { adjusted = maximum; }
+        armedAmount = adjusted;
+    }
+
+    private function updateArmedFeedback() as Void {
+        feedbackText = armedKind.equals("carbohydrates")
+            ? Lang.format(localized(Rez.Strings.ConfirmCarbs), [armedAmount])
+            : Lang.format(localized(Rez.Strings.ConfirmInsulin), [armedAmount]);
+    }
+
+    private function configuredAmount(kind) {
+        var key = kind.equals("carbohydrates") ? "carbsAmount" : "insulinAmount";
+        var fallback = kind.equals("carbohydrates") ? 10 : 1.0;
+        try {
+            var value = Properties.getValue(key);
+            return value != null && value > 0 ? value : fallback;
+        } catch (error) {
+            return fallback;
+        }
+    }
+
+    private function saveIntervention(kind, amount, timestamp) as Lang.Boolean {
+        try {
+            var payload = {
+                "v" => 1, "cmd" => "intervention", "ts" => timestamp,
+                "kind" => kind, "amount" => amount
+            };
+            if (currentStartTime != null) { payload["start"] = currentStartTime; }
+            var pending = Storage.getValue("pendingInterventions");
+            if (pending == null || !(pending instanceof Array)) { pending = []; }
+            pending.add(payload);
+            while (pending.size() > 20) { pending.remove(0); }
+            Storage.setValue("pendingInterventions", pending);
+            incrementInterventionUseCount();
+            flushPendingInterventions();
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    private function incrementInterventionUseCount() as Void {
+        try {
+            var count = Storage.getValue("interventionUseCount");
+            if (!(count instanceof Number)) { count = 0; }
+            Storage.setValue("interventionUseCount", count + 1);
+        } catch (error) {
+        }
+    }
+
+    private function shouldShowInteractionHint() as Lang.Boolean {
+        try {
+            var count = Storage.getValue("interventionUseCount");
+            return !(count instanceof Number) || count < 3;
+        } catch (error) {
+            return true;
+        }
+    }
+
+    private function drawInterventionEditor(dc as Graphics.Dc) as Void {
+        var width = dc.getWidth();
+        var height = dc.getHeight();
+        var kindColor = armedKind.equals("carbohydrates")
+            ? Graphics.COLOR_ORANGE
+            : Graphics.COLOR_PURPLE;
+        dc.setColor(kindColor, Graphics.COLOR_BLACK);
+        dc.drawText(width / 2, height * 0.34, Graphics.FONT_SMALL, feedbackText,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        if (height < 70) {
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(width / 2, height * 0.72, Graphics.FONT_XTINY,
+                localized(Rez.Strings.AdjustAndConfirm),
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            return;
+        }
+
+        var controlsY = height * 0.72;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.drawText(width / 6, controlsY, Graphics.FONT_SMALL, "−",
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_BLACK);
+        dc.drawText(width / 2, controlsY, Graphics.FONT_XTINY, "OK",
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.drawText((width * 5) / 6, controlsY, Graphics.FONT_SMALL, "+",
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    private function flushPendingInterventions() as Void {
+        var pending = Storage.getValue("pendingInterventions");
+        if (interventionSending || pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }
+        try {
+            interventionSending = true;
+            Communications.transmit(pending[0], null, new InterventionConnectionListener(self));
+        } catch (error) {
+            interventionSending = false;
+            // Keep the event locally and retry on the next compute cycle.
+        }
+    }
+
+    function onInterventionTransmitted(success) as Void {
+        interventionSending = false;
+        if (!success) { return; }
+        var pending = Storage.getValue("pendingInterventions");
+        if (pending != null && pending instanceof Array && pending.size() > 0) {
+            pending.remove(0);
+            Storage.setValue("pendingInterventions", pending);
+        }
+        flushPendingInterventions();
+    }
+
     private function drawReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, ageMinutes, isStale) as Void {
         var width = dc.getWidth();
         var height = dc.getHeight();
@@ -190,8 +329,11 @@ class BridgeView extends WatchUi.DataField {
         var glucoseFont = medium ? Graphics.FONT_LARGE : Graphics.FONT_NUMBER_MEDIUM;
 
         if (!compact) {
+            var headerY = medium ? 9 : 16;
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
-            dc.drawText(width / 2, medium ? 9 : 16, Graphics.FONT_XTINY, localized(Rez.Strings.Glyco), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(width / 2, headerY, Graphics.FONT_XTINY,
+                localized(shouldShowInteractionHint() ? Rez.Strings.TapActions : Rez.Strings.Glyco),
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
@@ -210,8 +352,51 @@ class BridgeView extends WatchUi.DataField {
             dc.drawText(width / 2, medium ? height * 0.67 : height * 0.64, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             dc.setColor(isStale ? Graphics.COLOR_RED : Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
             var ageText = Lang.format(localized(isStale ? Rez.Strings.StaleReadingAge : Rez.Strings.ReadingAge), [ageMinutes]);
-            dc.drawText(width / 2, medium ? height * 0.87 : height * 0.81, Graphics.FONT_XTINY, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(width / 2, medium ? height * 0.80 : height * 0.76, Graphics.FONT_XTINY, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+            // Keep actions well inside the round bezel. The whole left/right
+            // halves remain tappable, while the icons sit in the safe center.
+            var actionY = medium ? height * 0.94 : height * 0.91;
+            drawCarbohydrateAction(dc, width * 0.30, actionY);
+            drawInsulinAction(dc, width * 0.70, actionY);
         }
+    }
+
+    private function drawCarbohydrateAction(dc as Graphics.Dc, x, y) as Void {
+        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_BLACK);
+        dc.setPenWidth(2);
+        drawPlus(dc, x - 12, y, 4);
+
+        // Fork and knife, matching the carbohydrate-entry icon used on iOS.
+        dc.drawLine(x + 2, y - 2, x + 2, y + 8);
+        dc.drawLine(x - 1, y - 8, x - 1, y - 2);
+        dc.drawLine(x + 2, y - 8, x + 2, y - 2);
+        dc.drawLine(x + 5, y - 8, x + 5, y - 2);
+        dc.drawLine(x - 1, y - 2, x + 5, y - 2);
+
+        dc.drawLine(x + 10, y - 8, x + 10, y + 8);
+        dc.drawLine(x + 13, y - 8, x + 13, y + 1);
+        dc.drawLine(x + 13, y + 1, x + 10, y + 3);
+        dc.setPenWidth(1);
+    }
+
+    private function drawInsulinAction(dc as Graphics.Dc, x, y) as Void {
+        dc.setColor(Graphics.COLOR_PURPLE, Graphics.COLOR_BLACK);
+        dc.setPenWidth(2);
+        drawPlus(dc, x - 14, y, 4);
+
+        // Diagonal syringe: parallel barrel, plunger and needle.
+        dc.drawLine(x - 3, y + 5, x + 6, y - 4);
+        dc.drawLine(x, y + 8, x + 9, y - 1);
+        dc.drawLine(x - 4, y + 3, x + 2, y + 9);
+        dc.drawLine(x + 4, y - 6, x + 11, y + 1);
+        dc.drawLine(x + 8, y - 4, x + 13, y - 9);
+        dc.setPenWidth(1);
+    }
+
+    private function drawPlus(dc as Graphics.Dc, x, y, size) as Void {
+        dc.drawLine(x - size, y, x + size, y);
+        dc.drawLine(x, y - size, x, y + size);
     }
 
     private function temporaryTargetText(value) {
@@ -260,8 +445,32 @@ class BridgeView extends WatchUi.DataField {
     }
 }
 
+class BridgeInputDelegate extends WatchUi.InputDelegate {
+    private var view;
+    function initialize(dataFieldView) {
+        InputDelegate.initialize();
+        view = dataFieldView;
+    }
+    function onTap(event as WatchUi.ClickEvent) as Lang.Boolean {
+        var coordinates = event.getCoordinates();
+        return coordinates != null && coordinates.size() >= 2
+            ? view.handleTap(coordinates[0])
+            : false;
+    }
+}
+
 class RefreshConnectionListener extends Communications.ConnectionListener {
     function initialize() { ConnectionListener.initialize(); }
     function onComplete() as Void { }
     function onError() as Void { }
+}
+
+class InterventionConnectionListener extends Communications.ConnectionListener {
+    private var view;
+    function initialize(dataFieldView) {
+        ConnectionListener.initialize();
+        view = dataFieldView;
+    }
+    function onComplete() as Void { view.onInterventionTransmitted(true); }
+    function onError() as Void { view.onInterventionTransmitted(false); }
 }

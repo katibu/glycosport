@@ -35,11 +35,114 @@ struct StoredGlucoseSample: Codable, Equatable, Identifiable {
     var id: Date { timestamp }
 }
 
+struct SessionIntervention: Codable, Equatable, Identifiable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case carbohydrates
+        case insulin
+
+        var title: String {
+            switch self {
+            case .carbohydrates: L10n.t("Hidrats de carboni (CH)", "Hidratos de carbono (CH)", "Carbohydrates (CH)")
+            case .insulin: L10n.t("Insulina", "Insulina", "Insulin")
+            }
+        }
+
+        var shortTitle: String { self == .carbohydrates ? "CH" : L10n.t("Insulina", "Insulina", "Insulin") }
+        var unit: String { self == .carbohydrates ? "g" : "U" }
+        var id: String { rawValue }
+    }
+
+    enum Source: String, Codable {
+        case manual
+        case garmin
+    }
+
+    let id: UUID
+    let sessionStart: Date
+    let timestamp: Date
+    let kind: Kind
+    let amount: Double
+    let source: Source
+
+    init(
+        id: UUID = UUID(),
+        sessionStart: Date,
+        timestamp: Date,
+        kind: Kind,
+        amount: Double,
+        source: Source = .manual
+    ) {
+        self.id = id
+        self.sessionStart = sessionStart
+        self.timestamp = timestamp
+        self.kind = kind
+        self.amount = amount
+        self.source = source
+    }
+}
+
+struct InterventionGlucoseResponse: Equatable {
+    let baseline: Int
+    let after15Minutes: Int?
+    let after30Minutes: Int?
+    let after60Minutes: Int?
+
+    func change(after minutes: Int) -> Int? {
+        let value: Int?
+        switch minutes {
+        case 15: value = after15Minutes
+        case 30: value = after30Minutes
+        case 60: value = after60Minutes
+        default: value = nil
+        }
+        return value.map { $0 - baseline }
+    }
+}
+
+enum InterventionAnalyzer {
+    static func glucoseResponse(
+        to intervention: SessionIntervention,
+        glucose: [StoredGlucoseSample]
+    ) -> InterventionGlucoseResponse? {
+        let ordered = glucose.sorted { $0.timestamp < $1.timestamp }
+        guard let baseline = ordered.last(where: {
+            $0.timestamp <= intervention.timestamp &&
+            intervention.timestamp.timeIntervalSince($0.timestamp) <= 15 * 60
+        }) else { return nil }
+        return InterventionGlucoseResponse(
+            baseline: baseline.glucose,
+            after15Minutes: nearestGlucose(in: ordered, to: intervention.timestamp.addingTimeInterval(15 * 60)),
+            after30Minutes: nearestGlucose(in: ordered, to: intervention.timestamp.addingTimeInterval(30 * 60)),
+            after60Minutes: nearestGlucose(in: ordered, to: intervention.timestamp.addingTimeInterval(60 * 60))
+        )
+    }
+
+    private static func nearestGlucose(in samples: [StoredGlucoseSample], to target: Date) -> Int? {
+        samples.min { abs($0.timestamp.timeIntervalSince(target)) < abs($1.timestamp.timeIntervalSince(target)) }
+            .flatMap { abs($0.timestamp.timeIntervalSince(target)) <= 8 * 60 ? $0.glucose : nil }
+    }
+}
+
 struct ActivityExport: Codable, Equatable {
     let version: Int
     let activitySamples: [GarminActivitySample]
     let glucoseSamples: [StoredGlucoseSample]
     let sessions: [ExportedActivitySession]
+    let interventions: [SessionIntervention]
+
+    init(
+        version: Int,
+        activitySamples: [GarminActivitySample],
+        glucoseSamples: [StoredGlucoseSample],
+        sessions: [ExportedActivitySession],
+        interventions: [SessionIntervention] = []
+    ) {
+        self.version = version
+        self.activitySamples = activitySamples
+        self.glucoseSamples = glucoseSamples
+        self.sessions = sessions
+        self.interventions = interventions
+    }
 }
 
 struct ExportedActivitySession: Codable, Equatable {
@@ -315,26 +418,13 @@ enum ActivitySessionGrouper {
 final class ActivityLog: ObservableObject {
     @Published private(set) var samples: [GarminActivitySample] = []
     @Published private(set) var glucoseSamples: [StoredGlucoseSample] = []
+    @Published private(set) var summaries: [ActivitySummary] = []
+    private var groupedSamples: [[GarminActivitySample]] = []
+    private var groupsByStart: [Int64: [GarminActivitySample]] = [:]
+    private var cachedFiveMinuteGlucose: [StoredGlucoseSample] = []
+    private var sessionFiveMinuteGlucose: [Int64: [StoredGlucoseSample]] = [:]
     var currentSummary: ActivitySummary? {
-        ActivityAnalyzer.summary(for: currentActivitySamples, glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples))
-    }
-    var summaries: [ActivitySummary] {
-        ActivitySessionGrouper.groups(samples)
-        .compactMap { group -> ActivitySummary? in
-            guard var summary = ActivityAnalyzer.summary(
-                for: group,
-                glucoseSamples: Self.fiveMinuteGlucose(glucoseSamples)
-            ) else { return nil }
-            summary.customName = metadataName(for: summary.startedAt)
-            if let hrv = hrvArchive(for: summary.startedAt) {
-                summary.previousNightHRV = hrv.previousNight ?? summary.previousNightHRV
-                summary.initialHRV = hrv.initial ?? summary.initialHRV
-                summary.finalHRV = hrv.final ?? summary.finalHRV
-                summary.averageHRV = hrv.average ?? summary.averageHRV
-            }
-            return summary
-        }
-        .sorted { $0.startedAt > $1.startedAt }
+        ActivityAnalyzer.summary(for: currentActivitySamples, glucoseSamples: cachedFiveMinuteGlucose)
     }
     func recentSummaries(now: Date = Date()) -> [ActivitySummary] {
         summaries.filter { $0.startedAt >= now.addingTimeInterval(-48 * 60 * 60) }
@@ -353,9 +443,11 @@ final class ActivityLog: ObservableObject {
     private static let metadataFilename = "glycogephyra-session-metadata-v1.json"
     private static let sessionGlucoseFilename = "glycogephyra-session-glucose-v1.json"
     private static let sessionHRVFilename = "glycogephyra-session-hrv-v1.json"
+    private static let interventionsFilename = "gycosport-session-interventions-v1.json"
     private var sessionMetadata: [ActivitySessionMetadata] = []
     private var sessionGlucoseArchives: [SessionGlucoseArchive] = []
     private var sessionHRVArchives: [SessionHRVArchive] = []
+    @Published private(set) var interventions: [SessionIntervention] = []
 
     init() {
         if let data = try? Data(contentsOf: Self.storageURL),
@@ -384,6 +476,11 @@ final class ActivityLog: ObservableObject {
            let stored = try? JSONDecoder.export.decode([SessionHRVArchive].self, from: data) {
             sessionHRVArchives = stored
         }
+        if let data = try? Data(contentsOf: Self.interventionsStorageURL),
+           let stored = try? JSONDecoder.export.decode([SessionIntervention].self, from: data) {
+            interventions = stored.sorted { $0.timestamp < $1.timestamp }
+        }
+        rebuildDerivedState()
     }
 
     func recordGlucose(_ history: [GlucoseSample], current: GlucoseReading) {
@@ -403,6 +500,7 @@ final class ActivityLog: ObservableObject {
         // the per-session archive created immediately below.
         glucoseSamples = byTimestamp.values.filter { $0.timestamp >= cutoff }
             .sorted { $0.timestamp < $1.timestamp }
+        rebuildDerivedState()
         persistGlucose()
         archiveGlucoseForKnownSessions(from: Array(byTimestamp.values))
     }
@@ -433,29 +531,86 @@ final class ActivityLog: ObservableObject {
         let activitySamples = samples(for: summary)
         guard let end = activitySamples.last?.timestamp else { return [] }
         let limit = end.addingTimeInterval(60 * 60)
-        return Self.fiveMinuteGlucose(sessionAndCachedGlucose(for: summary).filter {
+        return fiveMinuteGlucose(for: summary).filter {
             $0.timestamp > end && $0.timestamp <= limit
-        })
+        }
     }
 
     func glucoseDuring(_ summary: ActivitySummary) -> [StoredGlucoseSample] {
         let activitySamples = samples(for: summary)
         guard let first = activitySamples.first, let end = activitySamples.last?.timestamp else { return [] }
         let start = first.startTimestamp ?? first.timestamp
-        return Self.fiveMinuteGlucose(sessionAndCachedGlucose(for: summary).filter {
+        return fiveMinuteGlucose(for: summary).filter {
             $0.timestamp >= start && $0.timestamp <= end
-        })
+        }
     }
 
     func endDate(for summary: ActivitySummary) -> Date {
         samples(for: summary).map(\.timestamp).max() ?? summary.startedAt
     }
 
+    func interventions(for summary: ActivitySummary) -> [SessionIntervention] {
+        interventions.filter { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
+            .sorted { $0.timestamp < $1.timestamp }
+    }
+
+    func addIntervention(
+        to summary: ActivitySummary,
+        at timestamp: Date,
+        kind: SessionIntervention.Kind,
+        amount: Double
+    ) {
+        guard amount > 0 else { return }
+        interventions.append(SessionIntervention(
+            sessionStart: summary.startedAt,
+            timestamp: timestamp,
+            kind: kind,
+            amount: amount
+        ))
+        interventions.sort { $0.timestamp < $1.timestamp }
+        persistInterventions()
+    }
+
+    func addGarminIntervention(payload: [String: Any]) {
+        guard let rawTimestamp = integer(payload["ts"]),
+              let rawKind = payload["kind"] as? String,
+              let kind = SessionIntervention.Kind(rawValue: rawKind),
+              let amount = number(payload["amount"]), amount > 0 else { return }
+        let timestamp = Date(timeIntervalSince1970: TimeInterval(rawTimestamp))
+        let explicitStart = integer(payload["start"]).map { Date(timeIntervalSince1970: TimeInterval($0)) }
+        let summary = explicitStart.flatMap { start in
+            summaries.first { abs($0.startedAt.timeIntervalSince(start)) < 120 }
+        } ?? summaries.first { candidate in
+            let end = endDate(for: candidate).addingTimeInterval(60 * 60)
+            return timestamp >= candidate.startedAt && timestamp <= end
+        }
+        guard let sessionStart = summary?.startedAt ?? explicitStart else { return }
+        let isDuplicate = interventions.contains {
+            $0.source == .garmin && $0.kind == kind &&
+            abs($0.timestamp.timeIntervalSince(timestamp)) < 2
+        }
+        guard !isDuplicate else { return }
+        interventions.append(SessionIntervention(
+            sessionStart: sessionStart,
+            timestamp: timestamp,
+            kind: kind,
+            amount: amount,
+            source: .garmin
+        ))
+        interventions.sort { $0.timestamp < $1.timestamp }
+        persistInterventions()
+    }
+
+    func deleteIntervention(_ intervention: SessionIntervention) {
+        interventions.removeAll { $0.id == intervention.id }
+        persistInterventions()
+    }
+
     func storeHRV(_ archive: SessionHRVArchive) {
         sessionHRVArchives.removeAll { abs($0.sessionStart.timeIntervalSince(archive.sessionStart)) < 1 }
         sessionHRVArchives.append(archive)
         persistSessionHRV()
-        objectWillChange.send()
+        rebuildSummaries()
     }
 
     func rename(_ summary: ActivitySummary, to name: String) {
@@ -465,7 +620,7 @@ final class ActivityLog: ObservableObject {
             sessionMetadata.append(ActivitySessionMetadata(sessionStart: summary.startedAt, customName: normalized))
         }
         persistMetadata()
-        objectWillChange.send()
+        rebuildSummaries()
     }
 
     func append(payload: [String: Any], glucoseReading: GlucoseReading?, careLinkMetrics: CareLinkMetrics?) {
@@ -495,15 +650,13 @@ final class ActivityLog: ObservableObject {
             hrvRMSSD: number(payload["hrv"])
         )
         if samples.last?.id == sample.id { samples[samples.count - 1] = sample } else { samples.append(sample) }
+        rebuildDerivedState()
         persist()
         archiveGlucoseForKnownSessions(from: glucoseSamples)
     }
 
     func samples(for summary: ActivitySummary) -> [GarminActivitySample] {
-        ActivitySessionGrouper.groups(samples).first { group in
-            guard let groupSummary = ActivityAnalyzer.summary(for: group) else { return false }
-            return abs(groupSummary.startedAt.timeIntervalSince(summary.startedAt)) < 1
-        } ?? []
+        groupsByStart[sessionKey(summary.startedAt)] ?? []
     }
 
     func delete(_ summary: ActivitySummary) {
@@ -511,6 +664,7 @@ final class ActivityLog: ObservableObject {
         let deletedEnd = deletedSamples.last?.timestamp
         let deletedIDs = Set(deletedSamples.map(\.id))
         samples.removeAll { deletedIDs.contains($0.id) }
+        rebuildDerivedState()
         persist()
         sessionMetadata.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
         persistMetadata()
@@ -518,6 +672,8 @@ final class ActivityLog: ObservableObject {
         persistSessionGlucose()
         sessionHRVArchives.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
         persistSessionHRV()
+        interventions.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
+        persistInterventions()
         if let deletedEnd {
             let deletedPostEnd = deletedEnd.addingTimeInterval(60 * 60)
             let retainedWindows = summaries.compactMap { retained -> ClosedRange<Date>? in
@@ -530,12 +686,13 @@ final class ActivityLog: ObservableObject {
                 guard glucose.timestamp >= summary.startedAt, glucose.timestamp <= deletedPostEnd else { return false }
                 return !retainedWindows.contains { $0.contains(glucose.timestamp) }
             }
+            rebuildDerivedState()
             persistGlucose()
         }
     }
 
     func csv() -> String {
-        let header = "session_name,session_start,session_end,hrv_previous_night_ms,hrv_initial_rmssd_ms,hrv_final_rmssd_ms,hrv_average_rmssd_ms,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes"
+        let header = "record_type,session_name,session_start,session_end,hrv_previous_night_ms,hrv_initial_rmssd_ms,hrv_final_rmssd_ms,hrv_average_rmssd_ms,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes,event_type,event_amount,event_unit,event_source"
         let rows = summaries.flatMap { summary in
             let sessionGlucose = glucoseDuring(summary)
             let sessionEnd = endDate(for: summary)
@@ -549,7 +706,7 @@ final class ActivityLog: ObservableObject {
                 let exportedGlucose = recovered?.glucose ?? sample.glucose
                 let exportedGlucoseTimestamp = recovered?.timestamp ?? sample.glucoseTimestamp
                 return [
-                    csvCell(summary.activityName), iso(summary.startedAt), iso(sessionEnd),
+                    "activity_sample", csvCell(summary.activityName), iso(summary.startedAt), iso(sessionEnd),
                     optional(summary.previousNightHRV), optional(summary.initialHRV),
                     optional(summary.finalHRV), optional(summary.averageHRV), iso(sample.timestamp),
                     String(format: "%.2f", Double(sample.elapsedMilliseconds) / 60_000),
@@ -558,11 +715,25 @@ final class ActivityLog: ObservableObject {
                     optional(sample.distance), optional(sample.calories), optional(sample.altitude), optional(sample.totalAscent),
                     optional(sample.temperature), optional(sample.latitude),
                     optional(sample.longitude), optional(exportedGlucose), exportedGlucoseTimestamp.map(iso) ?? "",
-                    optional(sample.temporaryTargetMinutes)
+                    optional(sample.temporaryTargetMinutes), "", "", "", ""
                 ].joined(separator: ",")
             }
         }
-        return ([header] + rows).joined(separator: "\n")
+        let eventRows = summaries.flatMap { summary in
+            let sessionEnd = endDate(for: summary)
+            return interventions(for: summary).map { event in
+                [
+                    "intervention", csvCell(summary.activityName), iso(summary.startedAt), iso(sessionEnd),
+                    optional(summary.previousNightHRV), optional(summary.initialHRV),
+                    optional(summary.finalHRV), optional(summary.averageHRV), iso(event.timestamp),
+                    String(format: "%.2f", event.timestamp.timeIntervalSince(summary.startedAt) / 60),
+                    "", "", summary.classification.rawValue,
+                    "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+                    event.kind.rawValue, String(format: "%.1f", event.amount), event.kind.unit, event.source.rawValue
+                ].joined(separator: ",")
+            }
+        }
+        return ([header] + rows + eventRows).joined(separator: "\n")
     }
 
     func jsonData() -> Data {
@@ -585,17 +756,18 @@ final class ActivityLog: ObservableObject {
             glucoseSamples + sessionGlucoseArchives.flatMap(\.samples)
         )
         let export = ActivityExport(
-            version: 4,
+            version: 5,
             activitySamples: activitySamples,
             glucoseSamples: archivedAndCached,
-            sessions: exportedSessions
+            sessions: exportedSessions,
+            interventions: interventions
         )
         return (try? JSONEncoder.export.encode(export)) ?? Data("{}".utf8)
     }
 
     private var currentActivitySamples: [GarminActivitySample] {
         guard let last = samples.last else { return [] }
-        return ActivitySessionGrouper.groups(samples).first { group in
+        return groupedSamples.first { group in
             group.contains { $0.id == last.id }
         } ?? []
     }
@@ -628,6 +800,22 @@ final class ActivityLog: ObservableObject {
 
     private static var sessionHRVStorageURL: URL {
         storageURL.deletingLastPathComponent().appendingPathComponent(sessionHRVFilename)
+    }
+
+    private static var interventionsStorageURL: URL {
+        storageURL.deletingLastPathComponent().appendingPathComponent(interventionsFilename)
+    }
+
+    private func persistInterventions() {
+        guard let data = try? JSONEncoder.export.encode(interventions) else { return }
+        try? FileManager.default.createDirectory(
+            at: Self.interventionsStorageURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try? data.write(
+            to: Self.interventionsStorageURL,
+            options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+        )
     }
 
     private static var storageURL: URL {
@@ -665,16 +853,60 @@ final class ActivityLog: ObservableObject {
         )
     }
 
-    private func sessionAndCachedGlucose(for summary: ActivitySummary) -> [StoredGlucoseSample] {
+    private func fiveMinuteGlucose(for summary: ActivitySummary) -> [StoredGlucoseSample] {
+        let key = sessionKey(summary.startedAt)
+        if let cached = sessionFiveMinuteGlucose[key] { return cached }
         let archived = sessionGlucoseArchives.first {
             abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1
         }?.samples ?? []
-        return Self.deduplicatedGlucose(archived + glucoseSamples)
+        guard !archived.isEmpty else { return cachedFiveMinuteGlucose }
+        let result = Self.fiveMinuteGlucose(Self.deduplicatedGlucose(archived + glucoseSamples))
+        sessionFiveMinuteGlucose[key] = result
+        return result
+    }
+
+    private func sessionKey(_ date: Date) -> Int64 {
+        Int64(date.timeIntervalSince1970.rounded())
+    }
+
+    private func rebuildDerivedState() {
+        groupedSamples = ActivitySessionGrouper.groups(samples)
+        cachedFiveMinuteGlucose = Self.fiveMinuteGlucose(glucoseSamples)
+        sessionFiveMinuteGlucose.removeAll(keepingCapacity: true)
+        groupsByStart = Dictionary(groupedSamples.compactMap { group in
+            guard let summary = ActivityAnalyzer.summary(for: group) else { return nil }
+            return (sessionKey(summary.startedAt), group)
+        }, uniquingKeysWith: { existing, _ in existing })
+        rebuildSummaries()
+    }
+
+    private func rebuildSummaries() {
+        let names = Dictionary(sessionMetadata.map {
+            (sessionKey($0.sessionStart), $0.customName)
+        }, uniquingKeysWith: { _, newest in newest })
+        let hrv = Dictionary(sessionHRVArchives.map {
+            (sessionKey($0.sessionStart), $0)
+        }, uniquingKeysWith: { _, newest in newest })
+        summaries = groupedSamples.compactMap { group -> ActivitySummary? in
+            guard var summary = ActivityAnalyzer.summary(
+                for: group,
+                glucoseSamples: cachedFiveMinuteGlucose
+            ) else { return nil }
+            let key = sessionKey(summary.startedAt)
+            summary.customName = names[key]
+            if let archive = hrv[key] {
+                summary.previousNightHRV = archive.previousNight ?? summary.previousNightHRV
+                summary.initialHRV = archive.initial ?? summary.initialHRV
+                summary.finalHRV = archive.final ?? summary.finalHRV
+                summary.averageHRV = archive.average ?? summary.averageHRV
+            }
+            return summary
+        }.sorted { $0.startedAt > $1.startedAt }
     }
 
     private func archiveGlucoseForKnownSessions(from candidates: [StoredGlucoseSample]) {
         var changed = false
-        for group in ActivitySessionGrouper.groups(samples) {
+        for group in groupedSamples {
             guard let summary = ActivityAnalyzer.summary(for: group),
                   let last = group.last else { continue }
             let end = last.timestamp.addingTimeInterval(60 * 60)
@@ -698,7 +930,10 @@ final class ActivityLog: ObservableObject {
                 changed = true
             }
         }
-        if changed { persistSessionGlucose() }
+        if changed {
+            sessionFiveMinuteGlucose.removeAll(keepingCapacity: true)
+            persistSessionGlucose()
+        }
     }
 
     func sessionsOlderThanThreeMonths(now: Date = Date()) -> [ActivitySummary] {

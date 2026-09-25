@@ -57,8 +57,12 @@
 - [x] Separar la recuperació històrica de les actualitzacions periòdiques, mostrar-ne el progrés i persistir el resultat per a sessions i exportacions.
 - [x] Explorar HRV SDNN de Salut i descartar-la com a dependència obligatòria perquè Garmin Connect no hi està necessàriament sincronitzat.
 - [x] Adoptar el nom visible Gycosport mantenint els identificadors interns per compatibilitat.
-- [x] Substituir HealthKit per HRV RMSSD calculada al Garmin durant l'activitat; deixar l'HRV nocturna preparada per a Garmin Connect Health API.
+- [x] Validar HRV RMSSD al Data Field i retirar el listener directe en confirmar que l'Enduro 3 el denega; mantenir el model preparat per a Garmin Connect Health API/FIT.
 - [x] Consolidar funcionalitats, arquitectura, decisions i full de ruta a `docs/PROJECT_STATUS.md`.
+- [x] Unificar la paleta de les gràfiques: glucosa blava, intensitat ambre, desnivell verd i pols magenta.
+- [x] Reforçar el contrast de totes les corbes amb colors adaptatius clar/fosc, opacitat completa i patrons de línia diferenciats.
+- [x] Afegir anotacions manuals de CH i insulina per sessió, persistents, visibles als gràfics i exportables.
+- [x] Afegir registre ràpid de CH/insulina amb `InputDelegate.onTap()`, selector de quantitat per terços i confirmació central.
 - [x] Conservar tota la finestra històrica retornada per CareLink i reutilitzar-la localment per completar altres sessions sense repetir la descàrrega.
 - [x] Sincronitzar automàticament els 30 dies disponibles cada sis hores i conservar sense caducitat la glucosa vinculada a sessions Garmin.
 - [x] Arxivar la glucosa dins de cada sessió, limitar la cau general a 30 dies i demanar confirmació abans de purgar sessions de més de tres mesos.

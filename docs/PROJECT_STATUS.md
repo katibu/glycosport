@@ -30,19 +30,31 @@ substitueix les aplicacions, alarmes ni dispositius mèdics oficials.
 - Classificació orientativa: aeròbica, anaeròbica, resistència o prolongada.
 - Gràfiques de glucosa, intensitat, desnivell i pols, amb una hora posterior a
   l'exercici.
+- Paleta de gràfics única i d’alt contrast, adaptada als modes clar i fosc;
+  gruixos i patrons de traç permeten distingir les sèries sense dependre només
+  del color.
 - Recuperació posterior de glucosa de CareLink i arxiu independent per sessió.
 - Nom personalitzat, eliminació confirmada i retenció controlada.
 - Exportació CSV i JSON de sessions, mostres i glucosa recuperada.
+- Registre persistent de CH i insulina amb hora i quantitat, marques accessibles
+  als gràfics i variació observada de glucosa als 15, 30 i 60 minuts.
 - Interfície en català, castellà i anglès.
 
 ### Garmin Data Field
 
 - Mostra glucosa, tendència, antiguitat i objectiu temporal durant l'activitat.
+- Registre ràpid tàctil: meitat esquerra per CH i dreta per insulina; després,
+  terços esquerre/central/dret per reduir, confirmar o augmentar la quantitat.
+  Les marques tenen cua local si no hi ha iPhone. Connect IQ admet explícitament
+  `InputDelegate.onTap()` als Data Fields.
+- Ajuda visual no intrusiva als formats mitjà/gran, controls `− / OK / +` i
+  colors diferents per HC, insulina i confirmació; la vista compacta no canvia.
 - Demana una lectura nova cada cinc minuts.
 - Envia a l'iPhone pols, zona, potència, velocitat, cadència, distància,
   calories, altitud, desnivell, temperatura, posició i estat del temporitzador.
-- Calcula HRV RMSSD amb intervals RR al rellotge i l'envia amb cada mostra
-  d'activitat. Una absència d'intervals vàlids no interromp la glucosa.
+- No accedeix directament als sensors: Connect IQ denega
+  `registerSensorDataListener` als Data Fields. Això evita que l'HRV interrompi
+  la funció principal de glucosa.
 
 ### Garmin Glance
 
@@ -66,20 +78,16 @@ sessions localment, recupera la glucosa que falti i genera l'anàlisi conjunta.
 
 ## HRV: decisió actual
 
-Connect IQ no exposa la mètrica nocturna HRV Status a un Data Field. Sí que
-ofereix intervals batec-a-batec durant l'execució. Per reduir dependències i
-evitar obligar l'usuari a sincronitzar Garmin amb Apple Health:
+Connect IQ no exposa la mètrica nocturna HRV Status a un Data Field i l'Enduro 3
+denega en temps d'execució el registre directe d'intervals batec-a-batec des
+d'aquest tipus d'aplicació. Per preservar l'estabilitat de la glucosa:
 
-1. El Data Field calcula RMSSD durant l'activitat amb una finestra mòbil de fins
-   a 120 intervals RR vàlids (250–2.000 ms).
-2. Gycosport desa HRV inicial, final i mitjana per sessió.
-3. Les sessions anteriors continuen sent compatibles; no s'inventa cap valor si
-   els intervals RR no es van recollir.
-4. El camp de la nit anterior queda preparat, però no es completa fins que hi
-   hagi accés oficial a Garmin Connect Health API.
-
-La captura d'intervals s'activa només quan el Data Field és visible i s'atura en
-sortir-ne. Això evita un servei permanent i limita el consum de bateria.
+1. El Data Field no inicia cap listener de sensor ni calcula RMSSD.
+2. El model conserva els camps d'HRV inicial, final, mitjana i nit anterior,
+   sense inventar valors absents.
+3. Aquests camps es completaran mitjançant una font oficial compatible, com
+   Garmin Connect Health API o dades FIT autoritzades.
+4. No es fa Apple Health obligatori.
 
 ## Garmin Connect Developer Program
 

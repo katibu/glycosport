@@ -1,0 +1,4 @@
+<properties>
+    <property id="carbsAmount" type="number">10</property>
+    <property id="insulinAmount" type="float">1.0</property>
+</properties>

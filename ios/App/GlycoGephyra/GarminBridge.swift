@@ -27,6 +27,7 @@ final class GarminBridge: NSObject, ObservableObject {
     @Published private(set) var autoSyncInterval: Int
     var onRefreshRequested: (() -> Void)?
     var onActivitySample: (([String: Any]) -> Void)?
+    var onIntervention: (([String: Any]) -> Void)?
 
     /// Garmin Connect can queue a Connect IQ message even while device
     /// discovery is still reporting `.connecting`. Requiring `.ready` made the
@@ -330,15 +331,20 @@ extension GarminBridge: IQAppMessageDelegate {
         guard let payload = message as? [String: Any],
               (payload["v"] as? NSNumber)?.intValue == 1 || payload["v"] as? Int == 1,
               let command = payload["cmd"] as? String else { return }
-        let activityData = command == "activity" ? try? JSONSerialization.data(withJSONObject: payload) : nil
+        let safeData = ["activity", "intervention"].contains(command)
+            ? try? JSONSerialization.data(withJSONObject: payload)
+            : nil
         Task { @MainActor in
             if command == "refresh" {
                 // A refresh is an explicit request from the watch. Do not let a
                 // previous queued delivery suppress the response.
                 self.onRefreshRequested?()
-            } else if command == "activity", let activityData,
-                      let safePayload = try? JSONSerialization.jsonObject(with: activityData) as? [String: Any] {
+            } else if command == "activity", let safeData,
+                      let safePayload = try? JSONSerialization.jsonObject(with: safeData) as? [String: Any] {
                 self.onActivitySample?(safePayload)
+            } else if command == "intervention", let safeData,
+                      let safePayload = try? JSONSerialization.jsonObject(with: safeData) as? [String: Any] {
+                self.onIntervention?(safePayload)
             }
         }
     }

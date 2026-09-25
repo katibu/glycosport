@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import UniformTypeIdentifiers
+import UIKit
 
 enum L10n {
     static var language: String {
@@ -211,8 +212,8 @@ private struct GlucoseHistorySection: View {
                             y: .value(L10n.t("Glucosa", "Glucosa", "Glucose"), point.sample.glucose),
                             series: .value("segment", point.segment)
                         )
-                        .foregroundStyle(Color.primary)
-                        .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                        .foregroundStyle(SessionChartPalette.glucose)
+                        .lineStyle(StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
                         .interpolationMethod(.linear)
                     }
                 }
@@ -508,6 +509,9 @@ private struct SessionDetailView: View {
     let sessionGlucose: [StoredGlucoseSample]
     let postExerciseGlucose: [StoredGlucoseSample]
     @State private var sessionName = ""
+    @State private var interventionKind: SessionIntervention.Kind?
+    @State private var pendingInterventionDeletion: SessionIntervention?
+    @State private var isHRVExpanded = false
 
     private var currentSummary: ActivitySummary {
         model.activityLog.summaries.first {
@@ -530,6 +534,10 @@ private struct SessionDetailView: View {
         return normalized.isEmpty ? currentSummary.activityName : normalized
     }
 
+    private var currentInterventions: [SessionIntervention] {
+        model.activityLog.interventions(for: currentSummary)
+    }
+
     var body: some View {
         List {
             Section {
@@ -545,18 +553,47 @@ private struct SessionDetailView: View {
                 )
                 LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(currentSummary.durationMinutes) min")
             }
-            Section(L10n.t("Variabilitat cardíaca (RMSSD)", "Variabilidad cardíaca (RMSSD)", "Heart-rate variability (RMSSD)")) {
-                hrvRow(L10n.t("Nit anterior", "Noche anterior", "Previous night"), currentSummary.previousNightHRV)
-                hrvRow(L10n.t("Inici", "Inicio", "Start"), currentSummary.initialHRV)
-                hrvRow(L10n.t("Final", "Final", "End"), currentSummary.finalHRV)
-                hrvRow(L10n.t("Mitjana", "Media", "Average"), currentSummary.averageHRV)
-                Text(L10n.t(
-                    "L’inici, el final i la mitjana es calculen al Garmin durant l’activitat. La nit anterior estarà disponible quan integrem l’API oficial de Garmin Connect.",
-                    "El inicio, el final y la media se calculan en el Garmin durante la actividad. La noche anterior estará disponible al integrar la API oficial de Garmin Connect.",
-                    "Start, end and average are calculated on Garmin during the activity. Previous-night HRV will be available through the official Garmin Connect API."
-                ))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            Section {
+                DisclosureGroup(isExpanded: $isHRVExpanded) {
+                    hrvRow(L10n.t("Nit anterior", "Noche anterior", "Previous night"), currentSummary.previousNightHRV)
+                    hrvRow(L10n.t("Inici", "Inicio", "Start"), currentSummary.initialHRV)
+                    hrvRow(L10n.t("Final", "Final", "End"), currentSummary.finalHRV)
+                    hrvRow(L10n.t("Mitjana", "Media", "Average"), currentSummary.averageHRV)
+
+                    Text(L10n.t(
+                        "L’HRV mesurada amb RMSSD reflecteix la variació entre batecs i aporta una finestra sobre la resposta del sistema nerviós autònom. En l’esport amb diabetis, seguir-ne la tendència respecte del teu nivell habitual pot ajudar a contextualitzar la recuperació, l’estrès fisiològic i la resposta a la càrrega d’entrenament. Té més valor quan s’interpreta juntament amb la glucosa, el descans i la intensitat de l’exercici.",
+                        "La HRV medida mediante RMSSD refleja la variación entre latidos y aporta una ventana sobre la respuesta del sistema nervioso autónomo. En el deporte con diabetes, seguir su tendencia respecto a tu nivel habitual puede ayudar a contextualizar la recuperación, el estrés fisiológico y la respuesta a la carga de entrenamiento. Tiene más valor cuando se interpreta junto con la glucosa, el descanso y la intensidad del ejercicio.",
+                        "HRV measured using RMSSD reflects beat-to-beat variation and offers a window into the autonomic nervous system response. In sport with diabetes, following its trend against your usual baseline can help contextualize recovery, physiological stress and the response to training load. It is most useful when interpreted alongside glucose, rest and exercise intensity."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
+                    Label {
+                        Text(L10n.t(
+                            "Valors només informatius. No serveixen per diagnosticar ni per prendre decisions mèdiques, terapèutiques o sobre dosis d’insulina.",
+                            "Valores únicamente informativos. No sirven para diagnosticar ni para tomar decisiones médicas, terapéuticas o sobre dosis de insulina.",
+                            "Informational values only. They must not be used for diagnosis or to make medical, treatment or insulin-dosing decisions."
+                        ))
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.orange)
+
+                    Text(L10n.t(
+                        "L’inici, el final i la mitjana es calculen al Garmin durant l’activitat. La dada de la nit anterior estarà disponible quan integrem l’API oficial de Garmin Connect.",
+                        "El inicio, el final y la media se calculan en el Garmin durante la actividad. El dato de la noche anterior estará disponible al integrar la API oficial de Garmin Connect.",
+                        "Start, end and average are calculated on Garmin during the activity. Previous-night data will be available after integrating the official Garmin Connect API."
+                    ))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                } label: {
+                    Label(
+                        L10n.t("Variabilitat cardíaca (RMSSD/HRV)", "Variabilidad cardíaca (RMSSD/HRV)", "Heart-rate variability (RMSSD/HRV)"),
+                        systemImage: "waveform.path.ecg"
+                    )
+                    .font(.headline)
+                }
             }
             Section(L10n.t("Nom de la sessió", "Nombre de la sesión", "Session name")) {
                 TextField(
@@ -567,6 +604,64 @@ private struct SessionDetailView: View {
                     model.activityLog.rename(currentSummary, to: sessionName)
                 }
                 .disabled(sessionName.trimmingCharacters(in: .whitespacesAndNewlines) == (currentSummary.customName ?? ""))
+            }
+            Section(L10n.t("CH i insulina", "CH e insulina", "Carbohydrates and insulin")) {
+                HStack(spacing: 12) {
+                    interventionButton(.carbohydrates, icon: "fork.knife")
+                    interventionButton(.insulin, icon: "syringe")
+                }
+                .buttonStyle(.bordered)
+
+                if currentInterventions.isEmpty {
+                    Text(L10n.t(
+                        "Encara no s’ha registrat cap ingesta ni administració d’insulina.",
+                        "Todavía no se ha registrado ninguna ingesta ni administración de insulina.",
+                        "No carbohydrate intake or insulin administration has been logged yet."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                } else {
+                    ForEach(currentInterventions) { intervention in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Label(
+                                    intervention.kind.shortTitle,
+                                    systemImage: intervention.kind == .carbohydrates ? "fork.knife" : "syringe"
+                                )
+                                Spacer()
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(interventionAmount(intervention))
+                                    Text(intervention.timestamp.formatted(date: .omitted, time: .shortened))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            if let response = InterventionAnalyzer.glucoseResponse(
+                                to: intervention,
+                                glucose: currentGlucose + currentPostExerciseGlucose
+                            ) {
+                                Text(glucoseResponseText(response))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                pendingInterventionDeletion = intervention
+                            } label: {
+                                Label(L10n.t("Eliminar", "Eliminar", "Delete"), systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+
+                Text(L10n.t(
+                    "Registra només el que ja has ingerit o administrat. Gycosport no calcula ni recomana dosis.",
+                    "Registra únicamente lo que ya hayas ingerido o administrado. Gycosport no calcula ni recomienda dosis.",
+                    "Only log what you have already consumed or administered. Gycosport does not calculate or recommend doses."
+                ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
             if currentGlucose.isEmpty {
                 Section {
@@ -626,9 +721,15 @@ private struct SessionDetailView: View {
             NormalizedActivityChart(
                 title: L10n.t("Relació exercici–glucosa", "Relación ejercicio–glucosa", "Exercise–glucose relationship"),
                 samples: samples,
-                glucose: currentGlucose
+                glucose: currentGlucose,
+                interventions: currentInterventions
             )
-            SessionCurvesSection(samples: samples, glucose: currentGlucose, postExerciseGlucose: currentPostExerciseGlucose)
+            SessionCurvesSection(
+                samples: samples,
+                glucose: currentGlucose,
+                postExerciseGlucose: currentPostExerciseGlucose,
+                interventions: currentInterventions
+            )
             Section(L10n.t("Resum", "Resumen", "Summary")) {
                 if let value = currentSummary.averageGlucose { LabeledContent(L10n.t("Glucosa mitjana", "Glucosa media", "Average glucose"), value: "\(value) mg/dL") }
                 if let value = currentSummary.glucoseChange { LabeledContent(L10n.t("Variació", "Variación", "Change"), value: String(format: "%+d mg/dL", value)) }
@@ -638,6 +739,41 @@ private struct SessionDetailView: View {
         }
         .navigationTitle(displayedName)
         .onAppear { sessionName = currentSummary.customName ?? "" }
+        .sheet(item: $interventionKind) { kind in
+            InterventionEntrySheet(
+                kind: kind,
+                sessionStart: currentSummary.startedAt,
+                sessionEnd: model.activityLog.endDate(for: currentSummary)
+            ) { timestamp, amount in
+                model.activityLog.addIntervention(
+                    to: currentSummary,
+                    at: timestamp,
+                    kind: kind,
+                    amount: amount
+                )
+            }
+        }
+        .alert(
+            L10n.t("Eliminar aquest registre?", "¿Eliminar este registro?", "Delete this entry?"),
+            isPresented: Binding(
+                get: { pendingInterventionDeletion != nil },
+                set: { if !$0 { pendingInterventionDeletion = nil } }
+            )
+        ) {
+            Button(L10n.t("Eliminar", "Eliminar", "Delete"), role: .destructive) {
+                if let pendingInterventionDeletion {
+                    model.activityLog.deleteIntervention(pendingInterventionDeletion)
+                }
+                pendingInterventionDeletion = nil
+            }
+            Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) {}
+        } message: {
+            Text(L10n.t(
+                "S’eliminarà definitivament aquesta anotació de Gycosport.",
+                "Esta anotación se eliminará definitivamente de Gycosport.",
+                "This entry will be permanently deleted from Gycosport."
+            ))
+        }
     }
 
     @ViewBuilder
@@ -648,12 +784,142 @@ private struct SessionDetailView: View {
                 ?? L10n.t("No disponible", "No disponible", "Unavailable")
         )
     }
+
+    private func interventionButton(_ kind: SessionIntervention.Kind, icon: String) -> some View {
+        Button { interventionKind = kind } label: {
+            Label(kind.shortTitle, systemImage: icon)
+                .frame(maxWidth: .infinity, minHeight: 32)
+        }
+        .accessibilityHint(L10n.t("Afegeix una anotació a la sessió", "Añade una anotación a la sesión", "Adds an entry to the session"))
+    }
+
+    private func interventionAmount(_ intervention: SessionIntervention) -> String {
+        let decimals = intervention.kind == .carbohydrates ? 0 : 1
+        return String(format: "%.*f %@", decimals, intervention.amount, intervention.kind.unit)
+    }
+
+    private func glucoseResponseText(_ response: InterventionGlucoseResponse) -> String {
+        let values = [15, 30, 60].compactMap { minutes -> String? in
+            response.change(after: minutes).map { "\(minutes)′ \($0 >= 0 ? "+" : "")\($0)" }
+        }
+        let prefix = L10n.t("Canvi de glucosa", "Cambio de glucosa", "Glucose change")
+        return values.isEmpty ? "\(prefix): —" : "\(prefix): " + values.joined(separator: " · ") + " mg/dL"
+    }
+}
+
+private struct InterventionEntrySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let kind: SessionIntervention.Kind
+    let sessionStart: Date
+    let sessionEnd: Date
+    let onSave: (Date, Double) -> Void
+    @State private var timestamp: Date
+    @State private var amount: Double
+
+    init(
+        kind: SessionIntervention.Kind,
+        sessionStart: Date,
+        sessionEnd: Date,
+        onSave: @escaping (Date, Double) -> Void
+    ) {
+        let effectiveEnd = max(sessionEnd, sessionStart.addingTimeInterval(60))
+        self.kind = kind
+        self.sessionStart = sessionStart
+        self.sessionEnd = effectiveEnd
+        self.onSave = onSave
+        _timestamp = State(initialValue: max(sessionStart, min(Date(), effectiveEnd)))
+        _amount = State(initialValue: kind == .carbohydrates ? 10 : 1)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(kind.title) {
+                    Stepper(value: $amount, in: amountRange, step: amountStep) {
+                        LabeledContent(
+                            L10n.t("Quantitat", "Cantidad", "Amount"),
+                            value: formattedAmount
+                        )
+                    }
+                    DatePicker(
+                        L10n.t("Hora", "Hora", "Time"),
+                        selection: $timestamp,
+                        in: sessionStart...sessionEnd,
+                        displayedComponents: [.date, .hourAndMinute]
+                    )
+                }
+                Section {
+                    Text(L10n.t(
+                        "Aquesta és una anotació del que ja ha succeït; no és una recomanació terapèutica.",
+                        "Esta es una anotación de lo que ya ha sucedido; no es una recomendación terapéutica.",
+                        "This records what has already happened; it is not therapeutic advice."
+                    ))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(kind.shortTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.t("Cancel·lar", "Cancelar", "Cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.t("Desar", "Guardar", "Save")) {
+                        onSave(timestamp, amount)
+                        dismiss()
+                    }
+                    .bold()
+                }
+            }
+        }
+    }
+
+    private var amountRange: ClosedRange<Double> {
+        kind == .carbohydrates ? 1...200 : 0.1...50
+    }
+    private var amountStep: Double { kind == .carbohydrates ? 1 : 0.1 }
+    private var formattedAmount: String {
+        String(format: kind == .carbohydrates ? "%.0f %@" : "%.1f %@", amount, kind.unit)
+    }
+}
+
+private enum SessionChartPalette {
+    static let glucose = adaptive(
+        light: UIColor(red: 0.00, green: 0.45, blue: 0.70, alpha: 1),
+        dark: UIColor(red: 0.34, green: 0.71, blue: 0.91, alpha: 1)
+    )
+    static let intensity = adaptive(
+        light: UIColor(red: 0.66, green: 0.36, blue: 0.00, alpha: 1),
+        dark: UIColor(red: 0.94, green: 0.89, blue: 0.26, alpha: 1)
+    )
+    static let elevation = adaptive(
+        light: UIColor(red: 0.00, green: 0.48, blue: 0.37, alpha: 1),
+        dark: UIColor(red: 0.25, green: 0.84, blue: 0.63, alpha: 1)
+    )
+    static let heartRate = adaptive(
+        light: UIColor(red: 0.65, green: 0.12, blue: 0.45, alpha: 1),
+        dark: UIColor(red: 1.00, green: 0.48, blue: 0.78, alpha: 1)
+    )
+    static let carbohydrates = adaptive(
+        light: UIColor(red: 0.00, green: 0.42, blue: 0.40, alpha: 1),
+        dark: UIColor(red: 0.37, green: 0.92, blue: 0.83, alpha: 1)
+    )
+    static let insulin = adaptive(
+        light: UIColor(red: 0.20, green: 0.28, blue: 0.65, alpha: 1),
+        dark: UIColor(red: 0.65, green: 0.71, blue: 0.99, alpha: 1)
+    )
+
+    private static func adaptive(light: UIColor, dark: UIColor) -> Color {
+        Color(UIColor { traits in traits.userInterfaceStyle == .dark ? dark : light })
+    }
 }
 
 private struct SessionCurvesSection: View {
     let samples: [GarminActivitySample]
     let glucose: [StoredGlucoseSample]
     let postExerciseGlucose: [StoredGlucoseSample]
+    let interventions: [SessionIntervention]
     private var heartRate: [GarminActivitySample] { samples.filter { $0.heartRate != nil } }
     private var intensity: [GarminActivitySample] { samples.filter { $0.heartRateZone != nil || $0.power != nil } }
     private var elevation: [GarminActivitySample] { samples.filter { $0.altitude != nil || $0.totalAscent != nil } }
@@ -676,15 +942,15 @@ private struct SessionCurvesSection: View {
                     postExerciseGlucoseCurve
                 }
                 if intensity.count >= 2 {
-                    curve(title: L10n.t("Intensitat de l’exercici", "Intensidad del ejercicio", "Exercise intensity"), unit: L10n.t("zona", "zona", "zone"), color: .orange, samples: intensity) {
+                    curve(title: L10n.t("Intensitat de l’exercici", "Intensidad del ejercicio", "Exercise intensity"), unit: L10n.t("zona", "zona", "zone"), color: SessionChartPalette.intensity, dash: [], samples: intensity) {
                         $0.heartRateZone.map(Double.init) ?? $0.power.map { Double($0) / 100 }
                     }
                 }
                 if elevation.count >= 2 {
-                    curve(title: L10n.t("Desnivell", "Desnivel", "Elevation"), unit: "m", color: .brown, samples: elevation) { $0.totalAscent ?? $0.altitude }
+                    curve(title: L10n.t("Desnivell", "Desnivel", "Elevation"), unit: "m", color: SessionChartPalette.elevation, dash: [8, 4], samples: elevation) { $0.totalAscent ?? $0.altitude }
                 }
                 if heartRate.count >= 2 {
-                    curve(title: L10n.t("Pols", "Pulso", "Heart rate"), unit: "bpm", color: .red, samples: heartRate) { Double($0.heartRate!) }
+                    curve(title: L10n.t("Pols", "Pulso", "Heart rate"), unit: "bpm", color: SessionChartPalette.heartRate, dash: [2, 3], samples: heartRate) { Double($0.heartRate!) }
                 }
             }
         } else {
@@ -707,7 +973,7 @@ private struct SessionCurvesSection: View {
                         y: .value("mg/dL", sample.glucose)
                     )
                     .interpolationMethod(.catmullRom)
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(SessionChartPalette.glucose)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                 }
                 .chartXScale(domain: 0...60)
@@ -737,8 +1003,11 @@ private struct SessionCurvesSection: View {
                         y: .value("mg/dL", sample.glucose)
                     )
                     .interpolationMethod(.catmullRom)
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(SessionChartPalette.glucose)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    ForEach(interventions) { intervention in
+                        interventionRule(intervention)
+                    }
                 }
                 .chartXScale(domain: timelineDomain)
                 .chartScrollableAxes(.horizontal)
@@ -757,6 +1026,7 @@ private struct SessionCurvesSection: View {
         title: String,
         unit: String,
         color: Color,
+        dash: [CGFloat],
         samples: [GarminActivitySample],
         value: @escaping (GarminActivitySample) -> Double?
     ) -> some View {
@@ -770,8 +1040,8 @@ private struct SessionCurvesSection: View {
                             y: .value(unit, point)
                         )
                         .interpolationMethod(.catmullRom)
-                        .foregroundStyle(color.opacity(0.8))
-                        .lineStyle(StrokeStyle(lineWidth: 1.5))
+                        .foregroundStyle(color)
+                        .lineStyle(StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round, dash: dash))
                     }
                 }
                 .chartXScale(domain: timelineDomain)
@@ -784,6 +1054,23 @@ private struct SessionCurvesSection: View {
             }
         }
         .padding(.vertical, 4)
+    }
+
+    @ChartContentBuilder
+    private func interventionRule(_ intervention: SessionIntervention) -> some ChartContent {
+        RuleMark(x: .value(L10n.t("Esdeveniment", "Evento", "Event"), intervention.timestamp))
+            .foregroundStyle(intervention.kind == .carbohydrates
+                ? SessionChartPalette.carbohydrates
+                : SessionChartPalette.insulin)
+            .lineStyle(StrokeStyle(
+                lineWidth: 2,
+                dash: intervention.kind == .carbohydrates ? [6, 3] : [2, 3]
+            ))
+            .annotation(position: .top, spacing: 2) {
+                Image(systemName: intervention.kind == .carbohydrates ? "fork.knife" : "syringe")
+                    .font(.caption2)
+                    .accessibilityLabel(intervention.kind.title)
+            }
     }
 
     @AxisContentBuilder
@@ -809,12 +1096,14 @@ private struct NormalizedActivityChart: View {
         let value: Double
         let metric: String
         let color: Color
+        let dash: [CGFloat]
         var id: String { "\(metric)-\(timestamp.timeIntervalSince1970)" }
     }
 
     let title: String
     let samples: [GarminActivitySample]
     let glucose: [StoredGlucoseSample]
+    let interventions: [SessionIntervention]
     private var sessionStart: Date? { samples.first.map { $0.startTimestamp ?? $0.timestamp } }
     private var sessionEnd: Date? { samples.last?.timestamp }
     private var timelineDomain: ClosedRange<Date>? {
@@ -827,13 +1116,13 @@ private struct NormalizedActivityChart: View {
     }
 
     private var otherPoints: [Point] {
-        series(L10n.t("Intensitat", "Intensidad", "Intensity"), color: .green, values: samples.compactMap { sample in
+        series(L10n.t("Intensitat", "Intensidad", "Intensity"), color: SessionChartPalette.intensity, dash: [], values: samples.compactMap { sample in
             (sample.heartRateZone.map(Double.init) ?? sample.power.map(Double.init)).map { (sample, $0) }
         }) +
-        series(L10n.t("Desnivell", "Desnivel", "Elevation"), color: .brown, values: samples.compactMap { sample in
+        series(L10n.t("Desnivell", "Desnivel", "Elevation"), color: SessionChartPalette.elevation, dash: [8, 4], values: samples.compactMap { sample in
             (sample.totalAscent ?? sample.altitude).map { (sample, $0) }
         }) +
-        series(L10n.t("Pols", "Pulso", "Heart rate"), color: .purple, values: samples.compactMap { sample in sample.heartRate.map { (sample, Double($0)) } })
+        series(L10n.t("Pols", "Pulso", "Heart rate"), color: SessionChartPalette.heartRate, dash: [2, 3], values: samples.compactMap { sample in sample.heartRate.map { (sample, Double($0)) } })
     }
 
     var body: some View {
@@ -867,8 +1156,8 @@ private struct NormalizedActivityChart: View {
                                 series: .value("metric", point.metric)
                             )
                             .interpolationMethod(.catmullRom)
-                            .foregroundStyle(point.color.opacity(0.65))
-                            .lineStyle(StrokeStyle(lineWidth: 1.4))
+                            .foregroundStyle(point.color)
+                            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round, dash: point.dash))
                         }
                         ForEach(glucoseSeries) { point in
                             LineMark(
@@ -877,8 +1166,25 @@ private struct NormalizedActivityChart: View {
                                 series: .value("metric", point.metric)
                             )
                             .interpolationMethod(.catmullRom)
-                            .foregroundStyle(Color.blue)
+                            .foregroundStyle(SessionChartPalette.glucose)
                             .lineStyle(StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+                        }
+                        ForEach(interventions) { intervention in
+                            RuleMark(x: .value(L10n.t("Esdeveniment", "Evento", "Event"), intervention.timestamp))
+                                .foregroundStyle(intervention.kind == .carbohydrates
+                                    ? SessionChartPalette.carbohydrates
+                                    : SessionChartPalette.insulin)
+                                .lineStyle(StrokeStyle(
+                                    lineWidth: 2,
+                                    dash: intervention.kind == .carbohydrates ? [6, 3] : [2, 3]
+                                ))
+                                .annotation(position: .top, spacing: 2) {
+                                    Text(eventLabel(intervention))
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 4)
+                                        .padding(.vertical, 2)
+                                        .background(.regularMaterial, in: Capsule())
+                                }
                         }
                     }
                     .chartYScale(domain: 40...chartUpperLimit)
@@ -907,6 +1213,9 @@ private struct NormalizedActivityChart: View {
                         .foregroundStyle(.secondary)
                     }
                     legend
+                    if !interventions.isEmpty {
+                        interventionLegend
+                    }
                     ChartTimeFooter(start: sessionStart, end: sessionEnd)
                     TemporaryTargetFooter(samples: samples)
                 }
@@ -914,7 +1223,7 @@ private struct NormalizedActivityChart: View {
         }
     }
 
-    private func series(_ name: String, color: Color, values: [(GarminActivitySample, Double)]) -> [Point] {
+    private func series(_ name: String, color: Color, dash: [CGFloat], values: [(GarminActivitySample, Double)]) -> [Point] {
         guard values.count >= 2,
               let minimum = values.map(\.1).min(),
               let maximum = values.map(\.1).max() else { return [] }
@@ -924,7 +1233,8 @@ private struct NormalizedActivityChart: View {
                 timestamp: sample.timestamp,
                 value: range > 0 ? (value - minimum) / range : 0.5,
                 metric: name,
-                color: color
+                color: color,
+                dash: dash
             )
         }
     }
@@ -939,7 +1249,8 @@ private struct NormalizedActivityChart: View {
                 timestamp: sample.timestamp,
                 value: Double(sample.glucose),
                 metric: L10n.t("Glucosa", "Glucosa", "Glucose"),
-                color: .blue
+                color: SessionChartPalette.glucose,
+                dash: []
             )
         }
     }
@@ -961,18 +1272,45 @@ private struct NormalizedActivityChart: View {
 
     private var legend: some View {
         HStack(spacing: 10) {
-            legendItem(L10n.t("Glucosa", "Glucosa", "Glucose"), color: .blue, lineWidth: 3.5)
-            legendItem(L10n.t("Intensitat", "Intensidad", "Intensity"), color: .green, lineWidth: 1.4)
-            legendItem(L10n.t("Desnivell", "Desnivel", "Elevation"), color: .brown, lineWidth: 1.4)
-            legendItem(L10n.t("Pols", "Pulso", "Heart rate"), color: .purple, lineWidth: 1.4)
+            legendItem(L10n.t("Glucosa", "Glucosa", "Glucose"), color: SessionChartPalette.glucose, lineWidth: 3.5, dash: [])
+            legendItem(L10n.t("Intensitat", "Intensidad", "Intensity"), color: SessionChartPalette.intensity, lineWidth: 2.2, dash: [])
+            legendItem(L10n.t("Desnivell", "Desnivel", "Elevation"), color: SessionChartPalette.elevation, lineWidth: 2.2, dash: [8, 4])
+            legendItem(L10n.t("Pols", "Pulso", "Heart rate"), color: SessionChartPalette.heartRate, lineWidth: 2.2, dash: [2, 3])
         }
         .font(.caption2)
         .minimumScaleFactor(0.7)
     }
 
-    private func legendItem(_ title: String, color: Color, lineWidth: CGFloat) -> some View {
+    private var interventionLegend: some View {
+        HStack(spacing: 12) {
+            Label("CH", systemImage: "fork.knife")
+                .foregroundStyle(SessionChartPalette.carbohydrates)
+            Label(L10n.t("Insulina", "Insulina", "Insulin"), systemImage: "syringe")
+                .foregroundStyle(SessionChartPalette.insulin)
+        }
+        .font(.caption2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func eventLabel(_ intervention: SessionIntervention) -> String {
+        let decimals = intervention.kind == .carbohydrates ? 0 : 1
+        return intervention.kind.shortTitle + " " +
+            String(format: "%.*f %@", decimals, intervention.amount, intervention.kind.unit)
+    }
+
+    private func legendItem(_ title: String, color: Color, lineWidth: CGFloat, dash: [CGFloat]) -> some View {
         HStack(spacing: 3) {
-            Capsule().fill(color).frame(width: 12, height: lineWidth)
+            Canvas { context, size in
+                var path = Path()
+                path.move(to: CGPoint(x: 0, y: size.height / 2))
+                path.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+                context.stroke(
+                    path,
+                    with: .color(color),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, dash: dash)
+                )
+            }
+            .frame(width: 16, height: 8)
             Text(title).lineLimit(1)
         }
     }
@@ -1068,7 +1406,8 @@ private struct ComparisonsView: View {
                         NormalizedActivityChart(
                             title: summary.activityName + " · " + summary.startedAt.formatted(date: .abbreviated, time: .shortened),
                             samples: model.activityLog.samples(for: summary),
-                            glucose: model.activityLog.glucoseDuring(summary)
+                            glucose: model.activityLog.glucoseDuring(summary),
+                            interventions: model.activityLog.interventions(for: summary)
                         )
                     }
                     Section(L10n.t("Comparació resumida", "Comparación resumida", "Summary comparison")) {

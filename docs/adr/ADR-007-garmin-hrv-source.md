@@ -2,7 +2,7 @@
 
 ## Estat
 
-Acceptada provisionalment el 3 de setembre de 2026.
+Esmenada el 4 de setembre de 2026 després de validar-la a l'Enduro 3.
 
 ## Context
 
@@ -13,9 +13,10 @@ d'aplicacions actives i el consum de bateria.
 ## Decisió
 
 - No fer Apple Health obligatori.
-- Calcular RMSSD durant l'activitat directament a l'Enduro 3 a partir dels
-  intervals RR oficialment exposats per Connect IQ.
-- Activar la captura només mentre el Data Field és visible.
+- No calcular RMSSD directament des del Data Field: l'Enduro 3 denega
+  `registerSensorDataListener` a aquest tipus d'aplicació i provoca un error
+  `IQ!` abans de dibuixar la glucosa.
+- Mantenir preparats els camps HRV sense inventar valors absents.
 - Preparar el model per a HRV nocturna, però deixar-la absent fins a integrar la
   Garmin Connect Health API oficial.
 - Sol·licitar el Garmin Connect Developer Program abans d'intentar recuperar
@@ -24,10 +25,10 @@ d'aplicacions actives i el consum de bateria.
 
 ## Conseqüències
 
-- Les activitats noves poden tenir HRV inicial, final i mitjana sense HealthKit.
-- La disponibilitat i qualitat depenen dels intervals RR lliurats pel sensor.
+- La lectura de glucosa torna a ser independent i no pot fallar per l'accés HRV.
+- L'HRV inicial, final, mitjana i nocturna requereix una font oficial compatible.
 - Les sessions antigues no es poden completar automàticament fins a tenir una
   font oficial d'historial.
 - La nit anterior continuarà com a “No disponible” de manera explícita.
-- Es redueixen dependències, però la captura d'intervals pot tenir un petit cost
-  energètic només durant l'activitat.
+- No s'afegeix consum de bateria per mostreig directe de sensors des del Data
+  Field.

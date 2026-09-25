@@ -1,0 +1,8 @@
+<settings>
+    <setting propertyKey="@Properties.carbsAmount" title="@Strings.CarbsAmountTitle">
+        <settingConfig type="numeric" min="1" max="200" errorMessage="@Strings.AmountError" />
+    </setting>
+    <setting propertyKey="@Properties.insulinAmount" title="@Strings.InsulinAmountTitle">
+        <settingConfig type="numeric" max="50" errorMessage="@Strings.AmountError" />
+    </setting>
+</settings>

@@ -13,7 +13,8 @@ class BridgeApp extends Application.AppBase {
     }
 
     function getInitialView() {
-        return [ new BridgeView() ];
+        var view = new BridgeView();
+        return [ view, new BridgeInputDelegate(view) ];
     }
 
     // Only accept the small, versioned, read-only glucose payload.

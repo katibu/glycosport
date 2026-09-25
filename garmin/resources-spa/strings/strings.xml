@@ -2,6 +2,7 @@
     <string id="AppName">Gycosport Data Field</string>
     <string id="NoData">SIN DATOS</string>
     <string id="Glyco">Gycosport</string>
+    <string id="TapActions">TOCA PARA ANOTAR</string>
     <string id="TemporaryTarget">OBJ. TEMP.  $1$</string>
     <string id="NotActive">NO ACTIVO</string>
     <string id="Finished">FINALIZADO</string>
@@ -9,4 +10,15 @@
     <string id="HoursMinutes">$1$ H $2$ MIN</string>
     <string id="ReadingAge">HACE $1$ MIN</string>
     <string id="StaleReadingAge">DATOS DE HACE $1$ MIN</string>
+    <string id="ConfirmCarbs">CH $1$ G</string>
+    <string id="ConfirmInsulin">INSULINA $1$ U</string>
+    <string id="TapToConfirm">TOCA DE NUEVO PARA CONFIRMAR</string>
+    <string id="AdjustAndConfirm">IZQ. -  CENTRO OK  DERECHA +</string>
+    <string id="EventSaved">GUARDADO</string>
+    <string id="CarbsSaved">CH GUARDADOS</string>
+    <string id="InsulinSaved">INSULINA GUARDADA</string>
+    <string id="EventSaveFailed">NO SE HA GUARDADO</string>
+    <string id="CarbsAmountTitle">Cantidad rápida de CH (g)</string>
+    <string id="InsulinAmountTitle">Cantidad rápida de insulina (U)</string>
+    <string id="AmountError">Introduce una cantidad positiva válida.</string>
 </strings>

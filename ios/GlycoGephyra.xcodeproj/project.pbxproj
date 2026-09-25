@@ -36,7 +36,7 @@
 /* Begin PBXFileReference section */
 		05A7C11A98204B44A7780012 /* ActivityAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAnalysis.swift; sourceTree = "<group>"; };
 		0F200EFB38316594DDAC3045 /* ReadingSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSource.swift; sourceTree = "<group>"; };
-		1059C2C0DE948DF5E02B2297 /* GlycoGephyra.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GlycoGephyra.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1059C2C0DE948DF5E02B2297 /* GlycoGephyra.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlycoGephyra.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FBB54D685AC9D54C85210A0 /* Freshness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freshness.swift; sourceTree = "<group>"; };
 		310BBFA36F8F47656C894742 /* CareLinkSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkSession.swift; sourceTree = "<group>"; };
 		3D4C94FFE85F509B1D0C0614 /* CareLinkSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkSource.swift; sourceTree = "<group>"; };
@@ -44,7 +44,7 @@
 		3EE1834057764330D2C92527 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		52055315391B534ACC466EF7 /* GlucoseReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseReading.swift; sourceTree = "<group>"; };
 		80D3040E4B36515232AD1BFA /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		993C753A6E48359B9917E01F /* GlycoGephyraTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GlycoGephyraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		993C753A6E48359B9917E01F /* GlycoGephyraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GlycoGephyraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A69E5FC1F317BAD161BA2E27 /* GlycoGephyraApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlycoGephyraApp.swift; sourceTree = "<group>"; };
 		AA3D5042A5C1AAFF0D5B2202 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		C872C7CC8353B28FF85FBC79 /* BridgeCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeCoreTests.swift; sourceTree = "<group>"; };
@@ -168,7 +168,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 2660;
 				TargetAttributes = {
 					15AEEFC106F491872FCCF49C = {
 						DevelopmentTeam = H4V8K4N96X;
@@ -359,6 +359,7 @@
 				DEVELOPMENT_TEAM = H4V8K4N96X;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -372,6 +373,7 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -417,6 +419,7 @@
 				DEVELOPMENT_TEAM = H4V8K4N96X;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -437,6 +440,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
