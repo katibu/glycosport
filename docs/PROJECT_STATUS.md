@@ -119,7 +119,7 @@ migraran amb una migració explícita i provada.
 2. Sol·licitar Garmin Connect Developer Program i integrar Health/Activity API.
 3. Estabilitzar autenticació i historial CareLink de pacient.
 4. Preparar perfil CareLink de familiar/partner mantenint el mateix domini.
-5. Separar connectors de dispositiu i portar l'aplicació a Android.
+5. Separar connectors de dispositiu i portar l'aplicació a Android amb font local de glucosa llegida de la notificació de MiniMed Mobile, sense Internet (ADR-008).
 6. Afegir connectors oficials per Suunto, COROS i altres plataformes.
 7. Preparar revisió de privacitat, seguretat, marca i publicació.
 

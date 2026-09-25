@@ -86,3 +86,10 @@
 ## Condició de pas
 
 No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni de manera repetible amb dades fictícies.
+
+## Android — font local (ADR-008)
+
+- [ ] Prova de concepte: llegir la notificació de MiniMed Mobile a Android (glucosa, tendència, hora, pantalla bloquejada, estalvi de bateria).
+- [ ] Decidir si la via local és viable segons el resultat de la prova.
+- [ ] App Android amb la mateixa lògica de frescor i el mateix contracte Garmin.
+- [ ] Font opcional: lectures difoses localment per xDrip+.
