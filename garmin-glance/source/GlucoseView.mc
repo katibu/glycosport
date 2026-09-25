@@ -23,8 +23,18 @@ class GlucoseView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
+    // Each detail page calls onShow while swiping; share the glance's
+    // 10-second throttle so browsing does not flood the phone.
     function onShow() as Void {
-        Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
+        var now = Time.now().value();
+        var lastRequest = Storage.getValue("lastGlanceRequest");
+        if (lastRequest instanceof Number && now - lastRequest < 10) { return; }
+        Storage.setValue("lastGlanceRequest", now);
+        try {
+            Communications.transmit({ "v" => 1, "cmd" => "refresh" }, null, new RefreshConnectionListener());
+        } catch (error) {
+            // The next page view or background event will ask again.
+        }
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {

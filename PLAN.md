@@ -76,7 +76,8 @@
 - [x] Sincronitzar automàticament els 30 dies disponibles cada sis hores i conservar sense caducitat la glucosa vinculada a sessions Garmin.
 - [x] Arxivar la glucosa dins de cada sessió, limitar la cau general a 30 dies i demanar confirmació abans de purgar sessions de més de tres mesos.
 - [x] Afegir CareLink Connect (Auth0 + PKCE + refresh token rotat) com a connexió opcional que es renova sense navegador, també en segon pla.
-- [ ] Validar CareLink Connect en un iPhone físic: login, 2FA, compte de pacient o Care Partner, i renovació després de 24 h.
+- [x] Validar el login de CareLink Connect en un iPhone físic amb el compte de pacient i llegir-ne les dades (camp `timestamp`, hores correctes: lectura 225–357 s abans de la pujada).
+- [ ] Validar la renovació de CareLink Connect després de 24 h i comparar el retard de les lectures amb la sessió web.
 - [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.

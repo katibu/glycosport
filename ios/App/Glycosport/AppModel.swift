@@ -31,6 +31,8 @@ final class AppModel: ObservableObject {
     let health = HealthExport()
     private var consecutiveSyncFailures = 0
     private var lastCareLinkFetchAt: Date?
+    /// Last reading handed to the watch, to avoid resending an identical one.
+    private var lastGarminDelivery: (reading: Date, at: Date)?
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
     private var lastSessionReconciliationAt: Date?
@@ -96,6 +98,7 @@ final class AppModel: ObservableObject {
     }
 
     func sendToGarmin() {
+        if let reading { lastGarminDelivery = (reading.sourceTimestamp, Date()) }
         guard let reading else {
             lastError = L10n.t("Primer cal generar una lectura de prova.", "Primero hay que generar una lectura de prueba.", "Generate a sample reading first.")
             return
@@ -176,7 +179,12 @@ final class AppModel: ObservableObject {
         // CareLink only changes every five minutes, so answer from memory.
         if trigger != .manual, let reading, let lastFetch = lastCareLinkFetchAt,
            now.timeIntervalSince(lastFetch) < 60 {
-            let answersWatch = trigger == .garminRequest && garminBridge.canSend
+            // The watch keeps what it received; resend the same reading only if
+            // it may not have arrived (more than 30 s ago).
+            let alreadyDelivered = lastGarminDelivery.map {
+                $0.reading == reading.sourceTimestamp && now.timeIntervalSince($0.at) < 30
+            } ?? false
+            let answersWatch = trigger == .garminRequest && garminBridge.canSend && !alreadyDelivered
             if answersWatch { sendToGarmin() }
             if trigger != .foreground {
                 log(trigger, inBackground, .unchanged,
