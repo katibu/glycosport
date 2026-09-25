@@ -81,6 +81,9 @@ struct GlycosportApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(model)
+                // App-wide, so sheets (CareLink sign-in) match as well.
+                .preferredColorScheme(.dark)
+                .tint(Theme.accent)
                 .onOpenURL { url in
                     urlRouter.receive(url)
                 }

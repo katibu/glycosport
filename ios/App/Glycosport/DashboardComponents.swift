@@ -154,7 +154,7 @@ struct GlucoseHeroCard: View {
                        + reading.sourceTimestamp.formatted(date: .omitted, time: .shortened))
                     .foregroundStyle(.secondary))
                 .font(.subheadline)
-                .foregroundStyle(freshness == .recent ? Color.primary : Color.orange)
+                .foregroundStyle(freshness == .recent ? Color.primary : Theme.warning)
             FreshnessBar(ageSeconds: now.timeIntervalSince(reading.sourceTimestamp))
         }
         .padding(.vertical, 6)
@@ -170,7 +170,7 @@ private struct FreshnessBadge: View {
         Label(freshness.label, systemImage: isRecent ? "circle.fill" : "exclamationmark.triangle.fill")
             .labelStyle(.titleAndIcon)
             .font(.caption.weight(.semibold))
-            .foregroundStyle(isRecent ? Color.blue : Color.orange)
+            .foregroundStyle(isRecent ? Theme.accent : Theme.warning)
             .imageScale(.small)
     }
 }
@@ -187,11 +187,11 @@ private struct FreshnessBar: View {
                 let recentWidth = geometry.size.width * 0.5
                 let delayedWidth = geometry.size.width * 0.25
                 HStack(spacing: 3) {
-                    Capsule().fill(zone == 0 ? Color.blue : Color.secondary.opacity(0.25))
+                    Capsule().fill(zone == 0 ? Theme.accent : Color.secondary.opacity(0.25))
                         .frame(width: recentWidth)
-                    Capsule().fill(zone == 1 ? Color.orange : Color.secondary.opacity(0.25))
+                    Capsule().fill(zone == 1 ? Theme.warning : Color.secondary.opacity(0.25))
                         .frame(width: delayedWidth)
-                    Capsule().fill(zone == 2 ? Color.orange : Color.secondary.opacity(0.25))
+                    Capsule().fill(zone == 2 ? Theme.warning : Color.secondary.opacity(0.25))
                 }
             }
             .frame(height: 6)
@@ -226,7 +226,7 @@ struct OfflineBanner: View {
         } icon: {
             Image(systemName: "wifi.slash")
         }
-        .foregroundStyle(.orange)
+        .foregroundStyle(Theme.warning)
     }
 }
 
@@ -256,7 +256,7 @@ struct DataPathView: View {
             if let message = status.message {
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
             }
         }
         .padding(.vertical, 4)
@@ -269,11 +269,11 @@ private struct DataPathIcon: View {
     var body: some View {
         switch state {
         case .ok:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.blue)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
         case .warning:
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
+            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.warning)
         case .broken:
-            Image(systemName: "xmark.circle.fill").foregroundStyle(.orange)
+            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.warning)
         case .unknown:
             Image(systemName: "circle.dashed").foregroundStyle(.secondary)
         }

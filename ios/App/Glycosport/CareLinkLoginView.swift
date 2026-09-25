@@ -251,6 +251,7 @@ struct CareLinkLoginView: View {
                                 )
                             }
                             .buttonStyle(.borderedProminent)
+                            .foregroundStyle(Theme.background)
                             .padding(.vertical, 8)
                         }
                         if let autofillError {
@@ -288,6 +289,7 @@ struct CareLinkLoginView: View {
                             showsBrowser = true
                         }
                         .buttonStyle(.borderedProminent)
+                        .foregroundStyle(Theme.background)
                     }
                 }
             }

@@ -25,18 +25,25 @@ enum L10n {
 struct ContentView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("app.language") private var language = "system"
+    @State private var selection: AppTab = .now
     @State private var showsRequiredCareLinkLogin = false
     @State private var hasPresentedCareLinkLogin = false
 
     var body: some View {
-        TabView {
-            DashboardView()
-                .tabItem { Label(L10n.t("Lectura", "Lectura", "Reading"), systemImage: "waveform.path.ecg") }
-            SessionsView()
-                .tabItem { Label(L10n.t("Sessions", "Sesiones", "Sessions"), systemImage: "list.bullet.rectangle") }
-            SettingsView()
-                .tabItem { Label(L10n.t("Configuració", "Configuración", "Settings"), systemImage: "gearshape") }
+        // Every tab stays alive, so switching is instant and keeps each tab's
+        // scroll position and navigation.
+        ZStack {
+            ForEach(AppTab.allCases) { tab in
+                page(tab)
+                    .opacity(selection == tab ? 1 : 0)
+                    .allowsHitTesting(selection == tab)
+                    .accessibilityHidden(selection != tab)
+            }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            GlycosportTabBar(selection: $selection)
+        }
+        .sensoryFeedback(.selection, trigger: selection)
         .id(language)
         .onAppear { presentCareLinkLoginIfNeeded(model.careLinkSession.status) }
         .onChange(of: model.careLinkSession.status) { _, status in
@@ -54,6 +61,16 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
+    private func page(_ tab: AppTab) -> some View {
+        switch tab {
+        case .now: DashboardView()
+        case .sessions: SessionsView()
+        case .connections: ConnectionsView()
+        case .settings: SettingsView()
+        }
+    }
+
     private func presentCareLinkLoginIfNeeded(_ status: CareLinkSession.Status) {
         guard !hasPresentedCareLinkLogin, status == .disconnected || status == .sessionExpired else { return }
         hasPresentedCareLinkLogin = true
@@ -66,27 +83,34 @@ private struct DashboardView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section(L10n.t("Lectura", "Lectura", "Reading")) {
-                    if !model.connectivity.isOnline {
-                        OfflineBanner()
-                    }
-                    TimelineView(.periodic(from: .now, by: 30)) { context in
-                        if let reading = model.reading {
-                            GlucoseHeroCard(reading: reading, now: context.date)
-                        } else {
-                            Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    if model.reading != nil {
-                        LabeledContent(L10n.t("Font", "Fuente", "Source"), value: model.sourceName)
-                    }
+        ScrollView {
+            VStack(spacing: 16) {
+                header
+
+                if !model.connectivity.isOnline {
+                    OfflineBanner()
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.warningGround, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
 
-                Section {
-                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                TimelineView(.periodic(from: .now, by: 30)) { context in
+                    VStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            if let reading = model.reading {
+                                GlucoseHeroCard(reading: reading, now: context.date)
+                                if model.sourceName != "CareLink" {
+                                    Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
+                                        .font(.footnote)
+                                        .foregroundStyle(Theme.warning)
+                                }
+                            } else {
+                                Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
+                                    .foregroundStyle(Theme.secondaryText)
+                            }
+                        }
+                        .glycosportCard(padding: 20)
+
                         DataPathView(status: DataPathStatus.evaluate(
                             reading: model.reading,
                             lastUpload: model.careLinkMetrics?.lastMedicalDeviceUpdate,
@@ -99,91 +123,116 @@ private struct DashboardView: View {
                             garminStatus: model.garminBridge.status,
                             now: context.date
                         ))
+                        .glycosportCard()
                     }
                 }
 
-                GlucoseHistorySection(
-                    careLinkHistory: model.readingHistory,
-                    log: model.activityLog
-                )
+                VStack(alignment: .leading, spacing: 10) {
+                    GlucoseHistorySection(
+                        careLinkHistory: model.readingHistory,
+                        log: model.activityLog
+                    )
+                }
+                .glycosportCard()
 
-                Section(L10n.t("Teràpia actual", "Terapia actual", "Current therapy")) {
-                    LabeledContent(
+                VStack(spacing: 12) {
+                    therapyRow(
                         L10n.t("Insulina activa", "Insulina activa", "Active insulin"),
                         value: model.careLinkMetrics?.activeInsulin.map { String(format: "%.1f U", $0) } ?? "—"
                     )
-                    LabeledContent(
+                    Theme.border.frame(height: 1)
+                    therapyRow(
                         L10n.t("Objectiu temporal", "Objetivo temporal", "Temporary target"),
                         value: temporaryTargetDescription(model.careLinkMetrics?.temporaryTargetMinutes)
                     )
                 }
+                .glycosportCard()
 
-                Section {
-                    HStack(spacing: 12) {
-                        Button {
-                            Task { await model.refreshFromCareLink() }
-                        } label: {
-                            if model.careLinkIsLoading {
-                                ProgressView()
-                                    .frame(maxWidth: .infinity)
-                            } else {
-                                Label(L10n.t("Actualitzar", "Actualizar", "Update"), systemImage: "arrow.clockwise")
-                                    .frame(maxWidth: .infinity)
-                            }
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(model.careLinkIsLoading)
-
-                        Button {
-                            Task { await model.refreshCareLinkAndSend() }
-                        } label: {
-                            Group {
-                                switch model.garminBridge.status {
-                                case .sending:
-                                    ProgressView().tint(.white)
-                                case .sent:
-                                    Label(L10n.t("Enviat", "Enviado", "Sent"), systemImage: "checkmark.circle.fill")
-                                case .queued:
-                                    Label(L10n.t("Lliurat", "Entregado", "Delivered"), systemImage: "clock.badge.checkmark")
-                                default:
-                                    Label(L10n.t("Enviar a Garmin", "Enviar a Garmin", "Send to Garmin"), systemImage: "applewatch")
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .foregroundStyle(garminSendIsAvailable ? Color.white : Color.blue)
-                            .background {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(garminSendIsAvailable ? Color.blue : Color.blue.opacity(0.08))
-                            }
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .stroke(Color.blue.opacity(garminSendIsAvailable ? 0 : 0.35))
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(
-                            !garminSendIsAvailable ||
-                            model.garminBridge.status == .sending
-                        )
-                    }
-                    .controlSize(.large)
-                }
+                actions
 
                 if let error = model.lastError ?? model.garminBridge.lastError {
-                    Section(L10n.t("Diagnòstic", "Diagnóstico", "Diagnostics")) {
-                        Text(error).foregroundStyle(.red)
-                    }
+                    Text(error)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.warning)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Section {
-                    Text(L10n.t("Només lectura. Aquesta app no substitueix la bomba ni les alarmes oficials i no s'ha d'utilitzar per prendre decisions terapèutiques.", "Solo lectura. Esta app no sustituye la bomba ni las alarmas oficiales y no debe utilizarse para tomar decisiones terapéuticas.", "Read only. This app does not replace the pump or official alarms and must not be used to make therapy decisions."))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                Text(L10n.t("Informatiu. La bomba i les seves alarmes són sempre la referència. No s’ha d’utilitzar per prendre decisions terapèutiques.", "Informativo. La bomba y sus alarmas son siempre la referencia. No debe utilizarse para tomar decisiones terapéuticas.", "Informational. The pump and its alarms are always the reference. Do not use it to make therapy decisions."))
+                    .font(.caption)
+                    .foregroundStyle(Theme.tertiaryText)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
             }
-            .navigationTitle("Glycosport")
-            .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
+        .background(Theme.background.ignoresSafeArea())
+        .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
+    }
+
+    private var header: some View {
+        HStack {
+            Text("Glycosport")
+                .font(.title2.weight(.semibold))
+            Spacer()
+            Text(L10n.t("NOMÉS LECTURA", "SOLO LECTURA", "READ ONLY"))
+                .font(.caption2.monospaced())
+                .foregroundStyle(Theme.secondaryText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .overlay(Capsule().stroke(Theme.border))
+        }
+        .padding(.top, 8)
+    }
+
+    private func therapyRow(_ title: String, value: String) -> some View {
+        HStack {
+            Text(title).foregroundStyle(Theme.secondaryText)
+            Spacer()
+            Text(value).monospacedDigit()
+        }
+        .font(.subheadline)
+    }
+
+    private var actions: some View {
+        HStack(spacing: 12) {
+            Button {
+                Task { await model.refreshFromCareLink() }
+            } label: {
+                Group {
+                    if model.careLinkIsLoading {
+                        ProgressView().tint(Theme.background)
+                    } else {
+                        Label(L10n.t("Actualitzar", "Actualizar", "Update"), systemImage: "arrow.clockwise")
+                    }
+                }
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .foregroundStyle(Theme.background)
+                .background(Theme.text, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .disabled(model.careLinkIsLoading)
+
+            Button {
+                Task { await model.refreshCareLinkAndSend() }
+            } label: {
+                Group {
+                    switch model.garminBridge.status {
+                    case .sending: ProgressView()
+                    case .sent: Label(L10n.t("Enviat", "Enviado", "Sent"), systemImage: "checkmark.circle.fill")
+                    case .queued: Label(L10n.t("Lliurat", "Entregado", "Delivered"), systemImage: "clock.badge.checkmark")
+                    default: Label("Garmin", systemImage: "applewatch")
+                    }
+                }
+                .font(.headline)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .foregroundStyle(garminSendIsAvailable ? Theme.text : Theme.tertiaryText)
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.border))
+            }
+            .buttonStyle(.plain)
+            .disabled(!garminSendIsAvailable || model.garminBridge.status == .sending)
         }
     }
 
@@ -478,6 +527,7 @@ private struct SessionsView: View {
                     }
                 }
             }
+            .glycosportScreen()
             .navigationTitle(L10n.t("Sessions", "Sesiones", "Sessions"))
             .alert(
                 L10n.t("Eliminar aquesta sessió?", "¿Eliminar esta sesión?", "Delete this session?"),
@@ -760,6 +810,7 @@ private struct SessionDetailView: View {
                 if let value = currentSummary.averageTemperature { LabeledContent(L10n.t("Temperatura", "Temperatura", "Temperature"), value: String(format: "%.1f °C", value)) }
             }
         }
+        .glycosportScreen()
         .navigationTitle(displayedName)
         .onAppear { sessionName = currentSummary.customName ?? "" }
         .sheet(item: $interventionKind) { kind in
@@ -881,6 +932,7 @@ private struct InterventionEntrySheet: View {
                     .foregroundStyle(.secondary)
                 }
             }
+            .glycosportScreen()
             .navigationTitle(kind.shortTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1444,6 +1496,7 @@ private struct ComparisonsView: View {
                     }
                 }
             }
+        .glycosportScreen()
         .navigationTitle(L10n.t("Comparatives", "Comparativas", "Comparisons"))
     }
 }
@@ -1452,10 +1505,6 @@ private struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage("app.language") private var language = "system"
     @AppStorage("profile.alias") private var profileAlias = ""
-    @State private var showsCareLinkLogin = false
-    @State private var showsCareLinkConnectLogin = false
-    @State private var showsCareLinkCredentials = false
-    @State private var showsDeleteCareLinkConfirmation = false
     @State private var exportsCSV = false
     @State private var exportsJSON = false
 
@@ -1475,6 +1524,37 @@ private struct SettingsView: View {
                         Text("English").tag("en")
                     }
                 }
+                Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
+                    LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
+                    Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
+                    Button(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) { exportsJSON = true }
+                    Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Section {
+                    Text(L10n.t("Glycosport és informatiu i només de lectura: no controla la bomba, no calcula dosis i no substitueix les alarmes oficials.", "Glycosport es informativo y solo de lectura: no controla la bomba, no calcula dosis y no sustituye las alarmas oficiales.", "Glycosport is informational and read only: it does not control the pump, calculate doses or replace official alarms."))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .glycosportScreen()
+            .navigationTitle(L10n.t("Ajustos", "Ajustes", "Settings"))
+            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycosport-sessions") { _ in }
+            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycosport-sessions") { _ in }
+        }
+    }
+}
+
+/// Everything the data path depends on: watch, CareLink, Apple Health, sync.
+private struct ConnectionsView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var showsCareLinkLogin = false
+    @State private var showsCareLinkConnectLogin = false
+    @State private var showsCareLinkCredentials = false
+    @State private var showsDeleteCareLinkConfirmation = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
                 Section("Garmin") {
                     LabeledContent(L10n.t("Estat", "Estado", "Status"), value: model.garminBridge.status.description)
                     if let name = model.garminBridge.deviceName { LabeledContent(L10n.t("Rellotge", "Reloj", "Watch"), value: name) }
@@ -1634,15 +1714,9 @@ private struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 }
-                Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
-                    LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
-                    Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
-                    Button(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) { exportsJSON = true }
-                    Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
             }
-            .navigationTitle(L10n.t("Configuració", "Configuración", "Settings"))
+            .glycosportScreen()
+            .navigationTitle(L10n.t("Connexions", "Conexiones", "Connections"))
             .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkConnectLogin) { CareLinkConnectLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkCredentials) {
@@ -1671,8 +1745,6 @@ private struct SettingsView: View {
                     "The username and password saved in Glycosport will be permanently deleted. Your CareLink account will not be deleted or changed."
                 ))
             }
-            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "gycosport-sessions") { _ in }
-            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "gycosport-sessions") { _ in }
         }
     }
 }
@@ -1855,6 +1927,7 @@ private struct CareLinkCredentialsView: View {
                     }
                 }
             }
+            .glycosportScreen()
             .navigationTitle(session.hasSavedLogin
                 ? L10n.t("Canviar identificació", "Cambiar identificación", "Change sign-in")
                 : L10n.t("Desar identificació", "Guardar identificación", "Save sign-in"))
@@ -1979,6 +2052,7 @@ private struct SyncLogView: View {
                 Button(L10n.t("Esborrar registre", "Borrar registro", "Clear log"), role: .destructive) { log.clear() }
             }
         }
+        .glycosportScreen()
         .navigationTitle(L10n.t("Sincronització", "Sincronización", "Sync"))
         .toolbar {
             ShareLink(item: log.csv, preview: SharePreview("glycosport-sync.csv"))
