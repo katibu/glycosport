@@ -177,10 +177,6 @@ final class CareLinkSession: ObservableObject {
         hasSavedLogin = false
     }
 
-    func latestReading() async throws -> GlucoseReading {
-        try await latestSnapshot().reading
-    }
-
     func latestSnapshot() async throws -> CareLinkSnapshot {
         if usesConnect {
             do {
@@ -288,7 +284,6 @@ private final class CareLinkPatientAuthentication {
     private var lastProactiveRenewalAttempt: Date?
 
     var storedCredential: CareLinkStoredCredential? { tokenStore.read() }
-    var storedToken: String? { storedCredential?.token }
     var hasStoredToken: Bool { storedCredential != nil }
 
     func accept(credential: CareLinkStoredCredential) async throws {
@@ -622,10 +617,6 @@ struct CareLinkStoredCredential: Codable, Equatable {
     init(token: String, cookies: [CareLinkStoredCookie] = []) {
         self.token = token
         self.cookies = cookies
-    }
-
-    func replacingToken(_ token: String) -> CareLinkStoredCredential {
-        CareLinkStoredCredential(token: token, cookies: cookies)
     }
 
     func merging(token: String, cookies newCookies: [CareLinkStoredCookie]) -> CareLinkStoredCredential {

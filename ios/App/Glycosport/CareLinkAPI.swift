@@ -38,16 +38,8 @@ struct CareLinkMetrics: Equatable, Sendable {
 struct CareLinkAPI {
     let credential: CareLinkStoredCredential
 
-    init(token: String) {
-        credential = CareLinkStoredCredential(token: token)
-    }
-
     init(credential: CareLinkStoredCredential) {
         self.credential = credential
-    }
-
-    func latestReading(now: Date = Date()) async throws -> GlucoseReading {
-        try await latestSnapshot(now: now).reading
     }
 
     func latestSnapshot(now: Date = Date()) async throws -> CareLinkSnapshot {
@@ -186,10 +178,6 @@ enum CareLinkDashboardParser {
               endpoint.scheme == "https",
               endpoint.host?.hasSuffix("minimed.eu") == true else { return nil }
         return endpoint
-    }
-
-    static func history(_ data: Data, from start: Date, to end: Date) -> [GlucoseSample] {
-        allHistory(data).filter { $0.timestamp >= start && $0.timestamp <= end }
     }
 
     static func allHistory(_ data: Data) -> [GlucoseSample] {

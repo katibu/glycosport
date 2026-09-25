@@ -151,11 +151,11 @@ final class BridgeCoreTests: XCTestCase {
             ]
         ])
 
-        let history = CareLinkDashboardParser.history(
-            data,
-            from: start,
-            to: start.addingTimeInterval(3_600)
-        )
+        // Same interval selection AppModel applies to the full Dashboard window.
+        let end = start.addingTimeInterval(3_600)
+        let history = CareLinkDashboardParser.allHistory(data).filter {
+            $0.timestamp >= start && $0.timestamp <= end
+        }
 
         XCTAssertEqual(history, [GlucoseSample(timestamp: inRange, glucose: 123)])
         XCTAssertEqual(CareLinkDashboardParser.allHistory(data).count, 3)
