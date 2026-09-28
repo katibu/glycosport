@@ -21,7 +21,7 @@ object Tokens {
     val text = Color(0xFFE9ECE6)
     val secondaryText = Color(0xFFA7AFA6)
     val tertiaryText = Color(0xFF7E8780)
-    val accent = Color(0xFFA7A873)           // olive, distinct from Garmin's blue
+    val accent = Color(0xFFC27A56)           // clay, distinct from Garmin's blue
     val success = Color(0xFF62B37A)          // a data-path step that works
     val broken = Color(0xFFB5533C)           // brick: a step that is interrupted
     val unknown = Color(0xFF6E675E)          // stone: no information
