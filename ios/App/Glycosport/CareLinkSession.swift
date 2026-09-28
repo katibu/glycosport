@@ -149,6 +149,14 @@ final class CareLinkSession: ObservableObject {
         lastError = nil
     }
 
+    /// Ends only CareLink Connect; a saved patient web session keeps working.
+    func disconnectConnect() {
+        Task { await connect.disconnect() }
+        usesConnect = false
+        status = authentication.hasStoredToken ? .connected : .disconnected
+        lastError = nil
+    }
+
     /// Chooses the sign-in offered next time; it does not end a session.
     func setPrefersConnect(_ value: Bool) {
         prefersConnect = value

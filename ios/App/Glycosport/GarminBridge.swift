@@ -25,7 +25,7 @@ final class GarminBridge: NSObject, ObservableObject {
     @Published private(set) var lastSentAt: Date?
     @Published private(set) var autoSyncEnabled: Bool
     @Published private(set) var autoSyncInterval: Int
-    var onRefreshRequested: (() -> Void)?
+    var onRefreshRequested: ((String?) -> Void)?
     var onActivitySample: (([String: Any]) -> Void)?
     var onIntervention: (([String: Any]) -> Void)?
 
@@ -331,6 +331,7 @@ extension GarminBridge: IQAppMessageDelegate {
         guard let payload = message as? [String: Any],
               (payload["v"] as? NSNumber)?.intValue == 1 || payload["v"] as? Int == 1,
               let command = payload["cmd"] as? String else { return }
+        let source = payload["source"] as? String
         let safeData = ["activity", "intervention"].contains(command)
             ? try? JSONSerialization.data(withJSONObject: payload)
             : nil
@@ -338,7 +339,7 @@ extension GarminBridge: IQAppMessageDelegate {
             if command == "refresh" {
                 // A refresh is an explicit request from the watch. Do not let a
                 // previous queued delivery suppress the response.
-                self.onRefreshRequested?()
+                self.onRefreshRequested?(source)
             } else if command == "activity", let safeData,
                       let safePayload = try? JSONSerialization.jsonObject(with: safeData) as? [String: Any] {
                 self.onActivitySample?(safePayload)

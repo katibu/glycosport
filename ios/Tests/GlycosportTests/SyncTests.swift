@@ -4,6 +4,13 @@ import XCTest
 final class SyncTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
+    func testGlanceAndDataFieldRequestsAreBothAnsweredToTheWatch() {
+        XCTAssertTrue(SyncTrigger.glanceRequest.isWatchRequest)
+        XCTAssertTrue(SyncTrigger.garminRequest.isWatchRequest)
+        XCTAssertFalse(SyncTrigger.appActive.isWatchRequest)
+        XCTAssertEqual(SyncTrigger(rawValue: "glanceRequest"), .glanceRequest)
+    }
+
     func testNextSyncWaitsForTheNextExpectedUpload() {
         // Uploaded 2 min ago: next upload in 3 min, polled 45 s after it.
         let delay = SyncSchedule.nextDelay(lastUpload: now.addingTimeInterval(-120), now: now, consecutiveFailures: 0)

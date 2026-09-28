@@ -212,6 +212,27 @@ private struct FreshnessBar: View {
     }
 }
 
+/// CareLink answers, but MiniMed Mobile has stopped uploading pump data:
+/// the connection of Glycosport is fine and must not be reset.
+struct UploadGapNotice: View {
+    let lastUpload: Date
+
+    var body: some View {
+        let time = lastUpload.formatted(date: .omitted, time: .shortened)
+        Label {
+            Text(L10n.t(
+                "CareLink està connectat, però MiniMed Mobile no hi puja dades des de les \(time). Comprova MiniMed Mobile i la bomba; no cal tornar a connectar Glycosport.",
+                "CareLink está conectado, pero MiniMed Mobile no sube datos desde las \(time). Comprueba MiniMed Mobile y la bomba; no hace falta volver a conectar Glycosport.",
+                "CareLink is connected, but MiniMed Mobile has not uploaded since \(time). Check MiniMed Mobile and the pump; Glycosport does not need to be reconnected."
+            ))
+            .font(.plex(.footnote))
+        } icon: {
+            Image(systemName: "antenna.radiowaves.left.and.right.slash")
+        }
+        .foregroundStyle(Theme.warning)
+    }
+}
+
 struct OfflineBanner: View {
     var body: some View {
         Label {

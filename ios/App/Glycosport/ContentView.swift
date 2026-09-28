@@ -98,6 +98,11 @@ private struct DashboardView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         if let reading = model.reading {
                             GlucoseHeroCard(reading: reading, now: context.date)
+                            if model.connectivity.isOnline, model.careLinkSession.status == .connected,
+                               let upload = model.careLinkMetrics?.lastMedicalDeviceUpdate,
+                               context.date.timeIntervalSince(upload) > 15 * 60 {
+                                UploadGapNotice(lastUpload: upload)
+                            }
                             if model.sourceName != "CareLink" {
                                 Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
                                     .font(.plex(.footnote))
@@ -1599,7 +1604,7 @@ private struct SettingsView: View {
                             "Go back to the patient web session"
                         )) {
                             model.careLinkSession.setPrefersConnect(false)
-                            model.careLinkSession.disconnect()
+                            model.careLinkSession.disconnectConnect()
                         }
                     }
                     Text(L10n.t(

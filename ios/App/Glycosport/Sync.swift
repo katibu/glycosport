@@ -4,7 +4,7 @@ import Network
 /// What started a CareLink update. Recorded to measure how often iOS lets
 /// Glycosport run while it is not on screen.
 enum SyncTrigger: String, Codable, CaseIterable, Sendable {
-    case foreground, appActive, backgroundTask, garminRequest, manual
+    case foreground, appActive, backgroundTask, garminRequest, glanceRequest, manual
 
     var label: String {
         switch self {
@@ -12,9 +12,13 @@ enum SyncTrigger: String, Codable, CaseIterable, Sendable {
         case .appActive: L10n.t("En obrir l’app", "Al abrir la app", "App opened")
         case .backgroundTask: L10n.t("Segon pla (iOS)", "Segundo plano (iOS)", "Background (iOS)")
         case .garminRequest: L10n.t("Petició del Garmin", "Petición del Garmin", "Garmin request")
+        case .glanceRequest: L10n.t("Glance oberta", "Glance abierta", "Glance opened")
         case .manual: L10n.t("Manual", "Manual", "Manual")
         }
     }
+
+    /// The watch asked and is waiting for an answer.
+    var isWatchRequest: Bool { self == .garminRequest || self == .glanceRequest }
 }
 
 enum SyncOutcome: String, Codable, Sendable {

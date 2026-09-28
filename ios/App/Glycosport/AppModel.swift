@@ -37,6 +37,9 @@ final class AppModel: ObservableObject {
     private var lastGarminDelivery: (reading: Date, at: Date)?
     private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
+    /// A watch request arrived while CareLink was already being queried:
+    /// answer it with that query's result instead of dropping it.
+    private var watchReplyPending = false
     private var lastSessionReconciliationAt: Date?
     private let fullHistorySyncKey = "carelink.full-history-sync.v1"
     private var cancellables = Set<AnyCancellable>()
@@ -61,16 +64,19 @@ final class AppModel: ObservableObject {
                 Task { await self?.health.sync(interventions: interventions) }
             }
             .store(in: &cancellables)
-        garminBridge.onRefreshRequested = { [weak self] in
+        garminBridge.onRefreshRequested = { [weak self] source in
             Task { @MainActor in
                 guard let self else { return }
                 let now = Date()
+                // Opening the glance is an explicit request: it always asks
+                // CareLink again (the watch already throttles it to one per 10 s).
+                let isGlance = source == "glance"
                 // Updating a Connect IQ app can activate it again and emit another
                 // refresh command. Ignore that echo so it cannot create a send loop.
-                guard self.garminBridge.status != .sending,
+                guard isGlance || self.garminBridge.status != .sending,
                       self.lastGarminRefreshRequestAt.map({ now.timeIntervalSince($0) > 5 }) ?? true else { return }
                 self.lastGarminRefreshRequestAt = now
-                await self.performSync(trigger: .garminRequest)
+                await self.performSync(trigger: isGlance ? .glanceRequest : .garminRequest)
             }
         }
         garminBridge.onActivitySample = { [weak self] payload in
@@ -144,6 +150,11 @@ final class AppModel: ObservableObject {
             lastError = L10n.t("La sessió de CareLink ha caducat. Torna-la a connectar.", "La sesión de CareLink ha caducado. Vuelve a conectarla.", "The CareLink session has expired. Connect it again.")
         } catch CareLinkAPIError.http(let status) {
             lastError = L10n.t("CareLink ha retornat un error HTTP", "CareLink ha devuelto un error HTTP", "CareLink returned HTTP error") + " \(status)."
+        } catch let error as URLError {
+            // Night-time failures in the log were 20 s timeouts, not bad data.
+            lastError = error.code == .timedOut
+                ? L10n.t("CareLink no ha respost en 20 s; es tornarà a provar.", "CareLink no ha respondido en 20 s; se volverá a intentar.", "CareLink did not answer within 20 s; it will retry.")
+                : L10n.t("No s’ha pogut arribar a CareLink", "No se ha podido llegar a CareLink", "CareLink could not be reached") + " (URLError \(error.code.rawValue))."
         } catch CareLinkAPIError.invalidReading(let diagnostic) {
             lastError = L10n.t("CareLink no ha retornat una lectura interpretable.", "CareLink no ha devuelto una lectura interpretable.", "CareLink did not return a readable value.") + " \(diagnostic)"
         } catch {
@@ -161,7 +172,10 @@ final class AppModel: ObservableObject {
     /// timing only, to measure how iOS schedules the app in the background.
     @discardableResult
     func performSync(trigger: SyncTrigger, now: Date = Date()) async -> SyncOutcome {
-        guard !careLinkIsLoading else { return .skipped }
+        guard !careLinkIsLoading else {
+            if trigger.isWatchRequest { watchReplyPending = true }
+            return .skipped
+        }
         let inBackground = UIApplication.shared.applicationState == .background
         // A watch request wakes the app for only a few seconds. Without extra
         // time iOS suspends it mid-request and the answer arrives minutes
@@ -182,14 +196,16 @@ final class AppModel: ObservableObject {
         }
         // The watch, the timer and the app can ask within seconds of each other;
         // CareLink only changes every five minutes, so answer from memory.
+        // An opened glance only reuses a query from the last few seconds.
+        let memoryWindow: TimeInterval = trigger == .glanceRequest ? 10 : 60
         if trigger != .manual, let reading, let lastFetch = lastCareLinkFetchAt,
-           now.timeIntervalSince(lastFetch) < 60 {
+           now.timeIntervalSince(lastFetch) < memoryWindow {
             // The watch keeps what it received; resend the same reading only if
             // it may not have arrived (more than 30 s ago).
             let alreadyDelivered = lastGarminDelivery.map {
                 $0.reading == reading.sourceTimestamp && now.timeIntervalSince($0.at) < 30
             } ?? false
-            let answersWatch = trigger == .garminRequest && garminBridge.canSend && !alreadyDelivered
+            let answersWatch = trigger.isWatchRequest && garminBridge.canSend && !alreadyDelivered
             if answersWatch { sendToGarmin() }
             if trigger != .foreground {
                 log(trigger, inBackground, .unchanged,
@@ -203,6 +219,7 @@ final class AppModel: ObservableObject {
         let succeeded = await refreshFromCareLink()
         let latency = Int(Date().timeIntervalSince(started) * 1000)
         guard succeeded, let reading else {
+            watchReplyPending = false
             consecutiveSyncFailures += 1
             let outcome: SyncOutcome = careLinkSession.status == .sessionExpired ? .authenticationRequired : .failed
             log(trigger, inBackground, outcome, latency: latency,
@@ -218,18 +235,25 @@ final class AppModel: ObservableObject {
         let timingDetail = uploadGap.map {
             "\(connection) · " + L10n.t("lectura vs pujada", "lectura vs subida", "reading vs upload") + " \($0) s"
         } ?? connection
+        // CareLink answered, but MiniMed Mobile stopped uploading: say so, it
+        // is not a Glycosport disconnection (seen overnight in the sync log).
+        let uploadAge = careLinkMetrics?.lastMedicalDeviceUpdate.map { Int(Date().timeIntervalSince($0) / 60) }
+        let uploadDetail = uploadAge.flatMap { $0 > 15 ? $0 : nil }.map {
+            timingDetail + " · " + L10n.t("MiniMed Mobile sense pujar fa \($0) min", "MiniMed Mobile sin subir hace \($0) min", "no MiniMed Mobile upload for \($0) min")
+        } ?? timingDetail
         let isNew = reading.sourceTimestamp != previous
         // An explicit request from the watch or the user is always answered;
         // new readings are pushed unless the user turned that off.
         let autoSend = UserDefaults.standard.object(forKey: Self.garminAutoSendKey) as? Bool ?? true
         let shouldSend = garminBridge.canSend &&
-            ((isNew && autoSend) || trigger == .garminRequest || trigger == .manual)
+            ((isNew && autoSend) || trigger.isWatchRequest || trigger == .manual || watchReplyPending)
+        watchReplyPending = false
         if shouldSend { sendToGarmin() }
         let outcome: SyncOutcome = isNew ? .newReading : .unchanged
         log(
             trigger, inBackground, outcome,
             readingAge: Int(Date().timeIntervalSince(reading.sourceTimestamp)),
-            latency: latency, sent: shouldSend, detail: timingDetail, now: now
+            latency: latency, sent: shouldSend, detail: uploadDetail, now: now
         )
         return outcome
     }
