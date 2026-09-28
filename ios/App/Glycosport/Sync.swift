@@ -96,7 +96,7 @@ final class SyncLog: ObservableObject {
     // Same folder as the rest of the app data (kept under its original name).
     static var defaultURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("GlycoGephyra", isDirectory: true)
+            .appendingPathComponent("Glycosport", isDirectory: true)
             .appendingPathComponent("sync-log-v1.json")
     }
 }
@@ -157,7 +157,7 @@ final class ConnectivityMonitor: ObservableObject {
             let online = path.status == .satisfied
             Task { @MainActor in self?.isOnline = online }
         }
-        monitor.start(queue: DispatchQueue(label: "com.katibu.glycogephyra.connectivity"))
+        monitor.start(queue: DispatchQueue(label: "com.katibu.glycosport.connectivity"))
     }
 
     deinit { monitor.cancel() }

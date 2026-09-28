@@ -16,7 +16,7 @@ enum CareLinkSavedLoginError: Error {
 }
 
 final class CareLinkSavedLoginStore {
-    private let service = "com.katibu.glycogephyra.carelink.login"
+    private let service = "com.katibu.glycosport.carelink.login"
     private let account = "patient-login"
 
     var exists: Bool {

@@ -423,7 +423,7 @@ enum CareLinkConnectHTTP {
 }
 
 struct CareLinkConnectCredentialStore: Sendable {
-    private let service = "com.katibu.glycogephyra.carelink.connect"
+    private let service = "com.katibu.glycosport.carelink.connect"
     private let account = "oauth"
 
     func save(_ credential: CareLinkConnectCredential) throws {

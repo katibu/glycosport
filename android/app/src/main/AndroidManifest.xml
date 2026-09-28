@@ -9,6 +9,8 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="Glycosport"
         android:supportsRtl="true"
         android:theme="@style/Theme.Glycosport">
@@ -37,7 +39,9 @@
         <service
             android:name=".source.MiniMedNotificationListener"
             android:exported="true"
-            android:label="Glycosport"
+            android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Glycosport"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

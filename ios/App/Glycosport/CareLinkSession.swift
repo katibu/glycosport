@@ -682,7 +682,7 @@ struct CareLinkStoredCredential: Codable, Equatable {
 }
 
 private struct CareLinkTokenStore {
-    private let service = "com.katibu.glycogephyra.carelink"
+    private let service = "com.katibu.glycosport.carelink"
     private let account = "eu-access-token"
 
     func save(_ credential: CareLinkStoredCredential) throws {

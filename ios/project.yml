@@ -26,12 +26,16 @@ targets:
         product: ConnectIQ
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycogephyra
+        PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycosport
         PRODUCT_NAME: Glycosport
         INFOPLIST_KEY_CFBundleDisplayName: Glycosport
         OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"
+        # Bump CURRENT_PROJECT_VERSION for every TestFlight upload.
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     entitlements:
       path: App/Glycosport/Glycosport.entitlements
       properties:
@@ -41,11 +45,16 @@ targets:
       path: App/Glycosport/Info.plist
       properties:
         CFBundleDisplayName: Glycosport
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Only standard HTTPS: no export-compliance documents needed.
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
-            CFBundleURLName: com.katibu.glycogephyra
+            CFBundleURLName: com.katibu.glycosport
             CFBundleURLSchemes:
-              - glycogephyra
+              - glycosport
         LSApplicationQueriesSchemes:
           - gcm-ciq
         NSBluetoothAlwaysUsageDescription: Glycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.
@@ -76,7 +85,7 @@ targets:
           - bluetooth-central
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
-          - com.katibu.glycogephyra.refresh
+          - com.katibu.glycosport.refresh
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -89,7 +98,7 @@ targets:
       - target: Glycosport
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycogephyra.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.katibu.glycosport.tests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
   Glycosport:

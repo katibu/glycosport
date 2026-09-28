@@ -438,12 +438,12 @@ final class ActivityLog: ObservableObject {
     }
 
     private let defaultsKey = "garmin.activity.samples.v1"
-    private static let filename = "glycogephyra-activity-samples-v1.json"
-    private static let glucoseFilename = "glycogephyra-glucose-samples-v1.json"
-    private static let metadataFilename = "glycogephyra-session-metadata-v1.json"
-    private static let sessionGlucoseFilename = "glycogephyra-session-glucose-v1.json"
-    private static let sessionHRVFilename = "glycogephyra-session-hrv-v1.json"
-    private static let interventionsFilename = "gycosport-session-interventions-v1.json"
+    private static let filename = "glycosport-activity-samples-v1.json"
+    private static let glucoseFilename = "glycosport-glucose-samples-v1.json"
+    private static let metadataFilename = "glycosport-session-metadata-v1.json"
+    private static let sessionGlucoseFilename = "glycosport-session-glucose-v1.json"
+    private static let sessionHRVFilename = "glycosport-session-hrv-v1.json"
+    private static let interventionsFilename = "glycosport-session-interventions-v1.json"
     private var sessionMetadata: [ActivitySessionMetadata] = []
     private var sessionGlucoseArchives: [SessionGlucoseArchive] = []
     private var sessionHRVArchives: [SessionHRVArchive] = []
@@ -851,7 +851,7 @@ final class ActivityLog: ObservableObject {
 
     private static var storageURL: URL {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return directory.appendingPathComponent("GlycoGephyra", isDirectory: true).appendingPathComponent(filename)
+        return directory.appendingPathComponent("Glycosport", isDirectory: true).appendingPathComponent(filename)
     }
 
     private static var glucoseStorageURL: URL {

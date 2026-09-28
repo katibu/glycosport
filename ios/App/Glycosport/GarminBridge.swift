@@ -231,9 +231,9 @@ final class GarminBridge: NSObject, ObservableObject {
         guard !isInitialized else { return }
         isInitialized = true
         sdk?.initialize(
-            withUrlScheme: "glycogephyra",
+            withUrlScheme: "glycosport",
             uiOverrideDelegate: nil,
-            stateRestorationIdentifier: "com.katibu.glycogephyra.garmin"
+            stateRestorationIdentifier: "com.katibu.glycosport.garmin"
         )
     }
 

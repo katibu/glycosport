@@ -17,12 +17,14 @@
 		473456028555ED9E726C0869 /* BridgeCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20E35CAEC86D62FCED2E84DB /* BridgeCoreTests.swift */; };
 		4E4A57B10AF44337DED86A71 /* ReadingSafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D8CD026BEDCCB948F4E9C9 /* ReadingSafetyTests.swift */; };
 		546C925F5D825A842A58563E /* HealthExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7083BFCC2B4C5FE2D7D6DA2 /* HealthExportTests.swift */; };
+		59E415E1FD5C48596D6B947E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9D2E543EC4E7B540E3A4E8C7 /* PrivacyInfo.xcprivacy */; };
 		5BD63519E4DE09B323C2AF66 /* CareLinkSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DEA3ED54E9E39E4C2E1DC2D /* CareLinkSession.swift */; };
 		5F9029796BF489E1D0171750 /* CareLinkConnectTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D624D5DD0E540903B65386 /* CareLinkConnectTests.swift */; };
 		6468CCF9F055FD4508ECE75A /* CareLinkAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3593E8B2B847F8011E9958E9 /* CareLinkAPI.swift */; };
 		66095CE5A2585BEBDBE16810 /* GlycosportApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49E91AD81FD3617D48BB071B /* GlycosportApp.swift */; };
 		6753B386718AFF9D46B9AF8E /* GarminBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9C5FFC4EA2AF9A8D4B03D1 /* GarminBridge.swift */; };
 		70AA2A602E4F67D2CC8B38B9 /* IBMPlexMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8EC0F52506A3F13E4AA3DE6C /* IBMPlexMono-Medium.ttf */; };
+		81C39F0A25A7F3114B9C3FC2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E35E0009190F09E80063693A /* Assets.xcassets */; };
 		82C6479DF5862E0C7B844B67 /* DataPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */; };
 		98E3896B5A37E84EF1A52347 /* ActivityAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */; };
 		9F738D44C264018DB1EC4249 /* IBMPlexSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8246119B2BC38108C392A504 /* IBMPlexSans-SemiBold.ttf */; };
@@ -75,6 +77,7 @@
 		8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAnalysis.swift; sourceTree = "<group>"; };
 		97D8CD026BEDCCB948F4E9C9 /* ReadingSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSafetyTests.swift; sourceTree = "<group>"; };
 		98957B60E90F1F7A75B5F720 /* ReadingSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSource.swift; sourceTree = "<group>"; };
+		9D2E543EC4E7B540E3A4E8C7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A527FA61794BDF8C57E44E3C /* DashboardComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardComponents.swift; sourceTree = "<group>"; };
 		A6ED99F6BC2F8E729FB41518 /* Glycosport.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Glycosport.entitlements; sourceTree = "<group>"; };
 		B005206EBD1B2C45C1174EB9 /* IBMPlexSans-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSans-Regular.ttf"; sourceTree = "<group>"; };
@@ -88,6 +91,7 @@
 		CB9C5FFC4EA2AF9A8D4B03D1 /* GarminBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarminBridge.swift; sourceTree = "<group>"; };
 		D5D5866F8A4222763FED9097 /* FitImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitImportTests.swift; sourceTree = "<group>"; };
 		D9C68A589DF8BC2616DEC746 /* IBMPlexMono-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexMono-Regular.ttf"; sourceTree = "<group>"; };
+		E35E0009190F09E80063693A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E5B6DEF0B0A4176CE213A0AD /* CareLinkConnect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkConnect.swift; sourceTree = "<group>"; };
 		EBA44DC5405E001F8F325156 /* HealthExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthExport.swift; sourceTree = "<group>"; };
 		F22A6EC1F0D399896D01830A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -145,6 +149,7 @@
 			children = (
 				8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */,
 				85C20FE68D750641668839BA /* AppModel.swift */,
+				E35E0009190F09E80063693A /* Assets.xcassets */,
 				3593E8B2B847F8011E9958E9 /* CareLinkAPI.swift */,
 				E5B6DEF0B0A4176CE213A0AD /* CareLinkConnect.swift */,
 				0691E02C02B492ADF4BBC620 /* CareLinkConnectLoginView.swift */,
@@ -159,6 +164,7 @@
 				49E91AD81FD3617D48BB071B /* GlycosportApp.swift */,
 				EBA44DC5405E001F8F325156 /* HealthExport.swift */,
 				F22A6EC1F0D399896D01830A /* Info.plist */,
+				9D2E543EC4E7B540E3A4E8C7 /* PrivacyInfo.xcprivacy */,
 				98957B60E90F1F7A75B5F720 /* ReadingSource.swift */,
 				82627D1F5624305C907B72B8 /* Sync.swift */,
 				454E7C1582ECDF86B3482CAC /* Fonts */,
@@ -281,6 +287,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				81C39F0A25A7F3114B9C3FC2 /* Assets.xcassets in Resources */,
 				70AA2A602E4F67D2CC8B38B9 /* IBMPlexMono-Medium.ttf in Resources */,
 				E67BD1B78F9B259CF5211E11 /* IBMPlexMono-Regular.ttf in Resources */,
 				141A269F2F2A4F916FD47CD4 /* IBMPlexSans-Medium.ttf in Resources */,
@@ -288,6 +295,7 @@
 				9F738D44C264018DB1EC4249 /* IBMPlexSans-SemiBold.ttf in Resources */,
 				26DE1B4645AF82A833DAD50F /* IBMPlexSansCondensed-SemiBold.ttf in Resources */,
 				D7FF1E9C407529B29E7A2E3F /* LICENSE.txt in Resources */,
+				59E415E1FD5C48596D6B947E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -353,17 +361,19 @@
 				CODE_SIGN_ENTITLEMENTS = App/Glycosport/Glycosport.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Glycosport/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Glycosport;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 0.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra;
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycosport;
 				PRODUCT_NAME = Glycosport;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -380,7 +390,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycosport.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Glycosport.app/Glycosport";
@@ -397,7 +407,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycosport.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Glycosport.app/Glycosport";
@@ -538,17 +548,19 @@
 				CODE_SIGN_ENTITLEMENTS = App/Glycosport/Glycosport.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Glycosport/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Glycosport;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 0.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycogephyra;
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycosport;
 				PRODUCT_NAME = Glycosport;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;

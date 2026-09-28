@@ -36,7 +36,7 @@ final class GlycosportAppDelegate: NSObject, UIApplicationDelegate {
 /// Opportunistic CareLink updates while the app is not on screen. iOS decides
 /// when (and whether) they run; the sync log records what actually happens.
 enum BackgroundRefresh {
-    static let identifier = "com.katibu.glycogephyra.refresh"
+    static let identifier = "com.katibu.glycosport.refresh"
 
     private final class WorkHolder: @unchecked Sendable {
         var work: Task<Void, Never>?
