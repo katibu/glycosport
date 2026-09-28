@@ -21,7 +21,11 @@ object Tokens {
     val text = Color(0xFFE9ECE6)
     val secondaryText = Color(0xFFA7AFA6)
     val tertiaryText = Color(0xFF7E8780)
-    val accent = Color(0xFF6CC9D8)
+    val accent = Color(0xFFA7A873)           // olive, distinct from Garmin's blue
+    val success = Color(0xFF62B37A)          // a data-path step that works
+    val broken = Color(0xFFB5533C)           // brick: a step that is interrupted
+    val unknown = Color(0xFF6E675E)          // stone: no information
+    val chartLine = Color(0xFF6CC9D8)        // charts keep their original colour
     val warning = Color(0xFFE8A33D)
     val warningGround = Color(0xFF2A2213)
     val glucoseHigh = Color(0xFFE06619)      // dark orange

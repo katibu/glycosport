@@ -280,10 +280,10 @@ private fun DataPath(status: PathStatus) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 val (icon, tint) = when (state) {
-                    NodeState.OK -> Icons.Filled.CheckCircle to Tokens.accent
+                    NodeState.OK -> Icons.Filled.CheckCircle to Tokens.success
                     NodeState.WARNING -> Icons.Filled.Error to Tokens.warning
-                    NodeState.BROKEN -> Icons.Filled.Cancel to Tokens.warning
-                    NodeState.UNKNOWN -> Icons.Outlined.Circle to Tokens.tertiaryText
+                    NodeState.BROKEN -> Icons.Filled.Cancel to Tokens.broken
+                    NodeState.UNKNOWN -> Icons.Outlined.Circle to Tokens.unknown
                 }
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
                 Text(title, fontSize = 11.sp, textAlign = TextAlign.Center, color = if (state == NodeState.UNKNOWN) Tokens.secondaryText else Tokens.text)
@@ -311,7 +311,7 @@ private fun GlucoseChart(history: List<GlucoseReading>, low: Int, high: Int, now
         fun y(value: Float) = size.height * (1 - (value - minValue) / (maxValue - minValue))
         fun x(timestamp: Long) = size.width * ((timestamp - start).toFloat() / (24 * 3600))
         drawRect(
-            color = Tokens.accent.copy(alpha = 0.12f),
+            color = Tokens.chartLine.copy(alpha = 0.12f),
             topLeft = Offset(0f, y(high.toFloat())),
             size = androidx.compose.ui.geometry.Size(size.width, y(low.toFloat()) - y(high.toFloat())),
         )
@@ -320,7 +320,7 @@ private fun GlucoseChart(history: List<GlucoseReading>, low: Int, high: Int, now
             val point = Offset(x(reading.sourceTimestamp), y(reading.glucoseMgdl.toFloat()))
             if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
         }
-        drawPath(path, color = Tokens.accent, style = Stroke(width = 3.dp.toPx()))
+        drawPath(path, color = Tokens.chartLine, style = Stroke(width = 3.dp.toPx()))
     }
     Row(Modifier.fillMaxWidth()) {
         Text("−24 h", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))

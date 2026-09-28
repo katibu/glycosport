@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Glycosport design tokens, from the design canvas: a dark, calm ground that
-/// is easy to read at night and next to the watch, one cool accent for "OK"
-/// and one amber for anything that needs attention.
+/// is easy to read at night and next to the watch, an earthy olive accent
+/// (distinct from Garmin's blue), green only for a step that works, and amber
+/// for anything that needs attention. Charts keep their own palette.
 enum Theme {
     static let background = Color(red: 0.055, green: 0.075, blue: 0.067)   // #0E1311
     static let bar = Color(red: 0.067, green: 0.090, blue: 0.082)          // #111715
@@ -12,7 +13,10 @@ enum Theme {
     static let text = Color(red: 0.914, green: 0.925, blue: 0.902)         // #E9ECE6
     static let secondaryText = Color(red: 0.655, green: 0.686, blue: 0.651) // #A7AFA6
     static let tertiaryText = Color(red: 0.494, green: 0.529, blue: 0.502)  // #7E8780
-    static let accent = Color(red: 0.424, green: 0.788, blue: 0.847)       // #6CC9D8
+    static let accent = Color(red: 0.655, green: 0.659, blue: 0.451)       // #A7A873 olive
+    static let success = Color(red: 0.384, green: 0.702, blue: 0.478)      // #62B37A
+    static let broken = Color(red: 0.710, green: 0.325, blue: 0.235)       // #B5533C brick
+    static let unknown = Color(red: 0.431, green: 0.404, blue: 0.369)      // #6E675E stone
     static let warning = Color(red: 0.910, green: 0.639, blue: 0.239)      // #E8A33D
     static let warningGround = Color(red: 0.165, green: 0.133, blue: 0.075) // #2A2213
 }

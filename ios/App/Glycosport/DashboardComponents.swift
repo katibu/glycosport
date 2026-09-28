@@ -292,13 +292,13 @@ private struct DataPathIcon: View {
     var body: some View {
         switch state {
         case .ok:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.success)
         case .warning:
             Image(systemName: "exclamationmark.circle.fill").foregroundStyle(Theme.warning)
         case .broken:
-            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.warning)
+            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.broken)
         case .unknown:
-            Image(systemName: "circle.dashed").foregroundStyle(.secondary)
+            Image(systemName: "circle.dashed").foregroundStyle(Theme.unknown)
         }
     }
 }
