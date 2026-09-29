@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.katibu.glycosport.BuildConfig
 import com.katibu.glycosport.core.Preferences
+import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.garmin.GarminBridge
 import com.katibu.glycosport.source.CapturedNotification
@@ -240,7 +241,7 @@ private fun NotificationLogScreen(onBack: () -> Unit) {
 private fun CaptureCard(capture: CapturedNotification, showsFullText: Boolean) {
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(capture.at)), fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM, appLocale()).format(Date(capture.at)), fontSize = 13.sp, modifier = Modifier.weight(1f))
             Text(capture.outcome, color = if (capture.accepted) Tokens.accent else Tokens.warning, fontSize = 13.sp)
         }
         Text(if (showsFullText) capture.text else capture.maskedShape, fontFamily = PlexMono, fontSize = 12.sp, color = Tokens.secondaryText)

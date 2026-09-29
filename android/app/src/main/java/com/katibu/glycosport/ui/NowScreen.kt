@@ -48,6 +48,7 @@ import com.katibu.glycosport.core.GlucoseLevel
 import com.katibu.glycosport.core.GlucoseReading
 import com.katibu.glycosport.core.Preferences
 import com.katibu.glycosport.core.ReadingFreshness
+import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.garmin.GarminBridge
 import com.katibu.glycosport.source.ReadingRepository
@@ -186,7 +187,7 @@ private fun Hero(reading: GlucoseReading, now: Long, low: Int, high: Int) {
             Text(reading.unit.label, color = Tokens.secondaryText, fontSize = 15.sp)
         }
     }
-    val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(reading.sourceTimestamp * 1000))
+    val time = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale()).format(Date(reading.sourceTimestamp * 1000))
     Text(
         t("Fa $ageMinutes min · mesurada a les $time", "Hace $ageMinutes min · medida a las $time", "$ageMinutes min ago · measured at $time"),
         color = if (freshness == ReadingFreshness.RECENT) Tokens.text else Tokens.warning, fontSize = 15.sp,

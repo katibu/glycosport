@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.sessions.ActivityLog
 import com.katibu.glycosport.sessions.FitFile
@@ -55,7 +56,7 @@ fun rememberFitImporter(): () -> Unit {
     return { launcher.launch(arrayOf("application/octet-stream", "application/vnd.ant.fit", "application/zip", "*/*")) }
 }
 
-private fun time(seconds: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(seconds * 1000))
+private fun time(seconds: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, appLocale()).format(Date(seconds * 1000))
 
 private fun describe(result: ActivityLog.HrvImportResult): String = when (result) {
     is ActivityLog.HrvImportResult.Imported -> {

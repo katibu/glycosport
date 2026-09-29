@@ -33,6 +33,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.sessions.ActivitySample
 import com.katibu.glycosport.sessions.Intervention
@@ -86,7 +87,7 @@ fun TimelineChart(
                 }
                 // Half-hour grid with time labels.
                 var tick = start - start % 1800 + 1800
-                val formatter = DateFormat.getTimeInstance(DateFormat.SHORT)
+                val formatter = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale())
                 while (tick < domainEnd) {
                     val px = x(tick)
                     drawLine(Tokens.border, Offset(px, 0f), Offset(px, plotHeight), 1f)
@@ -196,7 +197,7 @@ private fun Legend() {
 
 @Composable
 fun TimeFooter(start: Long, end: Long) {
-    val formatter = DateFormat.getTimeInstance(DateFormat.SHORT)
+    val formatter = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale())
     Row(Modifier.fillMaxWidth()) {
         Text("▶ " + formatter.format(Date(start * 1000)), fontSize = 11.sp, color = Tokens.secondaryText, modifier = Modifier.weight(1f))
         Text("■ " + formatter.format(Date(end * 1000)), fontSize = 11.sp, color = Tokens.secondaryText)
@@ -207,7 +208,7 @@ fun TimeFooter(start: Long, end: Long) {
 private fun TemporaryTargetFooter(samples: List<ActivitySample>) {
     val active = samples.mapNotNull { s -> s.temporaryTargetMinutes?.takeIf { it > 0 }?.let { s.timestamp to s.timestamp + it * 60L } }
     if (active.isEmpty()) return
-    val formatter = DateFormat.getTimeInstance(DateFormat.SHORT)
+    val formatter = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale())
     Text(
         t("Objectiu temporal detectat", "Objetivo temporal detectado", "Temporary target detected") +
             ": ${formatter.format(Date(active.minOf { it.first } * 1000))}–${formatter.format(Date(active.maxOf { it.second } * 1000))}",

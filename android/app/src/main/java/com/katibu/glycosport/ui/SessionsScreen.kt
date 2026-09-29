@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.katibu.glycosport.core.Preferences
+import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.sessions.ActivityLog
 import com.katibu.glycosport.sessions.ActivitySummary
@@ -70,8 +71,8 @@ private sealed interface SessionsRoute {
     data object Compare : SessionsRoute
 }
 
-private fun dateTime(seconds: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(seconds * 1000))
-private fun time(seconds: Long) = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(seconds * 1000))
+private fun dateTime(seconds: Long) = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, appLocale()).format(Date(seconds * 1000))
+private fun time(seconds: Long) = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale()).format(Date(seconds * 1000))
 
 /** "Sessions", as on the iPhone: last 48 h, compare, saved sessions, detail. */
 @Composable

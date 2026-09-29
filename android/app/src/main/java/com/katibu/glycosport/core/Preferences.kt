@@ -77,6 +77,17 @@ object AppLanguage {
     }
 }
 
+/** Dates and times follow the app language chosen in Settings, not only the phone's. */
+fun appLocale(): java.util.Locale {
+    val system = java.util.Locale.getDefault()
+    return when (AppLanguage.resolved()) {
+        system.language -> system
+        "ca" -> java.util.Locale.forLanguageTag("ca-ES")
+        "es" -> java.util.Locale.forLanguageTag("es-ES")
+        else -> java.util.Locale.UK
+    }
+}
+
 /** Catalan, Spanish or English, as on the iPhone. */
 fun t(ca: String, es: String, en: String): String = when (AppLanguage.resolved()) {
     "ca" -> ca
