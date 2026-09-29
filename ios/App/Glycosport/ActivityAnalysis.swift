@@ -155,119 +155,6 @@ struct ImportedActivityExport: Decodable {
     let interventions: [SessionIntervention]?
 }
 
-/// Rebuilds an export from the CSV the app writes. Columns are found by name,
-/// so older CSVs with fewer columns still work. The CSV has no timer state:
-/// every sample counts as running and the last one of a session as stopped.
-enum ActivityCSVImport {
-    enum Failure: Error { case notAGlycosportCSV }
-
-    static func export(from text: String) throws -> ImportedActivityExport {
-        let rows = parse(text)
-        guard let header = rows.first, header.contains("record_type"), header.contains("session_start") else {
-            throw Failure.notAGlycosportCSV
-        }
-        let column = Dictionary(header.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
-        let iso = ISO8601DateFormatter()
-        var samples: [GarminActivitySample] = []
-        var glucose: [StoredGlucoseSample] = []
-        var sessions: [Date: ExportedActivitySession] = [:]
-        var interventions: [SessionIntervention] = []
-        for row in rows.dropFirst() {
-            func text(_ name: String) -> String? {
-                guard let index = column[name], index < row.count, !row[index].isEmpty else { return nil }
-                return row[index]
-            }
-            func int(_ name: String) -> Int? { text(name).flatMap { Int($0) ?? Double($0).map { Int($0) } } }
-            func double(_ name: String) -> Double? { text(name).flatMap(Double.init) }
-            func date(_ name: String) -> Date? { text(name).flatMap(iso.date(from:)) }
-            guard let start = date("session_start"), let timestamp = date("timestamp") else { continue }
-            if sessions[start] == nil {
-                sessions[start] = ExportedActivitySession(
-                    name: text("session_name") ?? "",
-                    startedAt: start,
-                    endedAt: date("session_end") ?? timestamp,
-                    durationMinutes: 0,
-                    previousNightHRV: double("hrv_previous_night_ms"),
-                    initialHRV: double("hrv_initial_rmssd_ms"),
-                    finalHRV: double("hrv_final_rmssd_ms"),
-                    averageHRV: double("hrv_average_rmssd_ms")
-                )
-            }
-            switch text("record_type") {
-            case "activity_sample":
-                let sampleGlucose = int("glucose")
-                let glucoseTime = date("glucose_timestamp")
-                samples.append(GarminActivitySample(
-                    timestamp: timestamp, startTimestamp: start, timerState: 1,
-                    elapsedMilliseconds: Int(((double("elapsed_minutes") ?? 0) * 60_000).rounded()),
-                    sport: int("sport"), subSport: int("subsport"),
-                    heartRate: int("heart_rate"), averageHeartRate: nil, heartRateZone: int("heart_rate_zone"),
-                    power: int("power"), averagePower: nil, speed: double("speed"), cadence: nil,
-                    distance: double("distance"), calories: int("calories"), altitude: double("altitude"),
-                    totalAscent: double("total_ascent"), temperature: double("temperature"),
-                    latitude: double("latitude"), longitude: double("longitude"),
-                    glucose: sampleGlucose, glucoseTimestamp: glucoseTime,
-                    temporaryTargetMinutes: int("temporary_target_remaining_minutes")
-                ))
-                if let sampleGlucose, let glucoseTime {
-                    glucose.append(StoredGlucoseSample(timestamp: glucoseTime, glucose: sampleGlucose))
-                }
-            case "intervention":
-                guard let kind = text("event_type").flatMap(SessionIntervention.Kind.init(rawValue:)),
-                      let amount = double("event_amount") else { continue }
-                interventions.append(SessionIntervention(
-                    sessionStart: start, timestamp: timestamp, kind: kind, amount: amount,
-                    source: text("event_source").flatMap(SessionIntervention.Source.init(rawValue:)) ?? .manual
-                ))
-            default:
-                continue
-            }
-        }
-        // The last sample of each session closes it (timer stopped).
-        let lastOfSession = Dictionary(grouping: samples.indices) { samples[$0].startTimestamp! }
-            .compactMapValues { $0.max { samples[$0].timestamp < samples[$1].timestamp } }
-        for index in lastOfSession.values {
-            let s = samples[index]
-            samples[index] = GarminActivitySample(
-                timestamp: s.timestamp, startTimestamp: s.startTimestamp, timerState: 3,
-                elapsedMilliseconds: s.elapsedMilliseconds, sport: s.sport, subSport: s.subSport,
-                heartRate: s.heartRate, averageHeartRate: s.averageHeartRate, heartRateZone: s.heartRateZone,
-                power: s.power, averagePower: s.averagePower, speed: s.speed, cadence: s.cadence,
-                distance: s.distance, calories: s.calories, altitude: s.altitude, totalAscent: s.totalAscent,
-                temperature: s.temperature, latitude: s.latitude, longitude: s.longitude,
-                glucose: s.glucose, glucoseTimestamp: s.glucoseTimestamp,
-                temporaryTargetMinutes: s.temporaryTargetMinutes, hrvRMSSD: s.hrvRMSSD
-            )
-        }
-        return ImportedActivityExport(
-            version: nil, activitySamples: samples, glucoseSamples: glucose,
-            sessions: Array(sessions.values), interventions: interventions
-        )
-    }
-
-    /// RFC 4180: commas, quoted fields and doubled quotes.
-    static func parse(_ text: String) -> [[String]] {
-        var rows: [[String]] = [], row: [String] = [], field = "", quoted = false
-        var chars = Array(text.replacingOccurrences(of: "\r\n", with: "\n")).makeIterator()
-        var pending: Character? = nil
-        while let c = pending ?? chars.next() {
-            pending = nil
-            if quoted {
-                if c == "\"" {
-                    if let next = chars.next() {
-                        if next == "\"" { field.append("\"") } else { quoted = false; pending = next }
-                    } else { quoted = false }
-                } else { field.append(c) }
-            } else if c == "\"" { quoted = true }
-            else if c == "," { row.append(field); field = "" }
-            else if c == "\n" { row.append(field); rows.append(row); row = []; field = "" }
-            else { field.append(c) }
-        }
-        if !field.isEmpty || !row.isEmpty { row.append(field); rows.append(row) }
-        return rows
-    }
-}
-
 struct SessionImportResult: Equatable {
     let sessionsInFile: Int
     let newSessions: Int
@@ -776,15 +663,7 @@ final class ActivityLog: ObservableObject {
     /// Merges a JSON export (this or an earlier version of the app) into the
     /// log. Nothing already stored is overwritten.
     func importExport(_ data: Data) throws -> SessionImportResult {
-        try merge(JSONDecoder.export.decode(ImportedActivityExport.self, from: data))
-    }
-
-    /// Same as `importExport` for the CSV export, rebuilt row by row.
-    func importCSV(_ text: String) throws -> SessionImportResult {
-        try merge(ActivityCSVImport.export(from: text))
-    }
-
-    private func merge(_ export: ImportedActivityExport) throws -> SessionImportResult {
+        let export = try JSONDecoder.export.decode(ImportedActivityExport.self, from: data)
         let before = Set(summaries.map { sessionKey($0.startedAt) })
 
         var byID = Dictionary(samples.map { ($0.id, $0) }, uniquingKeysWith: { existing, _ in existing })
@@ -805,12 +684,7 @@ final class ActivityLog: ObservableObject {
         }
 
         let known = Set(interventions.map(\.id))
-        let newInterventions = (export.interventions ?? []).filter { candidate in
-            !known.contains(candidate.id) && !interventions.contains {
-                abs($0.timestamp.timeIntervalSince(candidate.timestamp)) < 1 &&
-                    $0.kind == candidate.kind && abs($0.amount - candidate.amount) < 0.05
-            }
-        }
+        let newInterventions = (export.interventions ?? []).filter { !known.contains($0.id) }
         if !newInterventions.isEmpty {
             interventions = (interventions + newInterventions).sorted { $0.timestamp < $1.timestamp }
             persistInterventions()

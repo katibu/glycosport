@@ -1785,7 +1785,7 @@ private struct SettingsView: View {
                     LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
                     Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
                     Button(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) { exportsJSON = true }
-                    Button(L10n.t("Importar sessions (CSV o JSON)", "Importar sesiones (CSV o JSON)", "Import sessions (CSV or JSON)")) { importsSessions = true }
+                    Button(L10n.t("Importar sessions (JSON)", "Importar sesiones (JSON)", "Import sessions (JSON)")) { importsSessions = true }
                     Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
                         .font(.plex(.footnote)).foregroundStyle(.secondary)
                 }
@@ -1828,7 +1828,7 @@ private struct SettingsView: View {
                 ))
             }
             .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycosport-sessions") { _ in }
-            .fileImporter(isPresented: $importsSessions, allowedContentTypes: [.json, .commaSeparatedText]) { result in
+            .fileImporter(isPresented: $importsSessions, allowedContentTypes: [.json]) { result in
                 if case let .success(url) = result { model.importSessions(from: url) }
             }
             .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycosport-sessions") { _ in }

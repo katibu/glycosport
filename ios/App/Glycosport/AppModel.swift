@@ -292,11 +292,7 @@ final class AppModel: ObservableObject {
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         importAlertTitle = L10n.t("Importació de sessions", "Importación de sesiones", "Sessions import")
         do {
-            let data = try Data(contentsOf: url)
-            let isJSON = data.first(where: { !($0 == 0x20 || $0 == 0x0A || $0 == 0x0D || $0 == 0x09) }) == UInt8(ascii: "{")
-            let result = isJSON
-                ? try activityLog.importExport(data)
-                : try activityLog.importCSV(String(decoding: data, as: UTF8.self))
+            let result = try activityLog.importExport(Data(contentsOf: url))
             fitImportMessage = L10n.t(
                 "Fitxer amb \(result.sessionsInFile) sessions: \(result.newSessions) de noves i \(result.newInterventions) anotacions de CH o insulina. Les que ja hi eren no s’han tocat.",
                 "Archivo con \(result.sessionsInFile) sesiones: \(result.newSessions) nuevas y \(result.newInterventions) anotaciones de CH o insulina. Las que ya estaban no se han tocado.",
@@ -304,9 +300,9 @@ final class AppModel: ObservableObject {
             )
         } catch {
             fitImportMessage = L10n.t(
-                "No s’ha pogut llegir el fitxer: ha de ser una exportació CSV o JSON de Glycosport.",
-                "No se ha podido leer el archivo: debe ser una exportación CSV o JSON de Glycosport.",
-                "The file could not be read: it must be a Glycosport CSV or JSON export."
+                "No s’ha pogut llegir el fitxer: ha de ser l’exportació «JSON complet» de Glycosport.",
+                "No se ha podido leer el archivo: debe ser la exportación «JSON completo» de Glycosport.",
+                "The file could not be read: it must be a Glycosport “full JSON” export."
             )
         }
     }
