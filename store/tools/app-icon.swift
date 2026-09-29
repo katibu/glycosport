@@ -3,7 +3,7 @@ import CoreText
 // app-icon <out.png> <width> <height> 0 <roundness>: opaque app icon (no alpha, as the App Store requires)
 let a = CommandLine.arguments
 let W = Double(a[2])!, H = Double(a[3])!, withName = a[4] == "1"
-let fonts = "/Users/victor/Documents/Glycosport/ios/App/Glycosport/Fonts/"
+let fonts = "ios/App/Glycosport/Fonts/"
 for f in ["IBMPlexSans-SemiBold.ttf", "IBMPlexSans-Medium.ttf"] {
     CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: fonts + f) as CFURL, .process, nil)
 }

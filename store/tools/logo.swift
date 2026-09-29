@@ -6,7 +6,7 @@ import CoreText
 let a = CommandLine.arguments
 let W = Double(a[2])!, H = Double(a[3])!, lockup = a[4] == "lockup", circle = a[5] == "circle", bare = a[5] == "none"
 let clayName = a[6] == "clay", scale = a.count > 7 ? Double(a[7])! : 1
-CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "/Users/victor/Documents/Glycosport/ios/App/Glycosport/Fonts/IBMPlexSans-SemiBold.ttf") as CFURL, .process, nil)
+CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "ios/App/Glycosport/Fonts/IBMPlexSans-SemiBold.ttf") as CFURL, .process, nil)
 let rgb = CGColorSpace(name: CGColorSpace.sRGB)!
 let ctx = CGContext(data: nil, width: Int(W), height: Int(H), bitsPerComponent: 8, bytesPerRow: 0, space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 ctx.translateBy(x: 0, y: H); ctx.scaleBy(x: 1, y: -1)
