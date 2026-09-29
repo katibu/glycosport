@@ -25,6 +25,7 @@ object Tokens {
     val success = Color(0xFF62B37A)          // a data-path step that works
     val broken = Color(0xFFB5533C)           // brick: a step that is interrupted
     val unknown = Color(0xFF6E675E)          // stone: no information
+    val switchOn = Color(0xFF30D158)         // every "on" switch, as on the iPhone
     val chartLine = Color(0xFF6CC9D8)        // charts keep their original colour
     val warning = Color(0xFFE8A33D)
     val warningGround = Color(0xFF2A2213)

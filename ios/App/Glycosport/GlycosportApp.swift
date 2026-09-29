@@ -116,6 +116,8 @@ struct GlycosportApp: App {
                 // App-wide, so sheets (CareLink sign-in) match as well.
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
+                // Every "on" switch is green, like the saved sign-in indicator.
+                .toggleStyle(SwitchToggleStyle(tint: .green))
                 .font(.plex(.body))
                 .onOpenURL { url in
                     urlRouter.receive(url)

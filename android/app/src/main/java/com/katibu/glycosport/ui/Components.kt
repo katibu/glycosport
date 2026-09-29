@@ -113,7 +113,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
         Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Switch(
             checked = checked, onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = Tokens.accent, checkedThumbColor = Tokens.text),
+            colors = SwitchDefaults.colors(checkedTrackColor = Tokens.switchOn, checkedThumbColor = Tokens.text),
         )
     }
 }
