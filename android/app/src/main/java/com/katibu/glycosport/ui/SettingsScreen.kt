@@ -48,6 +48,7 @@ fun SettingsScreen() {
 @Composable
 private fun SettingsList(onOpenLog: () -> Unit) {
     val context = LocalContext.current
+    val importSessions = rememberSessionImporter()
     val preferences = Preferences.get(context)
     val repository = ReadingRepository.get(context)
     val bridge = GarminBridge.get(context)
@@ -173,6 +174,8 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                     ActionRow(t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) {
                         shareExport(context, "glycosport-sessions.json", "application/json", com.katibu.glycosport.sessions.ActivityLog.get(context).json())
                     }
+                    Divider()
+                    ActionRow(t("Importar sessions (JSON)", "Importar sesiones (JSON)", "Import sessions (JSON)"), onClick = importSessions)
                     Divider()
                     FootnoteRow(t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.",
                         "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.",
