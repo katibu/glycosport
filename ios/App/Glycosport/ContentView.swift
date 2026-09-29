@@ -529,9 +529,18 @@ private struct SessionsView: View {
                                         Text(summary.activityName).font(.plex(.headline))
                                         Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
                                         HStack {
-                                            Label("\(summary.durationMinutes) min", systemImage: "clock")
+                                            // Explicit colours: inherited tint could fall back to system blue.
+                                            Label {
+                                                Text("\(summary.durationMinutes) min")
+                                            } icon: {
+                                                Image(systemName: "clock").foregroundStyle(Theme.accent)
+                                            }
                                             if let glucose = summary.averageGlucose {
-                                                Label("\(glucose) mg/dL", systemImage: "drop")
+                                                Label {
+                                                    Text("\(glucose) mg/dL")
+                                                } icon: {
+                                                    Image(systemName: "drop.fill").foregroundStyle(Theme.clayRed)
+                                                }
                                             }
                                         }.font(.plex(.caption))
                                     }
