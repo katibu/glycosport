@@ -28,7 +28,7 @@ Glycosport no és un dispositiu mèdic. La bomba, el sensor i les seves alarmes 
 
 ## Contacte
 
-[correu de contacte]
+glycosport@yogaiabcn.org
 
 ---
 
@@ -36,7 +36,7 @@ Glycosport no és un dispositiu mèdic. La bomba, el sensor i les seves alarmes 
 
 Glycosport is an informational app that shows sensor glucose on the phone and on a Garmin watch. **It has no server of its own**: the developer receives, stores and sells no data. Readings come from your own Medtronic CareLink account (iPhone) or from the MiniMed Mobile notification on the same phone (Android). They are kept only on the phone and sent only to your Garmin watch, and to Apple Health if you turn that on. CareLink credentials stay in the phone's Keychain and are sent only to Medtronic to sign in. There is no advertising, analytics or tracking. Deleting the app deletes all its data. Glycosport is not a medical device and must not be used for treatment or insulin-dosing decisions.
 
-Contact: [contact email]
+Contact: glycosport@yogaiabcn.org
 
 ---
 
@@ -44,4 +44,4 @@ Contact: [contact email]
 
 Glycosport es una app informativa que muestra la glucosa del sensor en el teléfono y en un reloj Garmin. **No tiene servidor propio**: el desarrollador no recibe, no guarda y no vende ningún dato. Las lecturas vienen de tu propia cuenta de Medtronic CareLink (iPhone) o de la notificación de MiniMed Mobile en el mismo teléfono (Android). Se guardan solo en el teléfono y se envían solo a tu reloj Garmin, y a Apple Salud si lo activas. Las credenciales de CareLink quedan en el llavero del teléfono y solo se envían a Medtronic para iniciar sesión. No hay publicidad, analítica ni seguimiento. Al borrar la app se borran todos sus datos. Glycosport no es un dispositivo médico y no debe usarse para decisiones de tratamiento ni de dosis de insulina.
 
-Contacto: [correo de contacto]
+Contacto: glycosport@yogaiabcn.org

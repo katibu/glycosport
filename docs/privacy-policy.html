@@ -1,0 +1,140 @@
+<title>Glycosport Privacy Policy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* Layout: one reading column; the Glycosport mark and name open it, three language sections follow. Dark-first like the app. */
+:root {
+  --ground: #0E1311;
+  --surface: #161C19;
+  --line: #26302B;
+  --ink: #E9ECE6;
+  --muted: #A7AFA6;
+  --clay: #C27A56;
+  --mark: #FFFFFF;
+  --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ground: #F4F2EE; --surface: #FFFFFF; --line: #DCD8D0; --ink: #1A1F1C; --muted: #5E655F; --clay: #A45E3B; --mark: #0E1311;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --ground: #F4F2EE; --surface: #FFFFFF; --line: #DCD8D0; --ink: #1A1F1C; --muted: #5E655F; --clay: #A45E3B; --mark: #0E1311;
+  color-scheme: light;
+}
+body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+.page { max-width: 42rem; margin: 0 auto; padding-inline: 20px; padding-block: 56px 72px; display: flex; flex-direction: column; gap: 48px; }
+header { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.mark { width: 64px; height: 64px; }
+.wordmark { display: inline-grid; grid-template-columns: auto auto; column-gap: 6px; align-items: start; font-family: var(--font-body); font-weight: 600; color: var(--clay); letter-spacing: 0.04em; }
+.wordmark .glyco { font-size: 17px; line-height: 1; display: flex; flex-direction: column; gap: 4px; }
+.wordmark .glyco::after { content: ""; display: block; height: 6px; background: var(--mark); }
+.wordmark .sport { font-size: 28px; line-height: 1; margin-top: -1px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+.updated { font-family: var(--font-mono); font-size: 13px; color: var(--muted); margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a { font-size: 14px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; }
+nav a:hover, nav a:focus-visible { border-color: var(--clay); color: var(--clay); outline: none; }
+section { display: flex; flex-direction: column; gap: 14px; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; margin: 0; }
+h3 { font-size: 1rem; font-weight: 600; margin: 12px 0 0; color: var(--clay); letter-spacing: 0.02em; }
+p, ul { margin: 0; }
+ul { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.lead { font-size: 1.12rem; }
+.data { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 16px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row dt { font-weight: 500; }
+.row dd { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } }
+.notice { border-left: 3px solid var(--clay); padding: 2px 0 2px 16px; }
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.email { font-family: var(--font-mono); font-size: 15px; user-select: all; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+button { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover, button:focus-visible { border-color: var(--clay); outline: none; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
+footer { font-size: 14px; color: var(--muted); }
+</style>
+
+<div class="page">
+  <header>
+    <svg class="mark" viewBox="0 0 1024 1024" role="img" aria-label="Glycosport">
+      <rect x="262" y="485" width="500" height="54" rx="10" fill="var(--mark)"/>
+      <path d="M512 539 L 648 850 Q 660 875 632 875 L 392 875 Q 364 875 376 850 Z" fill="var(--mark)"/>
+    </svg>
+    <div class="wordmark" aria-hidden="true"><span class="glyco">GLYCO</span><span class="sport">SPORT</span></div>
+    <h1>Política de privacitat</h1>
+    <p class="updated">Darrera actualització · 29 de setembre de 2026</p>
+    <nav aria-label="Idioma">
+      <a href="#ca">Català</a><a href="#es">Castellano</a><a href="#en">English</a>
+    </nav>
+  </header>
+
+  <section id="ca" lang="ca">
+    <h2>Català</h2>
+    <p class="lead">Glycosport és una app informativa que mostra la glucosa del sensor al telèfon i a un rellotge Garmin. No té cap servidor propi: el desenvolupador no rep, no desa i no ven cap dada.</p>
+    <h3>Quines dades fa servir i on queden</h3>
+    <dl class="data">
+      <div class="row"><dt>Glucosa, tendència, insulina activa i estat de la bomba (iPhone)</dt><dd>Del teu compte de Medtronic CareLink. Queden al telèfon i s'envien al teu rellotge Garmin.</dd></div>
+      <div class="row"><dt>Glucosa i tendència (Android)</dt><dd>De la notificació de MiniMed Mobile al mateix telèfon. Queden al telèfon i s'envien al teu rellotge Garmin.</dd></div>
+      <div class="row"><dt>Credencials i sessió de CareLink (iPhone)</dt><dd>Al clauer del telèfon. Només s'envien a Medtronic per iniciar sessió.</dd></div>
+      <div class="row"><dt>Sessions, CH, insulina i HRV</dt><dd>Del Data Field de Garmin, del que anotes i dels fitxers FIT o JSON que importes. Només al telèfon.</dd></div>
+      <div class="row"><dt>Registre de sincronització</dt><dd>Hores i temps d'espera, sense valors de glucosa. Només al telèfon, fins que tu l'exportes.</dd></div>
+    </dl>
+    <ul>
+      <li><strong>Apple Salut (opcional):</strong> si ho actives, Glycosport hi escriu la glucosa i el CH i la insulina de les sessions. No en llegeix res.</li>
+      <li><strong>Garmin:</strong> les lectures arriben al rellotge a través de l'app Garmin Connect del telèfon.</li>
+      <li><strong>Sense publicitat, analítica ni seguiment.</strong> No s'utilitza cap SDK de publicitat ni d'estadístiques.</li>
+    </ul>
+    <h3>Els teus drets</h3>
+    <p>Pots esborrar les sessions des de l'app, desconnectar CareLink a Ajustos i retirar el permís d'Apple Salut o d'accés a les notificacions des dels ajustos del sistema. Si esborres l'app, s'esborren totes les dades que conserva.</p>
+    <h3>Avís mèdic</h3>
+    <p class="notice">Glycosport no és un dispositiu mèdic. La bomba, el sensor i les seves alarmes són sempre la referència. No s'ha de fer servir per prendre decisions de tractament ni de dosis d'insulina.</p>
+    <h3>Contacte</h3>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" data-copy="glycosport@yogaiabcn.org">Copia</button></div>
+  </section>
+
+  <hr>
+
+  <section id="es" lang="es">
+    <h2>Castellano</h2>
+    <p class="lead">Glycosport es una app informativa que muestra la glucosa del sensor en el teléfono y en un reloj Garmin. No tiene servidor propio: el desarrollador no recibe, no guarda y no vende ningún dato.</p>
+    <p>Las lecturas vienen de tu propia cuenta de Medtronic CareLink (iPhone) o de la notificación de MiniMed Mobile en el mismo teléfono (Android). Se guardan solo en el teléfono y se envían solo a tu reloj Garmin, a través de la app Garmin Connect, y a Apple Salud si lo activas; de Salud no se lee nada. Las credenciales de CareLink quedan en el llavero del teléfono y solo se envían a Medtronic para iniciar sesión. Las sesiones, el CH, la insulina y la HRV se guardan solo en el teléfono. No hay publicidad, analítica ni seguimiento.</p>
+    <p>Puedes borrar las sesiones desde la app, desconectar CareLink en Ajustes y retirar los permisos de Salud o de notificaciones desde los ajustes del sistema. Al borrar la app se borran todos sus datos.</p>
+    <p class="notice">Glycosport no es un dispositivo médico. La bomba, el sensor y sus alarmas son siempre la referencia. No debe usarse para decisiones de tratamiento ni de dosis de insulina.</p>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" data-copy="glycosport@yogaiabcn.org">Copiar</button></div>
+  </section>
+
+  <hr>
+
+  <section id="en" lang="en">
+    <h2>English</h2>
+    <p class="lead">Glycosport is an informational app that shows sensor glucose on the phone and on a Garmin watch. It has no server of its own: the developer receives, stores and sells no data.</p>
+    <p>Readings come from your own Medtronic CareLink account (iPhone) or from the MiniMed Mobile notification on the same phone (Android). They are kept only on the phone and sent only to your Garmin watch, through the Garmin Connect app, and to Apple Health if you turn that on; nothing is read from Health. CareLink credentials stay in the phone's Keychain and are sent only to Medtronic to sign in. Sessions, carbohydrates, insulin and HRV are kept only on the phone. There is no advertising, analytics or tracking.</p>
+    <p>You can delete sessions in the app, disconnect CareLink in Settings, and remove Health or notification access in the system settings. Deleting the app deletes all its data.</p>
+    <p class="notice">Glycosport is not a medical device. The pump, the sensor and their alarms are always the reference. It must not be used for treatment or insulin-dosing decisions.</p>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" data-copy="glycosport@yogaiabcn.org">Copy</button></div>
+  </section>
+
+  <footer>Glycosport · iPhone, Android i Garmin</footer>
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (button) {
+  var label = button.textContent;
+  button.addEventListener('click', function () {
+    var done = function () { button.textContent = '✓'; setTimeout(function () { button.textContent = label; }, 1500); };
+    var fallback = function () {
+      var range = document.createRange();
+      range.selectNodeContents(button.previousElementSibling);
+      var selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+    };
+    try { navigator.clipboard.writeText(button.dataset.copy).then(done, fallback); } catch (e) { fallback(); }
+  });
+});
+</script>
