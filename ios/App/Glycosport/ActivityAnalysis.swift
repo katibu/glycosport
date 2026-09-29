@@ -145,6 +145,22 @@ struct ActivityExport: Codable, Equatable {
     }
 }
 
+/// Reading side of `ActivityExport`: every list is optional so exports made by
+/// earlier versions of the app (without interventions, HRV, …) still import.
+struct ImportedActivityExport: Decodable {
+    let version: Int?
+    let activitySamples: [GarminActivitySample]?
+    let glucoseSamples: [StoredGlucoseSample]?
+    let sessions: [ExportedActivitySession]?
+    let interventions: [SessionIntervention]?
+}
+
+struct SessionImportResult: Equatable {
+    let sessionsInFile: Int
+    let newSessions: Int
+    let newInterventions: Int
+}
+
 struct ExportedActivitySession: Codable, Equatable {
     let name: String
     let startedAt: Date
@@ -642,6 +658,69 @@ final class ActivityLog: ObservableObject {
             updatedAt: Date()
         ))
         return .imported(sessionStart: summary.startedAt, values: values)
+    }
+
+    /// Merges a JSON export (this or an earlier version of the app) into the
+    /// log. Nothing already stored is overwritten.
+    func importExport(_ data: Data) throws -> SessionImportResult {
+        let export = try JSONDecoder.export.decode(ImportedActivityExport.self, from: data)
+        let before = Set(summaries.map { sessionKey($0.startedAt) })
+
+        var byID = Dictionary(samples.map { ($0.id, $0) }, uniquingKeysWith: { existing, _ in existing })
+        for sample in export.activitySamples ?? [] where byID[sample.id] == nil { byID[sample.id] = sample }
+        samples = byID.values.sorted { $0.timestamp < $1.timestamp }
+        rebuildDerivedState()
+        persist()
+
+        // Session glucose goes to the long-term archive; recent glucose also
+        // to the rolling 30-day cache.
+        let glucose = Self.deduplicatedGlucose(export.glucoseSamples ?? [])
+        archiveGlucoseForKnownSessions(from: glucose)
+        let cutoff = Date().addingTimeInterval(-30 * 24 * 60 * 60)
+        let recent = glucose.filter { $0.timestamp >= cutoff }
+        if !recent.isEmpty {
+            glucoseSamples = Self.deduplicatedGlucose(recent + glucoseSamples).filter { $0.timestamp >= cutoff }
+            persistGlucose()
+        }
+
+        let known = Set(interventions.map(\.id))
+        let newInterventions = (export.interventions ?? []).filter { !known.contains($0.id) }
+        if !newInterventions.isEmpty {
+            interventions = (interventions + newInterventions).sorted { $0.timestamp < $1.timestamp }
+            persistInterventions()
+        }
+
+        rebuildDerivedState()
+        for session in export.sessions ?? [] {
+            guard let summary = summaries.first(where: {
+                abs($0.startedAt.timeIntervalSince(session.startedAt)) < 1
+            }) else { continue }
+            // A name different from the one the app derives was a custom name.
+            if metadataName(for: summary.startedAt) == nil, session.name != summary.activityName {
+                sessionMetadata.append(ActivitySessionMetadata(sessionStart: summary.startedAt, customName: session.name))
+            }
+            let hasHRV = [session.previousNightHRV, session.initialHRV, session.finalHRV, session.averageHRV]
+                .contains { $0 != nil }
+            if hasHRV, hrvArchive(for: summary.startedAt) == nil {
+                sessionHRVArchives.append(SessionHRVArchive(
+                    sessionStart: summary.startedAt,
+                    previousNight: session.previousNightHRV,
+                    initial: session.initialHRV,
+                    final: session.finalHRV,
+                    average: session.averageHRV,
+                    updatedAt: Date()
+                ))
+            }
+        }
+        persistMetadata()
+        persistSessionHRV()
+        rebuildSummaries()
+        let after = Set(summaries.map { sessionKey($0.startedAt) })
+        return SessionImportResult(
+            sessionsInFile: export.sessions?.count ?? 0,
+            newSessions: after.subtracting(before).count,
+            newInterventions: newInterventions.count
+        )
     }
 
     func rename(_ summary: ActivitySummary, to name: String) {

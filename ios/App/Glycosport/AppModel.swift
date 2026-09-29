@@ -24,6 +24,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var careLinkHistoryMessage: String?
     /// Outcome of the last FIT import, shown as an alert.
     @Published var fitImportMessage: String?
+    /// Title of the import alert: FIT import or sessions import.
+    @Published var importAlertTitle = ""
 
     let garminBridge = GarminBridge()
     let careLinkSession = CareLinkSession()
@@ -283,8 +285,31 @@ final class AppModel: ObservableObject {
     }
     #endif
 
+    /// Restores sessions from a JSON export, e.g. one made with the earlier
+    /// build of the app before the bundle identifier changed.
+    func importSessions(from url: URL) {
+        let accessing = url.startAccessingSecurityScopedResource()
+        defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+        importAlertTitle = L10n.t("Importació de sessions", "Importación de sesiones", "Sessions import")
+        do {
+            let result = try activityLog.importExport(Data(contentsOf: url))
+            fitImportMessage = L10n.t(
+                "Fitxer amb \(result.sessionsInFile) sessions: \(result.newSessions) de noves i \(result.newInterventions) anotacions de CH o insulina. Les que ja hi eren no s’han tocat.",
+                "Archivo con \(result.sessionsInFile) sesiones: \(result.newSessions) nuevas y \(result.newInterventions) anotaciones de CH o insulina. Las que ya estaban no se han tocado.",
+                "File with \(result.sessionsInFile) sessions: \(result.newSessions) new and \(result.newInterventions) CH or insulin entries. Existing ones were left untouched."
+            )
+        } catch {
+            fitImportMessage = L10n.t(
+                "No s’ha pogut llegir el fitxer: ha de ser l’exportació «JSON complet» de Glycosport.",
+                "No se ha podido leer el archivo: debe ser la exportación «JSON completo» de Glycosport.",
+                "The file could not be read: it must be a Glycosport “full JSON” export."
+            )
+        }
+    }
+
     /// Imports beat-to-beat HRV from a Garmin FIT (or zipped FIT) file.
     func importFIT(from url: URL) {
+        importAlertTitle = L10n.t("Importació FIT", "Importación FIT", "FIT import")
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
         let time: (Date) -> String = { $0.formatted(date: .abbreviated, time: .shortened) }

@@ -132,7 +132,7 @@ struct GlycosportApp: App {
                     urlRouter.pendingURL = nil
                 }
                 .alert(
-                    L10n.t("Importació FIT", "Importación FIT", "FIT import"),
+                    model.importAlertTitle,
                     isPresented: Binding(get: { model.fitImportMessage != nil }, set: { if !$0 { model.fitImportMessage = nil } })
                 ) {
                     Button("OK", role: .cancel) { model.fitImportMessage = nil }
