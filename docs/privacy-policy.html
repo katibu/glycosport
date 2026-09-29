@@ -30,11 +30,12 @@
 body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
 .page { max-width: 42rem; margin: 0 auto; padding-inline: 20px; padding-block: 56px 72px; display: flex; flex-direction: column; gap: 48px; }
 header { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-.mark { width: 64px; height: 64px; }
-.wordmark { display: inline-grid; grid-template-columns: auto auto; column-gap: 6px; align-items: start; font-family: var(--font-body); font-weight: 600; color: var(--clay); letter-spacing: 0.04em; }
-.wordmark .glyco { font-size: 17px; line-height: 1; display: flex; flex-direction: column; gap: 4px; }
-.wordmark .glyco::after { content: ""; display: block; height: 6px; background: var(--mark); }
-.wordmark .sport { font-size: 28px; line-height: 1; margin-top: -1px; }
+.lockup { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-block: 8px 4px; }
+.mark { width: 112px; height: auto; display: block; }
+.wordmark { display: inline-grid; grid-template-columns: auto auto; column-gap: 3px; align-items: start; font-family: var(--font-body); font-weight: 600; color: var(--mark); letter-spacing: 0.04em; }
+.wordmark .glyco { font-size: 9.5px; line-height: 1; display: flex; flex-direction: column; gap: 4px; }
+.wordmark .glyco::after { content: ""; display: block; height: 3px; background: var(--mark); }
+.wordmark .sport { font-size: 15.5px; line-height: 1; margin-top: -1px; }
 h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.1; margin: 0; text-wrap: balance; }
 .updated { font-family: var(--font-mono); font-size: 13px; color: var(--muted); margin: 0; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -63,11 +64,10 @@ footer { font-size: 14px; color: var(--muted); }
 
 <div class="page">
   <header>
-    <svg class="mark" viewBox="0 0 1024 1024" role="img" aria-label="Glycosport">
-      <rect x="262" y="485" width="500" height="54" rx="10" fill="var(--mark)"/>
-      <path d="M512 539 L 648 850 Q 660 875 632 875 L 392 875 Q 364 875 376 850 Z" fill="var(--mark)"/>
-    </svg>
+    <div class="lockup">
+      <svg class="mark" viewBox="0 0 625 459" role="img" aria-label="Glycosport"><rect x="0" y="0" width="625" height="68" rx="12" fill="var(--mark)"/><path d="M330.4 79.7 L429.9 305.8 A109.2 109.2 0 0 1 329.9 458.9 L295.1 458.9 A109.2 109.2 0 0 1 195.1 305.8 L294.6 79.7 A19.6 19.6 0 0 1 330.4 79.7 Z" fill="var(--mark)"/></svg>
     <div class="wordmark" aria-hidden="true"><span class="glyco">GLYCO</span><span class="sport">SPORT</span></div>
+    </div>
     <h1>Política de privacitat</h1>
     <p class="updated">Darrera actualització · 29 de setembre de 2026</p>
     <nav aria-label="Idioma">
