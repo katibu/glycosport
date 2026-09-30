@@ -355,17 +355,24 @@ class BridgeView extends WatchUi.DataField {
         flushPendingInterventions();
     }
 
+    // Fixed sizes were drawn for the Enduro 3 (280 px); px() scales them on
+    // larger full-size fields and leaves compact and medium fields as they are.
+    private var _k = 1.0;
+    private function px(value) { return (value * _k).toNumber(); }
+
     private function drawReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, ageMinutes, state, valueColor) as Void {
         var width = dc.getWidth();
         var height = dc.getHeight();
         var compact = height < 70;
         var medium = height < 130;
+        var shortSide = width < height ? width : height;
+        _k = !medium && shortSide > 280 ? shortSide / 280.0 : 1.0;
         var glucoseX = compact ? width * 0.27 : width * 0.43;
         var glucoseY = compact ? height / 2 : (medium ? height * 0.36 : height * 0.34);
         var glucoseFont = medium ? Graphics.FONT_LARGE : Graphics.FONT_NUMBER_MEDIUM;
 
         if (!compact) {
-            var headerY = medium ? 9 : 16;
+            var headerY = medium ? 9 : px(16);
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
             dc.drawText(width / 2, headerY, Graphics.FONT_XTINY,
                 localized(shouldShowInteractionHint() ? Rez.Strings.TapActions : Rez.Strings.Glyco),
@@ -380,7 +387,7 @@ class BridgeView extends WatchUi.DataField {
         if (state != STATE_STALE) {
             var arrowX = compact ? width * 0.60 : width * 0.72;
             var arrowY = compact ? height / 2 : glucoseY;
-            var arrowSize = compact ? 10 : (medium ? 15 : 20);
+            var arrowSize = compact ? 10 : (medium ? 15 : px(20));
             drawTrendArrow(dc, trend, arrowX, arrowY, arrowSize, valueColor);
         }
 
@@ -415,33 +422,33 @@ class BridgeView extends WatchUi.DataField {
 
     private function drawCarbohydrateAction(dc as Graphics.Dc, x, y) as Void {
         dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_BLACK);
-        dc.setPenWidth(2);
-        drawPlus(dc, x - 12, y, 4);
+        dc.setPenWidth(px(2));
+        drawPlus(dc, x - px(12), y, px(4));
 
         // Fork and knife, matching the carbohydrate-entry icon used on iOS.
-        dc.drawLine(x + 2, y - 2, x + 2, y + 8);
-        dc.drawLine(x - 1, y - 8, x - 1, y - 2);
-        dc.drawLine(x + 2, y - 8, x + 2, y - 2);
-        dc.drawLine(x + 5, y - 8, x + 5, y - 2);
-        dc.drawLine(x - 1, y - 2, x + 5, y - 2);
+        dc.drawLine(x + px(2), y - px(2), x + px(2), y + px(8));
+        dc.drawLine(x - px(1), y - px(8), x - px(1), y - px(2));
+        dc.drawLine(x + px(2), y - px(8), x + px(2), y - px(2));
+        dc.drawLine(x + px(5), y - px(8), x + px(5), y - px(2));
+        dc.drawLine(x - px(1), y - px(2), x + px(5), y - px(2));
 
-        dc.drawLine(x + 10, y - 8, x + 10, y + 8);
-        dc.drawLine(x + 13, y - 8, x + 13, y + 1);
-        dc.drawLine(x + 13, y + 1, x + 10, y + 3);
+        dc.drawLine(x + px(10), y - px(8), x + px(10), y + px(8));
+        dc.drawLine(x + px(13), y - px(8), x + px(13), y + px(1));
+        dc.drawLine(x + px(13), y + px(1), x + px(10), y + px(3));
         dc.setPenWidth(1);
     }
 
     private function drawInsulinAction(dc as Graphics.Dc, x, y) as Void {
         dc.setColor(Graphics.COLOR_PURPLE, Graphics.COLOR_BLACK);
-        dc.setPenWidth(2);
-        drawPlus(dc, x - 14, y, 4);
+        dc.setPenWidth(px(2));
+        drawPlus(dc, x - px(14), y, px(4));
 
         // Diagonal syringe: parallel barrel, plunger and needle.
-        dc.drawLine(x - 3, y + 5, x + 6, y - 4);
-        dc.drawLine(x, y + 8, x + 9, y - 1);
-        dc.drawLine(x - 4, y + 3, x + 2, y + 9);
-        dc.drawLine(x + 4, y - 6, x + 11, y + 1);
-        dc.drawLine(x + 8, y - 4, x + 13, y - 9);
+        dc.drawLine(x - px(3), y + px(5), x + px(6), y - px(4));
+        dc.drawLine(x, y + px(8), x + px(9), y - px(1));
+        dc.drawLine(x - px(4), y + px(3), x + px(2), y + px(9));
+        dc.drawLine(x + px(4), y - px(6), x + px(11), y + px(1));
+        dc.drawLine(x + px(8), y - px(4), x + px(13), y - px(9));
         dc.setPenWidth(1);
     }
 
@@ -470,26 +477,26 @@ class BridgeView extends WatchUi.DataField {
             doubleArrow = trend.equals("doubleUp") || trend.equals("doubleDown");
         }
         dc.setColor(color, Graphics.COLOR_BLACK);
-        dc.setPenWidth(4);
+        dc.setPenWidth(px(4));
         if (direction == 0) {
             dc.drawLine(x - size, y, x + size, y);
-            dc.drawLine(x + size, y, x + size - 7, y - 6);
-            dc.drawLine(x + size, y, x + size - 7, y + 6);
+            dc.drawLine(x + size, y, x + size - px(7), y - px(6));
+            dc.drawLine(x + size, y, x + size - px(7), y + px(6));
         } else if (diagonal) {
             var endX = x + size;
             var endY = y + direction * size;
             dc.drawLine(x - size, y - direction * size, endX, endY);
-            dc.drawLine(endX, endY, endX - 9, endY - direction * 2);
-            dc.drawLine(endX, endY, endX - 2, endY - direction * 9);
+            dc.drawLine(endX, endY, endX - px(9), endY - direction * px(2));
+            dc.drawLine(endX, endY, endX - px(2), endY - direction * px(9));
         } else {
             var endY = y + direction * size;
             dc.drawLine(x, y - direction * size, x, endY);
-            dc.drawLine(x, endY, x - 7, endY - direction * 8);
-            dc.drawLine(x, endY, x + 7, endY - direction * 8);
+            dc.drawLine(x, endY, x - px(7), endY - direction * px(8));
+            dc.drawLine(x, endY, x + px(7), endY - direction * px(8));
             if (doubleArrow) {
-                var secondY = endY - direction * 10;
-                dc.drawLine(x, secondY, x - 7, secondY - direction * 8);
-                dc.drawLine(x, secondY, x + 7, secondY - direction * 8);
+                var secondY = endY - direction * px(10);
+                dc.drawLine(x, secondY, x - px(7), secondY - direction * px(8));
+                dc.drawLine(x, secondY, x + px(7), secondY - direction * px(8));
             }
         }
         dc.setPenWidth(1);
