@@ -224,8 +224,10 @@ SDK="$(ls -d "$HOME/Library/Application Support/Garmin/ConnectIQ/Sdks/"* | tail 
 
 Per al Data Field, fes el mateix des de `garmin/`. Al simulador, inicia una activitat (menú **Simulation**) perquè el camp es mostri a la pantalla de dades. Desa cada captura des del menú del simulador.
 
+Si el simulador mostra «There is no data connection… connect an Android device to ADB», tanca l'avís. Surt perquè l'app demana una lectura al telèfon, i el simulador només pot fer de telèfon amb un mòbil Android connectat per cable. Per a les captures no cal: la lectura d'exemple ja hi és.
+
 Captures a fer:
-- **Data Field:** la lectura d'exemple i la pantalla d'anotar CH (toca el camp).
+- **Data Field:** la lectura d'exemple i la pantalla d'anotar CH. Per a aquesta última, toca el camp amb el ratolí. Si el simulador no respon al toc, inicia abans una activitat des del menú **Simulation**.
 - **Glance:** les pàgines de glucosa, mètriques, bomba i sensor (toca per passar de pàgina).
 
 Fes-les com a mínim en un rellotge de pantalla MIP (Enduro 3 o Fenix 7) i en un d'AMOLED (Forerunner 965 o Venu 3). Aprofita-ho per comprovar que tot cap bé a la pantalla gran. Les pàgines del Glance s'escalen des del disseny de l'Enduro 3, i no s'han revisat visualment en pantalles de 390 a 454 px.

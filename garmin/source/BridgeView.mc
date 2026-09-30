@@ -401,8 +401,14 @@ class BridgeView extends WatchUi.DataField {
             }
         } else {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-            dc.drawText(width / 2, medium ? height * 0.67 : height * 0.64, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            var ageY = medium ? height * 0.80 : height * 0.76;
+            // The stale badge ("128  DATA FROM 17 MIN AGO") is the longest line:
+            // it takes the wider upper row and the temporary target moves down,
+            // so a round screen never clips it.
+            var upperY = medium ? height * 0.67 : height * 0.64;
+            var lowerY = medium ? height * 0.80 : height * 0.76;
+            var targetY = state == STATE_STALE ? lowerY : upperY;
+            dc.drawText(width / 2, targetY, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            var ageY = state == STATE_STALE ? upperY : lowerY;
             if (state == STATE_RECENT) {
                 dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
                 dc.drawText(width / 2, ageY, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
