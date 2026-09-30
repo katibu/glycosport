@@ -15,6 +15,19 @@ enum CareLinkSavedLoginError: Error {
     case invalidData
 }
 
+extension WKWebViewConfiguration {
+    /// CareLink's website shows an "unsupported environment" page to in-app
+    /// browsers. The system WebKit is the same engine as Safari, so identify as
+    /// Mobile Safari: the default user agent plus Safari's version tokens.
+    static func careLink(dataStore: WKWebsiteDataStore) -> WKWebViewConfiguration {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = dataStore
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Mobile/15E148 Safari/604.1"
+        return configuration
+    }
+}
+
 final class CareLinkSavedLoginStore {
     private let service = "com.katibu.glycosport.carelink.login"
     private let account = "patient-login"
@@ -84,11 +97,10 @@ final class CareLinkBrowserModel: NSObject, ObservableObject, WKNavigationDelega
     @Published private(set) var currentURL: URL?
 
     init(requiresFreshLogin: Bool = false) {
-        let configuration = WKWebViewConfiguration()
         // Credential verification must not inherit an old CareLink token. If it
         // did, "Check session" could accept the previous account without ever
         // testing the username and password that the user is trying to save.
-        configuration.websiteDataStore = requiresFreshLogin ? .nonPersistent() : .default()
+        let configuration = WKWebViewConfiguration.careLink(dataStore: requiresFreshLogin ? .nonPersistent() : .default())
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self

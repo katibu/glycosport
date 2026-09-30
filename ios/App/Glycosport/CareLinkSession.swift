@@ -478,8 +478,7 @@ enum CareLinkReauthenticationResponse {
 @MainActor
 private final class CareLinkPatientSilentLogin {
     func renew(credential: CareLinkStoredCredential) async throws -> CareLinkStoredCredential {
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default()
+        let configuration = WKWebViewConfiguration.careLink(dataStore: .default())
         let cookieStore = configuration.websiteDataStore.httpCookieStore
         for storedCookie in credential.cookies where storedCookie.name != "auth_tmp_token" {
             if let cookie = storedCookie.httpCookie {

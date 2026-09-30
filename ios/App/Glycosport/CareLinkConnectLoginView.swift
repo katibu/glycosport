@@ -15,9 +15,8 @@ final class CareLinkConnectLoginModel: NSObject, ObservableObject, WKNavigationD
     private var didHandleRedirect = false
 
     override init() {
-        let configuration = WKWebViewConfiguration()
         // Isolated from the patient web session and discarded afterwards.
-        configuration.websiteDataStore = .nonPersistent()
+        let configuration = WKWebViewConfiguration.careLink(dataStore: .nonPersistent())
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
