@@ -72,7 +72,13 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         } else {
             var agePrefix = compactText(reading, "actualitzat fa ", "actualizado hace ", "updated ");
             var ageSuffix = compactText(reading, " min", " min", " min ago");
-            dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, agePrefix + ageMinutes.toString() + ageSuffix, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            var ageText = agePrefix + ageMinutes.toString() + ageSuffix;
+            // Centred at 54 % of the width: it has 46 % on its right. Large
+            // AMOLED glance fonts do not fit the full sentence, so keep "2 min".
+            if (dc.getTextWidthInPixels(ageText, Graphics.FONT_GLANCE) / 2 > dc.getWidth() * 0.44) {
+                ageText = ageMinutes.toString() + " min";
+            }
+            dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
 
