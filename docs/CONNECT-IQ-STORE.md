@@ -39,13 +39,14 @@ A la botiga Connect IQ, entra a l'àrea de desenvolupador i fes **Upload an App*
 1. **Puja el `.iq`.** La botiga el valida i hi llegeix el tipus d'app, els rellotges, els permisos i els idiomes.
 2. **Versió:** `0.1.0` per a la primera. A cada actualització, puja-la (0.1.1, 0.2.0…).
 3. **Fitxa:** nom, descripció i novetats en cada idioma (apartat 5), categoria i, per al Data Field, els tipus d'activitat.
-4. **Icones:** puja les dues de `store/connect-iq/`:
-   - `icon-500-color.png`: 500×500, sRGB, per als rellotges amb pantalla AMOLED (Epix, Venu, Forerunner 965…).
-   - `icon-500-lowcolor.png`: 500×500, només blanc i negre, per als rellotges de 64 colors (pantalla MIP: Enduro, Fenix, Instinct…).
-5. **Captures de pantalla:** vegeu l'apartat 6.
-6. **Política de privacitat i contacte:** l'URL pública de la política i `glycosport@yogaiabcn.org`.
-7. **Preu:** gratuïta.
-8. **Envia-la a revisió.** Garmin revisa cada app i envia un correu quan l'aprova o la rebutja. Sol trigar pocs dies.
+4. **Icones:** puja les dues de `store/connect-iq/`. Totes dues són de 500×500 i sRGB, amb el símbol blanc sobre fons argila. Garmin no accepta icones amb fons negre ni transparent.
+   - `icon-500-color.png`: argila `#C27A56`, per als rellotges AMOLED (Epix, Venu, Forerunner 965…).
+   - `icon-500-lowcolor.png`: `#AA5555`, el to de la paleta de 64 colors més proper, per als rellotges MIP (Enduro, Fenix, Instinct…).
+5. **Imatge destacada (hero), de 1440×720:** `hero-datafield-1440x720.jpg` per al Data Field i `hero-glance-1440x720.jpg` per al Glance. Només porten el logo i captures del rellotge, sense text, així que serveixen per als tres idiomes.
+6. **Captures de pantalla:** vegeu l'apartat 6.
+7. **Política de privacitat i contacte:** l'URL pública de la política i `glycosport@yogaiabcn.org`.
+8. **Preu:** gratuïta.
+9. **Envia-la a revisió.** Garmin revisa cada app i envia un correu quan l'aprova o la rebutja. Sol trigar pocs dies.
 
 ## 4. Categoria i tipus d'activitat
 
