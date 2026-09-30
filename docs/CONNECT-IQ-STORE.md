@@ -11,7 +11,7 @@ Glycosport té dues apps de rellotge, que es publiquen per separat a la botiga C
 | API mínima | 3.2.0 | 4.0.0 |
 | Permisos | Communications, UserProfile, Positioning | Communications, Background |
 | Idiomes | català, anglès, castellà | català, anglès, castellà |
-| Rellotges | Enduro 3 | Enduro 3 |
+| Rellotges | 29 models (apartat 7) | 29 models (apartat 7) |
 | Paquet | `garmin/bin/GlycosportDataField.iq` | `garmin-glance/bin/GlycosportGlance.iq` |
 
 **No canviïs mai els UUID.** L'app de l'iPhone i la d'Android els tenen escrits al codi per parlar amb el rellotge. Una app amb un altre UUID no rebria cap lectura.
@@ -214,27 +214,34 @@ La botiga mostra els permisos a la fitxa. Si Garmin demana justificar-los, aques
 
 ## 6. Captures de pantalla
 
-La botiga necessita captures de cada app al rellotge. Es fan amb el **simulador de Connect IQ**:
-1. Des de Visual Studio Code, amb l'extensió Monkey C, executa l'app al simulador de l'Enduro 3.
-2. Al menú del simulador, desa la captura de la pantalla.
+Les builds de **depuració** porten una lectura d'exemple (`source/SampleReading.mc`): 128 mg/dL baixant, amb historial, mètriques, bomba i sensor. La lectura només es crea si el rellotge encara no en té cap. Les builds de publicació (`-r`) no la contenen.
 
-Aquestes captures necessiten una lectura, i al simulador no n'arriba cap del telèfon. Hi ha dues opcions:
-- **Fer-les amb el rellotge de veritat** i una lectura real. És el més fidel, però l'Enduro 3 no fa captures de pantalla, i caldria fotografiar-lo.
-- **Afegir una lectura d'exemple només a la build de depuració**, com fa l'app d'Android amb la «Notificació de prova». Així el simulador mostra cada pantalla amb dades i es poden desar les captures. **Recomanat.**
+Per fer les captures d'un rellotge (per exemple, `fr965`):
+
+```bash
+SDK="$(ls -d "$HOME/Library/Application Support/Garmin/ConnectIQ/Sdks/"* | tail -1)/bin"; KEY="$HOME/Library/Application Support/Garmin/ConnectIQ/Keys/developer_key.der"; export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home; "$SDK/connectiq" & sleep 5; cd garmin-glance && "$SDK/monkeyc" -d fr965 -f monkey.jungle -o bin/sim.prg -y "$KEY" && "$SDK/monkeydo" bin/sim.prg fr965
+```
+
+Per al Data Field, fes el mateix des de `garmin/`. Al simulador, inicia una activitat (menú **Simulation**) perquè el camp es mostri a la pantalla de dades. Desa cada captura des del menú del simulador.
 
 Captures a fer:
-- **Data Field:** lectura dins de rang, lectura antiga (avís) i la pantalla d'anotar CH.
-- **Glance:** el glance a la llista, i les pàgines de glucosa i de mètriques.
+- **Data Field:** la lectura d'exemple i la pantalla d'anotar CH (toca el camp).
+- **Glance:** les pàgines de glucosa, mètriques, bomba i sensor (toca per passar de pàgina).
 
-## 7. Més rellotges
+Fes-les com a mínim en un rellotge de pantalla MIP (Enduro 3 o Fenix 7) i en un d'AMOLED (Forerunner 965 o Venu 3). Aprofita-ho per comprovar que tot cap bé a la pantalla gran. Les pàgines del Glance s'escalen des del disseny de l'Enduro 3, i no s'han revisat visualment en pantalles de 390 a 454 px.
 
-Ara mateix les dues apps només declaren l'**Enduro 3**, i la botiga només les mostrarà als qui en tinguin un. Per arribar a més gent, cal afegir al manifest altres rellotges esportius i provar cadascun al simulador. Les pantalles tenen mides i formes diferents, i els textos i les gràfiques s'han d'ajustar a cada una. Una tria raonable per començar:
+## 7. Rellotges
 
-- **Fenix:** Fenix 7 (normal, S i X), Fenix 8 (47 i 51 mm), Epix Pro (47 i 51 mm)
-- **Forerunner:** 255, 265, 955, 965, 970
-- **Altres:** Instinct 3, Venu 3
+Les dues apps declaren 29 rellotges rodons, tots amb l'API necessària:
 
-Ho puc preparar abans o després de la primera publicació.
+- **Enduro:** Enduro 3
+- **Fenix:** Fenix 7, 7 Pro, 7S, 7S Pro, 7X, 7X Pro, Fenix 8 (43 i 47 mm), Fenix 8 Pro 47 mm, Fenix 8 Solar (47 i 51 mm), Fenix E
+- **Epix:** Epix Pro (42, 47 i 51 mm)
+- **Forerunner:** 255, 255 Music, 255S, 255S Music, 265, 265S, 955, 965, 970
+- **Instinct:** Instinct 3 AMOLED (45 i 50 mm)
+- **Venu:** Venu 3 i 3S
+
+L'Instinct 3 Solar queda fora: té una pantalla de 176 px amb una finestreta secundària, i caldria un disseny propi.
 
 ## 8. Versió beta
 
