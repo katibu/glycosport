@@ -42,6 +42,7 @@ A la botiga Connect IQ, entra a l'àrea de desenvolupador i fes **Upload an App*
 4. **Icones:** puja les dues de `store/connect-iq/`. Totes dues són de 500×500 i sRGB, amb el símbol blanc sobre fons argila. Garmin no accepta icones amb fons negre ni transparent.
    - `icon-500-color.png`: argila `#C27A56`, per als rellotges AMOLED (Epix, Venu, Forerunner 965…).
    - `icon-500-lowcolor.png`: `#AA5555`, el to de la paleta de 64 colors més proper, per als rellotges MIP (Enduro, Fenix, Instinct…).
+   - **Cover image, de 500×500 i com a màxim 300 kB:** `cover-500.png`, el logo sencer en blanc sobre argila. Serveix per a totes dues apps.
 5. **Imatge destacada (hero), de 1440×720:** `hero-datafield-1440x720.jpg` per al Data Field i `hero-glance-1440x720.jpg` per al Glance. Només porten el logo i captures del rellotge, sense text, així que serveixen per als tres idiomes.
 6. **Captures de pantalla:** vegeu l'apartat 6.
 7. **Política de privacitat i contacte:** l'URL pública de la política i `glycosport@yogaiabcn.org`.
