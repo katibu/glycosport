@@ -37,13 +37,18 @@ class GlucoseView extends WatchUi.View {
         }
     }
 
+    // Layout was drawn for the Enduro 3 (280 px); px() scales it to any screen.
+    private var _k = 1.0;
+    private function px(value) { return (value * _k).toNumber(); }
+
     function onUpdate(dc as Graphics.Dc) as Void {
+        _k = dc.getHeight() / 280.0;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
         var reading = Storage.getValue("reading");
         if (reading == null || !(reading instanceof Dictionary)) {
             dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 45, Graphics.FONT_SMALL, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + px(45), Graphics.FONT_SMALL, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
         if (_page == 3) {
@@ -64,37 +69,37 @@ class GlucoseView extends WatchUi.View {
     private function drawGlucosePage(dc as Graphics.Dc, reading) as Void {
         var glucose = reading["sg"];
         var age = Freshness.ageSeconds(reading["ts"], Time.now().value());
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.GlucoseHeader), Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(dc.getWidth() / 2, px(18), Graphics.FONT_XTINY, localized(Rez.Strings.GlucoseHeader), Graphics.TEXT_JUSTIFY_CENTER);
         if (age == null || age > Freshness.DELAYED_SECONDS) {
             // An old value is never the main figure on screen.
-            dc.drawText(dc.getWidth() / 2, 42, Graphics.FONT_NUMBER_MEDIUM, "--", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(dc.getWidth() / 2, px(42), Graphics.FONT_NUMBER_MEDIUM, "--", Graphics.TEXT_JUSTIFY_CENTER);
         } else {
             var valueColor = GlucoseColor.forReading(reading);
             dc.setColor(valueColor, Graphics.COLOR_BLACK);
-            dc.drawText(dc.getWidth() * 0.44, 42, Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, 76, 17, valueColor);
+            dc.drawText(dc.getWidth() * 0.44, px(42), Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
+            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, px(76), px(17), valueColor);
         }
         if (age != null) {
             dc.setColor(age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(dc.getWidth() / 2, 98, Graphics.FONT_XTINY, (age / 60).toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(dc.getWidth() / 2, px(98), Graphics.FONT_XTINY, (age / 60).toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         }
         drawHistory(dc, reading["h"]);
     }
 
     private function drawMetricsPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.MetricsHeader), Graphics.TEXT_JUSTIFY_CENTER);
-        drawMetric(dc, 72, localized(Rez.Strings.Average), valueWithSuffix(reading["avg"], ""));
-        drawMetric(dc, 116, localized(Rez.Strings.ActiveInsulin), valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, 160, localized(Rez.Strings.TemporaryTarget), minutesText(reading["tt"]));
-        drawMetric(dc, 204, localized(Rez.Strings.InRange), valueWithSuffix(reading["tir"], "%"));
+        dc.drawText(dc.getWidth() / 2, px(18), Graphics.FONT_XTINY, localized(Rez.Strings.MetricsHeader), Graphics.TEXT_JUSTIFY_CENTER);
+        drawMetric(dc, px(72), localized(Rez.Strings.Average), valueWithSuffix(reading["avg"], ""));
+        drawMetric(dc, px(116), localized(Rez.Strings.ActiveInsulin), valueWithSuffix(reading["iob"], " U"));
+        drawMetric(dc, px(160), localized(Rez.Strings.TemporaryTarget), minutesText(reading["tt"]));
+        drawMetric(dc, px(204), localized(Rez.Strings.InRange), valueWithSuffix(reading["tir"], "%"));
     }
 
     private function drawHistory(dc as Graphics.Dc, history) as Void {
-        var left = 75;
-        var right = dc.getWidth() - 75;
-        var top = 116;
-        var bottom = 205;
+        var left = px(75);
+        var right = dc.getWidth() - px(75);
+        var top = px(116);
+        var bottom = px(205);
 
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
         dc.setPenWidth(1);
@@ -127,11 +132,11 @@ class GlucoseView extends WatchUi.View {
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(left, top - 17, Graphics.FONT_XTINY, maximum.toString(), Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(right, bottom + 5, Graphics.FONT_XTINY, "1 h", Graphics.TEXT_JUSTIFY_RIGHT);
+        dc.drawText(left, top - px(17), Graphics.FONT_XTINY, maximum.toString(), Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(right, bottom + px(5), Graphics.FONT_XTINY, "1 h", Graphics.TEXT_JUSTIFY_RIGHT);
 
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
-        dc.setPenWidth(4);
+        dc.setPenWidth(px(4) > 1 ? px(4) : 1);
         var previousX = 0;
         var previousY = 0;
         var hasPrevious = false;
@@ -141,7 +146,7 @@ class GlucoseView extends WatchUi.View {
             var x = left + (((right - left) * index) / (history.size() - 1));
             var y = bottom - (((bottom - top) * (point[1] - minimum)) / (maximum - minimum));
             if (hasPrevious) { dc.drawLine(previousX, previousY, x, y); }
-            dc.fillCircle(x, y, 4);
+            dc.fillCircle(x, y, px(4));
             previousX = x;
             previousY = y;
             hasPrevious = true;
@@ -150,30 +155,30 @@ class GlucoseView extends WatchUi.View {
     }
 
     private function drawSensorPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.SensorHeader), Graphics.TEXT_JUSTIFY_CENTER);
-        drawSensorRow(dc, 58, localized(Rez.Strings.State), safeText(reading["ss"]));
-        drawSensorRow(dc, 96, localized(Rez.Strings.Battery), valueWithSuffix(reading["sb"], "%"));
-        drawSensorRemainingRow(dc, 134, reading["sd"]);
-        drawSensorRow(dc, 172, localized(Rez.Strings.Calibration), calibrationText(reading));
-        drawSensorRow(dc, 210, localized(Rez.Strings.Connection), connectionText(reading["sr"]));
+        dc.drawText(dc.getWidth() / 2, px(18), Graphics.FONT_XTINY, localized(Rez.Strings.SensorHeader), Graphics.TEXT_JUSTIFY_CENTER);
+        drawSensorRow(dc, px(58), localized(Rez.Strings.State), safeText(reading["ss"]));
+        drawSensorRow(dc, px(96), localized(Rez.Strings.Battery), valueWithSuffix(reading["sb"], "%"));
+        drawSensorRemainingRow(dc, px(134), reading["sd"]);
+        drawSensorRow(dc, px(172), localized(Rez.Strings.Calibration), calibrationText(reading));
+        drawSensorRow(dc, px(210), localized(Rez.Strings.Connection), connectionText(reading["sr"]));
     }
 
     private function drawPumpPage(dc as Graphics.Dc, reading) as Void {
-        dc.drawText(dc.getWidth() / 2, 18, Graphics.FONT_XTINY, localized(Rez.Strings.PumpHeader), Graphics.TEXT_JUSTIFY_CENTER);
-        drawMetric(dc, 47, localized(Rez.Strings.Insulin), valueWithSuffix(reading["ru"], " U"));
-        drawMetric(dc, 70, localized(Rez.Strings.Battery), valueWithSuffix(reading["pb"], "%"));
-        dc.drawText(dc.getWidth() / 2, 100, Graphics.FONT_XTINY, localized(Rez.Strings.TimeInRange24), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        drawRangeBar(dc, 116, reading["lo"], reading["tir"], reading["hi"]);
-        drawColoredMetric(dc, 145, localized(Rez.Strings.Above), reading["hi"], Graphics.COLOR_YELLOW);
-        drawColoredMetric(dc, 168, localized(Rez.Strings.InRange), reading["tir"], Graphics.COLOR_GREEN);
-        drawColoredMetric(dc, 191, localized(Rez.Strings.Below), reading["lo"], Graphics.COLOR_RED);
-        drawMetric(dc, 214, localized(Rez.Strings.Average), valueWithSuffix(reading["avg"], ""));
+        dc.drawText(dc.getWidth() / 2, px(18), Graphics.FONT_XTINY, localized(Rez.Strings.PumpHeader), Graphics.TEXT_JUSTIFY_CENTER);
+        drawMetric(dc, px(47), localized(Rez.Strings.Insulin), valueWithSuffix(reading["ru"], " U"));
+        drawMetric(dc, px(70), localized(Rez.Strings.Battery), valueWithSuffix(reading["pb"], "%"));
+        dc.drawText(dc.getWidth() / 2, px(100), Graphics.FONT_XTINY, localized(Rez.Strings.TimeInRange24), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawRangeBar(dc, px(116), reading["lo"], reading["tir"], reading["hi"]);
+        drawColoredMetric(dc, px(145), localized(Rez.Strings.Above), reading["hi"], Graphics.COLOR_YELLOW);
+        drawColoredMetric(dc, px(168), localized(Rez.Strings.InRange), reading["tir"], Graphics.COLOR_GREEN);
+        drawColoredMetric(dc, px(191), localized(Rez.Strings.Below), reading["lo"], Graphics.COLOR_RED);
+        drawMetric(dc, px(214), localized(Rez.Strings.Average), valueWithSuffix(reading["avg"], ""));
     }
 
     private function drawRangeBar(dc as Graphics.Dc, y, below, inRange, above) as Void {
-        var left = 62;
-        var width = dc.getWidth() - 124;
-        var height = 15;
+        var left = px(62);
+        var width = dc.getWidth() - px(124);
+        var height = px(15);
         if (!(below instanceof Number) || !(inRange instanceof Number) || !(above instanceof Number)) {
             dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
             dc.fillRectangle(left, y, width, height);
@@ -256,17 +261,17 @@ class GlucoseView extends WatchUi.View {
             if (trend.equals("doubleUp") || trend.equals("up") || trend.equals("upRight")) { direction = -1; }
             if (trend.equals("doubleDown") || trend.equals("down") || trend.equals("downRight")) { direction = 1; }
         }
-        dc.setPenWidth(6);
+        dc.setPenWidth(px(6));
         dc.setColor(color, Graphics.COLOR_BLACK);
         if (direction == 0) {
             dc.drawLine(x - size, y, x + size, y);
-            dc.drawLine(x + size, y, x + size - 11, y - 10);
-            dc.drawLine(x + size, y, x + size - 11, y + 10);
+            dc.drawLine(x + size, y, x + size - px(11), y - px(10));
+            dc.drawLine(x + size, y, x + size - px(11), y + px(10));
         } else {
             var endY = y + (direction * size);
             dc.drawLine(x, y - (direction * size), x, endY);
-            dc.drawLine(x, endY, x - 10, endY - (direction * 11));
-            dc.drawLine(x, endY, x + 10, endY - (direction * 11));
+            dc.drawLine(x, endY, x - px(10), endY - (direction * px(11)));
+            dc.drawLine(x, endY, x + px(10), endY - (direction * px(11)));
         }
         dc.setPenWidth(1);
     }

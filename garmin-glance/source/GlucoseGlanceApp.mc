@@ -16,6 +16,7 @@ class GlucoseGlanceApp extends Application.AppBase {
         AppBase.initialize();
         _phoneMessageHandler = method(:onPhoneMessage);
         Communications.registerForPhoneAppMessages(_phoneMessageHandler);
+        SampleReading.seed();
     }
 
     function getInitialView() {
