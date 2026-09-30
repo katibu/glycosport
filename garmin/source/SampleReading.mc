@@ -4,12 +4,15 @@ using Toybox.Time;
 
 // A realistic reading for the simulator, so store screenshots show real
 // screens. Only debug builds contain it: release (-r) builds keep the
-// empty stub below and never write anything.
+// empty stub below and never write anything. The sample replaces no
+// reading or one older than 15 minutes, never a current one.
 (:debug)
 module SampleReading {
     function seed() as Void {
-        if (Storage.getValue("reading") != null) { return; }
+        // Keep a real, recent reading; replace nothing or an old one.
         var now = Time.now().value();
+        var stored = Storage.getValue("reading");
+        if (stored instanceof Lang.Dictionary && stored["ts"] instanceof Lang.Number && now - stored["ts"] < 900) { return; }
         var values = [138, 141, 146, 150, 152, 151, 148, 144, 139, 134, 131, 128];
         var history = [];
         for (var i = 0; i < values.size(); i += 1) {

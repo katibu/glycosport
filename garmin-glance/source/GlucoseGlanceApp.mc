@@ -16,10 +16,12 @@ class GlucoseGlanceApp extends Application.AppBase {
         AppBase.initialize();
         _phoneMessageHandler = method(:onPhoneMessage);
         Communications.registerForPhoneAppMessages(_phoneMessageHandler);
-        SampleReading.seed();
     }
 
+    // Views only: initialize() also runs in the background process, which
+    // does not load SampleReading.
     function getInitialView() {
+        SampleReading.seed();
         if (WatchUi has :ViewLoop) {
             var factory = new GlucosePageFactory();
             var viewLoop = new WatchUi.ViewLoop(factory, {
@@ -34,6 +36,7 @@ class GlucoseGlanceApp extends Application.AppBase {
     }
 
     function getGlanceView() {
+        SampleReading.seed();
         _glanceView = new GlucoseGlanceView();
         return [ _glanceView ];
     }

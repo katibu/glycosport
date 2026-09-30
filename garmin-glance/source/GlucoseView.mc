@@ -39,6 +39,7 @@ class GlucoseView extends WatchUi.View {
 
     // Layout was drawn for the Enduro 3 (280 px); px() scales it to any screen.
     private var _k = 1.0;
+    private var _chartTop = 0;
     private function px(value) { return (value * _k).toNumber(); }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -76,12 +77,20 @@ class GlucoseView extends WatchUi.View {
         } else {
             var valueColor = GlucoseColor.forReading(reading);
             dc.setColor(valueColor, Graphics.COLOR_BLACK);
-            dc.drawText(dc.getWidth() * 0.44, px(42), Graphics.FONT_NUMBER_MEDIUM, glucose.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.70, px(76), px(17), valueColor);
+            var text = glucose.toString();
+            dc.drawText(dc.getWidth() * 0.44, px(42), Graphics.FONT_NUMBER_MEDIUM, text, Graphics.TEXT_JUSTIFY_CENTER);
+            // The arrow follows the number's real width, which differs per watch font.
+            var arrowX = dc.getWidth() * 0.44 + dc.getTextWidthInPixels(text, Graphics.FONT_NUMBER_MEDIUM) / 2 + px(14) + px(17);
+            drawTrendArrow(dc, reading["trend"], arrowX, px(76), px(17), valueColor);
         }
+        // Big AMOLED number fonts are taller than the Enduro 3's: keep the age
+        // and the chart below the digits' real bottom.
+        var numberBottom = px(42) + Graphics.getFontHeight(Graphics.FONT_NUMBER_MEDIUM) - Graphics.getFontDescent(Graphics.FONT_NUMBER_MEDIUM);
+        var ageY = numberBottom + px(4) > px(98) ? numberBottom + px(4) : px(98);
+        _chartTop = ageY + Graphics.getFontHeight(Graphics.FONT_XTINY) + px(2);
         if (age != null) {
             dc.setColor(age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(dc.getWidth() / 2, px(98), Graphics.FONT_XTINY, (age / 60).toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(dc.getWidth() / 2, ageY, Graphics.FONT_XTINY, (age / 60).toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         }
         drawHistory(dc, reading["h"]);
@@ -98,7 +107,7 @@ class GlucoseView extends WatchUi.View {
     private function drawHistory(dc as Graphics.Dc, history) as Void {
         var left = px(75);
         var right = dc.getWidth() - px(75);
-        var top = px(116);
+        var top = _chartTop > px(116) ? _chartTop : px(116);
         var bottom = px(205);
 
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
@@ -132,7 +141,8 @@ class GlucoseView extends WatchUi.View {
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.drawText(left, top - px(17), Graphics.FONT_XTINY, maximum.toString(), Graphics.TEXT_JUSTIFY_LEFT);
+        // The maximum sits left of the axis, clear of the reading's age above.
+        dc.drawText(left - px(6), top, Graphics.FONT_XTINY, maximum.toString(), Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.drawText(right, bottom + px(5), Graphics.FONT_XTINY, "1 h", Graphics.TEXT_JUSTIFY_RIGHT);
 
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
@@ -225,7 +235,10 @@ class GlucoseView extends WatchUi.View {
     }
 
     private function valueWithSuffix(value, suffix) {
-        return value == null ? "--" : value.toString() + suffix;
+        if (value == null) { return "--"; }
+        // Insulin arrives as a decimal; show one digit, not "1.400000".
+        if (value instanceof Lang.Float || value instanceof Lang.Double) { return value.format("%.1f") + suffix; }
+        return value.toString() + suffix;
     }
 
     private function minutesText(value) {
