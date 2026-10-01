@@ -12,8 +12,6 @@ final class AppModel: ObservableObject {
     @Published private(set) var reading: GlucoseReading?
     @Published private(set) var readingHistory: [GlucoseSample] = []
     @Published private(set) var careLinkMetrics: CareLinkMetrics?
-    @Published private(set) var careLinkFieldPaths: [String] = []
-    @Published private(set) var careLinkSensorDiagnostics: [String] = []
     @Published private(set) var careLinkHistoryRange: ClosedRange<Date>?
     @Published private(set) var careLinkHistoryRequestedRange: ClosedRange<Date>?
     @Published private(set) var careLinkHistoryCount = 0
@@ -37,7 +35,6 @@ final class AppModel: ObservableObject {
     private var lastCareLinkFetchAt: Date?
     /// Last reading handed to the watch, to avoid resending an identical one.
     private var lastGarminDelivery: (reading: Date, at: Date)?
-    private let source: any ReadingSource
     private var lastGarminRefreshRequestAt: Date?
     /// A watch request arrived while CareLink was already being queried:
     /// answer it with that query's result instead of dropping it.
@@ -46,8 +43,7 @@ final class AppModel: ObservableObject {
     private let fullHistorySyncKey = "carelink.full-history-sync.v1"
     private var cancellables = Set<AnyCancellable>()
 
-    init(source: any ReadingSource = MockReadingSource()) {
-        self.source = source
+    init() {
         Publishers.Merge5(
             activityLog.objectWillChange,
             careLinkSession.objectWillChange,
@@ -92,7 +88,7 @@ final class AppModel: ObservableObject {
         #if DEBUG
         // Simulator screenshots without a CareLink account.
         if ProcessInfo.processInfo.arguments.contains("-demoReading") {
-            Task { await refresh() }
+            showDemoReading()
         }
         if ProcessInfo.processInfo.arguments.contains("-demoSession") {
             addDemoSession()
@@ -100,20 +96,10 @@ final class AppModel: ObservableObject {
         #endif
     }
 
-    func refresh() async {
-        do {
-            reading = displayed(try await source.latestReading())
-            sourceName = source.displayName
-            lastError = nil
-        } catch {
-            lastError = L10n.t("No s'ha pogut obtenir la lectura de prova.", "No se ha podido obtener la lectura de prueba.", "The sample reading could not be generated.")
-        }
-    }
-
     func sendToGarmin() {
         if let reading { lastGarminDelivery = (reading.sourceTimestamp, Date()) }
         guard let reading else {
-            lastError = L10n.t("Primer cal generar una lectura de prova.", "Primero hay que generar una lectura de prueba.", "Generate a sample reading first.")
+            lastError = L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet.")
             return
         }
         garminBridge.send(reading, history: readingHistory, metrics: careLinkMetrics)
@@ -135,8 +121,6 @@ final class AppModel: ObservableObject {
             }
             activityLog.recordGlucose(snapshot.history, current: snapshot.reading)
             careLinkMetrics = snapshot.metrics
-            careLinkFieldPaths = snapshot.availableFieldPaths
-            careLinkSensorDiagnostics = snapshot.sensorDiagnostics
             sourceName = "CareLink"
             lastError = nil
             // Only real CareLink readings reach Apple Health, never sample data.
@@ -261,6 +245,15 @@ final class AppModel: ObservableObject {
     }
 
     #if DEBUG
+    /// Simulator only: a sample reading for screenshots without CareLink.
+    private func showDemoReading() {
+        let now = Date()
+        reading = displayed(try! GlucoseReading(
+            glucose: 112, unit: .mgdl, trend: .downRight,
+            sourceTimestamp: now, receivedTimestamp: now, status: .ok
+        ))
+    }
+
     /// Simulator only: a fictitious 45-minute run with one CH entry, the same
     /// one the Android debug build offers.
     private func addDemoSession() {

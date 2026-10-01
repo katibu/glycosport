@@ -81,7 +81,7 @@ class GlucoseView extends WatchUi.View {
             dc.drawText(dc.getWidth() * 0.44, px(42), Graphics.FONT_NUMBER_MEDIUM, text, Graphics.TEXT_JUSTIFY_CENTER);
             // The arrow follows the number's real width, which differs per watch font.
             var arrowX = dc.getWidth() * 0.44 + dc.getTextWidthInPixels(text, Graphics.FONT_NUMBER_MEDIUM) / 2 + px(14) + px(17);
-            drawTrendArrow(dc, reading["trend"], arrowX, px(76), px(17), valueColor);
+            GlucoseDraw.trendArrow(dc, reading["trend"], arrowX, px(76), px(17), px(6), valueColor);
         }
         // Big AMOLED number fonts are taller than the Enduro 3's: keep the age
         // and the chart below the digits' real bottom.
@@ -266,27 +266,6 @@ class GlucoseView extends WatchUi.View {
         if (value == 1) { return localized(Rez.Strings.Connected); }
         if (value == 0) { return localized(Rez.Strings.NoSignal); }
         return "--";
-    }
-
-    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size, color) as Void {
-        var direction = 0;
-        if (trend != null) {
-            if (trend.equals("doubleUp") || trend.equals("up") || trend.equals("upRight")) { direction = -1; }
-            if (trend.equals("doubleDown") || trend.equals("down") || trend.equals("downRight")) { direction = 1; }
-        }
-        dc.setPenWidth(px(6));
-        dc.setColor(color, Graphics.COLOR_BLACK);
-        if (direction == 0) {
-            dc.drawLine(x - size, y, x + size, y);
-            dc.drawLine(x + size, y, x + size - px(11), y - px(10));
-            dc.drawLine(x + size, y, x + size - px(11), y + px(10));
-        } else {
-            var endY = y + (direction * size);
-            dc.drawLine(x, y - (direction * size), x, endY);
-            dc.drawLine(x, endY, x - px(10), endY - (direction * px(11)));
-            dc.drawLine(x, endY, x + px(10), endY - (direction * px(11)));
-        }
-        dc.setPenWidth(1);
     }
 
     private function localized(resource) { return WatchUi.loadResource(resource).toString(); }

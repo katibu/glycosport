@@ -168,7 +168,7 @@ class BridgeView extends WatchUi.DataField {
             state = STATE_DELAYED;
         }
         var data = reading as Lang.Dictionary;
-        drawReading(dc, glucoseText(data), data["trend"], data["tt"], age / 60, state, GlucoseColor.forReading(data));
+        drawReading(dc, GlucoseDraw.text(data), data["trend"], data["tt"], age / 60, state, GlucoseColor.forReading(data));
     }
 
     private function drawNoData(dc as Graphics.Dc) as Void {
@@ -178,15 +178,6 @@ class BridgeView extends WatchUi.DataField {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 24, Graphics.FONT_XTINY, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
-    }
-
-    // sg is always mg/dL; `unit` is only the display preference.
-    private function glucoseText(reading as Lang.Dictionary) as Lang.String {
-        var unit = reading["unit"];
-        if (unit != null && unit.equals("mmol")) {
-            return (reading["sg"] / 18.016).format("%.1f");
-        }
-        return reading["sg"].toString();
     }
 
     // Amber label with dark text: readable on the MIP display in sunlight.
@@ -388,7 +379,7 @@ class BridgeView extends WatchUi.DataField {
             var arrowX = compact ? width * 0.60 : width * 0.72;
             var arrowY = compact ? height / 2 : glucoseY;
             var arrowSize = compact ? 10 : (medium ? 15 : px(20));
-            drawTrendArrow(dc, trend, arrowX, arrowY, arrowSize, valueColor);
+            GlucoseDraw.trendArrow(dc, trend, arrowX, arrowY, arrowSize, px(4), valueColor);
         }
 
         if (compact) {
@@ -472,41 +463,6 @@ class BridgeView extends WatchUi.DataField {
 
     private function localized(resource) { return WatchUi.loadResource(resource).toString(); }
 
-    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size, color) as Void {
-        var direction = 0;
-        var diagonal = false;
-        var doubleArrow = false;
-        if (trend != null) {
-            if (trend.equals("up") || trend.equals("upRight") || trend.equals("doubleUp")) { direction = -1; }
-            if (trend.equals("down") || trend.equals("downRight") || trend.equals("doubleDown")) { direction = 1; }
-            diagonal = trend.equals("upRight") || trend.equals("downRight");
-            doubleArrow = trend.equals("doubleUp") || trend.equals("doubleDown");
-        }
-        dc.setColor(color, Graphics.COLOR_BLACK);
-        dc.setPenWidth(px(4));
-        if (direction == 0) {
-            dc.drawLine(x - size, y, x + size, y);
-            dc.drawLine(x + size, y, x + size - px(7), y - px(6));
-            dc.drawLine(x + size, y, x + size - px(7), y + px(6));
-        } else if (diagonal) {
-            var endX = x + size;
-            var endY = y + direction * size;
-            dc.drawLine(x - size, y - direction * size, endX, endY);
-            dc.drawLine(endX, endY, endX - px(9), endY - direction * px(2));
-            dc.drawLine(endX, endY, endX - px(2), endY - direction * px(9));
-        } else {
-            var endY = y + direction * size;
-            dc.drawLine(x, y - direction * size, x, endY);
-            dc.drawLine(x, endY, x - px(7), endY - direction * px(8));
-            dc.drawLine(x, endY, x + px(7), endY - direction * px(8));
-            if (doubleArrow) {
-                var secondY = endY - direction * px(10);
-                dc.drawLine(x, secondY, x - px(7), secondY - direction * px(8));
-                dc.drawLine(x, secondY, x + px(7), secondY - direction * px(8));
-            }
-        }
-        dc.setPenWidth(1);
-    }
 }
 
 class BridgeInputDelegate extends WatchUi.InputDelegate {

@@ -1,2 +1,3 @@
 project.manifest = manifest.xml
-
+# Freshness, colours, drawing and the debug sample are shared by both apps.
+base.sourcePath = source;../garmin-shared

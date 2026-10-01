@@ -216,7 +216,7 @@ La botiga mostra els permisos a la fitxa. Si Garmin demana justificar-los, aques
 
 ## 6. Captures de pantalla
 
-Les builds de **depuració** porten una lectura d'exemple (`source/SampleReading.mc`): 128 mg/dL baixant, amb historial, mètriques, bomba i sensor. La lectura només es crea si el rellotge encara no en té cap. Les builds de publicació (`-r`) no la contenen.
+Les builds de **depuració** porten una lectura d'exemple (`garmin-shared/SampleReading.mc`): 128 mg/dL baixant, amb historial, mètriques, bomba i sensor. La lectura només es crea si el rellotge encara no en té cap. Les builds de publicació (`-r`) no la contenen.
 
 Per fer les captures d'un rellotge (per exemple, `fr965`):
 

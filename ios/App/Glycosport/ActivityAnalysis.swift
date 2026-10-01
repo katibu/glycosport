@@ -143,16 +143,17 @@ struct ActivityExport: Codable, Equatable {
         self.sessions = sessions
         self.interventions = interventions
     }
-}
 
-/// Reading side of `ActivityExport`: every list is optional so exports made by
-/// earlier versions of the app (without interventions, HRV, …) still import.
-struct ImportedActivityExport: Decodable {
-    let version: Int?
-    let activitySamples: [GarminActivitySample]?
-    let glucoseSamples: [StoredGlucoseSample]?
-    let sessions: [ExportedActivitySession]?
-    let interventions: [SessionIntervention]?
+    /// Every list is optional so exports from earlier versions of the app
+    /// (without interventions, HRV, …) still import.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 0
+        activitySamples = try c.decodeIfPresent([GarminActivitySample].self, forKey: .activitySamples) ?? []
+        glucoseSamples = try c.decodeIfPresent([StoredGlucoseSample].self, forKey: .glucoseSamples) ?? []
+        sessions = try c.decodeIfPresent([ExportedActivitySession].self, forKey: .sessions) ?? []
+        interventions = try c.decodeIfPresent([SessionIntervention].self, forKey: .interventions) ?? []
+    }
 }
 
 struct SessionImportResult: Equatable {
@@ -453,7 +454,6 @@ final class ActivityLog: ObservableObject {
         }
     }
 
-    private let defaultsKey = "garmin.activity.samples.v1"
     private static let filename = "glycosport-activity-samples-v1.json"
     private static let glucoseFilename = "glycosport-glucose-samples-v1.json"
     private static let metadataFilename = "glycosport-session-metadata-v1.json"
@@ -469,11 +469,6 @@ final class ActivityLog: ObservableObject {
         if let data = try? Data(contentsOf: Self.storageURL),
            let stored = try? JSONDecoder.export.decode([GarminActivitySample].self, from: data) {
             samples = stored
-        } else if let data = UserDefaults.standard.data(forKey: defaultsKey),
-                  let stored = try? JSONDecoder().decode([GarminActivitySample].self, from: data) {
-            samples = stored
-            persist()
-            UserDefaults.standard.removeObject(forKey: defaultsKey)
         }
         if let data = try? Data(contentsOf: Self.glucoseStorageURL),
            let stored = try? JSONDecoder.export.decode([StoredGlucoseSample].self, from: data) {
@@ -663,18 +658,18 @@ final class ActivityLog: ObservableObject {
     /// Merges a JSON export (this or an earlier version of the app) into the
     /// log. Nothing already stored is overwritten.
     func importExport(_ data: Data) throws -> SessionImportResult {
-        let export = try JSONDecoder.export.decode(ImportedActivityExport.self, from: data)
+        let export = try JSONDecoder.export.decode(ActivityExport.self, from: data)
         let before = Set(summaries.map { sessionKey($0.startedAt) })
 
         var byID = Dictionary(samples.map { ($0.id, $0) }, uniquingKeysWith: { existing, _ in existing })
-        for sample in export.activitySamples ?? [] where byID[sample.id] == nil { byID[sample.id] = sample }
+        for sample in export.activitySamples where byID[sample.id] == nil { byID[sample.id] = sample }
         samples = byID.values.sorted { $0.timestamp < $1.timestamp }
         rebuildDerivedState()
         persist()
 
         // Session glucose goes to the long-term archive; recent glucose also
         // to the rolling 30-day cache.
-        let glucose = Self.deduplicatedGlucose(export.glucoseSamples ?? [])
+        let glucose = Self.deduplicatedGlucose(export.glucoseSamples)
         archiveGlucoseForKnownSessions(from: glucose)
         let cutoff = Date().addingTimeInterval(-30 * 24 * 60 * 60)
         let recent = glucose.filter { $0.timestamp >= cutoff }
@@ -684,14 +679,14 @@ final class ActivityLog: ObservableObject {
         }
 
         let known = Set(interventions.map(\.id))
-        let newInterventions = (export.interventions ?? []).filter { !known.contains($0.id) }
+        let newInterventions = (export.interventions).filter { !known.contains($0.id) }
         if !newInterventions.isEmpty {
             interventions = (interventions + newInterventions).sorted { $0.timestamp < $1.timestamp }
             persistInterventions()
         }
 
         rebuildDerivedState()
-        for session in export.sessions ?? [] {
+        for session in export.sessions {
             guard let summary = summaries.first(where: {
                 abs($0.startedAt.timeIntervalSince(session.startedAt)) < 1
             }) else { continue }
@@ -717,7 +712,7 @@ final class ActivityLog: ObservableObject {
         rebuildSummaries()
         let after = Set(summaries.map { sessionKey($0.startedAt) })
         return SessionImportResult(
-            sessionsInFile: export.sessions?.count ?? 0,
+            sessionsInFile: export.sessions.count,
             newSessions: after.subtracting(before).count,
             newInterventions: newInterventions.count
         )

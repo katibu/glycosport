@@ -1,14 +1,15 @@
 import AppKit
 import CoreText
-// logo <out.png> <width> <height> <icon|lockup> <rect|circle> <white|clay> [scale]
+// logo <out.png> <width> <height> <icon|lockup> <rect|circle|none|opaque> <white|clay> [scale]
+// "opaque" is a rect without an alpha channel, as the App Store requires for app icons.
 // The mark: a white beam balanced on a soft triangular drop. The lockup adds
 // GLYCO (small, top-aligned) over a white bar ending on SPORT's baseline.
 let a = CommandLine.arguments
-let W = Double(a[2])!, H = Double(a[3])!, lockup = a[4] == "lockup", circle = a[5] == "circle", bare = a[5] == "none"
+let W = Double(a[2])!, H = Double(a[3])!, lockup = a[4] == "lockup", circle = a[5] == "circle", bare = a[5] == "none", opaque = a[5] == "opaque"
 let clayName = a[6] == "clay", scale = a.count > 7 ? Double(a[7])! : 1
 CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "ios/App/Glycosport/Fonts/IBMPlexSans-SemiBold.ttf") as CFURL, .process, nil)
 let rgb = CGColorSpace(name: CGColorSpace.sRGB)!
-let ctx = CGContext(data: nil, width: Int(W), height: Int(H), bitsPerComponent: 8, bytesPerRow: 0, space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+let ctx = CGContext(data: nil, width: Int(W), height: Int(H), bitsPerComponent: 8, bytesPerRow: 0, space: rgb, bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipLast : CGImageAlphaInfo.premultipliedLast).rawValue)!
 ctx.translateBy(x: 0, y: H); ctx.scaleBy(x: 1, y: -1)
 let ground = CGColor(srgbRed: 0x0E/255, green: 0x13/255, blue: 0x11/255, alpha: 1)
 let white = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)

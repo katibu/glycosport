@@ -353,13 +353,6 @@ final class BridgeCoreTests: XCTestCase {
         )
     }
 
-    func testMockSourceProducesValidReading() async throws {
-        let reading = try await MockReadingSource().latestReading()
-        XCTAssertEqual(reading.glucose, 112)
-        XCTAssertEqual(reading.trend, .downRight)
-        XCTAssertEqual(reading.status, .ok)
-    }
-
     func testFreshnessPolicyMarksOldReadingAsStale() {
         let now = Date(timeIntervalSince1970: 10_000)
         let source = now.addingTimeInterval(-901)
@@ -491,47 +484,6 @@ final class BridgeCoreTests: XCTestCase {
         let history = CareLinkReadingParser.history(data, now: now, hours: 7 * 24, limit: 7 * 288)
 
         XCTAssertEqual(history.map(\.glucose), [244, 172, 124, 101])
-    }
-
-    func testCareLinkDiagnosticContainsOnlySafeFieldNames() throws {
-        let payload: [String: Any] = [
-            "activeInsulin": ["amount": 1.25],
-            "pumpBatteryLevelPercent": 74,
-            "medicalDeviceSerialNumber": "SECRET-SERIAL",
-            "patientId": "SECRET-ID",
-            "sgs": [["sg": 121, "datetime": 1_800_000_000]]
-        ]
-        let data = try JSONSerialization.data(withJSONObject: payload)
-
-        let paths = CareLinkReadingParser.safeFieldPaths(data)
-
-        XCTAssertTrue(paths.contains("activeInsulin.amount"))
-        XCTAssertTrue(paths.contains("pumpBatteryLevelPercent"))
-        XCTAssertTrue(paths.contains("sgs[].sg"))
-        XCTAssertFalse(paths.joined().contains("SerialNumber"))
-        XCTAssertFalse(paths.joined().lowercased().contains("patientid"))
-        XCTAssertFalse(paths.joined().contains("SECRET"))
-    }
-
-    func testSensorDiagnosticsIncludeOnlyWhitelistedValues() throws {
-        let payload: [String: Any] = [
-            "sensorState": "NORMAL",
-            "gstBatteryLevel": 72,
-            "conduitSensorInRange": true,
-            "cgmInfo": ["sensorProductModel": "Guardian", "systemId": "SECRET-ID"],
-            "medicalDeviceSerialNumber": "SECRET-SERIAL"
-        ]
-        let data = try JSONSerialization.data(withJSONObject: payload)
-
-        let diagnostic = CareLinkReadingParser.sensorDiagnostics(data).joined(separator: "\n")
-
-        XCTAssertTrue(diagnostic.contains("sensorState: NORMAL"))
-        XCTAssertTrue(diagnostic.contains("gstBatteryLevel: 72"))
-        XCTAssertTrue(diagnostic.contains("conduitSensorInRange: true"))
-        XCTAssertTrue(diagnostic.contains("cgmInfo.sensorProductModel: Guardian"))
-        XCTAssertFalse(diagnostic.contains("SECRET"))
-        XCTAssertFalse(diagnostic.contains("systemId"))
-        XCTAssertFalse(diagnostic.contains("SerialNumber"))
     }
 
     func testCareLinkMetricsExtractPumpAndSensorValues() throws {

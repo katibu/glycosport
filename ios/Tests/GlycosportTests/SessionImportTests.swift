@@ -14,10 +14,10 @@ final class SessionImportTests: XCTestCase {
         """
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        let export = try decoder.decode(ImportedActivityExport.self, from: Data(json.utf8))
-        XCTAssertEqual(export.activitySamples?.count, 1)
-        XCTAssertEqual(export.sessions?.first?.durationMinutes, 45)
-        XCTAssertNil(export.interventions)
+        let export = try decoder.decode(ActivityExport.self, from: Data(json.utf8))
+        XCTAssertEqual(export.activitySamples.count, 1)
+        XCTAssertEqual(export.sessions.first?.durationMinutes, 45)
+        XCTAssertTrue(export.interventions.isEmpty)
     }
 
     /// Export a session, import it into the same log: nothing is duplicated.

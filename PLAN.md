@@ -67,7 +67,7 @@
 - [x] Explorar HRV SDNN de Salut i descartar-la com a dependència obligatòria perquè Garmin Connect no hi està necessàriament sincronitzat.
 - [x] Adoptar el nom Glycosport (visible, projecte Xcode, target i carpetes) mantenint els identificadors interns per compatibilitat.
 - [x] Validar HRV RMSSD al Data Field i retirar el listener directe en confirmar que l'Enduro 3 el denega; mantenir el model preparat per a Garmin Connect Health API/FIT.
-- [x] Consolidar funcionalitats, arquitectura, decisions i full de ruta a `docs/PROJECT_STATUS.md`.
+- [x] Consolidar funcionalitats, arquitectura, decisions i full de ruta a `docs/architecture.md` i aquest pla.
 - [x] Unificar la paleta de les gràfiques: glucosa blava, intensitat ambre, desnivell verd i pols magenta.
 - [x] Reforçar el contrast de totes les corbes amb colors adaptatius clar/fosc, opacitat completa i patrons de línia diferenciats.
 - [x] Afegir anotacions manuals de CH i insulina per sessió, persistents, visibles als gràfics i exportables.

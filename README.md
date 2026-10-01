@@ -11,8 +11,8 @@ El desenvolupament actual funciona amb CareLink, iPhone i Garmin Enduro 3.
 Hi ha una aplicació iOS, un Glance i un Data Field Connect IQ. El canal físic
 iPhone–Garmin, les lectures CareLink, les sessions, les gràfiques i les
 exportacions s'han validat iterativament. Consulta
-[`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) per veure funcionalitats,
-arquitectura, limitacions i full de ruta.
+[`docs/architecture.md`](docs/architecture.md) per a l'arquitectura i
+[`PLAN.md`](PLAN.md) per al full de ruta.
 
 ## Components
 
@@ -46,4 +46,4 @@ completes de CareLink al repositori.
 
 ## Documents de referència originals
 
-Els fitxers `Projecte_MiniMed_780G_iPhone_Garmin_Enduro3.docx`, `PROJECT.md` i el PDF original es conserven sense modificacions a l'arrel.
+Els fitxers `Projecte_MiniMed_780G_iPhone_Garmin_Enduro3.docx`, `PROJECT.webarchive` (arxiu web de Safari) i el PDF original es conserven sense modificacions a l'arrel.

@@ -44,8 +44,8 @@ Una lectura antiga es continua mostrant en gris i sense aquest color.
 ## Frescor
 
 Una sola regla per a tot el projecte, definida a `ios/Sources/BridgeCore/Freshness.swift`
-i copiada a `garmin/source/Freshness.mc` i `garmin-glance/source/Freshness.mc`
-(cal canviar-les juntes). Són llindars informatius de visualització, no recomanacions mèdiques.
+i copiada a `garmin-shared/Freshness.mc`, que comparteixen el Data Field i el Glance
+(cal canviar-les juntes: Swift, Kotlin i Monkey C). Són llindars informatius de visualització, no recomanacions mèdiques.
 
 | Antiguitat de `ts` | Estat | Com es mostra |
 |---|---|---|

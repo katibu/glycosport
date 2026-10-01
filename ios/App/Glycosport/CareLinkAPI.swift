@@ -9,8 +9,6 @@ struct CareLinkSnapshot: Sendable {
     let reading: GlucoseReading
     let history: [GlucoseSample]
     let metrics: CareLinkMetrics
-    let availableFieldPaths: [String]
-    let sensorDiagnostics: [String]
 }
 
 struct CareLinkMetrics: Equatable, Sendable {
@@ -79,9 +77,7 @@ struct CareLinkAPI {
             // delayed Garmin-session reconciliation. The dashboard still limits
             // its chart to 12/24 h and the Garmin payload keeps only 12 points.
             history: CareLinkReadingParser.history(data, now: now, hours: 30 * 24, limit: 30 * 288),
-            metrics: CareLinkReadingParser.metrics(data),
-            availableFieldPaths: CareLinkReadingParser.safeFieldPaths(data),
-            sensorDiagnostics: CareLinkReadingParser.sensorDiagnostics(data)
+            metrics: CareLinkReadingParser.metrics(data)
         )
     }
 
@@ -370,50 +366,6 @@ enum CareLinkReadingParser {
         ].joined(separator: ", ")
     }
 
-    static func safeFieldPaths(_ data: Data) -> [String] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) else { return [] }
-        var paths = Set<String>()
-        collectFieldPaths(in: root, path: "", depth: 0, into: &paths)
-        return paths.sorted()
-    }
-
-    static func sensorDiagnostics(_ data: Data) -> [String] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
-        let cgmInfo = root["cgmInfo"] as? [String: Any]
-        let lastSG = root["lastSG"] as? [String: Any]
-        let fields: [(String, Any?)] = [
-            ("sensorState", root["sensorState"]),
-            ("lastSG.sensorState", lastSG?["sensorState"]),
-            ("gstBatteryLevel", root["gstBatteryLevel"]),
-            ("gstCommunicationState", root["gstCommunicationState"]),
-            ("sensorDurationHours", root["sensorDurationHours"]),
-            ("sensorDurationMinutes", root["sensorDurationMinutes"]),
-            ("timeToNextCalibrationMinutes", root["timeToNextCalibrationMinutes"]),
-            ("timeToNextCalibHours", root["timeToNextCalibHours"]),
-            ("timeToNextEarlyCalibrationMinutes", root["timeToNextEarlyCalibrationMinutes"]),
-            ("calibStatus", root["calibStatus"]),
-            ("calFreeSensor", root["calFreeSensor"]),
-            ("finalCalibration", root["finalCalibration"]),
-            ("conduitSensorInRange", root["conduitSensorInRange"]),
-            ("cgmInfo.sensorProductModel", cgmInfo?["sensorProductModel"]),
-            ("cgmInfo.sensorType", cgmInfo?["sensorType"]),
-            ("cgmInfo.sensorFirmwareRevision", cgmInfo?["sensorFirmwareRevision"]),
-            ("cgmInfo.sensorSoftwareRevision", cgmInfo?["sensorSoftwareRevision"])
-        ]
-        return fields.map { name, value in "\(name): \(safeDiagnosticValue(value))" }
-    }
-
-    private static func safeDiagnosticValue(_ value: Any?) -> String {
-        guard let value, !(value is NSNull) else { return "null" }
-        if let value = value as? Bool { return value ? "true" : "false" }
-        if let value = value as? NSNumber { return value.stringValue }
-        if let value = value as? String {
-            let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            return cleaned.isEmpty ? "buit" : String(cleaned.prefix(60))
-        }
-        return "tipus no compatible"
-    }
-
     static func metrics(_ data: Data) -> CareLinkMetrics {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return CareLinkMetrics(
@@ -493,41 +445,6 @@ enum CareLinkReadingParser {
             }
         }
         return nil
-    }
-
-    private static func collectFieldPaths(
-        in value: Any,
-        path: String,
-        depth: Int,
-        into paths: inout Set<String>
-    ) {
-        guard depth < 5 else { return }
-        if let dictionary = value as? [String: Any] {
-            for key in dictionary.keys.sorted() where !isSensitiveField(key) {
-                let childPath = path.isEmpty ? key : "\(path).\(key)"
-                paths.insert(childPath)
-                if let child = dictionary[key] {
-                    collectFieldPaths(in: child, path: childPath, depth: depth + 1, into: &paths)
-                }
-            }
-        } else if let array = value as? [Any] {
-            let arrayPath = path + "[]"
-            paths.insert(arrayPath)
-            for child in array.prefix(3) {
-                collectFieldPaths(in: child, path: arrayPath, depth: depth + 1, into: &paths)
-            }
-        }
-    }
-
-    private static func isSensitiveField(_ key: String) -> Bool {
-        let normalized = key.lowercased().replacingOccurrences(of: "_", with: "")
-        let blocked = [
-            "username", "firstname", "lastname", "fullname", "patientname", "devicename",
-            "email", "address",
-            "phone", "password", "token", "serialnumber", "patientid", "deviceid",
-            "accountid", "userid", "profileid", "login"
-        ]
-        return normalized == "id" || normalized == "name" || blocked.contains { normalized.contains($0) }
     }
 
     private static func glucoseValue(in root: [String: Any]) -> Int? {

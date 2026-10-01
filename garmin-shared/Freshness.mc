@@ -1,7 +1,9 @@
 using Toybox.Lang;
 
-// Mirrors FreshnessPolicy in ios/Sources/BridgeCore/Freshness.swift and
+// Shared by the Data Field and the Glance. Mirrors FreshnessPolicy in
+// ios/Sources/BridgeCore/Freshness.swift and
 // docs/data-contract.md. Change all three together.
+(:glance)
 module Freshness {
     const RECENT_SECONDS = 600;
     const DELAYED_SECONDS = 900;

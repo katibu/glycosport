@@ -31,7 +31,6 @@
 		9F738D44C264018DB1EC4249 /* IBMPlexSans-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8246119B2BC38108C392A504 /* IBMPlexSans-SemiBold.ttf */; };
 		9F93A499F9B8606270D54173 /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C5D6F448D3D0EFA9DDC9BC4 /* SyncTests.swift */; };
 		AE9AB4F6B641703C181FC0C3 /* FitImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D5866F8A4222763FED9097 /* FitImportTests.swift */; };
-		B1E64980BBFDEB714DD92C0B /* ReadingSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98957B60E90F1F7A75B5F720 /* ReadingSource.swift */; };
 		C02F92541E866EBA146EDD45 /* CareLinkConnect.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B6DEF0B0A4176CE213A0AD /* CareLinkConnect.swift */; };
 		C03DF4F7E9FBA35F99C54BD3 /* FontTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEDEB81C852DFD5AF1EA5F78 /* FontTests.swift */; };
 		C3E66DB05A0A2475499B552B /* GlucoseReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1159B173DBC8502C4605E1D /* GlucoseReading.swift */; };
@@ -77,7 +76,6 @@
 		8EC0F52506A3F13E4AA3DE6C /* IBMPlexMono-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexMono-Medium.ttf"; sourceTree = "<group>"; };
 		8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAnalysis.swift; sourceTree = "<group>"; };
 		97D8CD026BEDCCB948F4E9C9 /* ReadingSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSafetyTests.swift; sourceTree = "<group>"; };
-		98957B60E90F1F7A75B5F720 /* ReadingSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSource.swift; sourceTree = "<group>"; };
 		9D2E543EC4E7B540E3A4E8C7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A527FA61794BDF8C57E44E3C /* DashboardComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardComponents.swift; sourceTree = "<group>"; };
 		A6ED99F6BC2F8E729FB41518 /* Glycosport.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Glycosport.entitlements; sourceTree = "<group>"; };
@@ -167,7 +165,6 @@
 				EBA44DC5405E001F8F325156 /* HealthExport.swift */,
 				F22A6EC1F0D399896D01830A /* Info.plist */,
 				9D2E543EC4E7B540E3A4E8C7 /* PrivacyInfo.xcprivacy */,
-				98957B60E90F1F7A75B5F720 /* ReadingSource.swift */,
 				82627D1F5624305C907B72B8 /* Sync.swift */,
 				454E7C1582ECDF86B3482CAC /* Fonts */,
 			);
@@ -325,7 +322,6 @@
 				C3E66DB05A0A2475499B552B /* GlucoseReading.swift in Sources */,
 				66095CE5A2585BEBDBE16810 /* GlycosportApp.swift in Sources */,
 				E7008F3B69AD26464434372D /* HealthExport.swift in Sources */,
-				B1E64980BBFDEB714DD92C0B /* ReadingSource.swift in Sources */,
 				34C15EFAF9919C9DCF7A75C0 /* Sync.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -61,8 +61,8 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         } else {
             var valueColor = GlucoseColor.forReading(reading);
             dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(dc.getWidth() * 0.43, valueY, Graphics.FONT_LARGE, glucoseText(reading), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            drawTrendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18, valueColor);
+            dc.drawText(dc.getWidth() * 0.43, valueY, Graphics.FONT_LARGE, GlucoseDraw.text(reading), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            GlucoseDraw.trendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18, 5, valueColor);
         }
 
         dc.setColor(miniMedIsStale || age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -82,15 +82,6 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         }
     }
 
-    // sg is always mg/dL; `unit` is only the display preference.
-    private function glucoseText(reading) {
-        var unit = reading["unit"];
-        if (unit != null && unit.equals("mmol") && reading["sg"] instanceof Number) {
-            return (reading["sg"] / 18.016).format("%.1f");
-        }
-        return reading["sg"].toString();
-    }
-
     private function compactText(reading, catalan, spanish, english) {
         var systemLanguage = System.getDeviceSettings().systemLanguage;
         if (systemLanguage == System.LANGUAGE_SPA) { return spanish; }
@@ -100,27 +91,6 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         return english;
     }
 
-    private function drawTrendArrow(dc as Graphics.Dc, trend, x, y, size, color) as Void {
-        var direction = 0;
-        if (trend != null) {
-            if (trend.equals("doubleUp") || trend.equals("up") || trend.equals("upRight")) { direction = -1; }
-            if (trend.equals("doubleDown") || trend.equals("down") || trend.equals("downRight")) { direction = 1; }
-        }
-
-        dc.setPenWidth(5);
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        if (direction == 0) {
-            dc.drawLine(x - size, y, x + size, y);
-            dc.drawLine(x + size, y, x + size - 9, y - 8);
-            dc.drawLine(x + size, y, x + size - 9, y + 8);
-        } else {
-            var endY = y + (direction * size);
-            dc.drawLine(x, y - (direction * size), x, endY);
-            dc.drawLine(x, endY, x - 8, endY - (direction * 9));
-            dc.drawLine(x, endY, x + 8, endY - (direction * 9));
-        }
-        dc.setPenWidth(1);
-    }
 }
 
 (:glance)
