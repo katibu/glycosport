@@ -57,7 +57,7 @@ class ActivityLog private constructor(context: Context) {
     }
 
     fun interventionsFor(summary: ActivitySummary) =
-        _interventions.value.filter { abs(it.sessionStart - summary.startedAt) < 1 }.sortedBy { it.timestamp }
+        _interventions.value.filter { abs(it.sessionStart - summary.startedAt) < 120 }.sortedBy { it.timestamp }
 
     /** Glucose read from MiniMed Mobile, for sessions and their following hour. */
     @Synchronized
@@ -212,7 +212,7 @@ class ActivityLog private constructor(context: Context) {
         names.remove(summary.startedAt); saveNames()
         archives.remove(summary.startedAt); saveArchives()
         if (hrvArchives.remove(summary.startedAt) != null) saveHrv()
-        setInterventions(_interventions.value.filterNot { abs(it.sessionStart - summary.startedAt) < 1 })
+        setInterventions(_interventions.value.filterNot { abs(it.sessionStart - summary.startedAt) < 120 })
         rebuild()
     }
 

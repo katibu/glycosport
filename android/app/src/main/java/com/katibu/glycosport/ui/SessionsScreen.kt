@@ -216,7 +216,7 @@ private fun SessionDetail(start: Long, onBack: () -> Unit) {
     val samples = log.samplesFor(summary)
     val glucose = log.glucoseDuring(summary)
     val after = log.glucoseAfter(summary)
-    val interventions = allInterventions.filter { kotlin.math.abs(it.sessionStart - start) < 1 }
+    val interventions = allInterventions.filter { kotlin.math.abs(it.sessionStart - start) < 120 }
     var name by rememberSaveable(start) { mutableStateOf(summary.customName ?: "") }
     var entryKind by remember { mutableStateOf<Intervention.Kind?>(null) }
     var pendingDeletion by remember { mutableStateOf<Intervention?>(null) }

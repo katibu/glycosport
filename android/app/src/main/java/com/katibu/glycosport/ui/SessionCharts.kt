@@ -48,8 +48,9 @@ object ChartPalette {
     val elevation = Color(0xFF40D6A1)
     val heartRate = Color(0xFFFF7AC7)
     // Orange, clearly apart from elevation (green) and intensity (yellow).
-    val carbohydrates = Color(0xFFFF8C42)
-    val insulin = Color(0xFFA6B5FC)
+    // Vermilion and violet: apart from every line and from each other.
+    val carbohydrates = Color(0xFFFF6B3D)
+    val insulin = Color(0xFFB08CFF)
 }
 
 data class ChartSeries(val points: List<Pair<Long, Float>>, val color: Color, val width: Dp, val dash: FloatArray? = null)
@@ -69,7 +70,10 @@ fun TimelineChart(
     band: ClosedFloatingPointRange<Float>? = null,
     events: List<Intervention> = emptyList(),
 ) {
-    val domainEnd = maxOf(end, start + 3600)
+    // The real session length fills the width; longer than 2 h scrolls.
+    val domainEnd = maxOf(end, events.maxOfOrNull { it.timestamp } ?: end, start + 300)
+    val span = domainEnd - start
+    val tickStep = if (span <= 1800) 300L else if (span <= 4500) 900L else 1800L
     val measurer = rememberTextMeasurer()
     val carbsIcon = rememberVectorPainter(Icons.Filled.Restaurant)
     val insulinIcon = rememberVectorPainter(Icons.Filled.Vaccines)
@@ -85,15 +89,15 @@ fun TimelineChart(
                 band?.let {
                     drawRect(Color(0x1F2ECC71), Offset(0f, y(it.endInclusive)), Size(size.width, y(it.start) - y(it.endInclusive)))
                 }
-                // Half-hour grid with time labels.
-                var tick = start - start % 1800 + 1800
+                // Grid with time labels: 5, 15 or 30 minutes depending on the span.
+                var tick = start - start % tickStep + tickStep
                 val formatter = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale())
                 while (tick < domainEnd) {
                     val px = x(tick)
                     drawLine(Tokens.border, Offset(px, 0f), Offset(px, plotHeight), 1f)
                     drawText(measurer, formatter.format(Date(tick * 1000)), Offset(px + 4, plotHeight + 2),
                         style = TextStyle(fontFamily = PlexSans, fontSize = 10.sp, color = Tokens.tertiaryText))
-                    tick += 1800
+                    tick += tickStep
                 }
                 for (s in series) {
                     if (s.points.size < 2) continue

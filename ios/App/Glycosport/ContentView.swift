@@ -1023,14 +1023,15 @@ private enum SessionChartPalette {
         light: UIColor(red: 0.65, green: 0.12, blue: 0.45, alpha: 1),
         dark: UIColor(red: 1.00, green: 0.48, blue: 0.78, alpha: 1)
     )
-    // Orange, clearly apart from elevation (green) and intensity (yellow).
+    // Vermilion and violet: apart from every line (blue, yellow, green, pink)
+    // and from each other; icon, label and dash also tell them apart.
     static let carbohydrates = adaptive(
-        light: UIColor(red: 0.76, green: 0.25, blue: 0.05, alpha: 1),
-        dark: UIColor(red: 1.00, green: 0.55, blue: 0.26, alpha: 1)
+        light: UIColor(red: 0.76, green: 0.25, blue: 0.05, alpha: 1),   // #C2410C
+        dark: UIColor(red: 1.00, green: 0.42, blue: 0.24, alpha: 1)     // #FF6B3D
     )
     static let insulin = adaptive(
-        light: UIColor(red: 0.20, green: 0.28, blue: 0.65, alpha: 1),
-        dark: UIColor(red: 0.65, green: 0.71, blue: 0.99, alpha: 1)
+        light: UIColor(red: 0.43, green: 0.16, blue: 0.85, alpha: 1),   // #6D28D9
+        dark: UIColor(red: 0.69, green: 0.55, blue: 1.00, alpha: 1)     // #B08CFF
     )
 
     private static func adaptive(light: UIColor, dark: UIColor) -> Color {
@@ -1048,9 +1049,17 @@ private struct SessionCurvesSection: View {
     private var elevation: [GarminActivitySample] { samples.filter { $0.altitude != nil || $0.totalAscent != nil } }
     private var sessionStart: Date? { samples.first.map { $0.startTimestamp ?? $0.timestamp } }
     private var sessionEnd: Date? { samples.last?.timestamp }
+    // The real session length fills the width; longer than 2 h scrolls.
     private var timelineDomain: ClosedRange<Date>? {
         guard let start = sessionStart, let end = sessionEnd else { return nil }
-        return start...max(end, start.addingTimeInterval(60 * 60))
+        let lastEntry = interventions.map(\.timestamp).max() ?? end
+        return start...max(end, lastEntry, start.addingTimeInterval(5 * 60))
+    }
+    /// Short sessions get 5- or 15-minute ticks instead of a lone 30-minute one.
+    private var minuteStride: Int {
+        guard let domain = timelineDomain else { return 30 }
+        let minutes = domain.upperBound.timeIntervalSince(domain.lowerBound) / 60
+        return minutes <= 30 ? 5 : (minutes <= 75 ? 15 : 30)
     }
     private var visibleDuration: TimeInterval {
         guard let domain = timelineDomain else { return 60 * 60 }
@@ -1212,7 +1221,7 @@ private struct SessionCurvesSection: View {
                 AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }
         } else {
-            AxisMarks(values: .stride(by: .minute, count: 30)) {
+            AxisMarks(values: .stride(by: .minute, count: minuteStride)) {
                 AxisGridLine()
                 AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }
@@ -1238,9 +1247,17 @@ private struct NormalizedActivityChart: View {
     let interventions: [SessionIntervention]
     private var sessionStart: Date? { samples.first.map { $0.startTimestamp ?? $0.timestamp } }
     private var sessionEnd: Date? { samples.last?.timestamp }
+    // The real session length fills the width; longer than 2 h scrolls.
     private var timelineDomain: ClosedRange<Date>? {
         guard let start = sessionStart, let end = sessionEnd else { return nil }
-        return start...max(end, start.addingTimeInterval(60 * 60))
+        let lastEntry = interventions.map(\.timestamp).max() ?? end
+        return start...max(end, lastEntry, start.addingTimeInterval(5 * 60))
+    }
+    /// Short sessions get 5- or 15-minute ticks instead of a lone 30-minute one.
+    private var minuteStride: Int {
+        guard let domain = timelineDomain else { return 30 }
+        let minutes = domain.upperBound.timeIntervalSince(domain.lowerBound) / 60
+        return minutes <= 30 ? 5 : (minutes <= 75 ? 15 : 30)
     }
     private var visibleDuration: TimeInterval {
         guard let domain = timelineDomain else { return 60 * 60 }
@@ -1463,7 +1480,7 @@ private struct NormalizedActivityChart: View {
                 AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }
         } else {
-            AxisMarks(values: .stride(by: .minute, count: 30)) {
+            AxisMarks(values: .stride(by: .minute, count: minuteStride)) {
                 AxisGridLine()
                 AxisValueLabel(format: .dateTime.hour().minute()).font(.plex(.caption2))
             }

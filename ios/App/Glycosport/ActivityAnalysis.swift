@@ -560,8 +560,10 @@ final class ActivityLog: ObservableObject {
         samples(for: summary).map(\.timestamp).max() ?? summary.startedAt
     }
 
+    /// Watch entries carry the start the Data Field saw, which can differ by a
+    /// few seconds from the session's: match within 2 minutes, like on arrival.
     func interventions(for summary: ActivitySummary) -> [SessionIntervention] {
-        interventions.filter { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
+        interventions.filter { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 120 }
             .sorted { $0.timestamp < $1.timestamp }
     }
 
@@ -777,7 +779,7 @@ final class ActivityLog: ObservableObject {
         persistSessionGlucose()
         sessionHRVArchives.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
         persistSessionHRV()
-        interventions.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }
+        interventions.removeAll { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 120 }
         persistInterventions()
         if let deletedEnd {
             let deletedPostEnd = deletedEnd.addingTimeInterval(60 * 60)
