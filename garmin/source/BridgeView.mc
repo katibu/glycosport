@@ -17,6 +17,8 @@ class BridgeView extends WatchUi.DataField {
     private var lastActivitySample = -60000;
     private var lastTimerState = null;
     private var lastRefreshRequest = 0;
+    // Seconds between reading requests while the field is on screen.
+    private const REFRESH_SECONDS = 120;
     private var currentStartTime = null;
     private var lastWidth = 0;
     private var armedKind = null;
@@ -109,14 +111,14 @@ class BridgeView extends WatchUi.DataField {
 
     private function requestReadingIfDue() as Void {
         var now = Time.now().value();
-        if (lastRefreshRequest == 0 || now - lastRefreshRequest >= 300) {
+        if (lastRefreshRequest == 0 || now - lastRefreshRequest >= REFRESH_SECONDS) {
             requestReading(false);
         }
     }
 
     private function requestReading(force) as Void {
         var now = Time.now().value();
-        if (!force && lastRefreshRequest != 0 && now - lastRefreshRequest < 300) { return; }
+        if (!force && lastRefreshRequest != 0 && now - lastRefreshRequest < REFRESH_SECONDS) { return; }
         // Avoid duplicate onShow callbacks while still allowing a deliberate
         // reopen to request a new reading.
         if (force && lastRefreshRequest != 0 && now - lastRefreshRequest < 10) { return; }
@@ -124,7 +126,7 @@ class BridgeView extends WatchUi.DataField {
         try {
             Communications.transmit({ "v" => 1, "cmd" => "refresh", "source" => "datafield" }, null, new RefreshConnectionListener());
         } catch (error) {
-            // compute() will retry once the five-minute interval is due.
+            // compute() will retry once the interval is due.
         }
     }
 
