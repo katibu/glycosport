@@ -967,7 +967,12 @@ final class ActivityLog: ObservableObject {
             abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1
         }?.samples ?? []
         guard !archived.isEmpty else { return cachedFiveMinuteGlucose }
-        let result = Self.fiveMinuteGlucose(Self.deduplicatedGlucose(archived + glucoseSamples))
+        // Callers only read the session and the hour after it; merging the whole
+        // 30-day history for every session made the first CSV export take seconds.
+        let from = summary.startedAt.addingTimeInterval(-15 * 60)
+        let to = endDate(for: summary).addingTimeInterval(75 * 60)
+        let nearby = glucoseSamples.filter { $0.timestamp >= from && $0.timestamp <= to }
+        let result = Self.fiveMinuteGlucose(Self.deduplicatedGlucose(archived + nearby))
         sessionFiveMinuteGlucose[key] = result
         return result
     }
@@ -1064,7 +1069,7 @@ final class ActivityLog: ObservableObject {
         try? data.write(to: Self.metadataStorageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
-    private func iso(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }
+    private func iso(_ date: Date) -> String { date.formatted(.iso8601) }
     private func optional<T>(_ value: T?) -> String { value.map { String(describing: $0) } ?? "" }
     private func csvCell(_ value: String) -> String {
         "\"\(value.replacingOccurrences(of: "\"", with: "\"\""))\""
