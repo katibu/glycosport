@@ -366,9 +366,19 @@ class BridgeView extends WatchUi.DataField {
 
         if (!compact) {
             var headerY = medium ? 9 : px(16);
-            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+            // Diagnostic header: CH/insulin still queued on the watch, or the
+            // time the phone last reached this field.
+            var pending = Storage.getValue("pendingInterventions");
+            var pendingCount = pending instanceof Lang.Array ? pending.size() : 0;
+            var header = localized(shouldShowInteractionHint() ? Rez.Strings.TapActions : Rez.Strings.Glyco);
+            var lastPhone = Storage.getValue("lastPhoneMessage");
+            if (lastPhone instanceof Lang.Number) {
+                var t = Time.Gregorian.info(new Time.Moment(lastPhone), Time.FORMAT_SHORT);
+                header = header + "  " + t.hour.format("%02d") + ":" + t.min.format("%02d");
+            }
+            dc.setColor(pendingCount > 0 ? Graphics.COLOR_ORANGE : Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
             dc.drawText(width / 2, headerY, Graphics.FONT_XTINY,
-                localized(shouldShowInteractionHint() ? Rez.Strings.TapActions : Rez.Strings.Glyco),
+                pendingCount > 0 ? "CH/INS " + pendingCount + " >" : header,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 

@@ -1,4 +1,6 @@
 using Toybox.Application;
+using Toybox.Application.Storage;
+using Toybox.Time;
 using Toybox.Communications;
 using Toybox.Lang;
 using Toybox.WatchUi;
@@ -20,6 +22,8 @@ class BridgeApp extends Application.AppBase {
 
     // Only accept the small, versioned, read-only glucose payload.
     function onPhoneMessage(message as Communications.PhoneAppMessage) as Void {
+        // Diagnostic: when the phone last reached this field, even if rejected.
+        Storage.setValue("lastPhoneMessage", Time.now().value());
         var data = message.data;
         if (data == null || !(data instanceof Dictionary)) {
             return;
