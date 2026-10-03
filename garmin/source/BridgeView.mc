@@ -17,6 +17,7 @@ class BridgeView extends WatchUi.DataField {
     private var lastActivitySample = -60000;
     private var lastTimerState = null;
     private var lastRefreshRequest = 0;
+    private var lastInterventionAttempt = 0;
     // Seconds between reading requests while the field is on screen.
     private const REFRESH_SECONDS = 120;
     private var currentStartTime = null;
@@ -325,27 +326,46 @@ class BridgeView extends WatchUi.DataField {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
+    // The phone saves an entry but the watch does not always get the
+    // confirmation, so one entry could block the queue forever (a 5 September
+    // insulin entry did). Each entry gets at most 5 attempts, 15 s apart, and a
+    // failed one moves to the back; the phone ignores duplicates.
     private function flushPendingInterventions() as Void {
+        var now = Time.now().value();
+        if (interventionSending || now - lastInterventionAttempt < 15) { return; }
         var pending = Storage.getValue("pendingInterventions");
-        if (interventionSending || pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }
+        if (pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }
+        if (!(pending[0] instanceof Lang.Dictionary)) {
+            pending.remove(pending[0]);
+            Storage.setValue("pendingInterventions", pending);
+            return;
+        }
+        var head = pending[0] as Lang.Dictionary;
+        var attempts = head["n"] instanceof Lang.Number ? head["n"] as Lang.Number : 0;
+        if (attempts >= 5) {
+            pending.remove(head);
+            Storage.setValue("pendingInterventions", pending);
+            return;
+        }
+        head["n"] = attempts + 1;
+        Storage.setValue("pendingInterventions", pending);
+        lastInterventionAttempt = now;
         try {
             interventionSending = true;
-            Communications.transmit(pending[0], null, new InterventionConnectionListener(self));
+            Communications.transmit(head, null, new InterventionConnectionListener(self));
         } catch (error) {
             interventionSending = false;
-            // Keep the event locally and retry on the next compute cycle.
         }
     }
 
     function onInterventionTransmitted(success) as Void {
         interventionSending = false;
-        if (!success) { return; }
         var pending = Storage.getValue("pendingInterventions");
-        if (pending != null && pending instanceof Array && pending.size() > 0) {
-            pending.remove(0);
-            Storage.setValue("pendingInterventions", pending);
-        }
-        flushPendingInterventions();
+        if (pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }
+        var head = pending[0];
+        pending.remove(head);
+        if (!success) { pending.add(head); }
+        Storage.setValue("pendingInterventions", pending);
     }
 
     // Fixed sizes were drawn for the Enduro 3 (280 px); px() scales them on
