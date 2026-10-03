@@ -273,7 +273,11 @@ class ActivityLog private constructor(context: Context) {
 
     private fun glucoseFor(summary: ActivitySummary): List<StoredGlucose> {
         val archived = archives[summary.startedAt].orEmpty()
-        return if (archived.isEmpty()) fiveMinuteGlucose else GlucoseBuckets.fiveMinute(GlucoseBuckets.deduplicated(archived + _glucose.value))
+        if (archived.isEmpty()) return fiveMinuteGlucose
+        // Callers only read the session and the hour after it; merging the whole
+        // glucose history for every session made exports slow.
+        val range = summary.startedAt - 15 * 60..endDate(summary) + 75 * 60
+        return GlucoseBuckets.fiveMinute(GlucoseBuckets.deduplicated(archived + _glucose.value.filter { it.timestamp in range }))
     }
 
     private fun rebuild() {
