@@ -1590,8 +1590,6 @@ private struct SettingsView: View {
     @AppStorage(GlucoseRange.lowKey) private var targetLow = GlucoseRange.defaultLow
     @AppStorage(GlucoseRange.highKey) private var targetHigh = GlucoseRange.defaultHigh
     @AppStorage(AppModel.garminAutoSendKey) private var garminAutoSend = true
-    @State private var exportsCSV = false
-    @State private var exportsJSON = false
     @State private var importsSessions = false
     @State private var showsCareLinkLogin = false
     @State private var showsCareLinkConnectLogin = false
@@ -1809,8 +1807,12 @@ private struct SettingsView: View {
                 }
                 Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
                     LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
-                    Button(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV")) { exportsCSV = true }
-                    Button(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) { exportsJSON = true }
+                    ShareLink(item: SessionsFile(log: model.activityLog, format: .csv), preview: SharePreview("glycosport-sessions.csv")) {
+                        Text(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV"))
+                    }
+                    ShareLink(item: SessionsFile(log: model.activityLog, format: .json), preview: SharePreview("glycosport-sessions.json")) {
+                        Text(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON"))
+                    }
                     Button(L10n.t("Importar sessions (JSON)", "Importar sesiones (JSON)", "Import sessions (JSON)")) { importsSessions = true }
                     Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
                         .font(.plex(.footnote)).foregroundStyle(.secondary)
@@ -1853,11 +1855,9 @@ private struct SettingsView: View {
                     "The username and password saved in Glycosport will be permanently deleted. Your CareLink account will not be deleted or changed."
                 ))
             }
-            .fileExporter(isPresented: $exportsCSV, document: ExportDocument(text: model.activityLog.csv()), contentType: .commaSeparatedText, defaultFilename: "glycosport-sessions") { _ in }
             .fileImporter(isPresented: $importsSessions, allowedContentTypes: [.json]) { result in
                 if case let .success(url) = result { model.importSessions(from: url) }
             }
-            .fileExporter(isPresented: $exportsJSON, document: ExportDocument(data: model.activityLog.jsonData()), contentType: .json, defaultFilename: "glycosport-sessions") { _ in }
         }
     }
 }
@@ -2077,13 +2077,26 @@ private struct CareLinkCredentialsView: View {
     }
 }
 
-private struct ExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.commaSeparatedText, .json] }
-    let data: Data
-    init(text: String) { data = Data(text.utf8) }
-    init(data: Data) { self.data = data }
-    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+/// Session export for the share sheet; the file is only built when the person picks a destination.
+private struct SessionsFile: Transferable {
+    enum Format { case csv, json }
+    let log: ActivityLog
+    let format: Format
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { try await $0.write() }
+            .exportingCondition { $0.format == .json }
+        FileRepresentation(exportedContentType: .commaSeparatedText) { try await $0.write() }
+            .exportingCondition { $0.format == .csv }
+    }
+
+    private func write() async throws -> SentTransferredFile {
+        let data = await MainActor.run { format == .json ? log.jsonData() : Data(log.csv().utf8) }
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("glycosport-sessions.\(format == .json ? "json" : "csv")")
+        try data.write(to: url, options: .atomic)
+        return SentTransferredFile(url)
+    }
 }
 
 extension ReadingFreshness {
