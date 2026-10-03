@@ -168,13 +168,7 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                 Section(t("Dades i exportació", "Datos y exportación", "Data and export")) {
                     LabeledRow(t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), "${sessions.size}")
                     Divider()
-                    ActionRow(t("Exportar CSV", "Exportar CSV", "Export CSV")) {
-                        shareExport(context, "glycosport-sessions.csv", "text/csv", com.katibu.glycosport.sessions.ActivityLog.get(context).csv())
-                    }
-                    Divider()
-                    ActionRow(t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON")) {
-                        shareExport(context, "glycosport-sessions.json", "application/json", com.katibu.glycosport.sessions.ActivityLog.get(context).json())
-                    }
+                    ExportRow()
                     Divider()
                     ActionRow(t("Importar sessions (JSON)", "Importar sesiones (JSON)", "Import sessions (JSON)"), onClick = importSessions)
                     Divider()

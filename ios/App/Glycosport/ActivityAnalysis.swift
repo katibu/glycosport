@@ -843,7 +843,11 @@ final class ActivityLog: ObservableObject {
         return ([header] + rows + eventRows).joined(separator: "\n")
     }
 
-    func jsonData() -> Data {
+    func jsonData() -> Data { Self.encode(exportSnapshot()) }
+
+    /// Everything the JSON export holds; cheap to build, so the slow encoding
+    /// can run off the main thread with `encode`.
+    func exportSnapshot() -> ActivityExport {
         let activitySamples = ActivitySessionGrouper.groups(samples)
             .flatMap(ActivitySessionGrouper.exportableSamples(in:))
             .sorted { $0.timestamp < $1.timestamp }
@@ -862,14 +866,17 @@ final class ActivityLog: ObservableObject {
         let archivedAndCached = Self.deduplicatedGlucose(
             glucoseSamples + sessionGlucoseArchives.flatMap(\.samples)
         )
-        let export = ActivityExport(
+        return ActivityExport(
             version: 5,
             activitySamples: activitySamples,
             glucoseSamples: archivedAndCached,
             sessions: exportedSessions,
             interventions: interventions
         )
-        return (try? JSONEncoder.export.encode(export)) ?? Data("{}".utf8)
+    }
+
+    nonisolated static func encode(_ export: ActivityExport) -> Data {
+        (try? JSONEncoder.export.encode(export)) ?? Data("{}".utf8)
     }
 
     private var currentActivitySamples: [GarminActivitySample] {

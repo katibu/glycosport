@@ -1591,6 +1591,9 @@ private struct SettingsView: View {
     @AppStorage(GlucoseRange.highKey) private var targetHigh = GlucoseRange.defaultHigh
     @AppStorage(AppModel.garminAutoSendKey) private var garminAutoSend = true
     @State private var importsSessions = false
+    @State private var preparingExport = false
+    @State private var choosesExportFormat = false
+    @State private var exportedFile: ExportedFile?
     @State private var showsCareLinkLogin = false
     @State private var showsCareLinkConnectLogin = false
     @State private var showsCareLinkCredentials = false
@@ -1601,6 +1604,36 @@ private struct SettingsView: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? "—"
         let build = info?["CFBundleVersion"] as? String ?? "—"
         return "\(short) (\(build))"
+    }
+
+    /// Asks for the format, shows a spinner while the file is built, then the share sheet.
+    private var exportButton: some View {
+        Button { choosesExportFormat = true } label: {
+            HStack {
+                Text(L10n.t("Exportar sessions", "Exportar sesiones", "Export sessions"))
+                Spacer()
+                if preparingExport {
+                    ProgressView()
+                } else {
+                    Image(systemName: "square.and.arrow.up").foregroundStyle(.secondary)
+                }
+            }
+        }
+        .disabled(preparingExport)
+        .confirmationDialog(L10n.t("Format", "Formato", "Format"), isPresented: $choosesExportFormat) {
+            Button(L10n.t("JSON complet (es pot tornar a importar)", "JSON completo (se puede volver a importar)", "Full JSON (can be imported again)")) { export(.json) }
+            Button("CSV") { export(.csv) }
+        }
+    }
+
+    private func export(_ format: SessionExportFormat) {
+        preparingExport = true
+        Task {
+            defer { preparingExport = false }
+            if let url = try? await writeSessionExport(format, from: model.activityLog) {
+                exportedFile = ExportedFile(url: url)
+            }
+        }
     }
 
     var body: some View {
@@ -1807,12 +1840,7 @@ private struct SettingsView: View {
                 }
                 Section(L10n.t("Dades i exportació", "Datos y exportación", "Data and export")) {
                     LabeledContent(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions"), value: "\(model.activityLog.summaries.count)")
-                    ShareLink(item: SessionsFile(log: model.activityLog, format: .csv), preview: SharePreview("glycosport-sessions.csv")) {
-                        Text(L10n.t("Exportar CSV", "Exportar CSV", "Export CSV"))
-                    }
-                    ShareLink(item: SessionsFile(log: model.activityLog, format: .json), preview: SharePreview("glycosport-sessions.json")) {
-                        Text(L10n.t("Exportar JSON complet", "Exportar JSON completo", "Export full JSON"))
-                    }
+                    exportButton
                     Button(L10n.t("Importar sessions (JSON)", "Importar sesiones (JSON)", "Import sessions (JSON)")) { importsSessions = true }
                     Text(L10n.t("Els fitxers poden contenir glucosa i localització. Comparteix-los només amb persones de confiança.", "Los archivos pueden contener glucosa y ubicación. Compártelos solo con personas de confianza.", "Files may contain glucose and location. Share them only with trusted people."))
                         .font(.plex(.footnote)).foregroundStyle(.secondary)
@@ -1826,6 +1854,7 @@ private struct SettingsView: View {
             }
             .glycosportScreen()
             .navigationTitle(L10n.t("Ajustos", "Ajustes", "Settings"))
+            .sheet(item: $exportedFile) { ShareSheet(url: $0.url).presentationDetents([.medium, .large]).ignoresSafeArea() }
             .onChange(of: displayUnit) { _, _ in model.applyDisplayUnit() }
             .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkConnectLogin) { CareLinkConnectLoginView(session: model.careLinkSession) }
@@ -2077,26 +2106,36 @@ private struct CareLinkCredentialsView: View {
     }
 }
 
-/// Session export for the share sheet; the file is only built when the person picks a destination.
-private struct SessionsFile: Transferable {
-    enum Format { case csv, json }
-    let log: ActivityLog
-    let format: Format
+enum SessionExportFormat { case csv, json }
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .json) { try await $0.write() }
-            .exportingCondition { $0.format == .json }
-        FileRepresentation(exportedContentType: .commaSeparatedText) { try await $0.write() }
-            .exportingCondition { $0.format == .csv }
-    }
+struct ExportedFile: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
 
-    private func write() async throws -> SentTransferredFile {
-        let data = await MainActor.run { format == .json ? log.jsonData() : Data(log.csv().utf8) }
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("glycosport-sessions.\(format == .json ? "json" : "csv")")
-        try data.write(to: url, options: .atomic)
-        return SentTransferredFile(url)
+/// Writes the session export to a temporary file. Building the rows needs the
+/// log (main actor); encoding and writing run off the main thread.
+@MainActor
+func writeSessionExport(_ format: SessionExportFormat, from log: ActivityLog) async throws -> URL {
+    let url = FileManager.default.temporaryDirectory
+        .appendingPathComponent("glycosport-sessions.\(format == .json ? "json" : "csv")")
+    switch format {
+    case .json:
+        let snapshot = log.exportSnapshot()
+        try await Task.detached { try ActivityLog.encode(snapshot).write(to: url, options: .atomic) }.value
+    case .csv:
+        let text = log.csv()
+        try await Task.detached { try Data(text.utf8).write(to: url, options: .atomic) }.value
     }
+    return url
+}
+
+private struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 extension ReadingFreshness {
