@@ -55,7 +55,9 @@ amb la documentació de cada SDK i amb un rellotge real. Les tasques són a
 **Nota sobre Andreu Simón:** és corredor de trail amb diabetis tipus 1, de Sant
 Vicenç dels Horts, però és **ambaixador de Garmin**, no de Suunto (blog de Garmin
 Espanya, informe sobre la diabetis). No l'esmentem a Suunto ni a COROS. Pot ser
-un contacte interessant per a Glycosport a Garmin.
+un contacte interessant per a Glycosport a Garmin. Hi ha contacte directe: és amic del
+fill de l'autor. Abans de proposar-li provar Glycosport, cal saber quina bomba i
+quin sensor fa servir: ara Glycosport només llegeix la MiniMed 780G.
 
 ## Esborranys
 
