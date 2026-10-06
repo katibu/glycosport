@@ -196,9 +196,9 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
   <main>
     <div class="hero">
       <div>
-        <h1>{t("La glucosa de la bomba, al canell mentre fas esport.",
-               "La glucosa de la bomba, en la muñeca mientras haces deporte.",
-               "Your pump's glucose on your wrist while you train.")}</h1>
+        <h1>{t("Visualitza al canell la glucosa mentre fas esport.",
+               "Visualiza en la muñeca la glucosa mientras haces deporte.",
+               "See your glucose on your wrist while you train.")}</h1>
         {t("Glycosport porta la lectura de la MiniMed 780G al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon la glucosa a cada entrenament.",
            "Glycosport lleva la lectura de la MiniMed 780G al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde la glucosa a cada entrenamiento.",
            "Glycosport brings the MiniMed 780G reading to your Garmin watch and stores it next to your activity, so you can see how glucose responds to each workout.", "p")}
