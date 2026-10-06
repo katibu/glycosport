@@ -59,7 +59,7 @@ temporal i les dades de la bomba i del sensor no hi són.
 - Deixa activada l'**actualització en segon pla** per a Glycosport (Configuració
   de l'iPhone → General → Actualització en segon pla).
 - Si iOS el tanca per falta de memòria (passa poques vegades), el Glance t'avisa:
-  vegeu «Obre Glycosport al telèfon» més avall.
+  vegeu «Obre Glycosport i comprova cobertura» més avall.
 
 **Android**
 
@@ -87,9 +87,10 @@ Desplaça't per l'esfera fins al Glance de Glycosport.
 - Mostra el valor, la fletxa de tendència i «actualitzat fa X min».
 - **«Sense dades servidor · CareLink: X min»** (iPhone): MiniMed Mobile fa estona que no
   puja dades a CareLink. Revisa MiniMed Mobile, la cobertura o el Bluetooth de la bomba.
-- **«Obre Glycosport al telèfon»:** el telèfon fa més de 10 minuts que no respon.
-  Normalment vol dir que Glycosport s'ha tancat a l'iPhone; obre'l i el
-  rellotge es tornarà a actualitzar.
+- **«Obre Glycosport i comprova cobertura»:** el telèfon fa més de 10 minuts que
+  no respon. Normalment vol dir que Glycosport s'ha tancat a l'iPhone, o que el
+  telèfon no té Internet o és lluny del rellotge. Obre Glycosport, comprova la
+  cobertura i el Bluetooth, i el rellotge es tornarà a actualitzar.
 
 Toca el Glance per veure quatre pantalles: **Glucosa**, **Mètriques** (mitjana,
 insulina activa, objectiu temporal, temps en rang), **Bomba** (insulina i
