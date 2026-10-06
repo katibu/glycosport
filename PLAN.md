@@ -108,7 +108,13 @@ No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni d
 
 ## Altres rellotges
 
-- [ ] Suunto: estudiar si es pot fer l'equivalent del Glance (consulta ràpida fora d'activitat) i del Data Field (glucosa dins l'activitat, anotar CH i insulina), quina plataforma de desenvolupament ofereix i com rebria la glucosa del telèfon.
-- [ ] COROS: el mateix estudi. Cal confirmar si COROS permet apps o camps de dades de tercers al rellotge.
-- [ ] Decidir segons l'estudi i, si és viable, afegir-ho a les apps, a la guia i a les botigues.
+Estudi inicial (6 d'octubre de 2026, fonts públiques; cal validar-ho amb la documentació de l'SDK i un rellotge real):
 
+- **Suunto — Data Field: probablement viable; Glance: no.** Des de març de 2026 qualsevol desenvolupador pot fer SuuntoPlus Sports Apps (JavaScript, HTML i CSS, extensió SuuntoPlus Editor per a VS Code) i publicar-les a la botiga de Suunto després d'una revisió. Funcionen només amb un mode d'esport actiu (com a màxim 2 per mode): no hi ha equivalent del Glance fora d'activitat. Es poden fer servir amb els botons del rellotge (permetria anotar CH i insulina) i es poden connectar a dispositius Bluetooth LE externs. No consta que puguin parlar amb una app del telèfon ni amb Internet: la via seria que Glycosport fes de sensor BLE amb un servei propi. A Android és factible; a l'iPhone, iOS limita la publicitat BLE en segon pla i cal provar-ho. Rellotges: Suunto 9 Peak Pro, Race, Race 2, Vertical i Vertical 2.
+- **COROS — no viable al rellotge avui.** COROS no té cap plataforma d'apps ni de camps de dades de tercers; només una API al núvol per a socis aprovats (activitats després de sincronitzar). Fer passar la glucosa per un sensor estàndard (per exemple, de freqüència cardíaca) falsejaria les dades i no és acceptable. El que sí es pot fer és importar a Glycosport l'activitat de COROS (fitxer FIT o API de socis) i unir-la amb la glucosa a la sessió, sense res al rellotge.
+
+- [ ] Suunto: instal·lar el SuuntoPlus Editor, llegir la documentació de BLE i fer una prova de concepte: Glycosport Android com a perifèric BLE amb glucosa, tendència i antiguitat, i una app SuuntoPlus que ho mostri durant l'activitat.
+- [ ] Suunto: provar el mateix amb l'iPhone en segon pla i amb la pantalla bloquejada.
+- [ ] Suunto: anotar CH i insulina amb els botons i fer-ho arribar a Glycosport (escriptura BLE al telèfon o fitxer d'activitat via Suunto Cloud API).
+- [ ] COROS: valorar la importació d'activitats (FIT o API de socis) per tenir sessions amb glucosa sense app al rellotge, i seguir si COROS obre una plataforma de desenvolupament.
+- [ ] Decidir segons les proves i actualitzar la guia, les botigues i `PRODUCT.md`.
