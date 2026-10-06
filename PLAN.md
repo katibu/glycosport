@@ -102,4 +102,5 @@ No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni d
 
 - [x] Guia d'usuari de l'app, el Glance i el Data Field: [`docs/guia-usuari.md`](docs/guia-usuari.md).
 - [ ] Explicar també a l'app i a la fitxa de la botiga (la guia ja ho diu) que a l'iPhone no s'ha de tancar Glycosport des del selector d'apps: iOS no el torna a obrir i el rellotge deixa de rebre glucosa fins que l'usuari l'obre (vist al registre del 5 d'octubre de 2026, de 23:30 a 08:52). El Glance ja avisa amb «Obre Glycosport i comprova cobertura».
-- [ ] Revisar la guia amb el rellotge i les apps reals i decidir on es publica (web, dins l'app o a la fitxa de la botiga).
+- [x] Pàgina web de la guia en català, castellà i anglès: [`docs/guia.html`](docs/guia.html), generada amb `store/tools/make-guide.py`.
+- [ ] Revisar la guia amb el rellotge i les apps reals, fer pública la pàgina i enllaçar-la des de les botigues i l'app.
