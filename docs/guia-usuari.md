@@ -35,6 +35,13 @@ depèn de CareLink i la lectura arriba al rellotge gairebé al moment. La
 notificació només porta la glucosa i la tendència: la insulina activa, l'objectiu
 temporal i les dades de la bomba i del sensor no hi són.
 
+## Rellotges
+
+El Glance i el Data Field funcionen en 29 models de Garmin (Enduro, fēnix, epix,
+Forerunner, Instinct 3 AMOLED i Venu 3). Està previst fer Glycosport compatible
+amb rellotges **Suunto** i **COROS**; estem estudiant si s'hi pot fer
+l'equivalent del Glance i del Data Field.
+
 ## Primera configuració
 
 1. Instal·la **Garmin Connect** i aparella-hi el rellotge.

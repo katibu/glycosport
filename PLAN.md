@@ -105,3 +105,10 @@ No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni d
 - [x] Pàgina web de la guia en català, castellà i anglès: [`docs/guia.html`](docs/guia.html), generada amb `store/tools/make-guide.py`.
 - [ ] Revisar la guia amb el rellotge i les apps reals, fer pública la pàgina i enllaçar-la des de les botigues i l'app.
 - [ ] Substituir la sortida d'exemple de la guia web (`store/tools/make-guide.py`, constants `G`, `E` i `CARBS_AT`) per una sessió real més llarga registrada amb el Data Field, amb anotacions de CH i els paràmetres de l'activitat. L'usuari exportarà el JSON; cal anonimitzar-la (sense hora real, localització ni nom) abans de posar-la a la pàgina.
+
+## Altres rellotges
+
+- [ ] Suunto: estudiar si es pot fer l'equivalent del Glance (consulta ràpida fora d'activitat) i del Data Field (glucosa dins l'activitat, anotar CH i insulina), quina plataforma de desenvolupament ofereix i com rebria la glucosa del telèfon.
+- [ ] COROS: el mateix estudi. Cal confirmar si COROS permet apps o camps de dades de tercers al rellotge.
+- [ ] Decidir segons l'estudi i, si és viable, afegir-ho a les apps, a la guia i a les botigues.
+

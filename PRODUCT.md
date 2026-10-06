@@ -39,6 +39,7 @@ A read-only bridge between the MiniMed 780G ecosystem and Garmin, built around s
 - Languages: Catalan, Spanish, English. Units: mg/dL and mmol/L.
 - iPhone needs iOS 18.2+ and a CareLink account; Android needs 8.0+ with MiniMed Mobile on the same phone.
 - Garmin apps must not change their typography (owner's decision).
+- Planned, not yet confirmed feasible: Suunto and COROS support, ideally with an equivalent of the Glance and the Data Field. Feasibility is being studied; never present it as available.
 - One shared, custom design language across iPhone and Android (dark app, IBM Plex, own tab bar), using native system pieces only where they matter (switches, share sheet, file pickers).
 
 ## Brand Commitments

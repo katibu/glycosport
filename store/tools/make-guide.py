@@ -172,6 +172,7 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .families {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 16px 24px; }}
 .family h4 {{ margin: 0 0 4px; font: 600 15px var(--font-body); color: var(--clay); }}
 .family ul {{ list-style: none; margin: 0; padding: 0; font-size: 15px; }}
+.watches .planned {{ margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }}
 
 /* Guide */
 .steps {{ list-style: none; counter-reset: step; padding: 0; margin: 0 0 48px; display: grid; gap: 18px; max-width: 44rem; }}
@@ -375,6 +376,9 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
           <h3>{t("Rellotges Garmin compatibles", "Relojes Garmin compatibles", "Compatible Garmin watches")}</h3>
           {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
           <div class="families">{watch_list()}</div>
+          {t("Previst: rellotges Suunto i COROS. Estem estudiant si s'hi pot fer l'equivalent del Glance i del Data Field.",
+             "Previsto: relojes Suunto y COROS. Estamos estudiando si se puede hacer el equivalente del Glance y del Data Field.",
+             "Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
         </div>
       </div>
     </section>
