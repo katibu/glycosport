@@ -1,7 +1,7 @@
 <title>Glycosport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
 <style>
 /* Layout: one left-aligned column; the hero pairs the promise with a live watch glance that shows the colour rules,
    then the data path, features, compatibility and a stepped guide. Light by choice (the brief: no black page);
@@ -22,6 +22,10 @@
   --carbs: #C2410C;
   --insulin: #6D28D9;
   --glucose: #2B8AC0;
+  --high-ink: #D9480F;   /* range colours redrawn to read on paper: in range is ink, not white */
+  --low-ink: #D1004A;
+  --band: rgba(47, 143, 78, .09);
+  --terrain: #E7E2D9;
   --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", sans-serif;
   color-scheme: light;
@@ -30,6 +34,8 @@
 body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; margin: 0; }
 body:not([data-lang]) .l:not(.l-ca), body[data-lang="ca"] .l:not(.l-ca), body[data-lang="es"] .l:not(.l-es), body[data-lang="en"] .l:not(.l-en) { display: none !important; }
 a { color: var(--clay); text-underline-offset: 3px; }
+::selection { background: var(--clay-soft); color: var(--ink); }
+html { scrollbar-color: #B9C2BC transparent; }
 :focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; border-radius: 4px; }
 .wrap { max-width: 68rem; margin: 0 auto; padding-inline: 20px; }
 
@@ -43,8 +49,8 @@ a { color: var(--clay); text-underline-offset: 3px; }
 .langs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 /* Hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; padding-block: 40px 72px; }
-.hero h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.4rem, 5.6vw, 4rem); line-height: 1.02; letter-spacing: -.01em; margin: 0 0 20px; text-wrap: balance; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px 48px; align-items: center; padding-block: 32px 72px; }
+.hero h1 { font-family: var(--font-display); font-weight: 700; font-style: italic; font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: .98; letter-spacing: -.02em; margin: 0 0 22px; text-wrap: balance; }
 .hero p { font-size: 19px; color: var(--muted); max-width: 34rem; margin: 0 0 14px; }
 .status { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); background: var(--clay-soft); border-radius: 999px; padding: 4px 14px 4px 10px; margin-top: 10px; }
 .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--clay); }
@@ -56,34 +62,55 @@ a { color: var(--clay); text-underline-offset: 3px; }
   display: grid; place-items: center; color: var(--face-ink); margin: 18px; }
 .glance { width: 74%; display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: center; }
 .glance .name { grid-column: 1 / -1; font: 600 15px var(--font-display); letter-spacing: .04em; color: #A7AFA6; }
-.glance .value { font: 700 clamp(64px, 19vw, 92px)/1 var(--font-display); letter-spacing: -.02em; color: var(--v, #fff); transition: color .25s; }
-.glance .arrow { width: 52px; height: 52px; color: var(--v, #fff); transition: color .25s, transform .3s; }
+.glance .value { font: 700 clamp(64px, 19vw, 92px)/1 var(--font-display); letter-spacing: -.02em; color: var(--v, #fff); }
+.glance .arrow { width: 52px; height: 52px; color: var(--v, #fff); transition: transform .3s; }
 .glance .age { grid-column: 1 / -1; font: 500 17px var(--font-display); color: var(--a, #fff); min-height: 2.6em; }
-.states { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.states button { font: 500 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
-.states button i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
-.states button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.states-note { font-size: 14px; color: var(--muted); text-align: center; max-width: 22rem; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 14px; color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.legend li { display: inline-flex; gap: 7px; align-items: center; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+
+/* The session: a 60-minute example ride the watch follows minute by minute */
+.session { grid-column: 1 / -1; margin: 8px 0 0; }
+.session-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.session-head .title { font: 600 16px var(--font-body); }
+.session-head .clock { font: italic 700 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+.plot { position: relative; height: clamp(190px, 26vw, 260px); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; cursor: ew-resize; touch-action: pan-y; }
+.plot:has(input:focus-visible) { outline: 3px solid var(--clay); outline-offset: 3px; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; clip-path: inset(0 round 17px); }
+.plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.plot .tick, .plot .thr, .plot .mark-label { position: absolute; font-size: 12px; color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }
+.plot .tick { bottom: 6px; transform: translateX(-50%); }
+.plot .tick.end { transform: none; }
+.plot .thr { left: 10px; transform: translateY(-50%); }
+.plot .mark-label { top: 10px; transform: translateX(6px); color: var(--carbs); font-weight: 600; font-size: 13px; }
+.cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }
+.dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }
+.session-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.keys span { display: inline-flex; align-items: center; gap: 7px; }
+.keys b { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--k); }
+.keys b.area { height: 10px; border-radius: 2px; }
 
 /* Sections */
 section { padding-block: 64px; border-top: 1px solid var(--line); }
-h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 3.6vw, 2.5rem); line-height: 1.1; margin: 0 0 14px; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 3.6vw, 2.5rem); line-height: 1.1; margin: 0 0 14px; text-wrap: balance; }
 h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; margin: 0 0 8px; }
 .lead { color: var(--muted); max-width: 40rem; margin: 0 0 36px; font-size: 18px; }
 .prose { max-width: 40rem; }
 .prose p { margin: 0 0 12px; }
 
-/* Data path */
-.paths { display: grid; gap: 28px; }
-.path h3 { margin-bottom: 14px; }
-.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; }
-.chain li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; margin-right: 34px; margin-bottom: 10px; font-weight: 500; }
-.chain li small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
-.chain li:not(:last-child)::after { content: ""; position: absolute; right: -28px; top: 50%; width: 22px; height: 2px; background: var(--clay); }
-.chain li:not(:last-child)::before { content: ""; position: absolute; right: -29px; top: calc(50% - 4px); border: 5px solid transparent; border-left: 6px solid var(--clay); border-right: 0; }
-.chain li.app { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.chain li.app small { color: #B9C2BC; }
-.path p { color: var(--muted); max-width: 44rem; margin: 6px 0 0; }
+/* Data path, drawn as a route: stations on a line */
+.paths { display: grid; gap: 34px; }
+.path h3 { margin-bottom: 16px; }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; }
+.chain li { flex: 1 1 0; min-width: 0; position: relative; padding: 30px 14px 0 0; font-weight: 600; line-height: 1.3; }
+.chain li small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.chain li::before { content: ""; position: absolute; top: 5px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 3px solid var(--clay); z-index: 1; box-sizing: border-box; }
+.chain li:not(:last-child)::after { content: ""; position: absolute; top: 11px; left: 16px; right: 0; height: 4px; background: var(--clay); }
+.chain li.slow:not(:last-child)::after { background: repeating-linear-gradient(90deg, var(--clay) 0 10px, transparent 10px 16px); }
+.chain li.app::before { width: 24px; height: 24px; top: 1px; left: -4px; background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--ink); }
+.chain li:last-child::before { background: var(--clay); }
+.path p { color: var(--muted); max-width: 44rem; margin: 14px 0 0; }
 
 /* Features */
 .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 30px 40px; }
@@ -113,7 +140,8 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; lin
 .guide-grid > div { min-width: 0; }
 .guide-grid ul { padding-left: 1.1em; margin: 8px 0 0; }
 .guide-grid li { margin-bottom: 6px; }
-.warn { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--clay); border-radius: 4px 12px 12px 4px; padding: 18px 22px; max-width: 44rem; margin: 0 0 48px; }
+.warn { background: var(--clay-soft); border-radius: 18px; padding: 22px 26px; max-width: 44rem; margin: 0 0 48px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; }
+.warn svg { grid-row: 1 / span 3; width: 40px; height: 40px; color: var(--clay); }
 .warn h3 { margin-bottom: 6px; }
 .warn p { margin: 0 0 8px; }
 
@@ -136,7 +164,14 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 16px 48px; gap: 28px; }
   .compat { grid-template-columns: minmax(0, 1fr); }
   section { padding-block: 48px; }
-  .watch { width: min(82vw, 300px); }
+  .watch { width: min(76vw, 280px); }
+  .chain { flex-direction: column; }
+  .chain li { padding: 0 0 20px 34px; }
+  .chain li::before { top: 2px; }
+  .chain li.app::before { top: -2px; left: -4px; }
+  .chain li:not(:last-child)::after { top: 16px; left: 6px; right: auto; bottom: -2px; width: 4px; height: auto; }
+  .chain li.slow:not(:last-child)::after { background: repeating-linear-gradient(180deg, var(--clay) 0 10px, transparent 10px 16px); }
+  .session-head .clock { font-size: 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -168,14 +203,43 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
             <div class="age" id="w-age"></div>
           </div>
         </div>
-        <div class="states" role="group" aria-label="Glance">
-          <button type="button" data-state="range" aria-pressed="true"><i style="--dot:#FFFFFF"></i><span class="l l-ca" lang="ca">En rang</span><span class="l l-es" lang="es">En rango</span><span class="l l-en" lang="en">In range</span></button>
-          <button type="button" data-state="high" aria-pressed="false"><i style="--dot:#FF5500"></i><span class="l l-ca" lang="ca">Alta</span><span class="l l-es" lang="es">Alta</span><span class="l l-en" lang="en">High</span></button>
-          <button type="button" data-state="low" aria-pressed="false"><i style="--dot:#FF0055"></i><span class="l l-ca" lang="ca">Baixa o &gt;250</span><span class="l l-es" lang="es">Baja o &gt;250</span><span class="l l-en" lang="en">Low or &gt;250</span></button>
-          <button type="button" data-state="silent" aria-pressed="false"><i style="--dot:#E8C547"></i><span class="l l-ca" lang="ca">Sense resposta</span><span class="l l-es" lang="es">Sin respuesta</span><span class="l l-en" lang="en">No answer</span></button>
-        </div>
-        <p class="l l-ca states-note" lang="ca">Toca un estat per veure com el mostra el Glance.</p><p class="l l-es states-note" lang="es">Toca un estado para ver cómo lo muestra el Glance.</p><p class="l l-en states-note" lang="en">Tap a state to see how the Glance shows it.</p>
+        <ul class="legend">
+          <li><i style="--dot:#FFFFFF"></i><span class="l l-ca" lang="ca">En rang</span><span class="l l-es" lang="es">En rango</span><span class="l l-en" lang="en">In range</span></li>
+          <li><i style="--dot:#FF5500"></i><span class="l l-ca" lang="ca">Per sobre</span><span class="l l-es" lang="es">Por encima</span><span class="l l-en" lang="en">Above</span></li>
+          <li><i style="--dot:#FF0055"></i><span class="l l-ca" lang="ca">Per sota o &gt;250</span><span class="l l-es" lang="es">Por debajo o &gt;250</span><span class="l l-en" lang="en">Below or &gt;250</span></li>
+        </ul>
       </div>
+      <figure class="session">
+        <div class="session-head">
+          <span class="l l-ca title" lang="ca">Exemple: una sortida de 60 minuts</span><span class="l l-es title" lang="es">Ejemplo: una salida de 60 minutos</span><span class="l l-en title" lang="en">Example: a 60-minute ride</span>
+          <span class="clock" id="s-clock">0 min</span>
+        </div>
+        <div class="plot" id="plot">
+          <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="g-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"></linearGradient></defs>
+            <rect id="p-band" x="0" width="1000" fill="var(--band)"></rect>
+            <path id="p-terrain" fill="var(--terrain)"></path>
+            <line id="p-carbs" y1="0" y2="240" stroke="var(--carbs)" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+            <path id="p-glucose" fill="none" stroke="url(#g-range)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <span class="thr" id="thr-high">180</span>
+          <span class="thr" id="thr-low">70</span>
+          <span class="mark-label" id="carbs-label"><span class="l l-ca" lang="ca">CH 20 g</span><span class="l l-es" lang="es">HC 20 g</span><span class="l l-en" lang="en">Carbs 20 g</span></span>
+          <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
+          <div class="cursor" id="s-cursor"></div>
+          <div class="dot" id="s-dot"></div>
+          <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut · Minuto · Minute">
+        </div>
+        <figcaption class="session-foot">
+          <span class="keys">
+            <span><b style="--k:var(--ink)"></b><span class="l l-ca" lang="ca">Glucosa</span><span class="l l-es" lang="es">Glucosa</span><span class="l l-en" lang="en">Glucose</span></span>
+            <span><b class="area" style="--k:var(--band)"></b><span class="l l-ca" lang="ca">Franja 70–180</span><span class="l l-es" lang="es">Rango 70–180</span><span class="l l-en" lang="en">Range 70–180</span></span>
+            <span><b class="area" style="--k:var(--terrain)"></b><span class="l l-ca" lang="ca">Desnivell</span><span class="l l-es" lang="es">Desnivel</span><span class="l l-en" lang="en">Elevation</span></span>
+            <span><b style="--k:var(--carbs)"></b><span class="l l-ca" lang="ca">Anotació de CH</span><span class="l l-es" lang="es">Anotación de HC</span><span class="l l-en" lang="en">Carb entry</span></span>
+          </span>
+          <span class="l l-ca" lang="ca">Arrossega sobre la corba per veure el rellotge a cada minut.</span><span class="l l-es" lang="es">Arrastra sobre la curva para ver el reloj en cada minuto.</span><span class="l l-en" lang="en">Drag across the curve to see the watch at each minute.</span>
+        </figcaption>
+      </figure>
     </div>
 
     <section id="com-funciona">
@@ -186,8 +250,8 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
           <h3>iPhone</h3>
           <ol class="chain">
             <li><span class="l l-ca" lang="ca">Bomba</span><span class="l l-es" lang="es">Bomba</span><span class="l l-en" lang="en">Pump</span><small>MiniMed 780G</small></li>
-            <li>MiniMed Mobile<small><span class="l l-ca" lang="ca">cada 5 min</span><span class="l l-es" lang="es">cada 5 min</span><span class="l l-en" lang="en">every 5 min</span></small></li>
-            <li>CareLink<small>Medtronic</small></li>
+            <li class="slow">MiniMed Mobile<small><span class="l l-ca" lang="ca">cada 5 min</span><span class="l l-es" lang="es">cada 5 min</span><span class="l l-en" lang="en">every 5 min</span></small></li>
+            <li>CareLink<small><span class="l l-ca" lang="ca">uns 6 min de retard</span><span class="l l-es" lang="es">unos 6 min de retraso</span><span class="l l-en" lang="en">about 6 min behind</span></small></li>
             <li class="app">Glycosport<small>iPhone</small></li>
             <li>Garmin Connect</li>
             <li><span class="l l-ca" lang="ca">Rellotge</span><span class="l l-es" lang="es">Reloj</span><span class="l l-en" lang="en">Watch</span></li>
@@ -251,6 +315,7 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
       </ol>
 
       <div class="warn">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="4" width="18" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 26 V14 M15 19 L20 14 L25 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8 L32 32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         <h3><span class="l l-ca" lang="ca">A l'iPhone, no tanquis Glycosport</span><span class="l l-es" lang="es">En el iPhone, no cierres Glycosport</span><span class="l l-en" lang="en">On iPhone, don't close Glycosport</span></h3>
         <p class="l l-ca" lang="ca">Si el tanques lliscant-lo cap amunt al selector d'apps, iOS no deixa que el rellotge el torni a obrir i el rellotge deixa de rebre glucosa fins que tu obris l'app. Pots sortir-ne amb normalitat; només cal no tancar-lo del tot. Deixa també activada l'actualització en segon pla.</p><p class="l l-es" lang="es">Si lo cierras deslizándolo hacia arriba en el selector de apps, iOS no deja que el reloj lo vuelva a abrir y el reloj deja de recibir glucosa hasta que abras la app. Puedes salir de ella con normalidad; solo no la cierres del todo. Deja también activada la actualización en segundo plano.</p><p class="l l-en" lang="en">If you swipe it away in the app switcher, iOS won't let the watch reopen it, and the watch stops getting glucose until you open the app. Leaving it normally is fine; just don't close it completely. Keep Background App Refresh on as well.</p>
         <p class="l l-ca" lang="ca">A Android pots tancar l'app. En alguns mòbils cal excloure Glycosport de l'optimització de bateria.</p><p class="l l-es" lang="es">En Android puedes cerrar la app. En algunos móviles hay que excluir Glycosport de la optimización de batería.</p><p class="l l-en" lang="en">On Android you can close the app. Some phones need Glycosport excluded from battery optimisation.</p>
@@ -304,25 +369,93 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
   const fromBrowser = (navigator.language || "").slice(0, 2);
   let lang = fromHash || stored || (codes.includes(fromBrowser) ? fromBrowser : "ca");
 
-  const states = {
-    range:  { value: "128", color: "#FFFFFF", arrow: 45, age: { ca: "actualitzat fa 3 min", es: "actualizado hace 3 min", en: "updated 3 min ago" }, ageColor: "#FFFFFF" },
-    high:   { value: "212", color: "#FF5500", arrow: 0,  age: { ca: "actualitzat fa 4 min", es: "actualizado hace 4 min", en: "updated 4 min ago" }, ageColor: "#FFFFFF" },
-    low:    { value: "62",  color: "#FF0055", arrow: 90, age: { ca: "actualitzat fa 2 min", es: "actualizado hace 2 min", en: "updated 2 min ago" }, ageColor: "#FFFFFF" },
-    silent: { value: "128", color: "#FFFFFF", arrow: 45, age: { ca: "Obre Glycosport<br>i comprova cobertura", es: "Abre Glycosport<br>y revisa cobertura", en: "Open Glycosport<br>and check signal" }, ageColor: "#E8C547" },
-  };
-  let current = "range";
+  // Example ride: glucose every 5 min (mg/dL), elevation (m), a 20 g carb entry at minute 37.
+  const G = [196, 188, 175, 160, 141, 120, 99, 81, 70, 66, 77, 95, 112];
+  const E = [120, 135, 160, 190, 230, 265, 290, 300, 285, 250, 210, 170, 130];
+  const CARBS_AT = 37;
   const $ = id => document.getElementById(id);
+  const spline = (arr, m) => {
+    const i = Math.min(Math.floor(m / 5), arr.length - 2), u = m / 5 - i;
+    const p0 = arr[Math.max(i - 1, 0)], p1 = arr[i], p2 = arr[i + 1], p3 = arr[Math.min(i + 2, arr.length - 1)];
+    return 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
+  };
+  const X = m => 24 + m / 60 * 952;                   // 24-unit inset so the end dot is not clipped
+  const Y = g => 18 + (230 - g) / 190 * 196;          // 40–230 mg/dL
+  const YE = e => 240 - (e - 60) / 260 * 110;          // terrain in the lower band
+  const pct = (v, total) => (v / total * 100) + "%";
+  const level = g => (g < 70 || g > 250) ? "critical" : g > 180 ? "high" : "range";
+  const paper = { range: "#17211C", high: "#D9480F", critical: "#D1004A" };
+  const face = { range: "#FFFFFF", high: "#FF5500", critical: "#FF0055" };
+
+  function drawPlot() {
+    let d = "", t = "M0 240", stops = "", last = null;
+    for (let m = 0; m <= 60; m += 0.5) {
+      const g = spline(G, m), x = X(m);
+      d += (m ? " L" : "M") + x.toFixed(1) + " " + Y(g).toFixed(1);
+      t += " L" + x.toFixed(1) + " " + YE(spline(E, m)).toFixed(1);
+      const l = level(g);
+      if (l !== last) {
+        const at = (X(m) / 10).toFixed(2) + "%";
+        if (last) stops += '<stop offset="' + at + '" stop-color="' + paper[last] + '"/>';
+        stops += '<stop offset="' + at + '" stop-color="' + paper[l] + '"/>';
+        last = l;
+      }
+    }
+    $("p-glucose").setAttribute("d", d);
+    $("p-terrain").setAttribute("d", t + " L1000 240 Z");
+    $("g-range").innerHTML = stops;
+    $("p-band").setAttribute("y", Y(180)); $("p-band").setAttribute("height", Y(70) - Y(180));
+    $("p-carbs").setAttribute("x1", X(CARBS_AT)); $("p-carbs").setAttribute("x2", X(CARBS_AT));
+    $("thr-high").style.top = pct(Y(180), 240); $("thr-low").style.top = pct(Y(70), 240);
+    $("carbs-label").style.left = pct(X(CARBS_AT), 1000);
+  }
+
+  const ARROWS = [[2, -45], [1, 0], [-1, 45], [-2, 90]];   // slope per minute → rotation of the ↗ glyph
+  function arrowFor(m) {
+    const slope = (spline(G, Math.min(m + 2, 60)) - spline(G, Math.max(m - 2, 0))) / 4;
+    for (const [min, rot] of ARROWS) if (slope >= min) return rot;
+    return 135;
+  }
+  const AGE = { ca: "actualitzat fa 2 min", es: "actualizado hace 2 min", en: "updated 2 min ago" };
+  const SAVED = { ca: "CH DESATS", es: "CH GUARDADOS", en: "CH SAVED" };
+  let minute = 0;
 
   function paint() {
-    const s = states[current];
+    const g = Math.round(spline(G, minute)), l = level(g);
     const watch = $("watch");
-    watch.style.setProperty("--v", s.color);
-    watch.style.setProperty("--a", s.ageColor);
-    $("w-value").textContent = s.value;
-    $("w-arrow").style.transform = "rotate(" + s.arrow + "deg)";
-    $("w-age").innerHTML = s.age[lang];
-    document.querySelectorAll("[data-state]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.state === current)));
+    watch.style.setProperty("--v", face[l]);
+    watch.style.setProperty("--a", "#FFFFFF");
+    $("w-value").textContent = g;
+    $("w-arrow").style.transform = "rotate(" + arrowFor(minute) + "deg)";
+    $("w-age").innerHTML = (minute >= CARBS_AT && minute < CARBS_AT + 4) ? SAVED[lang] : AGE[lang];
+    $("s-clock").textContent = Math.round(minute) + " min";
+    const left = pct(X(minute), 1000);
+    $("s-cursor").style.left = left;
+    $("s-dot").style.left = left;
+    $("s-dot").style.top = pct(Y(spline(G, minute)), 240);
+    $("s-dot").style.setProperty("--dotc", paper[l]);
+    $("scrub").value = Math.round(minute);
   }
+
+  // One authored moment: the ride plays once through, then waits for the reader.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let playing = !still, started = null;
+  const RIDE_MS = 14000;
+  function frame(now) {
+    if (!playing) return;
+    if (started === null) started = now;
+    const p = Math.min((now - started) / RIDE_MS, 1);
+    minute = (1 - Math.pow(1 - p, 1.6)) * 60;
+    paint();
+    if (p < 1) requestAnimationFrame(frame); else playing = false;
+  }
+  const stop = () => { playing = false; };
+  const scrub = $("scrub");
+  scrub.addEventListener("input", () => { stop(); minute = Number(scrub.value); paint(); });
+  ["pointerdown", "focus", "keydown"].forEach(e => scrub.addEventListener(e, stop));
+  if (still) minute = CARBS_AT;
+  drawPlot();
+
   function setLang(next) {
     lang = next;
     document.body.dataset.lang = lang;
@@ -332,7 +465,13 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
     paint();
   }
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
-  document.querySelectorAll("[data-state]").forEach(b => b.addEventListener("click", () => { current = b.dataset.state; paint(); }));
   setLang(lang);
+  // Play when the ride is on screen (below the watch on phones), once.
+  if (playing) {
+    const seen = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { seen.disconnect(); setTimeout(() => requestAnimationFrame(frame), 400); }
+    }, { threshold: 0.6 });
+    seen.observe($("plot"));
+  }
 })();
 </script>
