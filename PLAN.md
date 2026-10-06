@@ -97,3 +97,9 @@ No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni d
 - [ ] Provar-la en un Android real amb MiniMed Mobile i ajustar el lector al format real.
 - [ ] Font opcional: lectures difoses localment per xDrip+.
 - [x] Distingir el color del CH (taronja) del desnivell (verd) a les gràfiques de sessions, a iOS i Android.
+
+## Usuaris
+
+- [x] Guia d'usuari de l'app, el Glance i el Data Field: [`docs/guia-usuari.md`](docs/guia-usuari.md).
+- [ ] Explicar a la guia, a l'app i a la fitxa de la botiga que a l'iPhone no s'ha de tancar Glycosport des del selector d'apps: iOS no el torna a obrir i el rellotge deixa de rebre glucosa fins que l'usuari l'obre (vist al registre del 5 d'octubre de 2026, de 23:30 a 08:52). El Glance ja avisa amb «Obre Glycosport al telèfon».
+- [ ] Revisar la guia amb el rellotge i les apps reals i decidir on es publica (web, dins l'app o a la fitxa de la botiga).
