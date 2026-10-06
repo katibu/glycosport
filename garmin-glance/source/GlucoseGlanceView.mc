@@ -22,6 +22,10 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         var canRequest = !(lastRequest instanceof Number) || (now - lastRequest) >= 10;
         if (canRequest) {
             Storage.setValue("lastGlanceRequest", now);
+            // Cleared by the app when any phone message arrives.
+            if (!(Storage.getValue("phoneWaitSince") instanceof Number)) {
+                Storage.setValue("phoneWaitSince", now);
+            }
             try {
                 Communications.transmit(
                     { "v" => 1, "cmd" => "refresh", "source" => "glance" },
@@ -65,8 +69,12 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
             GlucoseDraw.trendArrow(dc, reading["trend"], dc.getWidth() * 0.72, valueY, 18, 5, valueColor);
         }
 
-        dc.setColor(miniMedIsStale || age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        if (miniMedIsStale) {
+        dc.setColor(phoneIsSilent() || miniMedIsStale || age > Freshness.RECENT_SECONDS ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        if (phoneIsSilent()) {
+            // iOS does not relaunch an app the user closed: tell them why nothing updates.
+            dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.73, Graphics.FONT_GLANCE, compactText(reading, "Obre Glycosport", "Abre Glycosport", "Open Glycosport"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.88, Graphics.FONT_GLANCE, compactText(reading, "al telèfon", "en el teléfono", "on the phone"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        } else if (miniMedIsStale) {
             dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.73, Graphics.FONT_GLANCE, compactText(reading, "Sense dades servidor", "Sin datos servidor", "No server data"), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             dc.drawText(dc.getWidth() * 0.54, dc.getHeight() * 0.88, Graphics.FONT_GLANCE, "CareLink: " + miniMedAgeMinutes.toString() + " min", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
@@ -80,6 +88,16 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
             }
             dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+    }
+
+    // A glance request has gone unanswered for 2 min and the phone has been
+    // silent for 10 min (a request answered from the phone's memory sends nothing).
+    private function phoneIsSilent() {
+        var now = Time.now().value();
+        var waitSince = Storage.getValue("phoneWaitSince");
+        var phoneAt = Storage.getValue("phoneAt");
+        return waitSince instanceof Number && now - waitSince >= 120
+            && (!(phoneAt instanceof Number) || now - phoneAt >= 600);
     }
 
     private function compactText(reading, catalan, spanish, english) {

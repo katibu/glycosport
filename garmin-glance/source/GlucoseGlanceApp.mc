@@ -48,6 +48,8 @@ class GlucoseGlanceApp extends Application.AppBase {
     function onPhoneMessage(message as Communications.PhoneAppMessage) as Void {
         var data = message.data;
         if (data == null || !(data instanceof Dictionary)) { return; }
+        Storage.setValue("phoneAt", Time.now().value());
+        Storage.deleteValue("phoneWaitSince");
         var version = data["v"];
         var command = data["cmd"];
         if (version == 1 && command != null && command.equals("config")) {
