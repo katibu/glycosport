@@ -129,3 +129,9 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 - [ ] P2: connector Nightscout, amb IOB des de `devicestatus` (cobreix AndroidAPS, Loop, Trio, xDrip i Juggluco).
 - [ ] P3: Android local (`sgv.json` de xDrip+ i Juggluco a 127.0.0.1:17580, AAPS a :28891) i lectura de notificacions d'altres apps (CamAPS FX, Dexcom).
 - [ ] Botigues: publicar l'app de l'iPhone com a entitat jurídica (App Store 5.1.1(ix)) i mantenir l'avís «no és un dispositiu mèdic; no prendre decisions de tractament amb aquesta pantalla».
+
+## Anàlisi amb IA
+
+- [x] Servidor MCP de Glycosport v0.1 (`tools/glycosport-mcp/`): llegeix l'exportació JSON i dona `llista_sessions`, `resposta_glucosa`, `sessio` i `compara_sessions`. Sense dependències (Python 3.9+), descriptiu, sense recomanacions de dosi.
+- [ ] Patrons entre sessions: baixada per hora segons esport i zona de FC, glucosa d'inici i risc d'hipoglucèmia, CH per hora a les sessions en rang.
+- [ ] Provar-lo a Claude Desktop amb exportacions reals i decidir si es publica.
