@@ -133,5 +133,7 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 ## Anàlisi amb IA
 
 - [x] Servidor MCP de Glycosport v0.1 (`tools/glycosport-mcp/`): llegeix l'exportació JSON i dona `llista_sessions`, `resposta_glucosa`, `sessio` i `compara_sessions`. Sense dependències (Python 3.9+), descriptiu, sense recomanacions de dosi.
-- [ ] Patrons entre sessions: baixada per hora segons esport i zona de FC, glucosa d'inici i risc d'hipoglucèmia, CH per hora a les sessions en rang.
+- [x] v0.2: fitxers FIT de Garmin (FC, temperatura, potència, velocitat, R-R), esforç per sessió (zones, TRIMP, desacoblament, HRV, efecte d'entrenament), `carrega_entrenament` (CTL/ATL/TSB) i `patrons` (glucosa per hora segons glucosa d'inici, intensitat, FC, temperatura, HRV i CH).
+- [ ] Provar els FIT amb fitxers reals exportats de Garmin Connect (ara només provat amb FIT fabricats a la prova).
+- [ ] Dades diàries de Garmin (son, estrès, Body Battery, FC en repòs, estat de l'HRV) des de l'exportació del compte: comprovar què porta el zip.
 - [ ] Provar-lo a Claude Desktop amb exportacions reals i decidir si es publica.

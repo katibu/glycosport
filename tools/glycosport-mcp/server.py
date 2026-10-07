@@ -1,24 +1,34 @@
 #!/usr/bin/env python3
-"""Glycosport MCP server: glucose analysis of exported sport sessions.
+"""Glycosport MCP server: glucose analysis of sport sessions, with Garmin FIT detail.
 
 Reads the JSON that Glycosport exports (Settings → Export sessions → full JSON)
-and answers descriptive questions about how glucose responded to each session.
-It never suggests doses or treatment.
+and, optionally, Garmin activity FIT files (Garmin Connect → activity → Export
+original). It describes how glucose responded to each session alongside effort,
+heart rate, temperature, power and HRV. It never suggests doses or treatment.
 
 No dependencies: plain Python 3.9+, MCP over stdio (newline-delimited JSON-RPC).
-Set GLYCOSPORT_EXPORT to a .json export or to a folder; in a folder the newest
-glycosport-sessions*.json is used.
+
+Environment:
+  GLYCOSPORT_EXPORT   .json export or folder (newest glycosport-sessions*.json); default ~/Downloads
+  GLYCOSPORT_FIT      folder with .fit/.zip activity files; default: the export's folder
+  GLYCOSPORT_FC_MAX   maximum heart rate (default: highest value seen in the data)
+  GLYCOSPORT_FC_REPOS resting heart rate (default 60)
 """
 import json
+import math
 import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import fit
+
 LOW, HIGH = 70, 180
 AFTER = timedelta(hours=1)
+MATCH = timedelta(minutes=3)          # a FIT and a Glycosport session are the same activity
 SPORTS = {0: "genèric", 1: "córrer", 2: "ciclisme", 5: "natació", 10: "entrenament", 11: "caminar",
           15: "rem", 17: "senderisme", 21: "esquí de fons", 41: "kayak", 53: "trail"}
+ZONES = [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 9)]   # % of maximum heart rate, Garmin default
 
 
 def parse(ts):
@@ -29,44 +39,169 @@ def iso(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def r1(x):
+    return None if x is None else round(x, 1)
+
+
 # --- Data ------------------------------------------------------------------
 
 def export_path():
-    raw = os.environ.get("GLYCOSPORT_EXPORT", "~/Downloads")
-    path = Path(raw).expanduser()
+    path = Path(os.environ.get("GLYCOSPORT_EXPORT", "~/Downloads")).expanduser()
     if path.is_dir():
         files = sorted(path.glob("glycosport-sessions*.json"), key=lambda p: p.stat().st_mtime)
         if not files:
-            raise FileNotFoundError(f"No glycosport-sessions*.json in {path}")
+            raise FileNotFoundError(f"No hi ha cap glycosport-sessions*.json a {path}")
         return files[-1]
     return path
+
+
+_fit_cache = {}
+
+
+def fit_activities(folder):
+    """Every activity in the folder's .fit/.zip files, parsed once per file version."""
+    out = []
+    if not folder.is_dir():
+        return out
+    for path in sorted(list(folder.glob("*.fit")) + list(folder.glob("*.FIT")) + list(folder.glob("*.zip"))):
+        key = (str(path), path.stat().st_mtime)
+        if key not in _fit_cache:
+            parsed = []
+            try:
+                for payload in fit.fit_files(path.read_bytes()):
+                    try:
+                        parsed.append(dict(fit.read(payload), file=path.name))
+                    except fit.FitError:
+                        pass
+            except Exception:
+                pass  # not a FIT archive
+            _fit_cache[key] = parsed
+        out += _fit_cache[key]
+    return out
 
 
 def load():
     path = export_path()
     data = json.loads(path.read_text())
-    glucose = sorted(((parse(g["timestamp"]), g["glucose"]) for g in data.get("glucoseSamples", [])),
-                     key=lambda g: g[0])
+    glucose = sorted(((parse(g["timestamp"]), g["glucose"]) for g in data.get("glucoseSamples", [])), key=lambda g: g[0])
     samples = [dict(s, _t=parse(s["timestamp"]), _start=parse(s["startTimestamp"]) if s.get("startTimestamp") else None)
                for s in data.get("activitySamples", [])]
     events = [dict(e, _t=parse(e["timestamp"]), _start=parse(e["sessionStart"])) for e in data.get("interventions", [])]
+    fits = fit_activities(Path(os.environ.get("GLYCOSPORT_FIT", str(path.parent))).expanduser())
+
     sessions = []
     for s in data.get("sessions", []):
         start = parse(s["startedAt"])
         end = parse(s["endedAt"]) if s.get("endedAt") else start + timedelta(minutes=s.get("durationMinutes", 0))
-        own = [x for x in samples if x["_start"] and abs((x["_start"] - start).total_seconds()) < 120]
+        match = next((f for f in fits if abs(f["start"] - start) <= MATCH), None)
         sessions.append({
             "id": iso(start), "name": s.get("name", ""), "start": start, "end": end,
             "minutes": s.get("durationMinutes") or round((end - start).total_seconds() / 60),
-            "samples": own,
+            "samples": [x for x in samples if x["_start"] and abs((x["_start"] - start).total_seconds()) < 120],
             "events": sorted((e for e in events if abs((e["_start"] - start).total_seconds()) < 120), key=lambda e: e["_t"]),
             "hrv": {k: s[k] for k in ("previousNightHRV", "initialHRV", "finalHRV", "averageHRV") if s.get(k) is not None},
+            "fit": match,
         })
+    # Garmin activities recorded without the Data Field still count for load and glucose.
+    for f in fits:
+        if any(s["fit"] is f for s in sessions):
+            continue
+        seconds = f["summary"].get("temps_s") or (
+            (f["records"][-1]["t"] - f["start"]).total_seconds() if f["records"] else 0)
+        sport = SPORTS.get(int(f["summary"]["sport"])) if "sport" in f["summary"] else None
+        sessions.append({"id": iso(f["start"]), "name": f"Garmin · {sport or 'activitat'}", "start": f["start"],
+                         "end": f["start"] + timedelta(seconds=seconds), "minutes": round(seconds / 60),
+                         "samples": [], "events": [], "hrv": {}, "fit": f})
     sessions.sort(key=lambda s: s["start"], reverse=True)
     return path, sessions, glucose
 
 
-# --- Analysis --------------------------------------------------------------
+# --- Effort (heart rate, temperature, power, HRV) -----------------------------
+
+def heart_series(session):
+    """[(time, bpm)] from the FIT when there is one, else from the Data Field samples."""
+    if session["fit"]:
+        return [(r["t"], r["fc"]) for r in session["fit"]["records"] if r.get("fc")]
+    return [(s["_t"], s["heartRate"]) for s in session["samples"] if s.get("heartRate")]
+
+
+def max_heart_rate(sessions):
+    if os.environ.get("GLYCOSPORT_FC_MAX"):
+        return float(os.environ["GLYCOSPORT_FC_MAX"]), "configurada"
+    seen = [bpm for s in sessions for _, bpm in heart_series(s)]
+    return (float(max(seen)), "la més alta registrada") if seen else (None, None)
+
+
+def rest_heart_rate():
+    return float(os.environ.get("GLYCOSPORT_FC_REPOS", 60))
+
+
+def trimp(series, hr_max, hr_rest):
+    """Banister TRIMP: minutes weighted by heart-rate reserve."""
+    total = 0.0
+    for (t0, bpm), (t1, _) in zip(series, series[1:]):
+        minutes = min((t1 - t0).total_seconds(), 120) / 60
+        reserve = max(0.0, min(1.0, (bpm - hr_rest) / max(hr_max - hr_rest, 1)))
+        total += minutes * reserve * 0.64 * math.exp(1.92 * reserve)
+    return total
+
+
+def effort(session, hr_max):
+    series = heart_series(session)
+    out = {}
+    if series:
+        bpm = [b for _, b in series]
+        out["fc_mitjana"] = round(sum(bpm) / len(bpm))
+        out["fc_maxima"] = max(bpm)
+        if hr_max:
+            seconds = [0.0] * len(ZONES)
+            for (t0, b), (t1, _) in zip(series, series[1:]):
+                share = b / hr_max
+                for z, (low, high) in enumerate(ZONES):
+                    if low <= share < high:
+                        seconds[z] += min((t1 - t0).total_seconds(), 120)
+            out["minuts_per_zona"] = {f"Z{z + 1}": round(s / 60) for z, s in enumerate(seconds)}
+            out["trimp"] = round(trimp(series, hr_max, rest_heart_rate()))
+    records = session["fit"]["records"] if session["fit"] else []
+    temps = [r["temperatura"] for r in records if r.get("temperatura") is not None] or \
+            [s["temperature"] for s in session["samples"] if s.get("temperature") is not None]
+    if temps:
+        out["temperatura_c"] = {"mitjana": r1(sum(temps) / len(temps)), "minima": min(temps), "maxima": max(temps)}
+    power = [r["potencia"] for r in records if r.get("potencia")]
+    if power:
+        out["potencia_mitjana_w"] = round(sum(power) / len(power))
+    drift = decoupling(records)
+    if drift is not None:
+        out["desacoblament_pct"] = drift
+    if session["fit"]:
+        summary = session["fit"]["summary"]
+        if summary.get("distancia_m"):
+            out["distancia_km"] = round(summary["distancia_m"] / 1000, 2)
+        if summary.get("desnivell_m"):
+            out["desnivell_positiu_m"] = round(summary["desnivell_m"])
+        for key in ("efecte_aerobic", "efecte_anaerobic", "calories"):
+            if summary.get(key) is not None:
+                out[key] = summary[key]
+        variability = fit.hrv(session["fit"]["rr"])
+        if variability:
+            out["hrv_rmssd"] = variability
+        out["fitxer_fit"] = session["fit"]["file"]
+    return out
+
+
+def decoupling(records):
+    """Aerobic decoupling: drop of output (power, else speed) per heartbeat from the first to the second half."""
+    usable = [r for r in records if r.get("fc") and (r.get("potencia") or r.get("velocitat_ms"))]
+    if len(usable) < 2 or (usable[-1]["t"] - usable[0]["t"]) < timedelta(minutes=40):
+        return None
+    key = "potencia" if any(r.get("potencia") for r in usable) else "velocitat_ms"
+    half = len(usable) // 2
+    ratio = lambda rows: sum(r.get(key) or 0 for r in rows) / sum(r["fc"] for r in rows)
+    first, second = ratio(usable[:half]), ratio(usable[half:])
+    return round((first - second) / first * 100, 1) if first else None
+
+
+# --- Glucose ---------------------------------------------------------------
 
 def window(glucose, start, end):
     return [(t, g) for t, g in glucose if start <= t <= end]
@@ -103,37 +238,38 @@ def lows(points):
             for e in episodes]
 
 
-def activity(session):
-    s = session["samples"]
-    if not s:
-        return {}
-    last = max(s, key=lambda x: x["_t"])
-    hr = [x["heartRate"] for x in s if x.get("heartRate")]
-    out = {"esport": SPORTS.get(last.get("sport"), f"codi {last.get('sport')}")}
-    if hr:
-        out["fc_mitjana"] = round(sum(hr) / len(hr))
-        out["fc_maxima"] = max(hr)
-    if (last.get("distance") or 0) >= 50:
-        out["distancia_km"] = round(last["distance"] / 1000, 2)
-    if last.get("totalAscent"):
-        out["desnivell_positiu_m"] = round(last["totalAscent"])
-    return out
+def sport_of(session):
+    if session["fit"] and "sport" in session["fit"]["summary"]:
+        code = int(session["fit"]["summary"]["sport"])
+    elif session["samples"]:
+        code = max(session["samples"], key=lambda x: x["_t"]).get("sport")
+    else:
+        return None
+    return SPORTS.get(code, f"codi {code}")
 
 
-def response(session, glucose):
+def response(session, glucose, hr_max):
     start, end = session["start"], session["end"]
+    out = {"sessio": session["id"], "nom": session["name"], "minuts": session["minutes"], "esport": sport_of(session)}
+    out["esforç"] = effort(session, hr_max)
+    if not session["fit"] and session["samples"]:
+        last = max(session["samples"], key=lambda x: x["_t"])
+        if (last.get("distance") or 0) >= 50:
+            out["esforç"]["distancia_km"] = round(last["distance"] / 1000, 2)
+        if last.get("totalAscent"):
+            out["esforç"]["desnivell_positiu_m"] = round(last["totalAscent"])
+    if session["hrv"]:
+        out["hrv_glycosport_ms"] = session["hrv"]
     during = window(glucose, start, end)
-    after = window(glucose, end, end + AFTER)
     first = nearest(glucose, start)
-    out = {"sessio": session["id"], "nom": session["name"], "minuts": session["minutes"], **activity(session)}
+    if first and first not in during:
+        during = [first] + during  # the reading in force when the session started
     if not during:
         out["avis"] = "No hi ha glucosa registrada durant aquesta sessió."
         return out
-    if first and first not in during:
-        during = [first] + during  # the reading in force when the session started
+    after = window(glucose, end, end + AFTER)
     low_t, low_g = min(during, key=lambda p: p[1])
-    start_g = during[0][1]
-    end_g = during[-1][1]
+    start_g, end_g = during[0][1], during[-1][1]
     out.update({
         "glucosa_inici": start_g,
         "glucosa_final": end_g,
@@ -150,8 +286,8 @@ def response(session, glucose):
     for e in session["events"]:
         at = nearest(glucose, e["_t"])
         later = {m: nearest(glucose, e["_t"] + timedelta(minutes=m)) for m in (15, 30)}
-        events.append({"tipus": "CH" if e["kind"] == "carbohydrates" else "insulina",
-                       "quantitat": e["amount"], "unitat": "g" if e["kind"] == "carbohydrates" else "U",
+        carbs = e["kind"] == "carbohydrates"
+        events.append({"tipus": "CH" if carbs else "insulina", "quantitat": e["amount"], "unitat": "g" if carbs else "U",
                        "minut": round((e["_t"] - start).total_seconds() / 60),
                        "glucosa": at[1] if at else None,
                        "glucosa_15_min": later[15][1] if later[15] else None,
@@ -159,8 +295,6 @@ def response(session, glucose):
     if events:
         out["anotacions"] = events
         out["ch_total_g"] = sum(e["quantitat"] for e in events if e["tipus"] == "CH")
-    if session["hrv"]:
-        out["hrv_ms"] = session["hrv"]
     return out
 
 
@@ -168,60 +302,164 @@ def find(sessions, ident):
     for s in sessions:
         if s["id"] == ident:
             return s
-    target = parse(ident)
+    target = parse(ident if "T" in ident else ident + "T00:00:00Z")
     match = min(sessions, key=lambda s: abs(s["start"] - target), default=None)
     if match and abs(match["start"] - target) <= timedelta(minutes=5):
         return match
     raise ValueError(f"No hi ha cap sessió que comenci a {ident}. Fes servir llista_sessions per veure els identificadors.")
 
 
+# --- Load over time and patterns -----------------------------------------------
+
+def daily_load(sessions, hr_max):
+    days = {}
+    for s in sessions:
+        series = heart_series(s)
+        if series and hr_max:
+            day = s["start"].astimezone().date()
+            days[day] = days.get(day, 0.0) + trimp(series, hr_max, rest_heart_rate())
+    return days
+
+
+def pearson(xs, ys):
+    pairs = [(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]
+    if len(pairs) < 5:
+        return None
+    mx = sum(x for x, _ in pairs) / len(pairs)
+    my = sum(y for _, y in pairs) / len(pairs)
+    sxy = sum((x - mx) * (y - my) for x, y in pairs)
+    sx = math.sqrt(sum((x - mx) ** 2 for x, _ in pairs))
+    sy = math.sqrt(sum((y - my) ** 2 for _, y in pairs))
+    return round(sxy / (sx * sy), 2) if sx and sy else None
+
+
 # --- Tools -----------------------------------------------------------------
 
 def tool_list(args):
     path, sessions, _ = load()
-    since = parse(args["des_de"]) if args.get("des_de") else None
-    until = parse(args["fins"]) if args.get("fins") else None
-    rows = [{"id": s["id"], "nom": s["name"], "minuts": s["minutes"], **activity(s), "anotacions": len(s["events"])}
-            for s in sessions
-            if (not since or s["start"] >= since) and (not until or s["start"] <= until)]
-    return {"fitxer": str(path), "sessions": rows[: int(args.get("limit", 50))]}
-
-
-def tool_session(args):
-    _, sessions, glucose = load()
-    s = find(sessions, args["id"])
-    out = response(s, glucose)
-    series = window(glucose, s["start"], s["end"] + AFTER)
-    out["corba"] = [{"minut": round((t - s["start"]).total_seconds() / 60), "glucosa": g} for t, g in series]
-    return out
+    since = parse(args["des_de"] + ("" if "T" in args["des_de"] else "T00:00:00Z")) if args.get("des_de") else None
+    until = parse(args["fins"] + ("" if "T" in args["fins"] else "T23:59:59Z")) if args.get("fins") else None
+    rows = [{"id": s["id"], "nom": s["name"], "minuts": s["minutes"], "esport": sport_of(s),
+             "font": "Glycosport + FIT" if s["fit"] and s["samples"] else ("FIT" if s["fit"] else "Glycosport"),
+             "anotacions": len(s["events"])}
+            for s in sessions if (not since or s["start"] >= since) and (not until or s["start"] <= until)]
+    return {"exportacio": str(path), "sessions": rows[: int(args.get("limit", 50))]}
 
 
 def tool_response(args):
     _, sessions, glucose = load()
-    return response(find(sessions, args["id"]), glucose)
+    hr_max, source = max_heart_rate(sessions)
+    out = response(find(sessions, args["id"]), glucose, hr_max)
+    out["fc_maxima_usada"] = {"valor": hr_max, "origen": source, "fc_repos": rest_heart_rate()}
+    return out
+
+
+def tool_session(args):
+    _, sessions, glucose = load()
+    hr_max, _ = max_heart_rate(sessions)
+    s = find(sessions, args["id"])
+    out = response(s, glucose, hr_max)
+    heart = heart_series(s)
+    curve = []
+    for t, g in window(glucose, s["start"], s["end"] + AFTER):
+        row = {"minut": round((t - s["start"]).total_seconds() / 60), "glucosa": g}
+        near = [b for ht, b in heart if abs((ht - t).total_seconds()) <= 150]
+        if near:
+            row["fc"] = round(sum(near) / len(near))
+        curve.append(row)
+    out["corba"] = curve
+    return out
 
 
 def tool_compare(args):
     _, sessions, glucose = load()
+    hr_max, _ = max_heart_rate(sessions)
     picked = [find(sessions, i) for i in args["ids"]] if args.get("ids") else sessions[: int(args.get("ultimes", 5))]
-    return {"sessions": [response(s, glucose) for s in picked]}
+    return {"sessions": [response(s, glucose, hr_max) for s in picked]}
+
+
+def tool_load(args):
+    _, sessions, _ = load()
+    hr_max, source = max_heart_rate(sessions)
+    if not hr_max:
+        return {"avis": "No hi ha freqüència cardíaca per calcular la càrrega."}
+    days = daily_load(sessions, hr_max)
+    first = min(days)
+    today = datetime.now().astimezone().date()
+    ctl = atl = 0.0
+    rows = []
+    day = first
+    while day <= today:
+        day_load = days.get(day, 0.0)
+        form = ctl - atl                      # form uses yesterday's fitness and fatigue
+        ctl += (day_load - ctl) / 42
+        atl += (day_load - atl) / 7
+        rows.append({"dia": day.isoformat(), "carrega": round(day_load), "forma_fisica_ctl": round(ctl, 1),
+                     "fatiga_atl": round(atl, 1), "equilibri_tsb": round(form, 1)})
+        day += timedelta(days=1)
+    return {"metode": "TRIMP de Banister amb la freqüència cardíaca; CTL 42 dies, ATL 7 dies, TSB = CTL − ATL del dia anterior.",
+            "fc_maxima": {"valor": hr_max, "origen": source}, "fc_repos": rest_heart_rate(),
+            "avis": "Només compta les sessions que hi ha a Glycosport o als FIT de la carpeta.",
+            "dies": rows[-int(args.get("dies", 42)):]}
+
+
+def tool_patterns(args):
+    _, sessions, glucose = load()
+    hr_max, _ = max_heart_rate(sessions)
+    rows = []
+    for s in sessions:
+        if s["minutes"] < int(args.get("minuts_minims", 20)):
+            continue
+        r = response(s, glucose, hr_max)
+        if "glucosa_inici" not in r:
+            continue
+        e = r["esforç"]
+        hours = max(s["minutes"], 1) / 60
+        rows.append({"sessio": s["id"], "esport": r["esport"], "minuts": s["minutes"],
+                     "glucosa_inici": r["glucosa_inici"], "canvi_per_hora": r["canvi_per_hora"],
+                     "minim": r["glucosa_minima"], "hipoglucemia": bool(r["hipoglucemies"]),
+                     "trimp_per_hora": round(e["trimp"] / hours) if e.get("trimp") is not None else None,
+                     "fc_mitjana": e.get("fc_mitjana"),
+                     "temperatura": (e.get("temperatura_c") or {}).get("mitjana"),
+                     "hrv_inicial": (e.get("hrv_rmssd") or {}).get("inicial_ms") or r.get("hrv_glycosport_ms", {}).get("initialHRV"),
+                     "hrv_nit_anterior": r.get("hrv_glycosport_ms", {}).get("previousNightHRV"),
+                     "ch_g_per_hora": round(r.get("ch_total_g", 0) / hours, 1)})
+    change = [x["canvi_per_hora"] for x in rows]
+    bands = {}
+    for label, low, high in (("<120", 0, 120), ("120–160", 120, 160), (">160", 160, 999)):
+        group = [x for x in rows if low <= x["glucosa_inici"] < high]
+        if group:
+            bands[label] = {"sessions": len(group), "amb_hipoglucemia": sum(x["hipoglucemia"] for x in group),
+                            "canvi_per_hora_mitja": round(sum(x["canvi_per_hora"] for x in group) / len(group))}
+    return {
+        "sessions_analitzades": len(rows),
+        "per_glucosa_inicial": bands,
+        "correlacio_amb_canvi_per_hora": {k: pearson([x[k] for x in rows], change)
+                                          for k in ("glucosa_inici", "trimp_per_hora", "fc_mitjana", "temperatura",
+                                                    "hrv_inicial", "hrv_nit_anterior", "ch_g_per_hora")},
+        "com_llegir": "Correlació de Pearson entre −1 i 1; necessita almenys 5 sessions amb el valor. Negatiu: com més alt el factor, més baixa la glucosa per hora. Amb poques sessions és orientatiu.",
+        "sessions": rows,
+    }
 
 
 NOTE = "Només descriptiu: no recomana dosis ni tractament. Glucosa en mg/dL; franja 70–180."
+ID = {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "Id de la sessió (hora d'inici ISO)"}}}
 TOOLS = {
-    "llista_sessions": (tool_list, "Llista les sessions d'esport exportades de Glycosport (id, nom, durada, esport, FC, distància). " + NOTE, {
+    "llista_sessions": (tool_list, "Llista les sessions: les de Glycosport i les activitats dels fitxers FIT de Garmin, amb esport, durada i font. " + NOTE, {
         "type": "object", "properties": {
             "des_de": {"type": "string", "description": "Data ISO mínima, p. ex. 2026-09-01"},
             "fins": {"type": "string", "description": "Data ISO màxima"},
             "limit": {"type": "integer", "description": "Màxim de sessions (per defecte 50)"}}}),
-    "resposta_glucosa": (tool_response, "Com ha respost la glucosa en una sessió: inici, final, mínim i quan, ritme de canvi fins al mínim (mg/dL per minut), temps en rang durant i l'hora següent, hipoglucèmies i efecte de cada CH o insulina als 15 i 30 min. " + NOTE, {
-        "type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "Id de la sessió (hora d'inici ISO)"}}}),
-    "sessio": (tool_session, "Tot el detall d'una sessió: la resposta de glucosa i la corba minut a minut fins una hora després. " + NOTE, {
-        "type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "Id de la sessió (hora d'inici ISO)"}}}),
-    "compara_sessions": (tool_compare, "Compara la resposta de glucosa de diverses sessions (per id o les últimes N). " + NOTE, {
+    "resposta_glucosa": (tool_response, "Una sessió: glucosa (inici, final, mínim i quan, ritme de canvi, temps en rang durant i l'hora següent, hipoglucèmies, efecte de cada CH o insulina als 15 i 30 min) i esforç (FC, minuts per zona, TRIMP, temperatura, potència, desacoblament aeròbic, HRV RMSSD i efecte d'entrenament quan hi ha FIT). " + NOTE, ID),
+    "sessio": (tool_session, "Tot el detall d'una sessió, amb la corba de glucosa i freqüència cardíaca minut a minut fins una hora després. " + NOTE, ID),
+    "compara_sessions": (tool_compare, "Compara glucosa i esforç de diverses sessions (per id o les últimes N). " + NOTE, {
         "type": "object", "properties": {
             "ids": {"type": "array", "items": {"type": "string"}},
             "ultimes": {"type": "integer", "description": "Si no hi ha ids, les últimes N sessions (per defecte 5)"}}}),
+    "carrega_entrenament": (tool_load, "Càrrega diària (TRIMP) i la seva evolució: forma física (CTL), fatiga (ATL) i equilibri (TSB), calculades amb la FC de les sessions. " + NOTE, {
+        "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies a retornar (per defecte 42)"}}}),
+    "patrons": (tool_patterns, "Patrons entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat (TRIMP/h), la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. " + NOTE, {
+        "type": "object", "properties": {"minuts_minims": {"type": "integer", "description": "Durada mínima de les sessions (per defecte 20)"}}}),
 }
 
 
@@ -232,8 +470,8 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.1.0"},
-                "instructions": "Analitza les sessions exportades de Glycosport. " + NOTE}
+                "serverInfo": {"name": "glycosport", "version": "0.2.0"},
+                "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}
     if method == "tools/list":

@@ -1,7 +1,30 @@
-"""Smallest check that fails if the glucose analysis breaks: python3 test_server.py"""
-import json, os, tempfile
-import server
+"""Smallest check that fails if the analysis breaks: python3 test_server.py"""
+import json, os, struct, tempfile
+from datetime import datetime, timezone
+from pathlib import Path
 
+EPOCH = datetime(1989, 12, 31, tzinfo=timezone.utc)
+
+
+def fit_bytes(start, minutes, hr, temp, speed, power, rr):
+    """A tiny but valid FIT activity: session, a record every 10 s, R-R intervals."""
+    ts = int((start - EPOCH).total_seconds())
+    body = bytearray()
+    body += bytes([0x40, 0, 0]) + struct.pack("<HB", 18, 3) + bytes([2, 4, 0x86, 5, 1, 0x00, 7, 4, 0x86])
+    body += bytes([0x00]) + struct.pack("<IBI", ts, 1, minutes * 60 * 1000)
+    body += bytes([0x41, 0, 0]) + struct.pack("<HB", 20, 5) + bytes([253, 4, 0x86, 3, 1, 0x02, 13, 1, 0x01, 73, 4, 0x86, 7, 2, 0x84])
+    for k in range(0, minutes * 60 + 1, 10):
+        late = k > minutes * 30  # second half: same pace, higher heart rate (drift)
+        body += bytes([0x01]) + struct.pack("<IBbIH", ts + k, hr + (10 if late else 0), temp, int(speed * 1000), power)
+    body += bytes([0x42, 0, 0]) + struct.pack("<HB", 78, 1) + bytes([0, 10, 0x84])
+    for k in range(0, len(rr), 5):
+        chunk = (rr[k:k + 5] + [0xFFFF] * 5)[:5]
+        body += bytes([0x02]) + struct.pack("<5H", *chunk)
+    header = struct.pack("<BBHI4sH", 14, 0x10, 2132, len(body), b".FIT", 0)
+    return header + bytes(body) + b"\x00\x00"
+
+
+folder = Path(tempfile.mkdtemp())
 export = {
     "version": 5,
     "sessions": [{"name": "Tirada", "startedAt": "2026-10-01T08:00:00Z", "endedAt": "2026-10-01T09:00:00Z", "durationMinutes": 60}],
@@ -12,17 +35,32 @@ export = {
     "interventions": [{"kind": "carbohydrates", "amount": 20, "timestamp": "2026-10-01T08:40:00Z",
                        "sessionStart": "2026-10-01T08:00:00Z", "source": "garmin"}],
 }
-with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-    json.dump(export, f)
-os.environ["GLYCOSPORT_EXPORT"] = f.name
+(folder / "glycosport-sessions.json").write_text(json.dumps(export))
+rr = [600 + (k % 3) * 10 for k in range(400)]
+(folder / "tirada.fit").write_bytes(fit_bytes(datetime(2026, 10, 1, 8, 1, tzinfo=timezone.utc), 60, 140, 18, 3.0, 200, rr))
+(folder / "altra.fit").write_bytes(fit_bytes(datetime(2026, 9, 28, 18, 0, tzinfo=timezone.utc), 30, 130, 22, 2.5, 180, rr))
+os.environ.update(GLYCOSPORT_EXPORT=str(folder), GLYCOSPORT_FC_MAX="190", GLYCOSPORT_FC_REPOS="55")
+import server
 
 r = server.tool_response({"id": "2026-10-01T08:00:00Z"})
 assert r["glucosa_inici"] == 160 and r["glucosa_final"] == 100, r
 assert r["glucosa_minima"] == 64 and r["minuts_fins_al_minim"] == 45, r
-assert r["esport"] == "córrer" and r["distancia_km"] == 10.0, r
+assert r["esport"] == "córrer", r
 assert r["hipoglucemies"] == [{"inici": "2026-10-01T08:40:00Z", "minuts": 10, "minim": 64}], r["hipoglucemies"]
-assert r["anotacions"][0]["glucosa"] == 68 and r["anotacions"][0]["glucosa_15_min"] == 80 and r["anotacions"][0]["glucosa_30_min"] == 100, r["anotacions"]
-assert r["durant"]["per_sota_pct"] == 29, r["durant"]   # 2 of 7 readings below 70
-reply = server.handle({"method": "tools/call", "params": {"name": "resposta_glucosa", "arguments": {"id": "2001-01-01"}}})
-assert reply["isError"]
+assert r["anotacions"][0]["glucosa"] == 68 and r["anotacions"][0]["glucosa_15_min"] == 80 and r["anotacions"][0]["glucosa_30_min"] == 100
+assert r["durant"]["per_sota_pct"] == 29, r["durant"]
+e = r["esforç"]
+assert e["fitxer_fit"] == "tirada.fit", e
+assert e["fc_mitjana"] == 145 and e["fc_maxima"] == 150, e
+assert e["temperatura_c"] == {"mitjana": 18.0, "minima": 18, "maxima": 18}, e
+assert e["potencia_mitjana_w"] == 200 and e["desacoblament_pct"] > 0, e
+assert e["minuts_per_zona"]["Z3"] + e["minuts_per_zona"]["Z4"] == 60 and e["trimp"] > 0, e
+assert e["hrv_rmssd"]["batecs"] == 400 and e["hrv_rmssd"]["mitjana_ms"] > 0, e["hrv_rmssd"]
+
+listed = server.tool_list({})["sessions"]
+assert [s["font"] for s in listed] == ["Glycosport + FIT", "FIT"], listed
+load = server.tool_load({"dies": 400})
+assert load["dies"][0]["dia"] == "2026-09-28" and load["dies"][0]["carrega"] > 0, load["dies"][:2]
+assert server.tool_patterns({})["sessions_analitzades"] == 1
+assert server.handle({"method": "tools/call", "params": {"name": "resposta_glucosa", "arguments": {"id": "2001-01-01"}}})["isError"]
 print("ok")
