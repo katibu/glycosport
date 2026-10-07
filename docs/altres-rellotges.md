@@ -57,7 +57,8 @@ Vicenç dels Horts, però és **ambaixador de Garmin**, no de Suunto (blog de Ga
 Espanya, informe sobre la diabetis). No l'esmentem a Suunto ni a COROS. Pot ser
 un contacte interessant per a Glycosport a Garmin. Hi ha contacte directe: és amic del
 fill de l'autor. Abans de proposar-li provar Glycosport, cal saber quina bomba i
-quin sensor fa servir: ara Glycosport només llegeix la MiniMed 780G.
+quin sensor fa servir: ara Glycosport només llegeix sistemes de Medtronic (CareLink a
+l'iPhone, MiniMed Mobile a Android), provat amb la 780G.
 
 ## Esborranys
 

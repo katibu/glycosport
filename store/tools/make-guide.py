@@ -235,9 +235,9 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
         <h1>{t("Visualitza al canell la glucosa mentre fas esport.",
                "Visualiza en la muñeca la glucosa mientras haces deporte.",
                "See your glucose on your wrist while you train.")}</h1>
-        {t("Glycosport porta la lectura de la MiniMed 780G al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon la glucosa a cada entrenament.",
-           "Glycosport lleva la lectura de la MiniMed 780G al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde la glucosa a cada entrenamiento.",
-           "Glycosport brings the MiniMed 780G reading to your Garmin watch and stores it next to your activity, so you can see how glucose responds to each workout.", "p")}
+        {t("Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.",
+           "Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.",
+           "Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.", "p")}
         {t("Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.",
            "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
            "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}
@@ -300,7 +300,7 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
         <div class="path">
           <h3>iPhone</h3>
           <ol class="chain">
-            <li>{t("Bomba", "Bomba", "Pump")}<small>MiniMed 780G</small></li>
+            <li>{t("Bomba", "Bomba", "Pump")}<small>Medtronic</small></li>
             <li class="slow">MiniMed Mobile<small>{t("cada 5 min", "cada 5 min", "every 5 min")}</small></li>
             <li>CareLink<small>{t("uns 6 min de retard", "unos 6 min de retraso", "about 6 min behind")}</small></li>
             <li class="app">Glycosport<small>iPhone</small></li>
@@ -314,7 +314,7 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
         <div class="path">
           <h3>Android</h3>
           <ol class="chain">
-            <li>{t("Bomba", "Bomba", "Pump")}<small>MiniMed 780G</small></li>
+            <li>{t("Bomba", "Bomba", "Pump")}<small>Medtronic</small></li>
             <li>MiniMed Mobile<small>{t("notificació", "notificación", "notification")}</small></li>
             <li class="app">Glycosport<small>Android</small></li>
             <li>Garmin Connect</li>
@@ -367,7 +367,7 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
          "Catalan, Spanish and English. Glucose in mg/dL or mmol/L.", "p", "lead")}
       <div class="compat">
         <ul class="need">
-          <li><strong>{t("Bomba MiniMed 780G", "Bomba MiniMed 780G", "MiniMed 780G pump")}</strong><span class="sub">{t("amb l'app MiniMed Mobile", "con la app MiniMed Mobile", "with the MiniMed Mobile app")}</span></li>
+          <li><strong>{t("Bomba Medtronic amb MiniMed Mobile", "Bomba Medtronic con MiniMed Mobile", "Medtronic pump with MiniMed Mobile")}</strong><span class="sub">{t("provat amb la MiniMed 780G; a l'iPhone hauria de servir qualsevol sistema que pugi dades a CareLink", "probado con la MiniMed 780G; en el iPhone debería servir cualquier sistema que suba datos a CareLink", "tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work")}</span></li>
           <li><strong>{t("iPhone amb iOS 18.2 o posterior", "iPhone con iOS 18.2 o posterior", "iPhone with iOS 18.2 or later")}</strong><span class="sub">{t("i un compte de CareLink on MiniMed Mobile pugi les dades", "y una cuenta de CareLink donde MiniMed Mobile suba los datos", "and a CareLink account that MiniMed Mobile uploads to")}</span></li>
           <li><strong>{t("o Android 8.0 o posterior", "o Android 8.0 o posterior", "or Android 8.0 or later")}</strong><span class="sub">{t("amb MiniMed Mobile al mateix telèfon", "con MiniMed Mobile en el mismo teléfono", "with MiniMed Mobile on the same phone")}</span></li>
           <li><strong>Garmin Connect</strong><span class="sub">{t("al telèfon, amb el rellotge aparellat", "en el teléfono, con el reloj emparejado", "on the phone, with your watch paired")}</span></li>

@@ -1,6 +1,6 @@
 # Guia d'usuari de Glycosport
 
-Glycosport mostra la glucosa de la bomba MiniMed 780G al rellotge Garmin i la
+Glycosport mostra la glucosa de la bomba Medtronic (provat amb la MiniMed 780G) al rellotge Garmin i la
 relaciona amb l'esport. Té tres peces:
 
 - **L'app Glycosport** a l'iPhone o a l'Android: obté la glucosa i desa les sessions.

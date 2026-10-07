@@ -18,7 +18,7 @@ Glycosport shows the pump's glucose on the Garmin watch during sport and stores 
 
 ## Positioning
 
-A read-only bridge between the MiniMed 780G ecosystem and Garmin, built around sport: the Data Field lives inside the activity screen, carbohydrates and insulin are logged from the watch, and every session pairs heart rate, pace, elevation and glucose with the response up to an hour later. It never controls the pump and has no server of its own.
+A read-only bridge between the Medtronic MiniMed ecosystem (any system that uploads to CareLink on iPhone, MiniMed Mobile notifications on Android; tested with the 780G) and Garmin, built around sport: the Data Field lives inside the activity screen, carbohydrates and insulin are logged from the watch, and every session pairs heart rate, pace, elevation and glucose with the response up to an hour later. It never controls the pump and has no server of its own.
 
 ## Operating Context
 
