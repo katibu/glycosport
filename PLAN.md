@@ -119,3 +119,13 @@ Estudi inicial (6 d'octubre de 2026, fonts públiques; cal validar-ho amb la doc
 - [ ] COROS: valorar la importació d'activitats (FIT o API de socis) per tenir sessions amb glucosa sense app al rellotge, i seguir si COROS obre una plataforma de desenvolupament.
 - [ ] Decidir segons les proves i actualitzar la guia, les botigues i `PRODUCT.md`.
 - [ ] Escriure a Suunto (partners@suunto.com i Suunto Espanya) i a COROS (api@coros.com) per preguntar per APIs o vies oficials i proposar col·laboració. Contactes i esborranys a [`docs/altres-rellotges.md`](docs/altres-rellotges.md).
+
+## Altres bombes i sensors
+
+Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](reports/Altres%20bombes%20i%20sensors.md) (notes a `research_notes/`). Conclusió: la glucosa en temps real arriba pel núvol del sensor, no pel de la bomba.
+
+- [ ] P0: model de lectura comú amb connectors intercanviables (CareLink i MiniMed Mobile com a primers connectors); provar Medtronic Simplera i Guardian per CareLink.
+- [ ] P1: connectors LibreLinkUp i Dexcom Share (no oficials; fallar net si canvien).
+- [ ] P2: connector Nightscout, amb IOB des de `devicestatus` (cobreix AndroidAPS, Loop, Trio, xDrip i Juggluco).
+- [ ] P3: Android local (`sgv.json` de xDrip+ i Juggluco a 127.0.0.1:17580, AAPS a :28891) i lectura de notificacions d'altres apps (CamAPS FX, Dexcom).
+- [ ] Botigues: publicar l'app de l'iPhone com a entitat jurídica (App Store 5.1.1(ix)) i mantenir l'avís «no és un dispositiu mèdic; no prendre decisions de tractament amb aquesta pantalla».
