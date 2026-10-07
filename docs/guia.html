@@ -175,6 +175,61 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
   .session-head .clock { font-size: 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Minimal variant: whitespace first, flat 1px structure, a bento grid for the features. */
+:root { --paper: #F7F8F6; --line: #E4E8E3; --muted: #5E6862; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(60rem 40rem at 85% -10%, rgba(169, 96, 60, .06), transparent 70%); }
+.wrap { max-width: 62rem; }
+.bar { padding-block: 28px; }
+.langs { border-radius: 8px; }
+.langs button { border-radius: 6px; }
+.hero { padding-block: 64px 112px; gap: 56px 64px; }
+.hero h1 { font-style: normal; font-weight: 600; letter-spacing: -.03em; line-height: 1.04; font-size: clamp(2.5rem, 5.4vw, 4.2rem); }
+.hero p { font-size: 18px; }
+.status { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; font-weight: 500; }
+.watch { box-shadow: 0 0 0 1px var(--line), 0 0 0 12px #EEF1ED, 0 0 0 13px var(--line), 0 8px 24px rgba(23, 33, 28, .06); }
+.session { margin-top: 24px; }
+.session-head .clock { font-style: normal; font-weight: 600; }
+.plot { border-radius: 12px; }
+.plot svg { clip-path: inset(0 round 11px); }
+.cursor { opacity: .3; width: 1px; }
+.dot { box-shadow: 0 0 0 3px var(--surface); }
+section { padding-block: 112px; }
+h2 { font-weight: 600; letter-spacing: -.02em; }
+.lead { margin-bottom: 48px; }
+.chain li::before { width: 11px; height: 11px; top: 7px; border: 1.5px solid var(--ink); background: var(--paper); }
+.chain li:not(:last-child)::after { top: 12px; left: 11px; height: 1.5px; background: #B9C2BC; }
+.chain li.slow:not(:last-child)::after { background: repeating-linear-gradient(90deg, #B9C2BC 0 6px, transparent 6px 11px); }
+.chain li.app::before { width: 15px; height: 15px; top: 5px; left: -2px; background: var(--clay); border-color: var(--clay); box-shadow: none; }
+.chain li:last-child::before { background: var(--ink); }
+.features { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.feature { grid-column: span 3; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 32px;
+  transition: box-shadow .2s ease; }
+.feature:hover { box-shadow: 0 2px 8px rgba(23, 33, 28, .04); }
+.feature:nth-child(1), .feature:nth-child(4) { grid-column: span 4; }
+.feature:nth-child(2), .feature:nth-child(3) { grid-column: span 2; }
+.feature h3 { margin-bottom: 12px; }
+.watches { border-radius: 12px; padding: 32px; }
+.steps > li::before { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink);
+  font: 600 14px/1.8rem var(--font-body); height: 1.9rem; width: 1.9rem; }
+.guide-grid { gap: 56px 64px; }
+.warn { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 28px 32px; }
+.disclaimer { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 28px 32px; }
+.zone-row { border-radius: 8px; }
+footer { padding-block: 40px 64px; }
+.rv { opacity: 0; transform: translateY(12px); }
+.rv.in { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1);
+  transition-delay: calc(var(--i, 0) * 80ms); }
+@media (max-width: 760px) {
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .feature, .feature:nth-child(n) { grid-column: auto; padding: 24px; }
+  section { padding-block: 72px; }
+  .hero { padding-block: 24px 64px; }
+  .chain li:not(:last-child)::after { top: 18px; left: 5px; width: 1.5px; height: auto; }
+  .chain li.slow:not(:last-child)::after { background: repeating-linear-gradient(180deg, #B9C2BC 0 6px, transparent 6px 11px); }
+}
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } }
 </style>
 
 <div class="wrap">
@@ -476,5 +531,20 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
     }, { threshold: 0.6 });
     seen.observe($("plot"));
   }
+})();
+</script>
+<script>
+(() => {
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll("section > h2, section > .lead, .feature, .path, .compat, .steps, .warn, .guide-grid > div, .disclaimer")
+    .forEach((el, i, all) => {
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      if (el.classList.contains("feature")) el.style.setProperty("--i", [...el.parentNode.children].indexOf(el));
+      el.classList.add("rv");
+      io.observe(el);
+    });
 })();
 </script>

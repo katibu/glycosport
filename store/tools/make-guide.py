@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds docs/guia.html: the public Glycosport guide in Catalan, Spanish and English.
+"""Builds docs/guia.html (minimal, published) and docs/guia-esport.html: the public Glycosport guide in Catalan, Spanish and English.
 
 One layout, three texts. Every translatable piece is written once as (ca, es, en)
 and rendered as three sibling elements; the page shows the chosen language.
@@ -581,7 +581,8 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
 </script>
 """
 
-out = ROOT / "docs/guia.html"
+# The sport variant is kept for reference; the minimal one is the published guide (docs/guia.html).
+out = ROOT / "docs/guia-esport.html"
 out.write_text(HTML)
 print(out, len(HTML))
 
@@ -662,8 +663,7 @@ MINIMAL_JS = """<script>
 </script>
 """
 
-minimal = HTML.replace("<title>Glycosport</title>", "<title>Glycosport Minimal</title>", 1)
-minimal = minimal.replace("</style>", MINIMAL_CSS + "</style>", 1) + MINIMAL_JS
-out = ROOT / "docs/guia-minimal.html"
+minimal = HTML.replace("</style>", MINIMAL_CSS + "</style>", 1) + MINIMAL_JS
+out = ROOT / "docs/guia.html"
 out.write_text(minimal)
 print(out, len(minimal))
