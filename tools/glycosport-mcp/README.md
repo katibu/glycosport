@@ -14,7 +14,6 @@ Només descriu el que ha passat: no recomana dosis ni tractament.
 - Una exportació de Glycosport: a l'app, Ajustos → **Exportar sessions** → **JSON
   complet**. Desa-la a l'ordinador (per exemple a Baixades).
 - Claude Desktop o Claude Code.
-
 - Opcional: els fitxers FIT de les activitats. A Garmin Connect, obre l'activitat →
   ⚙ → **Exporta l'original** (descarrega un .zip). Desa'ls a la mateixa carpeta que
   l'exportació de Glycosport, o a la carpeta que indiquis a `GLYCOSPORT_FIT`.
@@ -74,7 +73,7 @@ claude mcp add glycosport --env GLYCOSPORT_EXPORT=$HOME/Downloads -- python3 /Us
 
 | Eina | Què fa |
 |---|---|
-| `llista_sessions` | Llista les sessions: id, nom, durada, esport, freqüència cardíaca, distància i desnivell. Es pot filtrar per dates. |
+| `llista_sessions` | Llista les sessions de Glycosport i les activitats dels FIT: id, nom, durada, esport, d'on surten les dades i nombre d'anotacions. Es pot filtrar per dates. |
 | `resposta_glucosa` | Per a una sessió: glucosa d'inici, final i mínima (i quan), ritme de canvi fins al mínim, temps en rang durant la sessió i l'hora següent, episodis per sota de 70 i la glucosa als 15 i 30 minuts de cada CH o insulina. |
 | `sessio` | El mateix que `resposta_glucosa`, més la corba de glucosa minut a minut fins una hora després. |
 | `compara_sessions` | Glucosa i esforç de diverses sessions alhora (per id o les últimes N). |
