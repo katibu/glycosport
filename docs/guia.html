@@ -386,7 +386,8 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
   const YE = e => 240 - (e - 60) / 260 * 110;          // terrain in the lower band
   const pct = (v, total) => (v / total * 100) + "%";
   const level = g => (g < 70 || g > 250) ? "critical" : g > 180 ? "high" : "range";
-  const paper = { range: "#17211C", high: "#D9480F", critical: "#D1004A" };
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const paper = { range: css("--ink"), high: css("--high-ink"), critical: css("--low-ink") };
   const face = { range: "#FFFFFF", high: "#FF5500", critical: "#FF0055" };
 
   function drawPlot() {
