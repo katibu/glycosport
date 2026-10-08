@@ -63,6 +63,8 @@ def store_button(key, label, hint, icon):
 PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
 WATCH = '<circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 6.8 9.8 3h4.4l.8 3.8M9 17.2 9.8 21h4.4l.8-3.8M12 9.6V12l1.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
 
+P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # allowed there)
+
 # Hero pieces, shared by the guide and the presentation page.
 HERO_H1 = f"""<h1>{t("Visualitza al canell la glucosa mentre fas esport.",
                "Visualiza en la muñeca la glucosa mientras haces deporte.",
@@ -298,6 +300,18 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .zone-row div {{ border: 1px dashed rgba(255, 255, 255, .35); border-radius: 8px; padding: 12px 6px; text-align: center; }}
 .zone-row .c {{ color: #FF8A5C; }}
 .zone-row .i {{ color: #C3A6FF; }}
+.trouble {{ margin-top: 56px; scroll-margin-top: 16px; }}
+.trouble h3 {{ margin-bottom: 4px; }}
+.trouble-lead {{ color: var(--muted); margin: 0 0 18px; }}
+.trouble dl {{ margin: 0; border-top: 1px solid var(--line); }}
+.trouble-row {{ display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); }}
+.trouble dt {{ font-weight: 600; }}
+.trouble dd {{ margin: 0; color: var(--muted); max-width: 62ch; }}
+.chip {{ display: inline-block; font: 600 13px/1.4 var(--font-display); letter-spacing: .02em; color: #FFFFFF; background: var(--face);
+  border-radius: 6px; padding: 2px 8px; margin-block: 2px; }}
+.warn-chip {{ color: #E8C547; }}
+.trouble-foot {{ color: var(--muted); font-size: 15px; margin: 16px 0 0; max-width: 72ch; }}
+@media (max-width: 760px) {{ .trouble-row {{ grid-template-columns: minmax(0, 1fr); }} }}
 .zone-caption {{ font-size: 14px; color: var(--muted); }}
 
 .disclaimer {{ background: var(--clay-soft); border-radius: 16px; padding: 22px 26px; max-width: 48rem; }}
@@ -492,9 +506,9 @@ footer a {{ color: var(--ink); }}
       <div class="guide-grid">
         <div>
           <h3>Glance</h3>
-          {t("<ul><li>Obre'l des de l'esfera: demana la lectura al telèfon i mostra valor, tendència i «actualitzat fa X min».</li><li><b>Sense dades servidor</b> (iPhone): MiniMed Mobile fa estona que no puja dades. Revisa MiniMed Mobile, la cobertura o el Bluetooth de la bomba.</li><li><b>Obre Glycosport i comprova cobertura</b>: el telèfon fa més de 10 minuts que no respon.</li><li>A l'iPhone, Ajustos → Garmin activa l'actualització automàtica cada 5, 10, 15 o 30 minuts.</li></ul>",
-             "<ul><li>Ábrelo desde la esfera: pide la lectura al teléfono y muestra valor, tendencia y «actualizado hace X min».</li><li><b>Sin datos servidor</b> (iPhone): MiniMed Mobile hace rato que no sube datos. Revisa MiniMed Mobile, la cobertura o el Bluetooth de la bomba.</li><li><b>Abre Glycosport y revisa cobertura</b>: el teléfono lleva más de 10 minutos sin responder.</li><li>En el iPhone, Ajustes → Garmin activa la actualización automática cada 5, 10, 15 o 30 minutos.</li></ul>",
-             "<ul><li>Open it from the watch face: it asks the phone for the reading and shows value, trend and “updated X min ago”.</li><li><b>No server data</b> (iPhone): MiniMed Mobile hasn't uploaded for a while. Check MiniMed Mobile, signal or the pump's Bluetooth.</li><li><b>Open Glycosport and check signal</b>: the phone hasn't answered for over 10 minutes.</li><li>On iPhone, Settings → Garmin turns on automatic updates every 5, 10, 15 or 30 minutes.</li></ul>", "div")}
+          {t("<ul><li>Obre'l des de l'esfera: demana la lectura al telèfon i mostra valor, tendència i «actualitzat fa X min».</li><li>Si surt un avís en groc o «--», mira " + P_LINK + "Si alguna cosa no va</a>.</li><li>A l'iPhone, Ajustos → Garmin activa l'actualització automàtica cada 5, 10, 15 o 30 minuts.</li></ul>",
+             "<ul><li>Ábrelo desde la esfera: pide la lectura al teléfono y muestra valor, tendencia y «actualizado hace X min».</li><li>Si sale un aviso en amarillo o «--», mira " + P_LINK + "Si algo no funciona</a>.</li><li>En el iPhone, Ajustes → Garmin activa la actualización automática cada 5, 10, 15 o 30 minutos.</li></ul>",
+             "<ul><li>Open it from the watch face: it asks the phone for the reading and shows value, trend and “updated X min ago”.</li><li>If you see a yellow warning or «--», see " + P_LINK + "If something isn't working</a>.</li><li>On iPhone, Settings → Garmin turns on automatic updates every 5, 10, 15 or 30 minutes.</li></ul>", "div")}
         </div>
         <div>
           <h3>{t("Data Field: anotar CH o insulina", "Data Field: anotar HC o insulina", "Data Field: log carbs or insulin")}</h3>
@@ -519,12 +533,25 @@ footer a {{ color: var(--ink); }}
              "<ul><li>Ajustes → Datos y exportación → Exportar sesiones. Elige JSON completo (se puede volver a importar) o CSV (para hojas de cálculo).</li><li>Importar sesiones (JSON) recupera una exportación, también de otro teléfono, sin duplicar nada.</li><li>Los archivos contienen glucosa y ubicación: compártelos solo con personas de confianza.</li></ul>",
              "<ul><li>Settings → Data and export → Export sessions. Choose full JSON (can be imported again) or CSV (for spreadsheets).</li><li>Import sessions (JSON) restores an export, also from another phone, without duplicates.</li><li>Files contain glucose and location: share them only with people you trust.</li></ul>", "div")}
         </div>
-        <div id="problemes">
-          <h3>{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</h3>
-          {t("<ul><li>El rellotge no s'actualitza: obre Glycosport i comprova que Garmin Connect està connectat al rellotge.</li><li>Sessió de CareLink caducada: torna-la a connectar a Ajustos.</li><li>Per enviar-nos un problema des de l'iPhone: Ajustos → Sincronització → Registre i comparteix-lo. No conté valors de glucosa.</li></ul>",
-             "<ul><li>El reloj no se actualiza: abre Glycosport y comprueba que Garmin Connect está conectado al reloj.</li><li>Sesión de CareLink caducada: vuelve a conectarla en Ajustes.</li><li>Para enviarnos un problema desde el iPhone: Ajustes → Sincronización → Registro y compártelo. No contiene valores de glucosa.</li></ul>",
-             "<ul><li>The watch doesn't update: open Glycosport and check that Garmin Connect is connected to the watch.</li><li>CareLink session expired: connect it again in Settings.</li><li>To report a problem from iPhone: Settings → Sync → Log, then share it. It contains no glucose values.</li></ul>", "div")}
-        </div>
+      </div>
+
+      <div class="trouble" id="problemes">
+        <h3>{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</h3>
+        <p class="trouble-lead">{t("Què veus i què fer.", "Qué ves y qué hacer.", "What you see and what to do.")}</p>
+        <dl>
+          <div class="trouble-row"><dt>{t('<span class="chip">--</span> al Glance o <span class="chip">SENSE DADES</span> al Data Field', '<span class="chip">--</span> en el Glance o <span class="chip">SIN DATOS</span> en el Data Field', '<span class="chip">--</span> on the Glance or <span class="chip">NO DATA</span> on the Data Field')}</dt><dd>{t("No hi ha cap lectura de menys de 15 minuts, i el rellotge no en mostra una d'antiga. Mira si surt algun dels avisos d'aquí sota; si no, obre Glycosport al telèfon.", 'No hay ninguna lectura de menos de 15 minutos, y el reloj no muestra una antigua. Mira si sale alguno de los avisos de aquí abajo; si no, abre Glycosport en el teléfono.', "There is no reading newer than 15 minutes, and the watch won't show an old one. Check for one of the warnings below; if there is none, open Glycosport on the phone.")}</dd></div>
+          <div class="trouble-row"><dt>{t('<span class="chip warn-chip">actualitzat fa 12 min</span> en groc', '<span class="chip warn-chip">actualizado hace 12 min</span> en amarillo', '<span class="chip warn-chip">updated 12 min ago</span> in yellow')}</dt><dd>{t("La lectura té més de 10 minuts. Pot passar un moment; si dura, és un dels casos d'aquí sota.", 'La lectura tiene más de 10 minutos. Puede pasar un momento; si dura, es uno de los casos de aquí abajo.', 'The reading is more than 10 minutes old. It can happen briefly; if it lasts, it is one of the cases below.')}</dd></div>
+          <div class="trouble-row"><dt>{t('<span class="chip warn-chip">Sense dades servidor</span> (iPhone)', '<span class="chip warn-chip">Sin datos servidor</span> (iPhone)', '<span class="chip warn-chip">No server data</span> (iPhone)')}</dt><dd>{t('MiniMed Mobile fa estona que no puja dades a CareLink. Revisa MiniMed Mobile, la cobertura del telèfon i el Bluetooth de la bomba. Actualitzar Glycosport no ho arregla: CareLink no té cap lectura nova.', 'MiniMed Mobile hace rato que no sube datos a CareLink. Revisa MiniMed Mobile, la cobertura del teléfono y el Bluetooth de la bomba. Actualizar Glycosport no lo arregla: CareLink no tiene ninguna lectura nueva.', "MiniMed Mobile hasn't uploaded to CareLink for a while. Check MiniMed Mobile, the phone's signal and the pump's Bluetooth. Refreshing Glycosport won't help: CareLink has no new reading.")}</dd></div>
+          <div class="trouble-row"><dt>{t('<span class="chip warn-chip">Obre Glycosport i comprova cobertura</span>', '<span class="chip warn-chip">Abre Glycosport y revisa cobertura</span>', '<span class="chip warn-chip">Open Glycosport and check signal</span>')}</dt><dd>{t("El telèfon fa més de 10 minuts que no respon. A l'iPhone, normalment és que Glycosport s'ha tancat: obre'l. Comprova també que el telèfon té Internet i que Garmin Connect està connectat al rellotge.", 'El teléfono lleva más de 10 minutos sin responder. En el iPhone, normalmente es que Glycosport se ha cerrado: ábrelo. Comprueba también que el teléfono tiene Internet y que Garmin Connect está conectado al reloj.', "The phone hasn't answered for over 10 minutes. On iPhone this usually means Glycosport was closed: open it. Also check that the phone has internet and that Garmin Connect is connected to the watch.")}</dd></div>
+          <div class="trouble-row"><dt>{t('A Android no arriba cap lectura', 'En Android no llega ninguna lectura', 'No readings on Android')}</dt><dd>{t("A Ajustos → Font de dades, comprova que Glycosport té l'accés a les notificacions i que MiniMed Mobile en mostra. En alguns mòbils cal treure Glycosport de l'optimització de bateria.", 'En Ajustes → Fuente de datos, comprueba que Glycosport tiene acceso a las notificaciones y que MiniMed Mobile las muestra. En algunos móviles hay que excluir Glycosport de la optimización de batería.', 'In Settings → Data source, check that Glycosport has notification access and that MiniMed Mobile shows its notification. Some phones need Glycosport excluded from battery optimisation.')}</dd></div>
+          <div class="trouble-row"><dt>{t('La sessió de CareLink ha caducat (iPhone)', 'La sesión de CareLink ha caducado (iPhone)', 'The CareLink session has expired (iPhone)')}</dt><dd>{t('Torna-la a connectar a Ajustos → Connectar CareLink.', 'Vuelve a conectarla en Ajustes → Conectar CareLink.', 'Connect it again in Settings → Connect CareLink.')}</dd></div>
+          <div class="trouble-row"><dt>{t("El Data Field no surt a l'activitat", 'El Data Field no sale en la actividad', "The Data Field isn't in the activity")}</dt><dd>{t("Afegeix-lo a una pantalla de dades a la configuració de l'activitat del rellotge. Si no és a la llista de camps, torna'l a instal·lar des de Connect IQ.", 'Añádelo a una pantalla de datos en la configuración de la actividad del reloj. Si no está en la lista de campos, vuelve a instalarlo desde Connect IQ.', "Add it to a data screen in the activity's settings on the watch. If it isn't in the list of fields, reinstall it from Connect IQ.")}</dd></div>
+          <div class="trouble-row"><dt>{t('Les anotacions de CH o insulina no surten a la sessió', 'Las anotaciones de HC o insulina no salen en la sesión', 'Carb or insulin entries are missing from the session')}</dt><dd>{t('El rellotge les guarda i les envia quan el telèfon torna a ser a prop. Obre Glycosport amb el rellotge connectat i espera uns minuts.', 'El reloj las guarda y las envía cuando el teléfono vuelve a estar cerca. Abre Glycosport con el reloj conectado y espera unos minutos.', 'The watch keeps them and sends them when the phone is back in range. Open Glycosport with the watch connected and wait a few minutes.')}</dd></div>
+          <div class="trouble-row"><dt>{t('Glycosport i MiniMed Mobile no coincideixen (iPhone)', 'Glycosport y MiniMed Mobile no coinciden (iPhone)', "Glycosport and MiniMed Mobile don't match (iPhone)")}</dt><dd>{t('És el retard normal de CareLink, uns 6 minuts: MiniMed Mobile va un valor per davant.', 'Es el retraso normal de CareLink, unos 6 minutos: MiniMed Mobile va un valor por delante.', "That's CareLink's normal delay, about 6 minutes: MiniMed Mobile is one value ahead.")}</dd></div>
+        </dl>
+        <p class="trouble-foot">{t("Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a glycosport@yogaiabcn.org. El registre no conté valors de glucosa.",
+                                   "Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a glycosport@yogaiabcn.org. El registro no contiene valores de glucosa.",
+                                   "If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to glycosport@yogaiabcn.org. The log contains no glucose values.")}</p>
       </div>
     </section>
 
