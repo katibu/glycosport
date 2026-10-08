@@ -88,8 +88,8 @@ HERO_JOIN = f"""<div class="download">
             {store_button("garmin", "Connect IQ", t("Rellotge Garmin", "Reloj Garmin", "Garmin watch"), WATCH)}
           </div>
           <nav class="jump">
-            <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
             <a href="#rellotges">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
+            <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
             <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</a>
           </nav>
         </div>"""
@@ -929,6 +929,42 @@ body { overflow-x: clip; }
 .intro .trust { flex-direction: column; align-items: center; text-align: center; }
 .demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; }
 .demo .session { grid-column: auto; margin: 0; }
+/* Layout pass: one rhythm (tight head, generous section break), no empty half in the guide,
+   a real tablet tier, and a closing note instead of a lone disclaimer section. */
+section { padding-block: 96px; }
+h2 { margin-bottom: 12px; }
+.lead, .trouble-lead { margin-bottom: 40px; }
+#compatibilitat h2 { margin-bottom: 40px; }
+section#avis { border-top: 0; padding-block: 0 72px; }
+.trouble-row { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+.trouble dd { max-width: 40rem; }
+.need { position: sticky; top: 24px; }
+.families { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+@media (min-width: 1120px) {
+  #guia { display: grid; grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); column-gap: 56px; }
+  #guia > * { grid-column: 1 / -1; }
+  #guia > .steps { grid-column: 1; margin-bottom: 56px; }
+  #guia > .warn { grid-column: 2; align-self: start; margin: 0; }
+  .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) {
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature:nth-child(n) { grid-column: auto; }
+  .compat { grid-template-columns: minmax(0, 1fr); }
+  .need { position: static; }
+}
+@media (max-width: 760px) {
+  section { padding-block: 64px; }
+  .bar { padding-block: 16px; }
+  .trouble-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .intro > p { text-align: left; }
+  .intro .trust { flex-direction: row; text-align: left; align-items: flex-start; }
+  .warn { grid-template-columns: minmax(0, 1fr); }
+  .warn svg { grid-row: auto; }
+}
 @media (max-width: 860px) {
   .demo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .title-block { padding-block: 40px 20px; }
