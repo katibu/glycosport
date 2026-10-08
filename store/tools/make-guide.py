@@ -262,7 +262,7 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .chain li.slow:not(:last-child)::after {{ background: repeating-linear-gradient(90deg, var(--clay) 0 10px, transparent 10px 16px); }}
 .chain li.app::before {{ width: 24px; height: 24px; top: 1px; left: -4px; background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--ink); }}
 .chain li:last-child::before {{ background: var(--clay); }}
-.path p {{ color: var(--muted); max-width: 66ch; margin: 14px 0 0; }}
+.path p {{ color: var(--muted); max-width: 33rem; margin: 14px 0 0; }}
 
 /* Features */
 .features {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 30px 40px; }}
@@ -280,12 +280,18 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .watches > h3 {{ margin-bottom: 4px; }}
 .watches > p {{ color: var(--muted); margin: 0 0 16px; font-size: 15px; }}
 .families {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 16px 24px; }}
+.models summary {{ cursor: pointer; font-weight: 600; padding-block: 10px; list-style: none; }}
+.models summary::-webkit-details-marker {{ display: none; }}
+.models summary::before {{ content: "+"; display: inline-block; width: 1.1em; color: var(--clay); font-weight: 700; }}
+.models[open] summary::before {{ content: "−"; }}
+.models summary > span:last-child {{ display: block; font-weight: 400; color: var(--muted); font-size: 15px; padding-left: 1.1em; }}
+.models[open] summary {{ margin-bottom: 12px; }}
 .family h4 {{ margin: 0 0 4px; font: 600 15px var(--font-body); color: var(--clay); }}
 .family ul {{ list-style: none; margin: 0; padding: 0; font-size: 15px; }}
 .watches .planned {{ margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }}
 
 /* Guide */
-.steps {{ list-style: none; counter-reset: step; padding: 0; margin: 0 0 48px; display: grid; gap: 18px; max-width: 44rem; }}
+.steps {{ list-style: none; counter-reset: step; padding: 0; margin: 0 0 48px; display: grid; gap: 18px; max-width: 36rem; }}
 .steps > li {{ counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 14px; }}
 .steps > li::before {{ content: counter(step); font: 600 1.3rem/1.6rem var(--font-display); color: var(--clay); border-bottom: 2px solid var(--clay); height: 1.8rem; text-align: center; }}
 .steps strong {{ display: block; }}
@@ -312,7 +318,7 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .trouble dl {{ margin: 0; border-top: 1px solid var(--line); }}
 .trouble-row {{ display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); }}
 .trouble dt {{ font-weight: 600; }}
-.trouble dd {{ margin: 0; color: var(--muted); max-width: 62ch; }}
+.trouble dd {{ margin: 0; color: var(--muted); max-width: 33rem; }}
 .chip {{ display: inline-block; font: 600 13px/1.4 var(--font-display); letter-spacing: .02em; color: #FFFFFF; background: var(--face);
   border-radius: 6px; padding: 2px 8px; margin-block: 2px; }}
 .warn-chip {{ color: #E8C547; }}
@@ -321,7 +327,7 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .zone-caption {{ font-size: 14px; color: var(--muted); }}
 
 .disclaimer {{ background: var(--clay-soft); border-radius: 16px; padding: 22px 26px; max-width: 48rem; }}
-.disclaimer p {{ margin: 0; max-width: 66ch; }}
+.disclaimer p {{ margin: 0; max-width: 33rem; }}
 footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }}
 .mail {{ color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }}
 .join {{ display: grid; gap: 12px; justify-items: start; margin-top: 10px; }}
@@ -431,26 +437,18 @@ footer a {{ color: var(--ink); }}
          "Pensado para mirarlo de un vistazo durante el esfuerzo y analizarlo con calma después.",
          "Built to be read at a glance during effort and studied calmly afterwards.", "p", "lead")}
       <div class="features">
+        <div class="feature"><h3>Data Field</h3>{t(
+          "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
+          "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
+          "Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.", "p")}</div>
         <div class="feature"><h3>Glance</h3>{t(
           "Consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon. Toca'l per veure glucosa, mètriques, bomba i sensor.",
           "Consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono. Tócalo para ver glucosa, métricas, bomba y sensor.",
           "A quick look from the watch face, no activity needed. Each time you open it, it asks the phone for the reading. Tap it for glucose, metrics, pump and sensor.", "p")}</div>
-        <div class="feature"><h3>Data Field</h3>{t(
-          "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal si està actiu.",
-          "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal si está activo.",
-          "Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the temporary target when it is on.", "p")}</div>
-        <div class="feature"><h3>{t("CH i insulina des del rellotge", "HC e insulina desde el reloj", "Carbs and insulin from the watch")}</h3>{t(
-          "Anota hidrats i insulina amb tres tocs sense aturar l'activitat. Si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
-          "Anota hidratos e insulina con tres toques sin parar la actividad. Si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
-          "Log carbs and insulin in three taps without stopping. If the phone is out of reach, the watch keeps the entry and sends it later.", "p")}</div>
         <div class="feature"><h3>{t("Sessions", "Sesiones", "Sessions")}</h3>{t(
           "Cada activitat queda desada amb freqüència cardíaca, ritme, desnivell i glucosa, la resposta fins a una hora després i les anotacions. Pots comparar fins a 3 sessions.",
           "Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.",
           "Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.", "p")}</div>
-        <div class="feature"><h3>{t("Colors de rang", "Colores de rango", "Range colours")}</h3>{t(
-          "Blanc dins la franja, taronja per sobre fins a 250 mg/dL, vermell gerd per sota o per sobre de 250. Igual al telèfon i al rellotge. Una lectura de més de 15 minuts mai es mostra com a actual.",
-          "Blanco dentro del rango, naranja por encima hasta 250 mg/dL, rojo frambuesa por debajo o por encima de 250. Igual en el teléfono y en el reloj. Una lectura de más de 15 minutos nunca se muestra como actual.",
-          "White in range, orange above it up to 250 mg/dL, raspberry below range or above 250. The same on phone and watch. A reading older than 15 minutes is never shown as current.", "p")}</div>
         <div class="feature"><h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
           "Glycosport no té servidor propi. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir l'HRV d'un fitxer FIT i, a l'iPhone, desar-ho a Apple Salut.",
           "Glycosport no tiene servidor propio. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la HRV de un archivo FIT y, en el iPhone, guardarlo en Apple Salud.",
@@ -473,7 +471,10 @@ footer a {{ color: var(--ink); }}
         <div class="watches">
           <h3>{t("Rellotges Garmin compatibles", "Relojes Garmin compatibles", "Compatible Garmin watches")}</h3>
           {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
-          <div class="families">{watch_list()}</div>
+          <details class="models">
+            <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro · fēnix · epix · Forerunner · Instinct 3 AMOLED · Venu 3</span></summary>
+            <div class="families">{watch_list()}</div>
+          </details>
           {t("Previst: rellotges Suunto i COROS. Estem estudiant si s'hi pot fer l'equivalent del Glance i del Data Field.",
              "Previsto: relojes Suunto y COROS. Estamos estudiando si se puede hacer el equivalente del Glance y del Data Field.",
              "Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
