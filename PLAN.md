@@ -137,3 +137,9 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 - [ ] Provar els FIT amb fitxers reals exportats de Garmin Connect (ara només provat amb FIT fabricats a la prova).
 - [ ] Dades diàries de Garmin (son, estrès, Body Battery, FC en repòs, estat de l'HRV) des de l'exportació del compte: comprovar què porta el zip.
 - [ ] Provar-lo a Claude Desktop amb exportacions reals i decidir si es publica.
+
+## Publicació oberta
+
+- [ ] Publicar l'app a l'App Store (revisió d'Apple, no només TestFlight), a Google Play (producció) i el Glance i el Data Field a la botiga Connect IQ.
+- [ ] Quan hi hagi els enllaços de les tres botigues: canviar la guia web de «En proves privades · Vols provar-ho?» a botons de descàrrega, i el pas 1 i el pas 2 de la configuració (instal·lar des de la botiga, no copiar .prg).
+- [ ] Bústia de suggeriments: decidir l'adreça o el formulari i posar-la a la guia, a l'app (Ajustos) i a les fitxes de les botigues.
