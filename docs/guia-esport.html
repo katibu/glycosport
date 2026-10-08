@@ -91,6 +91,8 @@ html { scrollbar-color: #B9C2BC transparent; }
 .glance .saved { display: block; color: #FF8A5C; }
 .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }
 .dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }
+.hint { margin: -4px 0 10px; font-size: 14px; color: var(--muted); }
+.legend .chip { font-size: 12px; padding: 1px 6px; }
 .session-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 10px; font-size: 14px; color: var(--muted); }
 .keys { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .keys span { display: inline-flex; align-items: center; gap: 7px; }
@@ -131,6 +133,7 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; lin
 .need li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 12px; height: 7px; border-left: 2px solid var(--go); border-bottom: 2px solid var(--go); transform: rotate(-45deg); }
 .need strong { display: block; }
 .need span.sub { color: var(--muted); font-size: 15px; }
+.watches { scroll-margin-top: 24px; }
 .watches { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
 .watches > h3 { margin-bottom: 4px; }
 .watches > p { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
@@ -185,7 +188,8 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; lin
 footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
 .mail { color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .join { display: grid; gap: 12px; justify-items: start; margin-top: 10px; }
-.trust { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; font-size: 15px; color: var(--ink); max-width: 34rem; }
+.trust { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; font-size: 16px; color: var(--ink); max-width: 38rem; }
+.trust strong { display: block; font-size: 18px; }
 .trust svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--go); }
 .download { display: grid; gap: 12px; justify-items: start; margin-top: 14px; font-weight: 600; }
 .stores { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -196,9 +200,9 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
 a.store { transition: background-color .15s ease, transform .1s ease; }
 a.store:hover { background: #2C3A33; }
 a.store:active { transform: scale(.98); }
-.store[aria-disabled="true"] { cursor: default; }
+.store.soon { cursor: default; opacity: .55; }
 .jump { display: flex; flex-wrap: wrap; gap: 0 18px; font-weight: 500; font-size: 14px; }
-.jump a { color: var(--muted); text-decoration-color: var(--line); text-underline-offset: 4px; padding-block: 12px; }
+.jump a { color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; padding-block: 12px; }
 .jump a:hover { color: var(--ink); text-decoration-color: var(--clay); }
 @media (max-width: 560px) {
   .stores { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
@@ -251,17 +255,17 @@ footer a { color: var(--ink); }
         <p class="l l-ca" lang="ca">Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.</p><p class="l l-es" lang="es">Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.</p><p class="l l-en" lang="en">Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.</p>
         <p class="l l-ca" lang="ca">Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.</p><p class="l l-es" lang="es">Para iPhone y Android, con un Glance y un Data Field para el reloj.</p><p class="l l-en" lang="en">For iPhone and Android, with a Glance and a Data Field for the watch.</p>
         <p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="l l-ca" lang="ca">Només llegeix: no controla la bomba ni calcula dosis. La bomba i les seves alarmes són sempre la referència. Un projecte personal d'una persona amb diabetis tipus 1.</span><span class="l l-es" lang="es">Solo lee: no controla la bomba ni calcula dosis. La bomba y sus alarmas son siempre la referencia. Un proyecto personal de una persona con diabetes tipo 1.</span><span class="l l-en" lang="en">Read only: it never controls the pump or calculates doses. The pump and its alarms are always the reference. A personal project by a person with type 1 diabetes.</span></p>
+          <span><span class="l l-ca" lang="ca"><strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal d'una persona amb diabetis tipus 1.</span><span class="l l-es" lang="es"><strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal de una persona con diabetes tipo 1.</span><span class="l l-en" lang="en"><strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project by a person with type 1 diabetes.</span></span></p>
         <div class="download">
-          <span class="l l-ca" lang="ca">Descarrega-la</span><span class="l l-es" lang="es">Descárgala</span><span class="l l-en" lang="en">Download</span>
+          <span class="l l-ca" lang="ca">Aviat a les botigues</span><span class="l l-es" lang="es">Pronto en las tiendas</span><span class="l l-en" lang="en">Coming soon to the stores</span>
           <div class="stores">
-            <span class="store" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><small><span class="l l-ca" lang="ca">iPhone</span><span class="l l-es" lang="es">iPhone</span><span class="l l-en" lang="en">iPhone</span></small>App Store</span></span>
-            <span class="store" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><small><span class="l l-ca" lang="ca">Android</span><span class="l l-es" lang="es">Android</span><span class="l l-en" lang="en">Android</span></small>Google Play</span></span>
-            <span class="store" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 6.8 9.8 3h4.4l.8 3.8M9 17.2 9.8 21h4.4l.8-3.8M12 9.6V12l1.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span><span class="l l-es" lang="es">Reloj Garmin</span><span class="l l-en" lang="en">Garmin watch</span></small>Connect IQ</span></span>
+            <span class="store soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><small><span class="l l-ca" lang="ca">iPhone</span><span class="l l-es" lang="es">iPhone</span><span class="l l-en" lang="en">iPhone</span></small>App Store</span></span>
+            <span class="store soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><small><span class="l l-ca" lang="ca">Android</span><span class="l l-es" lang="es">Android</span><span class="l l-en" lang="en">Android</span></small>Google Play</span></span>
+            <span class="store soon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 6.8 9.8 3h4.4l.8 3.8M9 17.2 9.8 21h4.4l.8-3.8M12 9.6V12l1.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span><span class="l l-es" lang="es">Reloj Garmin</span><span class="l l-en" lang="en">Garmin watch</span></small>Connect IQ</span></span>
           </div>
           <nav class="jump">
             <a href="#guia"><span class="l l-ca" lang="ca">Guia d'ús</span><span class="l l-es" lang="es">Guía de uso</span><span class="l l-en" lang="en">How to use it</span></a>
-            <a href="#compatibilitat"><span class="l l-ca" lang="ca">Rellotges compatibles</span><span class="l l-es" lang="es">Relojes compatibles</span><span class="l l-en" lang="en">Compatible watches</span></a>
+            <a href="#rellotges"><span class="l l-ca" lang="ca">Rellotges compatibles</span><span class="l l-es" lang="es">Relojes compatibles</span><span class="l l-en" lang="en">Compatible watches</span></a>
             <a href="#problemes"><span class="l l-ca" lang="ca">Si alguna cosa no va</span><span class="l l-es" lang="es">Si algo no funciona</span><span class="l l-en" lang="en">If something isn't working</span></a>
           </nav>
         </div>
@@ -279,6 +283,8 @@ footer a { color: var(--ink); }
           <li><i style="--dot:#FFFFFF"></i><span class="l l-ca" lang="ca">En rang</span><span class="l l-es" lang="es">En rango</span><span class="l l-en" lang="en">In range</span></li>
           <li><i style="--dot:#FF5500"></i><span class="l l-ca" lang="ca">Per sobre</span><span class="l l-es" lang="es">Por encima</span><span class="l l-en" lang="en">Above</span></li>
           <li><i style="--dot:#FF0055"></i><span class="l l-ca" lang="ca">Per sota o &gt;250</span><span class="l l-es" lang="es">Por debajo o &gt;250</span><span class="l l-en" lang="en">Below or &gt;250</span></li>
+          <li><span class="chip warn-chip">12 min</span><span class="l l-ca" lang="ca">lectura antiga</span><span class="l l-es" lang="es">lectura antigua</span><span class="l l-en" lang="en">old reading</span></li>
+          <li><span class="chip">--</span><span class="l l-ca" lang="ca">cap lectura recent</span><span class="l l-es" lang="es">ninguna lectura reciente</span><span class="l l-en" lang="en">no recent reading</span></li>
         </ul>
       </div>
       <figure class="session">
@@ -286,6 +292,7 @@ footer a { color: var(--ink); }
           <span class="l l-ca title" lang="ca">Exemple: una sortida de 60 minuts</span><span class="l l-es title" lang="es">Ejemplo: una salida de 60 minutos</span><span class="l l-en title" lang="en">Example: a 60-minute ride</span>
           <span class="clock" id="s-clock">0 min</span>
         </div>
+        <p class="l l-ca hint" lang="ca">Arrossega sobre la corba per veure el rellotge a cada minut.</p><p class="l l-es hint" lang="es">Arrastra sobre la curva para ver el reloj en cada minuto.</p><p class="l l-en hint" lang="en">Drag across the curve to see the watch at each minute.</p>
         <div class="plot" id="plot">
           <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
             <defs><linearGradient id="g-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"></linearGradient></defs>
@@ -312,7 +319,7 @@ footer a { color: var(--ink); }
             <span><b class="dash"></b><span class="l l-ca" lang="ca">Anotació de CH</span><span class="l l-es" lang="es">Anotación de HC</span><span class="l l-en" lang="en">Carb entry</span></span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b><span class="l l-ca" lang="ca">El rellotge no rep dades noves</span><span class="l l-es" lang="es">El reloj no recibe datos nuevos</span><span class="l l-en" lang="en">The watch gets no new data</span></span>
           </span>
-          <span class="l l-ca" lang="ca">Arrossega sobre la corba per veure el rellotge a cada minut. Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».</span><span class="l l-es" lang="es">Arrastra sobre la curva para ver el reloj en cada minuto. En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».</span><span class="l l-en" lang="en">Drag across the curve to see the watch at each minute. In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».</span>
+          <span class="l l-ca" lang="ca">Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».</span><span class="l l-es" lang="es">En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».</span><span class="l l-en" lang="en">In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».</span>
         </figcaption>
       </figure>
     </div>
@@ -349,7 +356,7 @@ footer a { color: var(--ink); }
 
     <section id="caracteristiques">
       <h2><span class="l l-ca" lang="ca">Què fa</span><span class="l l-es" lang="es">Qué hace</span><span class="l l-en" lang="en">What it does</span></h2>
-      <p class="l l-ca lead" lang="ca">Pensat per mirar-ho d'un cop d'ull durant l'esforç i analitzar-ho amb calma després.</p><p class="l l-es lead" lang="es">Pensado para mirarlo de un vistazo durante el esfuerzo y analizarlo con calma después.</p><p class="l l-en lead" lang="en">Built to be read at a glance during effort and studied calmly afterwards.</p>
+      <p class="l l-ca lead" lang="ca">Pensat per mirar-ho d'un cop d'ull durant l'esforç i analitzar-ho amb calma després. En català, castellà i anglès, amb la glucosa en mg/dL o mmol/L.</p><p class="l l-es lead" lang="es">Pensado para mirarlo de un vistazo durante el esfuerzo y analizarlo con calma después. En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.</p><p class="l l-en lead" lang="en">Built to be read at a glance during effort and studied calmly afterwards. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.</p>
       <div class="features">
         <div class="feature"><h3>Data Field</h3><p class="l l-ca" lang="ca">La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.</p><p class="l l-es" lang="es">La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.</p><p class="l l-en" lang="en">Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.</p></div>
         <div class="feature"><h3>Glance</h3><p class="l l-ca" lang="ca">Consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon. Toca'l per veure glucosa, mètriques, bomba i sensor.</p><p class="l l-es" lang="es">Consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono. Tócalo para ver glucosa, métricas, bomba y sensor.</p><p class="l l-en" lang="en">A quick look from the watch face, no activity needed. Each time you open it, it asks the phone for the reading. Tap it for glucose, metrics, pump and sensor.</p></div>
@@ -360,14 +367,13 @@ footer a { color: var(--ink); }
 
     <section id="compatibilitat">
       <h2><span class="l l-ca" lang="ca">Què necessites</span><span class="l l-es" lang="es">Qué necesitas</span><span class="l l-en" lang="en">What you need</span></h2>
-      <p class="l l-ca lead" lang="ca">Català, castellà i anglès. Glucosa en mg/dL o mmol/L.</p><p class="l l-es lead" lang="es">Catalán, castellano e inglés. Glucosa en mg/dL o mmol/L.</p><p class="l l-en lead" lang="en">Catalan, Spanish and English. Glucose in mg/dL or mmol/L.</p>
       <div class="compat">
         <ul class="need">
           <li><strong><span class="l l-ca" lang="ca">Bomba Medtronic amb MiniMed Mobile</span><span class="l l-es" lang="es">Bomba Medtronic con MiniMed Mobile</span><span class="l l-en" lang="en">Medtronic pump with MiniMed Mobile</span></strong><span class="sub"><span class="l l-ca" lang="ca">provat amb la MiniMed 780G; a l'iPhone hauria de servir qualsevol sistema que pugi dades a CareLink</span><span class="l l-es" lang="es">probado con la MiniMed 780G; en el iPhone debería servir cualquier sistema que suba datos a CareLink</span><span class="l l-en" lang="en">tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work</span></span></li>
           <li><strong><span class="l l-ca" lang="ca">Un telèfon: iPhone o Android</span><span class="l l-es" lang="es">Un teléfono: iPhone o Android</span><span class="l l-en" lang="en">One phone: iPhone or Android</span></strong><span class="sub"><span class="l l-ca" lang="ca">iPhone amb iOS 18.2 o posterior i un compte de CareLink on MiniMed Mobile pugi les dades, o bé Android 8.0 o posterior amb MiniMed Mobile al mateix telèfon</span><span class="l l-es" lang="es">iPhone con iOS 18.2 o posterior y una cuenta de CareLink donde MiniMed Mobile suba los datos, o bien Android 8.0 o posterior con MiniMed Mobile en el mismo teléfono</span><span class="l l-en" lang="en">an iPhone with iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to, or an Android phone with 8.0 or later and MiniMed Mobile on the same phone</span></span></li>
           <li><strong>Garmin Connect</strong><span class="sub"><span class="l l-ca" lang="ca">al telèfon, amb el rellotge aparellat</span><span class="l l-es" lang="es">en el teléfono, con el reloj emparejado</span><span class="l l-en" lang="en">on the phone, with your watch paired</span></span></li>
         </ul>
-        <div class="watches">
+        <div class="watches" id="rellotges">
           <h3><span class="l l-ca" lang="ca">Rellotges Garmin compatibles</span><span class="l l-es" lang="es">Relojes Garmin compatibles</span><span class="l l-en" lang="en">Compatible Garmin watches</span></h3>
           <p class="l l-ca" lang="ca">El Glance i el Data Field funcionen en aquests 29 models.</p><p class="l l-es" lang="es">El Glance y el Data Field funcionan en estos 29 modelos.</p><p class="l l-en" lang="en">The Glance and the Data Field run on these 29 models.</p>
           <details class="models">
@@ -512,10 +518,10 @@ footer a { color: var(--ink); }
     for (const [min, rot] of ARROWS) if (slope >= min) return rot;
     return 135;
   }
-  // Reading age as on iPhone: CareLink delivers each reading 4–8 min old. From minute 46
+  // Reading age as on iPhone: CareLink delivers each reading 4–8 min old. From minute 42
   // no new reading arrives (no signal): the watch keeps the last value and its age grows,
   // turning yellow after 10 min and "--" after 15 min, exactly like the Glance.
-  const GAP = [46, 59];
+  const GAP = [42, 59];
   const AGE = { ca: n => "actualitzat fa " + n + " min", es: n => "actualizado hace " + n + " min", en: n => "updated " + n + " min ago" };
   const SAVED = { ca: "CH DESATS", es: "CH GUARDADOS", en: "CH SAVED" };
   const inGap = m => m >= GAP[0] && m < GAP[1];
@@ -564,12 +570,22 @@ footer a { color: var(--ink); }
   // One authored moment: the ride plays once through, then waits for the reader.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let playing = !still, started = null;
-  const RIDE_MS = 21000;
+  // Normal minutes take 1 unit of time, minutes in the grey stretch 2.5: the stale part is seen.
+  const SLOW = 2.5, UNITS = 60 + (GAP[1] - GAP[0]) * (SLOW - 1);
+  const RIDE_MS = Math.round(21000 * UNITS / 60);
+  function minuteAt(p) {
+    let t = p * UNITS;
+    if (t <= GAP[0]) return t;
+    t -= GAP[0];
+    const slow = (GAP[1] - GAP[0]) * SLOW;
+    if (t <= slow) return GAP[0] + t / SLOW;
+    return GAP[1] + (t - slow);
+  }
   function frame(now) {
     if (!playing) return;
     if (started === null) started = now;
     const p = Math.min((now - started) / RIDE_MS, 1);
-    minute = (1 - Math.pow(1 - p, 1.6)) * 60;
+    minute = minuteAt(p);
     paint();
     if (p < 1) requestAnimationFrame(frame); else playing = false;
   }

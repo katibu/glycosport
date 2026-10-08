@@ -50,7 +50,7 @@ STORES = {
 }
 missing = [k for k, v in STORES.items() if not v]
 if missing:
-    print("warning: store links missing:", ", ".join(missing))
+    print("NOT READY TO PUBLISH: store links missing (" + ", ".join(missing) + "); buttons show as coming soon.")
 
 
 def store_button(key, label, hint, icon):
@@ -58,7 +58,7 @@ def store_button(key, label, hint, icon):
     inner = f'<svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span><small>{hint}</small>{label}</span>'
     if href:
         return f'<a class="store" href="{href}">{inner}</a>'
-    return f'<span class="store" aria-disabled="true">{inner}</span>'
+    return f'<span class="store soon">{inner}</span>'
 
 
 PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
@@ -77,11 +77,11 @@ HERO_SUB = f"""{t("Per a iPhone i Android, amb un Glance i un Data Field per al 
            "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
            "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}"""
 HERO_TRUST = f"""<p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          {t("Només llegeix: no controla la bomba ni calcula dosis. La bomba i les seves alarmes són sempre la referència. Un projecte personal d'una persona amb diabetis tipus 1.",
-             "Solo lee: no controla la bomba ni calcula dosis. La bomba y sus alarmas son siempre la referencia. Un proyecto personal de una persona con diabetes tipo 1.",
-             "Read only: it never controls the pump or calculates doses. The pump and its alarms are always the reference. A personal project by a person with type 1 diabetes.")}</p>"""
+          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal d'una persona amb diabetis tipus 1.",
+             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal de una persona con diabetes tipo 1.",
+             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project by a person with type 1 diabetes.")}</span></p>"""
 HERO_JOIN = f"""<div class="download">
-          {t("Descarrega-la", "Descárgala", "Download")}
+          {t("Descarrega-la", "Descárgala", "Download") if not missing else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores")}
           <div class="stores">
             {store_button("apple", "App Store", t("iPhone", "iPhone", "iPhone"), PHONE)}
             {store_button("google", "Google Play", t("Android", "Android", "Android"), PHONE)}
@@ -89,7 +89,7 @@ HERO_JOIN = f"""<div class="download">
           </div>
           <nav class="jump">
             <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
-            <a href="#compatibilitat">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
+            <a href="#rellotges">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
             <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</a>
           </nav>
         </div>"""
@@ -106,6 +106,8 @@ HERO_WATCH = f"""<div class="watch-stage">
           <li><i style="--dot:#FFFFFF"></i>{t("En rang", "En rango", "In range")}</li>
           <li><i style="--dot:#FF5500"></i>{t("Per sobre", "Por encima", "Above")}</li>
           <li><i style="--dot:#FF0055"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
+          <li><span class="chip warn-chip">12 min</span>{t("lectura antiga", "lectura antigua", "old reading")}</li>
+          <li><span class="chip">--</span>{t("cap lectura recent", "ninguna lectura reciente", "no recent reading")}</li>
         </ul>
       </div>"""
 HERO_SESSION = f"""<figure class="session">
@@ -113,6 +115,7 @@ HERO_SESSION = f"""<figure class="session">
           {t("Exemple: una sortida de 60 minuts", "Ejemplo: una salida de 60 minutos", "Example: a 60-minute ride", "span", "title")}
           <span class="clock" id="s-clock">0 min</span>
         </div>
+        {t("Arrossega sobre la corba per veure el rellotge a cada minut.", "Arrastra sobre la curva para ver el reloj en cada minuto.", "Drag across the curve to see the watch at each minute.", "p", "hint")}
         <div class="plot" id="plot">
           <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
             <defs><linearGradient id="g-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"></linearGradient></defs>
@@ -139,9 +142,9 @@ HERO_SESSION = f"""<figure class="session">
             <span><b class="dash"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
           </span>
-          {t("Arrossega sobre la corba per veure el rellotge a cada minut. Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».",
-             "Arrastra sobre la curva para ver el reloj en cada minuto. En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».",
-             "Drag across the curve to see the watch at each minute. In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».")}
+          {t("Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».",
+             "En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».",
+             "In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».")}
         </figcaption>
       </figure>"""
 
@@ -239,6 +242,8 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
+.hint {{ margin: -4px 0 10px; font-size: 14px; color: var(--muted); }}
+.legend .chip {{ font-size: 12px; padding: 1px 6px; }}
 .session-foot {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 10px; font-size: 14px; color: var(--muted); }}
 .keys {{ display: flex; flex-wrap: wrap; gap: 6px 16px; }}
 .keys span {{ display: inline-flex; align-items: center; gap: 7px; }}
@@ -279,6 +284,7 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .need li::before {{ content: ""; position: absolute; left: 2px; top: .55em; width: 12px; height: 7px; border-left: 2px solid var(--go); border-bottom: 2px solid var(--go); transform: rotate(-45deg); }}
 .need strong {{ display: block; }}
 .need span.sub {{ color: var(--muted); font-size: 15px; }}
+.watches {{ scroll-margin-top: 24px; }}
 .watches {{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }}
 .watches > h3 {{ margin-bottom: 4px; }}
 .watches > p {{ color: var(--muted); margin: 0 0 16px; font-size: 15px; }}
@@ -333,7 +339,8 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }}
 .mail {{ color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }}
 .join {{ display: grid; gap: 12px; justify-items: start; margin-top: 10px; }}
-.trust {{ display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; font-size: 15px; color: var(--ink); max-width: 34rem; }}
+.trust {{ display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; font-size: 16px; color: var(--ink); max-width: 38rem; }}
+.trust strong {{ display: block; font-size: 18px; }}
 .trust svg {{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--go); }}
 .download {{ display: grid; gap: 12px; justify-items: start; margin-top: 14px; font-weight: 600; }}
 .stores {{ display: flex; flex-wrap: wrap; gap: 10px; }}
@@ -344,9 +351,9 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
 a.store {{ transition: background-color .15s ease, transform .1s ease; }}
 a.store:hover {{ background: #2C3A33; }}
 a.store:active {{ transform: scale(.98); }}
-.store[aria-disabled="true"] {{ cursor: default; }}
+.store.soon {{ cursor: default; opacity: .55; }}
 .jump {{ display: flex; flex-wrap: wrap; gap: 0 18px; font-weight: 500; font-size: 14px; }}
-.jump a {{ color: var(--muted); text-decoration-color: var(--line); text-underline-offset: 4px; padding-block: 12px; }}
+.jump a {{ color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; padding-block: 12px; }}
 .jump a:hover {{ color: var(--ink); text-decoration-color: var(--clay); }}
 @media (max-width: 560px) {{
   .stores {{ display: grid; grid-template-columns: 1fr 1fr; width: 100%; }}
@@ -443,9 +450,9 @@ footer a {{ color: var(--ink); }}
 
     <section id="caracteristiques">
       <h2>{t("Què fa", "Qué hace", "What it does")}</h2>
-      {t("Pensat per mirar-ho d'un cop d'ull durant l'esforç i analitzar-ho amb calma després.",
-         "Pensado para mirarlo de un vistazo durante el esfuerzo y analizarlo con calma después.",
-         "Built to be read at a glance during effort and studied calmly afterwards.", "p", "lead")}
+      {t("Pensat per mirar-ho d'un cop d'ull durant l'esforç i analitzar-ho amb calma després. En català, castellà i anglès, amb la glucosa en mg/dL o mmol/L.",
+         "Pensado para mirarlo de un vistazo durante el esfuerzo y analizarlo con calma después. En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.",
+         "Built to be read at a glance during effort and studied calmly afterwards. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.", "p", "lead")}
       <div class="features">
         <div class="feature"><h3>Data Field</h3>{t(
           "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
@@ -468,9 +475,6 @@ footer a {{ color: var(--ink); }}
 
     <section id="compatibilitat">
       <h2>{t("Què necessites", "Qué necesitas", "What you need")}</h2>
-      {t("Català, castellà i anglès. Glucosa en mg/dL o mmol/L.",
-         "Catalán, castellano e inglés. Glucosa en mg/dL o mmol/L.",
-         "Catalan, Spanish and English. Glucose in mg/dL or mmol/L.", "p", "lead")}
       <div class="compat">
         <ul class="need">
           <li><strong>{t("Bomba Medtronic amb MiniMed Mobile", "Bomba Medtronic con MiniMed Mobile", "Medtronic pump with MiniMed Mobile")}</strong><span class="sub">{t("provat amb la MiniMed 780G; a l'iPhone hauria de servir qualsevol sistema que pugi dades a CareLink", "probado con la MiniMed 780G; en el iPhone debería servir cualquier sistema que suba datos a CareLink", "tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work")}</span></li>
@@ -479,7 +483,7 @@ footer a {{ color: var(--ink); }}
                     "an iPhone with iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to, or an Android phone with 8.0 or later and MiniMed Mobile on the same phone")}</span></li>
           <li><strong>Garmin Connect</strong><span class="sub">{t("al telèfon, amb el rellotge aparellat", "en el teléfono, con el reloj emparejado", "on the phone, with your watch paired")}</span></li>
         </ul>
-        <div class="watches">
+        <div class="watches" id="rellotges">
           <h3>{t("Rellotges Garmin compatibles", "Relojes Garmin compatibles", "Compatible Garmin watches")}</h3>
           {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
           <details class="models">
@@ -653,10 +657,10 @@ footer a {{ color: var(--ink); }}
     for (const [min, rot] of ARROWS) if (slope >= min) return rot;
     return 135;
   }}
-  // Reading age as on iPhone: CareLink delivers each reading 4–8 min old. From minute 46
+  // Reading age as on iPhone: CareLink delivers each reading 4–8 min old. From minute 42
   // no new reading arrives (no signal): the watch keeps the last value and its age grows,
   // turning yellow after 10 min and "--" after 15 min, exactly like the Glance.
-  const GAP = [46, 59];
+  const GAP = [42, 59];
   const AGE = {{ ca: n => "actualitzat fa " + n + " min", es: n => "actualizado hace " + n + " min", en: n => "updated " + n + " min ago" }};
   const SAVED = {{ ca: "CH DESATS", es: "CH GUARDADOS", en: "CH SAVED" }};
   const inGap = m => m >= GAP[0] && m < GAP[1];
@@ -705,12 +709,22 @@ footer a {{ color: var(--ink); }}
   // One authored moment: the ride plays once through, then waits for the reader.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let playing = !still, started = null;
-  const RIDE_MS = 21000;
+  // Normal minutes take 1 unit of time, minutes in the grey stretch 2.5: the stale part is seen.
+  const SLOW = 2.5, UNITS = 60 + (GAP[1] - GAP[0]) * (SLOW - 1);
+  const RIDE_MS = Math.round(21000 * UNITS / 60);
+  function minuteAt(p) {{
+    let t = p * UNITS;
+    if (t <= GAP[0]) return t;
+    t -= GAP[0];
+    const slow = (GAP[1] - GAP[0]) * SLOW;
+    if (t <= slow) return GAP[0] + t / SLOW;
+    return GAP[1] + (t - slow);
+  }}
   function frame(now) {{
     if (!playing) return;
     if (started === null) started = now;
     const p = Math.min((now - started) / RIDE_MS, 1);
-    minute = (1 - Math.pow(1 - p, 1.6)) * 60;
+    minute = minuteAt(p);
     paint();
     if (p < 1) requestAnimationFrame(frame); else playing = false;
   }}
@@ -880,18 +894,20 @@ PRESENT_CSS = """
 /* Presentation page: video band edge to edge, centred title, content box up to 1200 px. */
 body { overflow-x: clip; }
 .wrap { max-width: 75rem; }
-.video-hero { width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: 16 / 9; max-height: 78vh;
+.video-hero { width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: 16 / 9; max-height: 55vh;
   background: #E9EDE8; position: relative; overflow: hidden; }
 .video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
 .logo.big { width: clamp(120px, 16vw, 220px); opacity: .5; }
+@media (max-width: 760px) { .logo.big { display: none; } }
 .video-note { font-size: 14px; color: var(--muted); }
 .title-block { text-align: center; padding-block: 64px 28px; }
 .title-block h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.04;
   font-size: clamp(2.6rem, 6vw, 5rem); margin: 0; text-wrap: balance; }
 .present { display: grid; gap: 56px; padding-block: 0 112px; }
 .intro { display: grid; gap: 14px; justify-items: center; text-align: center; }
-.intro > p { margin: 0; color: var(--muted); font-size: 20px; }
+.intro > p { margin: 0; color: var(--muted); font-size: 20px; max-width: 38rem; }
+.intro > .trust { max-width: 38rem; color: var(--ink); }
 .intro > p:nth-of-type(-n+3) { color: var(--ink); }   /* the first paragraph, in its three languages */
 .intro .join { justify-items: center; margin-top: 6px; }
 .intro .download { justify-items: center; }
