@@ -143,7 +143,7 @@ HERO_SESSION = f"""<figure class="session">
         <figcaption class="session-foot">
           <span class="keys">
             <span><b style="--k:var(--ink)"></b>{t("Glucosa", "Glucosa", "Glucose")}</span>
-            <span><b class="area" style="--k:var(--band)"></b>{t("Franja 70–180", "Rango 70–180", "Range 70–180")}</span>
+            <span><b class="area" style="--k:var(--band)"></b>{t("Franja 70-180", "Rango 70-180", "Range 70-180")}</span>
             <span><b class="area" style="--k:var(--terrain)"></b>{t("Desnivell", "Desnivel", "Elevation")}</span>
             <span><b class="ring"></b>{t("Lectura que veu el rellotge", "Lectura que ve el reloj", "Reading the watch shows")}</span>
             <span><b class="dash"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
@@ -249,7 +249,7 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
-.replay {{ font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }}
+.replay {{ font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; cursor: pointer; }}
 .replay:hover {{ border-color: #8A918C; }}
 .replay {{ position: relative; margin-top: 12px; }}
 .replay::after {{ content: ""; position: absolute; inset: -10px -4px; }}
@@ -362,7 +362,7 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
 .trust svg {{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--go); }}
 .download {{ display: grid; gap: 12px; justify-items: start; margin-top: 16px; font-weight: 600; }}
 .stores {{ display: flex; flex-wrap: wrap; gap: 12px; }}
-.store {{ display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 10px;
+.store {{ display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 8px;
   background: var(--ink); color: var(--paper); text-decoration: none; font: 600 16px/1.15 var(--font-body); }}
 .store small {{ display: block; font-size: 12px; font-weight: 500; opacity: .8; }}
 .store svg {{ width: 24px; height: 24px; flex: none; }}
@@ -508,7 +508,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
           <h3>{t("Rellotges Garmin compatibles", "Relojes Garmin compatibles", "Compatible Garmin watches")}</h3>
           {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
           <details class="models">
-            <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro · fēnix · epix · Forerunner · Instinct 3 AMOLED · Venu 3</span></summary>
+            <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
             <div class="families">{watch_list()}</div>
           </details>
           {t("Previst: rellotges Suunto i COROS. Estem estudiant si s'hi pot fer l'equivalent del Glance i del Data Field.",
@@ -937,15 +937,14 @@ PAGE_JS = """<script>
   // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
   const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
   if (jump) {
-    let ticking = false;
-    const place = () => {
-      ticking = false;
-      if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px";
-      jump.classList.toggle("stuck", slot.getBoundingClientRect().top < 0);
-    };
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
-    addEventListener("resize", () => { jump.classList.remove("stuck"); place(); });
-    place();
+    const hold = () => { if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px"; };
+    hold();
+    addEventListener("resize", hold);
+    if ("IntersectionObserver" in window) {
+      // The slot's top edge leaving the viewport upwards is the moment to pin.
+      new IntersectionObserver(([e]) => { hold(); jump.classList.toggle("stuck", e.boundingClientRect.top < 0); },
+        { rootMargin: "0px 0px 100000px 0px", threshold: [0, 1] }).observe(slot);   // only the top edge counts
+    }
   }
   // Mark the link of the section being read.
   if (jump && "IntersectionObserver" in window) {

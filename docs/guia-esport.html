@@ -91,7 +91,7 @@ html { scrollbar-color: #B9C2BC transparent; }
 .glance .saved { display: block; color: #FF8A5C; }
 .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }
 .dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }
-.replay { font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.replay { font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
 .replay:hover { border-color: #8A918C; }
 .replay { position: relative; margin-top: 12px; }
 .replay::after { content: ""; position: absolute; inset: -10px -4px; }
@@ -204,7 +204,7 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
 .trust svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--go); }
 .download { display: grid; gap: 12px; justify-items: start; margin-top: 16px; font-weight: 600; }
 .stores { display: flex; flex-wrap: wrap; gap: 12px; }
-.store { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 10px;
+.store { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 8px;
   background: var(--ink); color: var(--paper); text-decoration: none; font: 600 16px/1.15 var(--font-body); }
 .store small { display: block; font-size: 12px; font-weight: 500; opacity: .8; }
 .store svg { width: 24px; height: 24px; flex: none; }
@@ -331,7 +331,7 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
         <figcaption class="session-foot">
           <span class="keys">
             <span><b style="--k:var(--ink)"></b><span class="l l-ca" lang="ca">Glucosa</span><span class="l l-es" lang="es">Glucosa</span><span class="l l-en" lang="en">Glucose</span></span>
-            <span><b class="area" style="--k:var(--band)"></b><span class="l l-ca" lang="ca">Franja 70–180</span><span class="l l-es" lang="es">Rango 70–180</span><span class="l l-en" lang="en">Range 70–180</span></span>
+            <span><b class="area" style="--k:var(--band)"></b><span class="l l-ca" lang="ca">Franja 70-180</span><span class="l l-es" lang="es">Rango 70-180</span><span class="l l-en" lang="en">Range 70-180</span></span>
             <span><b class="area" style="--k:var(--terrain)"></b><span class="l l-ca" lang="ca">Desnivell</span><span class="l l-es" lang="es">Desnivel</span><span class="l l-en" lang="en">Elevation</span></span>
             <span><b class="ring"></b><span class="l l-ca" lang="ca">Lectura que veu el rellotge</span><span class="l l-es" lang="es">Lectura que ve el reloj</span><span class="l l-en" lang="en">Reading the watch shows</span></span>
             <span><b class="dash"></b><span class="l l-ca" lang="ca">Anotació de CH</span><span class="l l-es" lang="es">Anotación de HC</span><span class="l l-en" lang="en">Carb entry</span></span>
@@ -395,7 +395,7 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
           <h3><span class="l l-ca" lang="ca">Rellotges Garmin compatibles</span><span class="l l-es" lang="es">Relojes Garmin compatibles</span><span class="l l-en" lang="en">Compatible Garmin watches</span></h3>
           <p class="l l-ca" lang="ca">El Glance i el Data Field funcionen en aquests 29 models.</p><p class="l l-es" lang="es">El Glance y el Data Field funcionan en estos 29 modelos.</p><p class="l l-en" lang="en">The Glance and the Data Field run on these 29 models.</p>
           <details class="models">
-            <summary><span class="l l-ca" lang="ca">Veure els 29 models</span><span class="l l-es" lang="es">Ver los 29 modelos</span><span class="l l-en" lang="en">See the 29 models</span> <span>Enduro · fēnix · epix · Forerunner · Instinct 3 AMOLED · Venu 3</span></summary>
+            <summary><span class="l l-ca" lang="ca">Veure els 29 models</span><span class="l l-es" lang="es">Ver los 29 modelos</span><span class="l l-en" lang="en">See the 29 models</span> <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
             <div class="families"><div class="family"><h4>Enduro</h4><ul><li>Enduro 3</li></ul></div><div class="family"><h4>fēnix</h4><ul><li>fēnix 7 / 7S / 7X</li><li>fēnix 7 Pro / 7S Pro / 7X Pro</li><li>fēnix 8 (43/47 mm)</li><li>fēnix 8 Pro 47 mm</li><li>fēnix 8 Solar (47/51 mm)</li><li>fēnix E</li></ul></div><div class="family"><h4>epix</h4><ul><li>epix Pro (42/47/51 mm)</li></ul></div><div class="family"><h4>Forerunner</h4><ul><li>Forerunner 255 / 255S</li><li>Forerunner 255 Music / 255S Music</li><li>Forerunner 265 / 265S</li><li>Forerunner 955</li><li>Forerunner 965</li><li>Forerunner 970</li></ul></div><div class="family"><h4>Instinct</h4><ul><li>Instinct 3 AMOLED (45/50 mm)</li></ul></div><div class="family"><h4>Venu</h4><ul><li>Venu 3 / 3S</li></ul></div></div>
           </details>
           <p class="l l-ca planned" lang="ca">Previst: rellotges Suunto i COROS. Estem estudiant si s'hi pot fer l'equivalent del Glance i del Data Field.</p><p class="l l-es planned" lang="es">Previsto: relojes Suunto y COROS. Estamos estudiando si se puede hacer el equivalente del Glance y del Data Field.</p><p class="l l-en planned" lang="en">Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.</p>
