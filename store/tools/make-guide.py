@@ -193,7 +193,7 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .wrap {{ max-width: 68rem; margin: 0 auto; padding-inline: 20px; }}
 
 /* Top bar */
-.bar {{ display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }}
+.bar {{ display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }}
 .brand {{ display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: .01em; }}
 .logo {{ width: 84px; aspect-ratio: 1002 / 780; background: var(--ink);
   -webkit-mask: {LOGO} center / contain no-repeat; mask: {LOGO} center / contain no-repeat; }}
@@ -205,28 +205,28 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 
 /* Hero */
 .hero {{ display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px 48px; align-items: center; padding-block: 32px 72px; }}
-.hero h1 {{ font-family: var(--font-display); font-weight: 700; font-style: italic; font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: .98; letter-spacing: -.02em; margin: 0 0 22px; text-wrap: balance; }}
-.hero p {{ font-size: 19px; color: var(--muted); max-width: 34rem; margin: 0 0 14px; }}
-.status {{ display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); background: var(--clay-soft); border-radius: 999px; padding: 4px 14px 4px 10px; margin-top: 10px; }}
+.hero h1 {{ font-family: var(--font-display); font-weight: 700; font-style: italic; font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: .98; letter-spacing: -.02em; margin: 0 0 24px; text-wrap: balance; }}
+.hero p {{ font-size: 19px; color: var(--muted); max-width: 34rem; margin: 0 0 16px; }}
+.status {{ display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); background: var(--clay-soft); border-radius: 999px; padding: 4px 16px 4px 12px; margin-top: 12px; }}
 .status::before {{ content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--clay); }}
 
 /* The watch: a round face with the real glance */
-.watch-stage {{ display: flex; flex-direction: column; align-items: center; gap: 22px; }}
+.watch-stage {{ display: flex; flex-direction: column; align-items: center; gap: 24px; }}
 .watch {{ position: relative; width: min(100%, 330px); aspect-ratio: 1; border-radius: 50%; background: var(--face);
   box-shadow: 0 0 0 14px #2A302D, 0 0 0 16px #8A918C, 0 30px 60px -20px rgba(23, 33, 28, .45);
-  display: grid; place-items: center; color: var(--face-ink); margin: 18px; }}
-.glance {{ width: 74%; display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: center; }}
+  display: grid; place-items: center; color: var(--face-ink); margin: 16px; }}
+.glance {{ width: 74%; display: grid; grid-template-columns: 1fr auto; row-gap: 8px; align-items: center; }}
 .glance .name {{ grid-column: 1 / -1; font: 600 15px var(--font-display); letter-spacing: .04em; color: #A7AFA6; }}
 .glance .value {{ font: 700 clamp(64px, 19vw, 92px)/1 var(--font-display); letter-spacing: -.02em; color: var(--v, #fff); }}
 .glance .arrow {{ width: 52px; height: 52px; color: var(--v, #fff); transition: transform .3s; }}
 .glance .age {{ grid-column: 1 / -1; font: 500 17px var(--font-display); color: var(--a, #fff); min-height: 2.6em; }}
-.legend {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 14px; color: var(--muted); margin: 0; padding: 0; list-style: none; }}
+.legend {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 14px; color: var(--muted); margin: 0; padding: 0; list-style: none; }}
 .legend li {{ display: inline-flex; gap: 7px; align-items: center; }}
 .legend i {{ width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1px #8A918C; }}
 
 /* The session: a 60-minute example ride the watch follows minute by minute */
 .session {{ grid-column: 1 / -1; margin: 8px 0 0; }}
-.session-head {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }}
+.session-head {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }}
 .session-head .title {{ font: 600 16px var(--font-body); }}
 .session-head .clock {{ font: italic 700 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }}
 .plot {{ position: relative; height: clamp(190px, 26vw, 260px); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; cursor: ew-resize; touch-action: pan-y; }}
@@ -236,16 +236,16 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .plot .tick, .plot .thr, .plot .mark-label {{ position: absolute; font-size: 12px; color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }}
 .plot .tick {{ bottom: 6px; transform: translateX(-50%); }}
 .plot .tick.end {{ transform: none; }}
-.plot .thr {{ left: 10px; transform: translateY(-50%); }}
+.plot .thr {{ right: 12px; transform: translateY(-50%); }}   /* right edge: the ride starts above 180 on the left */
 .plot .mark-label {{ top: 10px; transform: translateX(6px); color: var(--ink); font-weight: 600; font-size: 13px; }}
 .plot .gap-label {{ position: absolute; top: 10px; transform: translateX(-50%); font-size: 12px; color: var(--muted); pointer-events: none; white-space: nowrap; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
-.hint {{ margin: -4px 0 10px; font-size: 14px; color: var(--muted); }}
-.legend .chip {{ font-size: 12px; padding: 1px 6px; }}
-.session-foot {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 10px; font-size: 14px; color: var(--muted); }}
-.keys {{ display: flex; flex-wrap: wrap; gap: 6px 16px; }}
+.hint {{ margin: -4px 0 12px; font-size: 14px; color: var(--muted); }}
+.legend .chip {{ font-size: 12px; padding: 1px 8px; }}
+.session-foot {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 12px; font-size: 14px; color: var(--muted); }}
+.keys {{ display: flex; flex-wrap: wrap; gap: 8px 16px; }}
 .keys span {{ display: inline-flex; align-items: center; gap: 7px; }}
 .keys b {{ display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--k); }}
 .keys b.dash {{ background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 9px); height: 2px; }}
@@ -253,43 +253,43 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 
 /* Sections */
 section {{ padding-block: 64px; border-top: 1px solid var(--line); }}
-h2 {{ font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 3.6vw, 2.5rem); line-height: 1.1; margin: 0 0 14px; text-wrap: balance; }}
+h2 {{ font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 3.6vw, 2.5rem); line-height: 1.1; margin: 0 0 16px; text-wrap: balance; }}
 h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.2; margin: 0 0 8px; }}
 .lead {{ color: var(--muted); max-width: 40rem; margin: 0 0 36px; font-size: 18px; }}
 .prose {{ max-width: 40rem; }}
 .prose p {{ margin: 0 0 12px; }}
 
 /* Data path, drawn as a route: stations on a line */
-.paths {{ display: grid; gap: 34px; }}
+.paths {{ display: grid; gap: 32px; }}
 .path h3 {{ margin-bottom: 16px; }}
 .chain {{ list-style: none; margin: 0; padding: 0; display: flex; }}
-.chain li {{ flex: 1 1 0; min-width: 0; position: relative; padding: 30px 14px 0 0; font-weight: 600; line-height: 1.3; }}
+.chain li {{ flex: 1 1 0; min-width: 0; position: relative; padding: 32px 16px 0 0; font-weight: 600; line-height: 1.3; }}
 .chain li small {{ display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }}
 .chain li::before {{ content: ""; position: absolute; top: 5px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 3px solid var(--clay); z-index: 1; box-sizing: border-box; }}
 .chain li:not(:last-child)::after {{ content: ""; position: absolute; top: 11px; left: 16px; right: 0; height: 4px; background: var(--clay); }}
 .chain li.slow:not(:last-child)::after {{ background: repeating-linear-gradient(90deg, var(--clay) 0 10px, transparent 10px 16px); }}
 .chain li.app::before {{ width: 24px; height: 24px; top: 1px; left: -4px; background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--ink); }}
 .chain li:last-child::before {{ background: var(--clay); }}
-.path p {{ color: var(--muted); max-width: 33rem; margin: 14px 0 0; }}
+.path p {{ color: var(--muted); max-width: 33rem; margin: 16px 0 0; }}
 
 /* Features */
-.features {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 30px 40px; }}
+.features {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 32px 40px; }}
 .feature {{ min-width: 0; }}
 .feature p {{ margin: 0; color: var(--muted); }}
 
 /* Compatibility */
 .compat {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; }}
-.need {{ list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; align-self: start; align-content: start; }}
-.need li {{ padding-left: 26px; position: relative; }}
+.need {{ list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; align-self: start; align-content: start; }}
+.need li {{ padding-left: 24px; position: relative; }}
 .need li::before {{ content: ""; position: absolute; left: 2px; top: .55em; width: 12px; height: 7px; border-left: 2px solid var(--go); border-bottom: 2px solid var(--go); transform: rotate(-45deg); }}
 .need strong {{ display: block; }}
 .need span.sub {{ color: var(--muted); font-size: 15px; }}
 .watches {{ scroll-margin-top: 24px; }}
-.watches {{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }}
+.watches {{ background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 24px; }}
 .watches > h3 {{ margin-bottom: 4px; }}
 .watches > p {{ color: var(--muted); margin: 0 0 16px; font-size: 15px; }}
 .families {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 16px 24px; }}
-.models summary {{ cursor: pointer; font-weight: 600; padding-block: 10px; list-style: none; }}
+.models summary {{ cursor: pointer; font-weight: 600; padding-block: 12px; list-style: none; }}
 .models summary::-webkit-details-marker {{ display: none; }}
 .models summary::before {{ content: "+"; display: inline-block; width: 1.1em; color: var(--clay); font-weight: 700; }}
 .models[open] summary::before {{ content: "−"; }}
@@ -297,34 +297,34 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .models[open] summary {{ margin-bottom: 12px; }}
 .family h4 {{ margin: 0 0 4px; font: 600 15px var(--font-body); color: var(--clay); }}
 .family ul {{ list-style: none; margin: 0; padding: 0; font-size: 15px; }}
-.watches .planned {{ margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }}
+.watches .planned {{ margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }}
 
 /* Guide */
-.steps {{ list-style: none; counter-reset: step; padding: 0; margin: 0 0 48px; display: grid; gap: 18px; max-width: 36rem; }}
-.steps > li {{ counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 14px; }}
+.steps {{ list-style: none; counter-reset: step; padding: 0; margin: 0 0 48px; display: grid; gap: 16px; max-width: 36rem; }}
+.steps > li {{ counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 16px; }}
 .steps > li::before {{ content: counter(step); font: 600 1.3rem/1.6rem var(--font-display); color: var(--clay); border-bottom: 2px solid var(--clay); height: 1.8rem; text-align: center; }}
 .steps strong {{ display: block; }}
 .guide-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 44px 48px; }}
 .guide-grid > div {{ min-width: 0; }}
 .guide-grid ul {{ padding-left: 1.1em; margin: 8px 0 0; }}
-.guide-grid li {{ margin-bottom: 6px; }}
-.warn {{ background: var(--clay-soft); border-radius: 18px; padding: 22px 26px; max-width: 44rem; margin: 0 0 48px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; }}
+.guide-grid li {{ margin-bottom: 8px; }}
+.warn {{ background: var(--clay-soft); border-radius: 18px; padding: 24px 24px; max-width: 44rem; margin: 0 0 48px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; }}
 .warn svg {{ grid-row: 1 / span 3; width: 40px; height: 40px; color: var(--clay); }}
-.warn h3 {{ margin-bottom: 6px; }}
+.warn h3 {{ margin-bottom: 8px; }}
 .warn p {{ margin: 0 0 8px; }}
 
 /* Data field tap zones */
-.zones {{ display: grid; gap: 10px; margin: 14px 0 12px; max-width: 24rem; }}
+.zones {{ display: grid; gap: 12px; margin: 16px 0 12px; max-width: 24rem; }}
 .zone-row {{ display: grid; gap: 4px; background: var(--face); border-radius: 12px; padding: 4px; color: #fff; font: 600 15px var(--font-display); }}
 .zone-row.two {{ grid-template-columns: 1fr 1fr; }}
 .zone-row.three {{ grid-template-columns: 1fr 1fr 1fr; }}
-.zone-row div {{ border: 1px dashed rgba(255, 255, 255, .35); border-radius: 8px; padding: 12px 6px; text-align: center; }}
+.zone-row div {{ border: 1px dashed rgba(255, 255, 255, .35); border-radius: 8px; padding: 12px 8px; text-align: center; }}
 .zone-row .c {{ color: #FF8A5C; }}
 .zone-row .i {{ color: #C3A6FF; }}
 .trouble h2 {{ margin-bottom: 4px; }}
-.trouble-lead {{ color: var(--muted); margin: 0 0 18px; }}
+.trouble-lead {{ color: var(--muted); margin: 0 0 16px; }}
 .trouble dl {{ margin: 0; border-top: 1px solid var(--line); }}
-.trouble-row {{ display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); }}
+.trouble-row {{ display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); }}
 .trouble dt {{ font-weight: 600; }}
 .trouble dd {{ margin: 0; color: var(--muted); max-width: 33rem; }}
 .chip {{ display: inline-block; font: 600 13px/1.4 var(--font-display); letter-spacing: .02em; color: #FFFFFF; background: var(--face);
@@ -334,17 +334,17 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 @media (max-width: 760px) {{ .trouble-row {{ grid-template-columns: minmax(0, 1fr); }} }}
 .zone-caption {{ font-size: 14px; color: var(--muted); max-width: 33rem; }}
 
-.disclaimer {{ background: var(--clay-soft); border-radius: 16px; padding: 22px 26px; max-width: 48rem; }}
+.disclaimer {{ background: var(--clay-soft); border-radius: 16px; padding: 24px 24px; max-width: 48rem; }}
 .disclaimer p {{ margin: 0; max-width: 33rem; }}
 footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }}
 .mail {{ color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }}
-.join {{ display: grid; gap: 12px; justify-items: start; margin-top: 10px; }}
-.trust {{ display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; font-size: 16px; color: var(--ink); max-width: 38rem; }}
+.join {{ display: grid; gap: 12px; justify-items: start; margin-top: 12px; }}
+.trust {{ display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 0; font-size: 16px; color: var(--ink); max-width: 38rem; }}
 .trust strong {{ display: block; font-size: 18px; }}
 .trust svg {{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--go); }}
-.download {{ display: grid; gap: 12px; justify-items: start; margin-top: 14px; font-weight: 600; }}
-.stores {{ display: flex; flex-wrap: wrap; gap: 10px; }}
-.store {{ display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 10px;
+.download {{ display: grid; gap: 12px; justify-items: start; margin-top: 16px; font-weight: 600; }}
+.stores {{ display: flex; flex-wrap: wrap; gap: 12px; }}
+.store {{ display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 10px;
   background: var(--ink); color: var(--paper); text-decoration: none; font: 600 16px/1.15 var(--font-body); }}
 .store small {{ display: block; font-size: 12px; font-weight: 500; opacity: .8; }}
 .store svg {{ width: 24px; height: 24px; flex: none; }}
@@ -352,7 +352,7 @@ a.store {{ transition: background-color .15s ease, transform .1s ease; }}
 a.store:hover {{ background: #2C3A33; }}
 a.store:active {{ transform: scale(.98); }}
 .store.soon {{ cursor: default; opacity: .55; }}
-.jump {{ display: flex; flex-wrap: wrap; gap: 0 18px; font-weight: 500; font-size: 14px; }}
+.jump {{ display: flex; flex-wrap: wrap; gap: 0 16px; font-weight: 500; font-size: 14px; }}
 .jump a {{ color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; padding-block: 12px; }}
 .jump a:hover {{ color: var(--ink); text-decoration-color: var(--clay); }}
 @media (max-width: 560px) {{
@@ -368,7 +368,7 @@ section {{ scroll-margin-top: 24px; }}
 }}
 .join p {{ margin: 0; font-size: 16px; color: var(--ink); max-width: 34rem; }}
 .copy {{ font: 500 13px var(--font-body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
-  padding: 4px 10px; margin-left: 6px; cursor: pointer; vertical-align: 1px; }}
+  padding: 4px 12px; margin-left: 8px; cursor: pointer; vertical-align: 1px; }}
 .copy:hover {{ color: var(--ink); border-color: #B9C2BC; }}
 footer a {{ color: var(--ink); }}
 footer a, .copy, a.mail {{ position: relative; }}
@@ -381,7 +381,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
   section {{ padding-block: 48px; }}
   .watch {{ width: min(76vw, 280px); }}
   .chain {{ flex-direction: column; }}
-  .chain li {{ padding: 0 0 20px 34px; }}
+  .chain li {{ padding: 0 0 20px 32px; }}
   .chain li::before {{ top: 2px; }}
   .chain li.app::before {{ top: -2px; left: -4px; }}
   .chain li:not(:last-child)::after {{ top: 16px; left: 6px; right: auto; bottom: -2px; width: 4px; height: auto; }}
@@ -911,7 +911,7 @@ body { overflow-x: clip; }
 .video-hero { width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: 16 / 9; max-height: 55vh;
   background: #E9EDE8; position: relative; overflow: hidden; }
 .video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.video-placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
+.video-placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; }
 .logo.big { width: clamp(120px, 16vw, 220px); opacity: .5; }
 @media (max-width: 760px) { .logo.big { display: none; } }
 .video-note { font-size: 14px; color: var(--muted); }
@@ -919,11 +919,11 @@ body { overflow-x: clip; }
 .title-block h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.04;
   font-size: clamp(2.6rem, 6vw, 5rem); margin: 0; text-wrap: balance; }
 .present { display: grid; gap: 56px; padding-block: 0 112px; }
-.intro { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.intro { display: grid; gap: 16px; justify-items: center; text-align: center; }
 .intro > p { margin: 0; color: var(--muted); font-size: 20px; max-width: 38rem; }
 .intro > .trust { max-width: 38rem; color: var(--ink); }
 .intro > p:nth-of-type(-n+3) { color: var(--ink); }   /* the first paragraph, in its three languages */
-.intro .join { justify-items: center; margin-top: 6px; }
+.intro .join { justify-items: center; margin-top: 8px; }
 .intro .download { justify-items: center; }
 .intro .stores, .intro .jump { justify-content: center; }
 .intro .trust { flex-direction: column; align-items: center; text-align: center; }
