@@ -68,6 +68,7 @@ HTML = f"""<title>Glycosport</title>
   --low-ink: #D1004A;
   --band: rgba(47, 143, 78, .09);
   --terrain: #E7E2D9;
+  --gap: rgba(23, 33, 28, .07);
   --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", sans-serif;
   color-scheme: light;
@@ -125,6 +126,8 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .plot .tick.end {{ transform: none; }}
 .plot .thr {{ left: 10px; transform: translateY(-50%); }}
 .plot .mark-label {{ top: 10px; transform: translateX(6px); color: var(--carbs); font-weight: 600; font-size: 13px; }}
+.plot .gap-label {{ position: absolute; top: 10px; transform: translateX(-50%); font-size: 12px; color: var(--muted); pointer-events: none; white-space: nowrap; }}
+.glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
 .session-foot {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 10px; font-size: 14px; color: var(--muted); }}
@@ -215,6 +218,7 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
   .chain li:not(:last-child)::after {{ top: 16px; left: 6px; right: auto; bottom: -2px; width: 4px; height: auto; }}
   .chain li.slow:not(:last-child)::after {{ background: repeating-linear-gradient(180deg, var(--clay) 0 10px, transparent 10px 16px); }}
   .session-head .clock {{ font-size: 1.3rem; }}
+  .plot .gap-label {{ display: none; }}   /* the legend below names the shaded stretch */
 }}
 @media (prefers-reduced-motion: reduce) {{ * {{ transition: none !important; }} }}
 </style>
@@ -268,11 +272,13 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
             <defs><linearGradient id="g-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"></linearGradient></defs>
             <rect id="p-band" x="0" width="1000" fill="var(--band)"></rect>
             <path id="p-terrain" fill="var(--terrain)"></path>
+            <rect id="p-gap" y="0" height="240" fill="var(--gap)"></rect>
             <line id="p-carbs" y1="0" y2="240" stroke="var(--carbs)" stroke-width="2" vector-effect="non-scaling-stroke"></line>
             <path id="p-glucose" fill="none" stroke="url(#g-range)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
           </svg>
           <span class="thr" id="thr-high">180</span>
           <span class="thr" id="thr-low">70</span>
+          <span class="gap-label" id="gap-label">{t("Sense dades noves", "Sin datos nuevos", "No new data")}</span>
           <span class="mark-label" id="carbs-label">{t("CH 20 g", "HC 20 g", "Carbs 20 g")}</span>
           <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
           <div class="cursor" id="s-cursor"></div>
@@ -285,6 +291,7 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
             <span><b class="area" style="--k:var(--band)"></b>{t("Franja 70–180", "Rango 70–180", "Range 70–180")}</span>
             <span><b class="area" style="--k:var(--terrain)"></b>{t("Desnivell", "Desnivel", "Elevation")}</span>
             <span><b style="--k:var(--carbs)"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
+            <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
           </span>
           {t("Arrossega sobre la corba per veure el rellotge a cada minut.", "Arrastra sobre la curva para ver el reloj en cada minuto.", "Drag across the curve to see the watch at each minute.")}
         </figcaption>
@@ -388,7 +395,9 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
       {t("Primera configuració, en cinc passos.", "Primera configuración, en cinco pasos.", "First-time setup, in five steps.", "p", "lead")}
       <ol class="steps">
         <li><div>{t("<strong>Aparella el rellotge a Garmin Connect.</strong>", "<strong>Empareja el reloj en Garmin Connect.</strong>", "<strong>Pair your watch in Garmin Connect.</strong>")}</div></li>
-        <li><div>{t("<strong>Instal·la el Glance i el Data Field</strong> de Glycosport des de Connect IQ.", "<strong>Instala el Glance y el Data Field</strong> de Glycosport desde Connect IQ.", "<strong>Install the Glycosport Glance and Data Field</strong> from Connect IQ.")}</div></li>
+        <li><div>{t("<strong>Instal·la el Glance i el Data Field al rellotge.</strong> Durant les proves encara no són a la botiga Connect IQ: connecta el rellotge a l'ordinador amb el cable i copia els dos fitxers .prg que t'enviarem a la carpeta GARMIN/APPS (al Mac cal una app com OpenMTP). Quan surtin a la botiga, s'instal·laran des d'allà.",
+                    "<strong>Instala el Glance y el Data Field en el reloj.</strong> Durante las pruebas aún no están en la tienda Connect IQ: conecta el reloj al ordenador con el cable y copia los dos archivos .prg que te enviaremos en la carpeta GARMIN/APPS (en el Mac hace falta una app como OpenMTP). Cuando salgan en la tienda, se instalarán desde allí.",
+                    "<strong>Install the Glance and the Data Field on your watch.</strong> During testing they are not in the Connect IQ store yet: connect the watch to your computer with the cable and copy the two .prg files we send you into the GARMIN/APPS folder (on a Mac you need an app such as OpenMTP). Once they are in the store, you will install them from there.")}</div></li>
         <li><div>{t("<strong>Connecta la font de dades.</strong> iPhone: Ajustos → Connectar CareLink. Android: Ajustos → Font de dades → Accés a les notificacions.",
                     "<strong>Conecta la fuente de datos.</strong> iPhone: Ajustes → Conectar CareLink. Android: Ajustes → Fuente de datos → Acceso a las notificaciones.",
                     "<strong>Connect the data source.</strong> iPhone: Settings → Connect CareLink. Android: Settings → Data source → Notification access.")}</div></li>
@@ -512,6 +521,8 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
     $("p-carbs").setAttribute("x1", X(CARBS_AT)); $("p-carbs").setAttribute("x2", X(CARBS_AT));
     $("thr-high").style.top = pct(Y(180), 240); $("thr-low").style.top = pct(Y(70), 240);
     $("carbs-label").style.left = pct(X(CARBS_AT), 1000);
+    $("p-gap").setAttribute("x", X(GAP[0])); $("p-gap").setAttribute("width", X(GAP[1]) - X(GAP[0]));
+    $("gap-label").style.left = pct(X((GAP[0] + GAP[1]) / 2), 1000);
   }}
 
   const ARROWS = [[2, -45], [1, 0], [-1, 45], [-2, 90]];   // slope per minute → rotation of the ↗ glyph
@@ -520,18 +531,28 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
     for (const [min, rot] of ARROWS) if (slope >= min) return rot;
     return 135;
   }}
-  const AGE = {{ ca: "actualitzat fa 2 min", es: "actualizado hace 2 min", en: "updated 2 min ago" }};
+  // Reading age as on iPhone: CareLink delivers each reading 4–8 min old. From minute 46
+  // no new reading arrives (no signal): the watch keeps the last value and its age grows,
+  // turning yellow after 10 min and "--" after 15 min, exactly like the Glance.
+  const GAP = [46, 59];
+  const AGE = {{ ca: n => "actualitzat fa " + n + " min", es: n => "actualizado hace " + n + " min", en: n => "updated " + n + " min ago" }};
   const SAVED = {{ ca: "CH DESATS", es: "CH GUARDADOS", en: "CH SAVED" }};
+  const inGap = m => m >= GAP[0] && m < GAP[1];
+  const ageAt = m => inGap(m) ? 4 + Math.floor(m - GAP[0]) : 4 + (Math.floor(m) % 5);
   let minute = 0;
 
   function paint() {{
-    const g = Math.round(spline(G, minute)), l = level(g);
+    const shown = inGap(minute) ? GAP[0] : minute;          // the watch only knows the last reading it got
+    const g = Math.round(spline(G, shown)), l = level(g), age = ageAt(minute);
+    const stale = age > 15;
     const watch = $("watch");
-    watch.style.setProperty("--v", face[l]);
-    watch.style.setProperty("--a", "#FFFFFF");
-    $("w-value").textContent = g;
-    $("w-arrow").style.transform = "rotate(" + arrowFor(minute) + "deg)";
-    $("w-age").innerHTML = (minute >= CARBS_AT && minute < CARBS_AT + 4) ? SAVED[lang] : AGE[lang];
+    watch.style.setProperty("--v", stale ? "#FFFFFF" : face[l]);
+    watch.style.setProperty("--a", age > 10 ? "#E8C547" : "#FFFFFF");
+    $("w-value").textContent = stale ? "--" : g;
+    $("w-arrow").style.visibility = stale ? "hidden" : "visible";
+    $("w-arrow").style.transform = "rotate(" + arrowFor(shown) + "deg)";
+    const saved = minute >= CARBS_AT && minute < CARBS_AT + 4;
+    $("w-age").innerHTML = AGE[lang](age) + (saved ? '<span class="saved">' + SAVED[lang] + '</span>' : "");
     $("s-clock").textContent = Math.round(minute) + " min";
     const left = pct(X(minute), 1000);
     $("s-cursor").style.left = left;
