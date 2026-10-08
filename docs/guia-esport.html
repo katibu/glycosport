@@ -48,6 +48,8 @@ html { scrollbar-color: #B9C2BC transparent; }
 .langs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .langs button { font: 500 14px var(--font-body); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .langs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.langs button { position: relative; }
+.langs button::after { content: ""; position: absolute; inset: -9px -2px; }   /* 44 px touch target, same look */
 
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px 48px; align-items: center; padding-block: 32px 72px; }
@@ -190,10 +192,10 @@ footer a { color: var(--ink); }
 <div class="wrap">
   <header class="bar">
     <div class="brand"><span class="logo" role="img" aria-label="Glycosport"></span></div>
-    <div class="langs" role="group" aria-label="Idioma · Idioma · Language">
-      <button type="button" data-set="ca" aria-pressed="true">CA</button>
-      <button type="button" data-set="es" aria-pressed="false">ES</button>
-      <button type="button" data-set="en" aria-pressed="false">EN</button>
+    <div class="langs" role="group" aria-label="Idioma">
+      <button type="button" data-set="ca" lang="ca" aria-label="Català" aria-pressed="true">CA</button>
+      <button type="button" data-set="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+      <button type="button" data-set="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
     </div>
   </header>
 
@@ -211,7 +213,7 @@ footer a { color: var(--ink); }
         </div>
       </div>
       <div class="watch-stage">
-        <div class="watch" id="watch" aria-live="polite">
+        <div class="watch" id="watch" role="img">
           <div class="glance">
             <div class="name">GLYCOSPORT</div>
             <div class="value" id="w-value">128</div>
@@ -246,7 +248,7 @@ footer a { color: var(--ink); }
           <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
           <div class="cursor" id="s-cursor"></div>
           <div class="dot" id="s-dot"></div>
-          <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut · Minuto · Minute">
+          <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
         <figcaption class="session-foot">
           <span class="keys">
@@ -449,6 +451,17 @@ footer a { color: var(--ink); }
   const AGE = { ca: n => "actualitzat fa " + n + " min", es: n => "actualizado hace " + n + " min", en: n => "updated " + n + " min ago" };
   const SAVED = { ca: "CH DESATS", es: "CH GUARDADOS", en: "CH SAVED" };
   const inGap = m => m >= GAP[0] && m < GAP[1];
+  // Words for assistive technology: the arrow and colours are visual only.
+  const TREND = { ca: {"-45": "pujant ràpid", "0": "pujant", "45": "estable", "90": "baixant", "135": "baixant ràpid"},
+                   es: {"-45": "subiendo rápido", "0": "subiendo", "45": "estable", "90": "bajando", "135": "bajando rápido"},
+                   en: {"-45": "rising fast", "0": "rising", "45": "steady", "90": "falling", "135": "falling fast"} };
+  const SAY = {
+    ca: { minute: m => "minut " + m, none: n => "sense lectura recent, l'última és de fa " + n + " min", label: "Minut de la sortida d'exemple",
+          watch: "Rellotge d'exemple", group: "Idioma", saved: "CH desats" },
+    es: { minute: m => "minuto " + m, none: n => "sin lectura reciente, la última es de hace " + n + " min", label: "Minuto de la salida de ejemplo",
+          watch: "Reloj de ejemplo", group: "Idioma", saved: "HC guardados" },
+    en: { minute: m => "minute " + m, none: n => "no recent reading, the last one is " + n + " min old", label: "Minute of the example ride",
+          watch: "Example watch", group: "Language", saved: "carbs saved" } };
   const ageAt = m => inGap(m) ? 4 + Math.floor(m - GAP[0]) : 4 + (Math.floor(m) % 5);
   let minute = 0;
 
@@ -471,6 +484,13 @@ footer a { color: var(--ink); }
     $("s-dot").style.top = pct(Y(spline(G, minute)), 240);
     $("s-dot").style.setProperty("--dotc", paper[l]);
     $("scrub").value = Math.round(minute);
+    // Spoken form of the same state, without a live region so autoplay never floods a screen reader.
+    const say = SAY[lang];
+    const reading = stale ? say.none(age) : g + " mg/dL, " + TREND[lang][String(arrowFor(shown))] + ", " + AGE[lang](age);
+    const spoken = say.minute(Math.round(minute)) + ": " + reading + (saved ? ", " + say.saved : "");
+    $("scrub").setAttribute("aria-valuetext", spoken);
+    $("scrub").setAttribute("aria-label", say.label);
+    watch.setAttribute("aria-label", say.watch + ", " + spoken);
   }
 
   // One authored moment: the ride plays once through, then waits for the reader.
@@ -497,10 +517,12 @@ footer a { color: var(--ink); }
     document.body.dataset.lang = lang;
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === lang)));
+    document.querySelector(".langs").setAttribute("aria-label", SAY[lang].group);
     try { localStorage.setItem("glycosport-lang", lang); } catch (e) {}
     paint();
   }
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
+  addEventListener("hashchange", () => { const code = codes.find(c => location.hash === "#" + c); if (code) setLang(code); });
   // Copy the address: mail links may not open everywhere, so the address is always copyable.
   const COPIED = { ca: "Copiat", es: "Copiado", en: "Copied" };
   document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", () => {
