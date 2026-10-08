@@ -67,6 +67,8 @@ WATCH = '<circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" strok
 
 P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # allowed there)
 
+MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>"   # kept outside f-string expressions (no backslashes there)
+
 # Hero pieces, shared by the guide and the presentation page.
 HERO_H1 = f"""<h1>{t("Visualitza al canell la glucosa mentre fas esport.",
                "Visualiza en la muñeca la glucosa mientras haces deporte.",
@@ -145,7 +147,7 @@ HERO_SESSION = f"""<figure class="session">
             <span><b class="area" style="--k:var(--terrain)"></b>{t("Desnivell", "Desnivel", "Elevation")}</span>
             <span><b class="ring"></b>{t("Lectura que veu el rellotge", "Lectura que ve el reloj", "Reading the watch shows")}</span>
             <span><b class="dash"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
-            <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
+            <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("Sense dades noves", "Sin datos nuevos", "No new data")}</span>
           </span>
           {t("Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «&#8209;&#8209;». Mentrestant, les alarmes de la bomba i del sensor continuen funcionant: el rellotge és un mirall, no una alarma.",
              "En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «&#8209;&#8209;». Mientras tanto, las alarmas de la bomba y del sensor siguen funcionando: el reloj es un espejo, no una alarma.",
@@ -253,7 +255,7 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .replay {{ font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }}
 .replay:hover {{ border-color: #8A918C; }}
 .replay {{ position: relative; margin-top: 12px; }}
-.replay::after {{ content: ""; position: absolute; inset: -9px -4px; }}
+.replay::after {{ content: ""; position: absolute; inset: -10px -4px; }}
 .replay[data-playing="true"] .if-stop, .replay[data-playing="false"] .if-play {{ display: none; }}
 .read {{ position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink);
   background: var(--surface); pointer-events: none; }}
@@ -450,9 +452,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
             <li>Garmin Connect</li>
             <li>{t("Rellotge", "Reloj", "Watch")}</li>
           </ol>
-          {t("CareLink, el núvol de Medtronic, rep cada lectura uns 6 minuts després que la bomba la mesuri. Per això és normal que el rellotge mostri una lectura de 5 a 11 minuts i que MiniMed Mobile vagi un valor per davant.",
-             "CareLink, la nube de Medtronic, recibe cada lectura unos 6 minutos después de que la bomba la mida. Por eso es normal que el reloj muestre una lectura de 5 a 11 minutos y que MiniMed Mobile vaya un valor por delante.",
-             "CareLink, Medtronic's cloud, receives each reading about 6 minutes after the pump takes it, so a 5 to 11 minute old reading on the watch is normal, and MiniMed Mobile will be one value ahead.", "p")}
+          {t("CareLink, el núvol de Medtronic, rep cada lectura uns 6 minuts després que la bomba la mesuri. Per això és normal que el rellotge mostri una lectura de 5 a 11 minuts i que MiniMed Mobile vagi un valor per davant. Si la glucosa baixa ràpid, per exemple en un esforç intens, fes cas de l'alarma de la bomba: el rellotge pot anar uns minuts enrere.",
+             "CareLink, la nube de Medtronic, recibe cada lectura unos 6 minutos después de que la bomba la mida. Por eso es normal que el reloj muestre una lectura de 5 a 11 minutos y que MiniMed Mobile vaya un valor por delante. Si la glucosa baja rápido, por ejemplo en un esfuerzo intenso, haz caso de la alarma de la bomba: el reloj puede ir unos minutos por detrás.",
+             "CareLink, Medtronic's cloud, receives each reading about 6 minutes after the pump takes it, so a 5 to 11 minute old reading on the watch is normal, and MiniMed Mobile will be one value ahead. If glucose is dropping fast, say during a hard effort, go by the pump's alarm: the watch can be a few minutes behind.", "p")}
         </div>
         <div class="path">
           <h3>Android</h3>
@@ -468,7 +470,6 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
              "Glycosport reads the MiniMed Mobile notification on the same phone, without CareLink, so the reading reaches the watch almost at once. The notification only carries glucose and trend.", "p")}
         </div>
       </div>
-      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="caracteristiques">
@@ -478,9 +479,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
          "Built to be read at a glance during effort and studied calmly afterwards. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.", "p", "lead")}
       <div class="features">
         <div class="feature"><h3>Data Field</h3>{t(
-          "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
-          "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
-          "Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.", "p")}</div>
+          "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
+          "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
+          "Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump's temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.", "p")}</div>
         <div class="feature"><h3>Glance</h3>{t(
           "Consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon. Toca'l per veure glucosa, mètriques, bomba i sensor.",
           "Consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono. Tócalo para ver glucosa, métricas, bomba y sensor.",
@@ -490,11 +491,10 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
           "Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.",
           "Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.", "p")}</div>
         <div class="feature"><h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
-          "Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir l'HRV d'un fitxer FIT i, a l'iPhone, desar-ho a Apple Salut.",
-          "Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la HRV de un archivo FIT y, en el iPhone, guardarlo en Apple Salud.",
-          "Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone, add HRV from a FIT file and, on iPhone, save to Apple Health.", "p")}</div>
+          "Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir la variabilitat cardíaca (HRV) del fitxer FIT de l'activitat i, a l'iPhone, desar-ho a Apple Salut.",
+          "Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la variabilidad cardiaca (HRV) del archivo FIT de la actividad y, en el iPhone, guardarlo en Apple Salud.",
+          "Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone, add heart rate variability (HRV) from the activity's FIT file and, on iPhone, save to Apple Health.", "p")}</div>
       </div>
-      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="compatibilitat">
@@ -502,9 +502,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       <div class="compat">
         <ul class="need">
           <li><strong>{t("Bomba Medtronic amb MiniMed Mobile", "Bomba Medtronic con MiniMed Mobile", "Medtronic pump with MiniMed Mobile")}</strong><span class="sub">{t("provat amb la MiniMed 780G; a l'iPhone hauria de servir qualsevol sistema que pugi dades a CareLink", "probado con la MiniMed 780G; en el iPhone debería servir cualquier sistema que suba datos a CareLink", "tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work")}</span></li>
-          <li><strong>{t("Un telèfon: iPhone o Android", "Un teléfono: iPhone o Android", "One phone: iPhone or Android")}</strong><span class="sub">{t("iPhone amb iOS 18.2 o posterior i un compte de CareLink on MiniMed Mobile pugi les dades, o bé Android 8.0 o posterior amb MiniMed Mobile al mateix telèfon",
-                    "iPhone con iOS 18.2 o posterior y una cuenta de CareLink donde MiniMed Mobile suba los datos, o bien Android 8.0 o posterior con MiniMed Mobile en el mismo teléfono",
-                    "an iPhone with iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to, or an Android phone with 8.0 or later and MiniMed Mobile on the same phone")}</span></li>
+          <li><strong>{t("Un telèfon: iPhone o Android", "Un teléfono: iPhone o Android", "One phone: iPhone or Android")}</strong><span class="sub">{t("<span class='os-line os-ios'><b>iPhone:</b> iOS 18.2 o posterior i un compte de CareLink on MiniMed Mobile pugi les dades.</span><span class='os-line os-android'><b>Android:</b> 8.0 o posterior, amb MiniMed Mobile al mateix telèfon.</span>",
+                    "<span class='os-line os-ios'><b>iPhone:</b> iOS 18.2 o posterior y una cuenta de CareLink donde MiniMed Mobile suba los datos.</span><span class='os-line os-android'><b>Android:</b> 8.0 o posterior, con MiniMed Mobile en el mismo teléfono.</span>",
+                    "<span class='os-line os-ios'><b>iPhone:</b> iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to.</span><span class='os-line os-android'><b>Android:</b> 8.0 or later, with MiniMed Mobile on the same phone.</span>")}</span></li>
           <li><strong>Garmin Connect</strong><span class="sub">{t("al telèfon, amb el rellotge aparellat", "en el teléfono, con el reloj emparejado", "on the phone, with your watch paired")}</span></li>
         </ul>
         <div class="watches" id="rellotges">
@@ -519,12 +519,17 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
              "Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
         </div>
       </div>
-      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="guia">
       <h2>{t("Guia d'ús", "Guía de uso", "How to use it")}</h2>
       {t("Primera configuració, en sis passos.", "Primera configuración, en seis pasos.", "First-time setup, in six steps.", "p", "lead")}
+      <div class="os-pick" id="os-pick" role="group" aria-labelledby="os-label" hidden>
+        <span id="os-label">{t("El teu telèfon:", "Tu teléfono:", "Your phone:")}</span>
+        <button type="button" data-os="ios" aria-pressed="false">iPhone</button>
+        <button type="button" data-os="android" aria-pressed="false">Android</button>
+        <button type="button" data-os="" aria-pressed="true">{t("Tots dos", "Los dos", "Both")}</button>
+      </div>
       <ol class="steps">
         <li><div>{t("<strong>Instal·la l'app Glycosport</strong> des de l'App Store (iPhone) o Google Play (Android).",
                     "<strong>Instala la app Glycosport</strong> desde la App Store (iPhone) o Google Play (Android).",
@@ -533,35 +538,32 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
         <li><div>{t("<strong>Instal·la el Glance i el Data Field</strong> des de la botiga Connect IQ (a l'app Connect IQ o a Garmin Connect). Després afegeix el Data Field a una pantalla de dades de l'activitat que facis servir.",
                     "<strong>Instala el Glance y el Data Field</strong> desde la tienda Connect IQ (en la app Connect IQ o en Garmin Connect). Después añade el Data Field a una pantalla de datos de la actividad que uses.",
                     "<strong>Install the Glance and the Data Field</strong> from the Connect IQ store (in the Connect IQ app or Garmin Connect). Then add the Data Field to a data screen of the activity you use.")}</div></li>
-        <li><div>{t("<strong>Connecta la font de dades.</strong> iPhone: Ajustos → Connectar CareLink. Android: Ajustos → Font de dades → Accés a les notificacions.",
-                    "<strong>Conecta la fuente de datos.</strong> iPhone: Ajustes → Conectar CareLink. Android: Ajustes → Fuente de datos → Acceso a las notificaciones.",
-                    "<strong>Connect the data source.</strong> iPhone: Settings → Connect CareLink. Android: Settings → Data source → Notification access.")}</div></li>
-        <li><div>{t("<strong>Tria el rellotge.</strong> iPhone: Ajustos → Garmin → Aparellar o canviar rellotge. A Android es fa servir el de Garmin Connect.",
-                    "<strong>Elige el reloj.</strong> iPhone: Ajustes → Garmin → Emparejar o cambiar reloj. En Android se usa el de Garmin Connect.",
-                    "<strong>Choose your watch.</strong> iPhone: Settings → Garmin → Pair or change watch. Android uses the one in Garmin Connect.")}</div></li>
+        <li><div>{t("<strong>Connecta la font de dades.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustos → Connectar CareLink.</span><span class='os-line os-android'><b>Android:</b> Ajustos → Font de dades → Accés a les notificacions. En alguns mòbils cal excloure Glycosport de l'optimització de bateria.</span>",
+                    "<strong>Conecta la fuente de datos.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustes → Conectar CareLink.</span><span class='os-line os-android'><b>Android:</b> Ajustes → Fuente de datos → Acceso a las notificaciones. En algunos móviles hay que excluir Glycosport de la optimización de batería.</span>",
+                    "<strong>Connect the data source.</strong><span class='os-line os-ios'><b>iPhone:</b> Settings → Connect CareLink.</span><span class='os-line os-android'><b>Android:</b> Settings → Data source → Notification access. Some phones need Glycosport excluded from battery optimisation.</span>")}</div></li>
+        <li><div>{t("<strong>Tria el rellotge.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustos → Garmin → Aparellar o canviar rellotge.</span><span class='os-line os-android'><b>Android:</b> es fa servir el de Garmin Connect.</span>",
+                    "<strong>Elige el reloj.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustes → Garmin → Emparejar o cambiar reloj.</span><span class='os-line os-android'><b>Android:</b> se usa el de Garmin Connect.</span>",
+                    "<strong>Choose your watch.</strong><span class='os-line os-ios'><b>iPhone:</b> Settings → Garmin → Pair or change watch.</span><span class='os-line os-android'><b>Android:</b> it uses the one in Garmin Connect.</span>")}</div></li>
         <li><div>{t("<strong>Revisa unitats i franja objectiu</strong> a Ajustos.", "<strong>Revisa unidades y rango objetivo</strong> en Ajustes.", "<strong>Check units and target range</strong> in Settings.")}</div></li>
       </ol>
 
-      <div class="warn">
+      <div class="warn os-ios">
         <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="4" width="18" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 26 V14 M15 19 L20 14 L25 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8 L32 32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
         <h3>{t("A l'iPhone, no tanquis Glycosport", "En el iPhone, no cierres Glycosport", "On iPhone, don't close Glycosport")}</h3>
         {t("Si el tanques lliscant-lo cap amunt al selector d'apps, iOS no deixa que el rellotge el torni a obrir i el rellotge deixa de rebre glucosa fins que tu obris l'app. Pots sortir-ne amb normalitat; només cal no tancar-lo del tot. Deixa també activada l'actualització en segon pla.",
            "Si lo cierras deslizándolo hacia arriba en el selector de apps, iOS no deja que el reloj lo vuelva a abrir y el reloj deja de recibir glucosa hasta que abras la app. Puedes salir de ella con normalidad; solo no la cierres del todo. Deja también activada la actualización en segundo plano.",
            "If you swipe it away in the app switcher, iOS won't let the watch reopen it, and the watch stops getting glucose until you open the app. Leaving it normally is fine; just don't close it completely. Keep Background App Refresh on as well.", "p")}
-        {t("A Android pots tancar l'app. En alguns mòbils cal excloure Glycosport de l'optimització de bateria.",
-           "En Android puedes cerrar la app. En algunos móviles hay que excluir Glycosport de la optimización de batería.",
-           "On Android you can close the app. Some phones need Glycosport excluded from battery optimisation.", "p")}
       </div>
 
       <div class="guide-grid">
-        <div>
-          <h3>Glance</h3>
-          {t("<ul><li>Obre'l des de l'esfera: demana la lectura al telèfon i mostra valor, tendència i «actualitzat fa X min».</li><li>Si surt un avís en groc o «--», mira " + P_LINK + "Si alguna cosa no va</a>.</li><li>A l'iPhone, Ajustos → Garmin activa l'actualització automàtica cada 5, 10, 15 o 30 minuts.</li></ul>",
-             "<ul><li>Ábrelo desde la esfera: pide la lectura al teléfono y muestra valor, tendencia y «actualizado hace X min».</li><li>Si sale un aviso en amarillo o «--», mira " + P_LINK + "Si algo no funciona</a>.</li><li>En el iPhone, Ajustes → Garmin activa la actualización automática cada 5, 10, 15 o 30 minutos.</li></ul>",
-             "<ul><li>Open it from the watch face: it asks the phone for the reading and shows value, trend and “updated X min ago”.</li><li>If you see a yellow warning or «--», see " + P_LINK + "If something isn't working</a>.</li><li>On iPhone, Settings → Garmin turns on automatic updates every 5, 10, 15 or 30 minutes.</li></ul>", "div")}
-        </div>
-        <div>
-          <h3>{t("Data Field: anotar CH o insulina", "Data Field: anotar HC o insulina", "Data Field: log carbs or insulin")}</h3>
+        <details class="more">
+          <summary><h3>Glance</h3></summary>
+          {t("<ul><li>Obre'l des de l'esfera: demana la lectura al telèfon i mostra valor, tendència i «actualitzat fa X min».</li><li>Si surt un avís en groc o «--», mira " + P_LINK + "Si alguna cosa no va</a>.</li><li class='os-ios'>A l'iPhone, Ajustos → Garmin activa l'actualització automàtica cada 5, 10, 15 o 30 minuts.</li></ul>",
+             "<ul><li>Ábrelo desde la esfera: pide la lectura al teléfono y muestra valor, tendencia y «actualizado hace X min».</li><li>Si sale un aviso en amarillo o «--», mira " + P_LINK + "Si algo no funciona</a>.</li><li class='os-ios'>En el iPhone, Ajustes → Garmin activa la actualización automática cada 5, 10, 15 o 30 minutos.</li></ul>",
+             "<ul><li>Open it from the watch face: it asks the phone for the reading and shows value, trend and “updated X min ago”.</li><li>If you see a yellow warning or «--», see " + P_LINK + "If something isn't working</a>.</li><li class='os-ios'>On iPhone, Settings → Garmin turns on automatic updates every 5, 10, 15 or 30 minutes.</li></ul>", "div")}
+        </details>
+        <details class="more">
+          <summary><h3>{t("Data Field: anotar CH o insulina", "Data Field: anotar HC o insulina", "Data Field: log carbs or insulin")}</h3></summary>
           {t("Afegeix-lo a una pantalla de dades de l'activitat. Per anotar:", "Añádelo a una pantalla de datos de la actividad. Para anotar:", "Add it to an activity data screen. To log an entry:", "p")}
           <div class="zones" aria-hidden="true">
             <div class="zone-row two"><div class="c">{t("CH", "HC", "Carbs")}</div><div class="i">{t("Insulina", "Insulina", "Insulin")}</div></div>
@@ -570,19 +572,19 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
           {t("Primer toc: meitat esquerra per a CH, dreta per a insulina. Després: terç esquerre resta, dret suma (5 g o 0,5 U) i el centre desa. Sense confirmar en 15 s, s'anul·la. Les quantitats inicials (10 g, 1 U) es canvien a la configuració del Data Field a Connect IQ.",
              "Primer toque: mitad izquierda para HC, derecha para insulina. Después: tercio izquierdo resta, derecho suma (5 g o 0,5 U) y el centro guarda. Sin confirmar en 15 s, se anula. Las cantidades iniciales (10 g, 1 U) se cambian en la configuración del Data Field en Connect IQ.",
              "First tap: left half for carbs, right half for insulin. Then: left third subtracts, right third adds (5 g or 0.5 U), centre saves. Unconfirmed after 15 s, it is cancelled. Starting amounts (10 g, 1 U) are set in the Data Field settings in Connect IQ.", "p", "zone-caption")}
-        </div>
-        <div>
-          <h3>{t("Sessions", "Sesiones", "Sessions")}</h3>
-          {t("<ul><li>Cada activitat feta amb el Data Field apareix a la pestanya Sessions.</li><li>Les anotacions de CH (taronja) i insulina (violeta) surten com a línies a la gràfica.</li><li>Pots canviar el nom, afegir o esborrar anotacions, comparar sessions i importar l'HRV d'un fitxer FIT.</li></ul>",
-             "<ul><li>Cada actividad hecha con el Data Field aparece en la pestaña Sesiones.</li><li>Las anotaciones de HC (naranja) e insulina (violeta) salen como líneas en la gráfica.</li><li>Puedes cambiar el nombre, añadir o borrar anotaciones, comparar sesiones e importar la HRV de un archivo FIT.</li></ul>",
-             "<ul><li>Every activity recorded with the Data Field shows up in the Sessions tab.</li><li>Carb (orange) and insulin (violet) entries appear as lines on the chart.</li><li>Rename, add or delete entries, compare sessions and import HRV from a FIT file.</li></ul>", "div")}
-        </div>
-        <div>
-          <h3>{t("Exportar i importar", "Exportar e importar", "Export and import")}</h3>
+        </details>
+        <details class="more">
+          <summary><h3>{t("Sessions", "Sesiones", "Sessions")}</h3></summary>
+          {t("<ul><li>Cada activitat feta amb el Data Field apareix a la pestanya Sessions.</li><li>Les anotacions de CH (taronja) i insulina (violeta) surten com a línies a la gràfica.</li><li>Pots canviar el nom, afegir o esborrar anotacions, comparar sessions i importar la variabilitat cardíaca (HRV) del fitxer FIT de l'activitat.</li></ul>",
+             "<ul><li>Cada actividad hecha con el Data Field aparece en la pestaña Sesiones.</li><li>Las anotaciones de HC (naranja) e insulina (violeta) salen como líneas en la gráfica.</li><li>Puedes cambiar el nombre, añadir o borrar anotaciones, comparar sesiones e importar la variabilidad cardiaca (HRV) del archivo FIT de la actividad.</li></ul>",
+             "<ul><li>Every activity recorded with the Data Field shows up in the Sessions tab.</li><li>Carb (orange) and insulin (violet) entries appear as lines on the chart.</li><li>Rename, add or delete entries, compare sessions and import heart rate variability (HRV) from the activity's FIT file.</li></ul>", "div")}
+        </details>
+        <details class="more">
+          <summary><h3>{t("Exportar i importar", "Exportar e importar", "Export and import")}</h3></summary>
           {t("<ul><li>Ajustos → Dades i exportació → Exportar sessions. Tria JSON complet (es pot tornar a importar) o CSV (per a fulls de càlcul).</li><li>Importar sessions (JSON) recupera una exportació, també d'un altre telèfon, sense duplicar res.</li><li>Els fitxers contenen glucosa i localització: comparteix-los només amb persones de confiança.</li></ul>",
              "<ul><li>Ajustes → Datos y exportación → Exportar sesiones. Elige JSON completo (se puede volver a importar) o CSV (para hojas de cálculo).</li><li>Importar sesiones (JSON) recupera una exportación, también de otro teléfono, sin duplicar nada.</li><li>Los archivos contienen glucosa y ubicación: compártelos solo con personas de confianza.</li></ul>",
              "<ul><li>Settings → Data and export → Export sessions. Choose full JSON (can be imported again) or CSV (for spreadsheets).</li><li>Import sessions (JSON) restores an export, also from another phone, without duplicates.</li><li>Files contain glucose and location: share them only with people you trust.</li></ul>", "div")}
-        </div>
+        </details>
       </div>
 
       <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
@@ -594,17 +596,17 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       <dl>
         <div class="trouble-row"><dt>{t('<span class="chip">--</span> al Glance o <span class="chip">SENSE DADES</span> al Data Field', '<span class="chip">--</span> en el Glance o <span class="chip">SIN DATOS</span> en el Data Field', '<span class="chip">--</span> on the Glance or <span class="chip">NO DATA</span> on the Data Field')}</dt><dd>{t("No hi ha cap lectura de menys de 15 minuts, i el rellotge no en mostra una d'antiga. Mira si surt algun dels avisos d'aquí sota; si no, obre Glycosport al telèfon.", 'No hay ninguna lectura de menos de 15 minutos, y el reloj no muestra una antigua. Mira si sale alguno de los avisos de aquí abajo; si no, abre Glycosport en el teléfono.', "There is no reading newer than 15 minutes, and the watch won't show an old one. Check for one of the warnings below; if there is none, open Glycosport on the phone.")}</dd></div>
         <div class="trouble-row"><dt>{t('<span class="chip warn-chip">actualitzat fa 12 min</span> en groc', '<span class="chip warn-chip">actualizado hace 12 min</span> en amarillo', '<span class="chip warn-chip">updated 12 min ago</span> in yellow')}</dt><dd>{t("La lectura té més de 10 minuts. Pot passar un moment; si dura, és un dels casos d'aquí sota.", 'La lectura tiene más de 10 minutos. Puede pasar un momento; si dura, es uno de los casos de aquí abajo.', 'The reading is more than 10 minutes old. It can happen briefly; if it lasts, it is one of the cases below.')}</dd></div>
-        <div class="trouble-row"><dt>{t('<span class="chip warn-chip">Sense dades servidor</span> (iPhone)', '<span class="chip warn-chip">Sin datos servidor</span> (iPhone)', '<span class="chip warn-chip">No server data</span> (iPhone)')}</dt><dd>{t('MiniMed Mobile fa estona que no puja dades a CareLink. Revisa MiniMed Mobile, la cobertura del telèfon i el Bluetooth de la bomba. Actualitzar Glycosport no ho arregla: CareLink no té cap lectura nova.', 'MiniMed Mobile hace rato que no sube datos a CareLink. Revisa MiniMed Mobile, la cobertura del teléfono y el Bluetooth de la bomba. Actualizar Glycosport no lo arregla: CareLink no tiene ninguna lectura nueva.', "MiniMed Mobile hasn't uploaded to CareLink for a while. Check MiniMed Mobile, the phone's signal and the pump's Bluetooth. Refreshing Glycosport won't help: CareLink has no new reading.")}</dd></div>
+        <div class="trouble-row os-ios"><dt>{t('<span class="chip warn-chip">Sense dades servidor</span> (iPhone)', '<span class="chip warn-chip">Sin datos servidor</span> (iPhone)', '<span class="chip warn-chip">No server data</span> (iPhone)')}</dt><dd>{t('MiniMed Mobile fa estona que no puja dades a CareLink. Revisa MiniMed Mobile, la cobertura del telèfon i el Bluetooth de la bomba. Actualitzar Glycosport no ho arregla: CareLink no té cap lectura nova.', 'MiniMed Mobile hace rato que no sube datos a CareLink. Revisa MiniMed Mobile, la cobertura del teléfono y el Bluetooth de la bomba. Actualizar Glycosport no lo arregla: CareLink no tiene ninguna lectura nueva.', "MiniMed Mobile hasn't uploaded to CareLink for a while. Check MiniMed Mobile, the phone's signal and the pump's Bluetooth. Refreshing Glycosport won't help: CareLink has no new reading.")}</dd></div>
         <div class="trouble-row"><dt>{t('<span class="chip warn-chip">Obre Glycosport i comprova cobertura</span>', '<span class="chip warn-chip">Abre Glycosport y revisa cobertura</span>', '<span class="chip warn-chip">Open Glycosport and check signal</span>')}</dt><dd>{t("El telèfon fa més de 10 minuts que no respon. A l'iPhone, normalment és que Glycosport s'ha tancat: obre'l. Comprova també que el telèfon té Internet i que Garmin Connect està connectat al rellotge.", 'El teléfono lleva más de 10 minutos sin responder. En el iPhone, normalmente es que Glycosport se ha cerrado: ábrelo. Comprueba también que el teléfono tiene Internet y que Garmin Connect está conectado al reloj.', "The phone hasn't answered for over 10 minutes. On iPhone this usually means Glycosport was closed: open it. Also check that the phone has internet and that Garmin Connect is connected to the watch.")}</dd></div>
-        <div class="trouble-row"><dt>{t('A Android no arriba cap lectura', 'En Android no llega ninguna lectura', 'No readings on Android')}</dt><dd>{t("A Ajustos → Font de dades, comprova que Glycosport té l'accés a les notificacions i que MiniMed Mobile en mostra. En alguns mòbils cal treure Glycosport de l'optimització de bateria.", 'En Ajustes → Fuente de datos, comprueba que Glycosport tiene acceso a las notificaciones y que MiniMed Mobile las muestra. En algunos móviles hay que excluir Glycosport de la optimización de batería.', 'In Settings → Data source, check that Glycosport has notification access and that MiniMed Mobile shows its notification. Some phones need Glycosport excluded from battery optimisation.')}</dd></div>
-        <div class="trouble-row"><dt>{t('La sessió de CareLink ha caducat (iPhone)', 'La sesión de CareLink ha caducado (iPhone)', 'The CareLink session has expired (iPhone)')}</dt><dd>{t('Torna-la a connectar a Ajustos → Connectar CareLink.', 'Vuelve a conectarla en Ajustes → Conectar CareLink.', 'Connect it again in Settings → Connect CareLink.')}</dd></div>
+        <div class="trouble-row os-android"><dt>{t('A Android no arriba cap lectura', 'En Android no llega ninguna lectura', 'No readings on Android')}</dt><dd>{t("A Ajustos → Font de dades, comprova que Glycosport té l'accés a les notificacions i que MiniMed Mobile en mostra. En alguns mòbils cal treure Glycosport de l'optimització de bateria.", 'En Ajustes → Fuente de datos, comprueba que Glycosport tiene acceso a las notificaciones y que MiniMed Mobile las muestra. En algunos móviles hay que excluir Glycosport de la optimización de batería.', 'In Settings → Data source, check that Glycosport has notification access and that MiniMed Mobile shows its notification. Some phones need Glycosport excluded from battery optimisation.')}</dd></div>
+        <div class="trouble-row os-ios"><dt>{t('La sessió de CareLink ha caducat (iPhone)', 'La sesión de CareLink ha caducado (iPhone)', 'The CareLink session has expired (iPhone)')}</dt><dd>{t('Torna-la a connectar a Ajustos → Connectar CareLink.', 'Vuelve a conectarla en Ajustes → Conectar CareLink.', 'Connect it again in Settings → Connect CareLink.')}</dd></div>
         <div class="trouble-row"><dt>{t("El Data Field no surt a l'activitat", 'El Data Field no sale en la actividad', "The Data Field isn't in the activity")}</dt><dd>{t("Afegeix-lo a una pantalla de dades a la configuració de l'activitat del rellotge. Si no és a la llista de camps, torna'l a instal·lar des de Connect IQ.", 'Añádelo a una pantalla de datos en la configuración de la actividad del reloj. Si no está en la lista de campos, vuelve a instalarlo desde Connect IQ.', "Add it to a data screen in the activity's settings on the watch. If it isn't in the list of fields, reinstall it from Connect IQ.")}</dd></div>
         <div class="trouble-row"><dt>{t('Les anotacions de CH o insulina no surten a la sessió', 'Las anotaciones de HC o insulina no salen en la sesión', 'Carb or insulin entries are missing from the session')}</dt><dd>{t('El rellotge les guarda i les envia quan el telèfon torna a ser a prop. Obre Glycosport amb el rellotge connectat i espera uns minuts.', 'El reloj las guarda y las envía cuando el teléfono vuelve a estar cerca. Abre Glycosport con el reloj conectado y espera unos minutos.', 'The watch keeps them and sends them when the phone is back in range. Open Glycosport with the watch connected and wait a few minutes.')}</dd></div>
-        <div class="trouble-row"><dt>{t('Glycosport i MiniMed Mobile no coincideixen (iPhone)', 'Glycosport y MiniMed Mobile no coinciden (iPhone)', "Glycosport and MiniMed Mobile don't match (iPhone)")}</dt><dd>{t('És el retard normal de CareLink, uns 6 minuts: MiniMed Mobile va un valor per davant.', 'Es el retraso normal de CareLink, unos 6 minutos: MiniMed Mobile va un valor por delante.', "That's CareLink's normal delay, about 6 minutes: MiniMed Mobile is one value ahead.")}</dd></div>
+        <div class="trouble-row os-ios"><dt>{t('Glycosport i MiniMed Mobile no coincideixen (iPhone)', 'Glycosport y MiniMed Mobile no coinciden (iPhone)', "Glycosport and MiniMed Mobile don't match (iPhone)")}</dt><dd>{t('És el retard normal de CareLink, uns 6 minuts: MiniMed Mobile va un valor per davant.', 'Es el retraso normal de CareLink, unos 6 minutos: MiniMed Mobile va un valor por delante.', "That's CareLink's normal delay, about 6 minutes: MiniMed Mobile is one value ahead.")}</dd></div>
       </dl>
-      <p class="trouble-foot">{t("Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a glycosport@yogaiabcn.org. El registre no conté valors de glucosa.",
-                                 "Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a glycosport@yogaiabcn.org. El registro no contiene valores de glucosa.",
-                                 "If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to glycosport@yogaiabcn.org. The log contains no glucose values.")}</p>
+      <p class="trouble-foot">{t("Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. El registre no conté valors de glucosa.",
+                                 "Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. El registro no contiene valores de glucosa.",
+                                 "If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. The log contains no glucose values.")}</p>
       <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
@@ -613,6 +615,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
         "Glycosport és informatiu i només de lectura. No controla la bomba, no calcula dosis i no substitueix les alarmes de MiniMed Mobile ni del sensor. La bomba i les seves alarmes són sempre la referència.",
         "Glycosport es informativo y solo de lectura. No controla la bomba, no calcula dosis y no sustituye las alarmas de MiniMed Mobile ni del sensor. La bomba y sus alarmas son siempre la referencia.",
         "Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.", "p")}</div>
+      {t("Si el proves, m'agradarà saber com et va a les teves sortides: " + MAIL + ".",
+         "Si lo pruebas, me gustará saber cómo te va en tus salidas: " + MAIL + ".",
+         "If you try it, I'd love to hear how it goes on your rides and runs: " + MAIL + ".", "p", "closing")}
     </section>
   </main>
 
@@ -898,7 +903,7 @@ MINIMAL_JS = """<script>
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { threshold: 0, rootMargin: "0px 0px -4% 0px" });
-  document.querySelectorAll("section > h2, section > .lead, .feature, .path, .compat, .steps, .warn, .guide-grid > div, .disclaimer")
+  document.querySelectorAll("section > h2, section > .lead, .feature, .path, .compat, .steps, .warn, .guide-grid > details, .disclaimer")
     .forEach((el, i, all) => {
       if (el.getBoundingClientRect().top < innerHeight) return;
       if (el.classList.contains("feature")) el.style.setProperty("--i", [...el.parentNode.children].indexOf(el));
@@ -909,7 +914,41 @@ MINIMAL_JS = """<script>
 </script>
 """
 
-minimal = HTML.replace("</style>", MINIMAL_CSS + "</style>", 1) + MINIMAL_JS
+PAGE_JS = """<script>
+(() => {
+  const pick = document.getElementById("os-pick");
+  if (pick) {
+    let os = null;
+    try { os = localStorage.getItem("glycosport-os"); } catch (e) {}
+    if (os === null) os = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "";
+    const set = v => {
+      if (v) document.body.dataset.os = v; else delete document.body.dataset.os;
+      pick.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.os === v)));
+    };
+    set(os);
+    pick.hidden = false;
+    pick.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      set(b.dataset.os);
+      try { localStorage.setItem("glycosport-os", b.dataset.os); } catch (e) {}
+    });
+  }
+  // Jumping to a section or printing must not land on blocks still waiting to fade in.
+  const showAll = () => document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
+  document.addEventListener("click", e => { if (e.target.closest('a[href^="#"]')) showAll(); });
+  addEventListener("hashchange", showAll);
+  addEventListener("beforeprint", showAll);
+  // The compact readout above the chart is only for when the watch itself is off screen.
+  const watch = document.getElementById("watch");
+  if (watch && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => document.body.classList.toggle("watch-on", e.isIntersecting)).observe(watch);
+  }
+})();
+</script>
+"""
+
+minimal = HTML.replace("</style>", MINIMAL_CSS + "</style>", 1) + MINIMAL_JS + PAGE_JS
 
 # --- Presentation page: full-width video hero, centred title, 1200 px content ----------
 # Put the video file next to docs/guia.html and set its name here; until then a
@@ -1036,6 +1075,37 @@ strong { font-weight: 700; }
 .family h4 { font-size: 0.875rem; letter-spacing: .02em; }
 .glance .age { font-weight: 600; }
 @media (max-width: 560px) { .intro > p, .lead { font-size: 1.125rem; } }
+
+/* Critique pass: platform picker, folded reference, wider desktop use, status-like store items, closing line. */
+.os-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -16px 0 40px; }
+.os-pick > span { color: var(--muted); font-size: .875rem; margin-right: 4px; }
+.os-pick button { font: 600 .875rem var(--font-body); min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface); color: var(--ink); cursor: pointer; }
+.os-pick button:hover { border-color: #8A918C; }
+.os-pick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.os-line { display: block; }
+body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none !important; }
+.guide-grid { display: block; max-width: 48rem; border-top: 1px solid var(--line); }
+.more { border-bottom: 1px solid var(--line); }
+.more summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding-block: 8px; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before { content: "+"; width: 1.1em; color: var(--clay); font: 700 1.25rem/1 var(--font-body); flex: none; }
+.more[open] summary::before { content: "−"; }
+.more summary h3 { margin: 0; }
+.more > :not(summary) { margin-left: calc(1.1em + 12px); }
+.more[open] { padding-bottom: 24px; }
+.need span.sub { font-size: 1rem; }
+.store.soon { background: transparent; color: var(--muted); border: 1px dashed #8A918C; opacity: 1; }
+.closing { text-align: center; font: 600 1.375rem/1.35 var(--font-display); max-width: 32rem; margin: 56px auto 0; text-wrap: balance; }
+.closing a { color: var(--link); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.trouble-foot a { color: var(--link); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legend i { box-shadow: 0 0 0 3px var(--face); }
+body.watch-on .mini { visibility: hidden; }
+@media (min-width: 1024px) {
+  .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
+  .feature:nth-child(n) { grid-column: span 3; }
+}
+@media print { .rv { opacity: 1 !important; transform: none !important; } }
 """
 
 
