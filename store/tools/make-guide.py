@@ -77,9 +77,9 @@ HERO_SUB = f"""{t("Per a iPhone i Android, amb un Glance i un Data Field per al 
            "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
            "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}"""
 HERO_TRUST = f"""<p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal d'una persona amb diabetis tipus 1.",
-             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal de una persona con diabetes tipo 1.",
-             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project by a person with type 1 diabetes.")}</span></p>"""
+          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el faig servir quan entreno, amb la MiniMed 780G i un Garmin Enduro 3.",
+             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo uso cuando entreno, con la MiniMed 780G y un Garmin Enduro 3.",
+             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and use it when I train, with a MiniMed 780G and a Garmin Enduro 3.")}</span></p>"""
 HERO_JOIN = f"""<div class="download">
           {t("Descarrega-la", "Descárgala", "Download") if not missing else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores")}
           <div class="stores">
@@ -113,6 +113,8 @@ HERO_WATCH = f"""<div class="watch-stage">
 HERO_SESSION = f"""<figure class="session">
         <div class="session-head">
           {t("Exemple: una sortida de 60 minuts", "Ejemplo: una salida de 60 minutos", "Example: a 60-minute ride", "span", "title")}
+          <span class="mini" id="s-mini" aria-hidden="true"></span>
+          <button type="button" class="replay" id="replay" hidden>{t("Torna-la a reproduir", "Vuelve a reproducirla", "Play it again")}</button>
           <span class="clock" id="s-clock">0 min</span>
         </div>
         {t("Arrossega sobre la corba per veure el rellotge a cada minut.", "Arrastra sobre la curva para ver el reloj en cada minuto.", "Drag across the curve to see the watch at each minute.", "p", "hint")}
@@ -142,9 +144,9 @@ HERO_SESSION = f"""<figure class="session">
             <span><b class="dash"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
           </span>
-          {t("Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».",
-             "En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».",
-             "In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».")}
+          {t("Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «&#8209;&#8209;». Mentrestant, les alarmes de la bomba i del sensor continuen funcionant: el rellotge és un mirall, no una alarma.",
+             "En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «&#8209;&#8209;». Mientras tanto, las alarmas de la bomba y del sensor siguen funcionando: el reloj es un espejo, no una alarma.",
+             "In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «&#8209;&#8209;». Meanwhile the pump and sensor alarms keep working: the watch is a mirror, not an alarm.")}
         </figcaption>
       </figure>"""
 
@@ -242,6 +244,12 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
+.totop {{ margin: 40px 0 0; font-size: 14px; }}
+.totop a {{ color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; display: inline-block; padding-block: 12px; }}
+.replay {{ font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }}
+.replay:hover {{ border-color: #8A918C; }}
+.mini {{ display: none; font-size: 15px; font-variant-numeric: tabular-nums; }}
+.mini b {{ font: 700 1.3rem/1 var(--font-display); }}
 .hint {{ margin: -4px 0 12px; font-size: 14px; color: var(--muted); }}
 .legend .chip {{ font-size: 12px; padding: 1px 8px; }}
 .session-foot {{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 12px; font-size: 14px; color: var(--muted); }}
@@ -275,13 +283,13 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 /* Features */
 .features {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 32px 40px; }}
 .feature {{ min-width: 0; }}
-.feature p {{ margin: 0; color: var(--muted); }}
+.feature p {{ margin: 0; color: var(--muted); max-width: 36rem; }}
 
 /* Compatibility */
 .compat {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; }}
 .need {{ list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; align-self: start; align-content: start; }}
 .need li {{ padding-left: 24px; position: relative; }}
-.need li::before {{ content: ""; position: absolute; left: 2px; top: .55em; width: 12px; height: 7px; border-left: 2px solid var(--go); border-bottom: 2px solid var(--go); transform: rotate(-45deg); }}
+.need li::before {{ content: ""; position: absolute; left: 4px; top: .65em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }}
 .need strong {{ display: block; }}
 .need span.sub {{ color: var(--muted); font-size: 15px; }}
 .watches {{ scroll-margin-top: 24px; }}
@@ -393,7 +401,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
 </style>
 
 <div class="wrap">
-  <header class="bar">
+  <header class="bar" id="inici">
     <div class="brand"><span class="logo" role="img" aria-label="Glycosport"></span></div>
     <div class="langs" role="group" aria-label="Idioma">
       <button type="button" data-set="ca" lang="ca" aria-label="Català" aria-pressed="true">CA</button>
@@ -449,6 +457,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
              "Glycosport reads the MiniMed Mobile notification on the same phone, without CareLink, so the reading reaches the watch almost at once. The notification only carries glucose and trend.", "p")}
         </div>
       </div>
+      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="caracteristiques">
@@ -474,6 +483,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
           "Glycosport no tiene servidor propio. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la HRV de un archivo FIT y, en el iPhone, guardarlo en Apple Salud.",
           "Glycosport has no server of its own. Export sessions as JSON or CSV, import them on another phone, add HRV from a FIT file and, on iPhone, save to Apple Health.", "p")}</div>
       </div>
+      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="compatibilitat">
@@ -498,6 +508,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
              "Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
         </div>
       </div>
+      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="guia">
@@ -563,6 +574,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
         </div>
       </div>
 
+      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section class="trouble" id="problemes">
@@ -589,6 +601,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
         "Glycosport és informatiu i només de lectura. No controla la bomba, no calcula dosis i no substitueix les alarmes de MiniMed Mobile ni del sensor. La bomba i les seves alarmes són sempre la referència.",
         "Glycosport es informativo y solo de lectura. No controla la bomba, no calcula dosis y no sustituye las alarmas de MiniMed Mobile ni del sensor. La bomba y sus alarmas son siempre la referencia.",
         "Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.", "p")}</div>
+      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
   </main>
 
@@ -658,11 +671,12 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
 
   const ARROWS = [[2, -45], [1, 0], [-1, 45], [-2, 90]];   // slope per minute → rotation of the ↗ glyph
   function arrowFor(m) {{
-    const slope = (spline(G, Math.min(m + 2, 60)) - spline(G, Math.max(m - 2, 0))) / 4;
+    const lo = Math.max(m - 2, 0), hi = Math.min(m + 2, 60);
+    const slope = (spline(G, hi) - spline(G, lo)) / (hi - lo);
     for (const [min, rot] of ARROWS) if (slope >= min) return rot;
     return 135;
   }}
-  // Reading age as on iPhone: CareLink delivers each reading 4–8 min old. From minute 42
+  // Reading age as on iPhone: CareLink delivers each reading 6–10 min old. From minute 42
   // no new reading arrives (no signal): the watch keeps the last value and its age grows,
   // turning yellow after 10 min and "--" after 15 min, exactly like the Glance.
   const GAP = [42, 59];
@@ -680,7 +694,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
           watch: "Reloj de ejemplo", group: "Idioma", saved: "HC guardados" }},
     en: {{ minute: m => "minute " + m, none: n => "no recent reading, the last one is " + n + " min old", label: "Minute of the example ride",
           watch: "Example watch", group: "Language", saved: "carbs saved" }} }};
-  const ageAt = m => inGap(m) ? 4 + Math.floor(m - GAP[0]) : 4 + (Math.floor(m) % 5);
+  const ageAt = m => inGap(m) ? 6 + Math.floor(m - GAP[0]) : 6 + (Math.floor(m) % 5);   // 6–10 min, as CareLink on iPhone
   let minute = 0;
 
   function paint() {{
@@ -702,6 +716,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
     $("s-dot").style.top = pct(Y(spline(G, minute)), 240);
     $("s-dot").style.setProperty("--dotc", paper[l]);
     $("scrub").value = Math.round(minute);
+    const glyph = {{"-45": "↑", "0": "↗", "45": "→", "90": "↘", "135": "↓"}}[String(arrowFor(shown))];
+    $("s-mini").innerHTML = '<b style="color:' + (stale ? "var(--ink)" : paper[l]) + '">' + (stale ? "--" : g + " " + glyph) + '</b> '
+      + '<span style="color:' + (age > 10 ? "#9A6B00" : "var(--muted)") + '">' + AGE[lang](age) + '</span>';
     // Spoken form of the same state, without a live region so autoplay never floods a screen reader.
     const say = SAY[lang];
     const reading = stale ? say.none(age) : g + " mg/dL, " + TREND[lang][String(arrowFor(shown))] + ", " + AGE[lang](age);
@@ -731,9 +748,12 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
     const p = Math.min((now - started) / RIDE_MS, 1);
     minute = minuteAt(p);
     paint();
-    if (p < 1) requestAnimationFrame(frame); else playing = false;
+    if (p < 1) requestAnimationFrame(frame); else {{ playing = false; $("replay").hidden = false; }}
   }}
-  const stop = () => {{ playing = false; }};
+  $("replay").addEventListener("click", () => {{
+    $("replay").hidden = true; started = null; playing = true; requestAnimationFrame(frame);
+  }});
+  const stop = () => {{ playing = false; $("replay").hidden = false; }};
   const scrub = $("scrub");
   scrub.addEventListener("input", () => {{ stop(); minute = Number(scrub.value); paint(); }});
   ["pointerdown", "focus", "keydown"].forEach(e => scrub.addEventListener(e, stop));
@@ -966,6 +986,9 @@ section#avis { border-top: 0; padding-block: 0 72px; }
   .warn svg { grid-row: auto; }
 }
 @media (max-width: 860px) {
+  .mini { display: inline; margin-right: auto; }
+  .session-head { flex-wrap: wrap; row-gap: 8px; align-items: center; }
+  .session-head .title { flex-basis: 100%; }
   .demo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .title-block { padding-block: 40px 20px; }
   .present { gap: 40px; padding-block: 0 72px; }
