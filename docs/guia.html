@@ -153,7 +153,7 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; lin
 .steps > li { counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 14px; }
 .steps > li::before { content: counter(step); font: 600 1.3rem/1.6rem var(--font-display); color: var(--clay); border-bottom: 2px solid var(--clay); height: 1.8rem; text-align: center; }
 .steps strong { display: block; }
-.guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 44px 48px; }
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 44px 48px; }
 .guide-grid > div { min-width: 0; }
 .guide-grid ul { padding-left: 1.1em; margin: 8px 0 0; }
 .guide-grid li { margin-bottom: 6px; }
@@ -181,7 +181,7 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; lin
 .warn-chip { color: #E8C547; }
 .trouble-foot { color: var(--muted); font-size: 15px; margin: 16px 0 0; max-width: 72ch; }
 @media (max-width: 760px) { .trouble-row { grid-template-columns: minmax(0, 1fr); } }
-.zone-caption { font-size: 14px; color: var(--muted); }
+.zone-caption { font-size: 14px; color: var(--muted); max-width: 33rem; }
 
 .disclaimer { background: var(--clay-soft); border-radius: 16px; padding: 22px 26px; max-width: 48rem; }
 .disclaimer p { margin: 0; max-width: 33rem; }
@@ -220,6 +220,9 @@ section { scroll-margin-top: 24px; }
   padding: 4px 10px; margin-left: 6px; cursor: pointer; vertical-align: 1px; }
 .copy:hover { color: var(--ink); border-color: #B9C2BC; }
 footer a { color: var(--ink); }
+footer a, .copy, a.mail { position: relative; }
+footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; inset: -12px -4px; }   /* ≥44 px touch areas */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 16px 48px; gap: 28px; }
@@ -549,6 +552,8 @@ body { overflow-x: clip; }
     <a href="privacy-policy.html"><span class="l l-ca" lang="ca">Política de privadesa</span><span class="l l-es" lang="es">Política de privacidad</span><span class="l l-en" lang="en">Privacy policy</span></a>
     <span><span class="l l-ca" lang="ca">MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.</span><span class="l l-es" lang="es">MiniMed, CareLink y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.</span><span class="l l-en" lang="en">MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.</span></span>
   </footer>
+  <span class="sr-only" id="copy-status" aria-live="polite"></span>
+  <noscript><style>.watch-stage, .session { display: none !important; }</style></noscript>
 </div>
 
 <script>
@@ -700,21 +705,29 @@ body { overflow-x: clip; }
   addEventListener("hashchange", () => { const code = codes.find(c => location.hash === "#" + c); if (code) setLang(code); });
   // Copy the address: mail links may not open everywhere, so the address is always copyable.
   const COPIED = { ca: "Copiat", es: "Copiado", en: "Copied" };
+  const KEYS = { ca: "Ctrl+C o ⌘C", es: "Ctrl+C o ⌘C", en: "Ctrl+C or ⌘C" };
+  const status = $("copy-status");
   document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", () => {
-    const done = () => {
-      const label = button.innerHTML;
-      button.textContent = COPIED[lang];
-      setTimeout(() => { button.innerHTML = label; }, 1800);
+    const label = button.innerHTML;
+    const show = text => {
+      button.textContent = text;
+      status.textContent = text;
+      setTimeout(() => { button.innerHTML = label; status.textContent = ""; }, 2400);
     };
+    const done = () => show(COPIED[lang]);
     const select = () => {
       const link = button.previousElementSibling;
       const range = document.createRange();
       range.selectNodeContents(link);
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      show(KEYS[lang]);
     };
     try { navigator.clipboard.writeText(button.dataset.copy).then(done, select); } catch (e) { select(); }
   }));
   setLang(lang);
+  // If the hero video can't load, remove it so the placeholder underneath shows.
+  const video = document.querySelector(".video-hero video");
+  if (video) { const drop = () => video.remove(); video.addEventListener("error", drop, true); if (video.error) drop(); }
   // Play when the ride is on screen (below the watch on phones), once.
   if (playing) {
     const seen = new IntersectionObserver(entries => {
