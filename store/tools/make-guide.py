@@ -249,9 +249,6 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
-.jump-slot {{ scroll-margin-top: 40vh; }}
-.totop {{ margin: 40px 0 0; font-size: 14px; }}
-.totop a {{ color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; display: inline-block; padding-block: 12px; }}
 .replay {{ font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }}
 .replay:hover {{ border-color: #8A918C; }}
 .replay {{ position: relative; margin-top: 12px; }}
@@ -587,7 +584,6 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
         </details>
       </div>
 
-      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section class="trouble" id="problemes">
@@ -607,7 +603,6 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       <p class="trouble-foot">{t("Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. El registre no conté valors de glucosa.",
                                  "Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. El registro no contiene valores de glucosa.",
                                  "If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. The log contains no glucose values.")}</p>
-      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="avis">
@@ -1023,7 +1018,7 @@ body { overflow-x: clip; }
 .demo .session { grid-column: auto; margin: 0; }
 /* Layout pass: one rhythm (tight head, generous section break), no empty half in the guide,
    a real tablet tier, and a closing note instead of a lone disclaimer section. */
-section { padding-block: 96px; }
+section { padding-block: 72px; }
 h2 { margin-bottom: 12px; }
 .lead, .trouble-lead { margin-bottom: 40px; }
 #compatibilitat h2 { margin-bottom: 40px; }
@@ -1046,7 +1041,7 @@ section#avis { border-top: 0; padding-block: 0 72px; }
   .need { position: static; }
 }
 @media (max-width: 760px) {
-  section { padding-block: 64px; }
+  section { padding-block: 48px; }
   .bar { padding-block: 16px; }
   .trouble-row { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1083,7 +1078,7 @@ h3 { font-size: 1.375rem; }
 .session-head .title, .trust strong { font-size: 1.0625rem; }
 strong { font-weight: 700; }
 .need span.sub, .watches > p, .models summary > span:last-child, .family ul, .watches .planned, footer,
-.chain li small, .replay, .copy, .hint, .zone-caption, .video-note, .legend, .session-foot, .langs button, .jump, .totop { font-size: 0.875rem; }
+.chain li small, .replay, .copy, .hint, .zone-caption, .video-note, .legend, .session-foot, .langs button, .jump { font-size: 0.875rem; }
 .chip, .legend .chip, .plot .mark-label, .plot .tick, .plot .thr, .plot .gap-label, .store small { font-size: 0.75rem; }
 .family h4 { font-size: 0.875rem; letter-spacing: .02em; }
 .glance .age { font-weight: 600; }
