@@ -141,5 +141,6 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 ## Publicació oberta
 
 - [ ] Publicar l'app a l'App Store (revisió d'Apple, no només TestFlight), a Google Play (producció) i el Glance i el Data Field a la botiga Connect IQ.
-- [ ] Quan hi hagi els enllaços de les tres botigues: canviar la guia web de «En proves privades · Vols provar-ho?» a botons de descàrrega, i el pas 1 i el pas 2 de la configuració (instal·lar des de la botiga, no copiar .prg).
+- [x] Guia i presentació preparades per a la publicació oberta: botons de descàrrega (App Store, Google Play, Connect IQ), passos d'instal·lació des de les botigues, enllaços directes a la guia, compatibles i problemes.
+- [ ] Posar els enllaços de les tres botigues a `STORES` de `store/tools/make-guide.py`, regenerar i publicar la guia quan les apps siguin públiques (fins llavors els botons no porten enlloc i el generador avisa).
 - [ ] Bústia de suggeriments: decidir l'adreça o el formulari i posar-la a la guia, a l'app (Ajustos) i a les fitxes de les botigues.

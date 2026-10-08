@@ -40,6 +40,29 @@ def watch_list():
     return "".join(rows)
 
 
+# Store pages. The guide is published once the apps are public; until these are set,
+# the download buttons render without a link and the build prints a warning.
+STORES = {
+    "apple": None,     # App Store page of the iPhone app
+    "google": None,    # Google Play page of the Android app
+    "garmin": None,    # Connect IQ store page (Glance and Data Field)
+}
+missing = [k for k, v in STORES.items() if not v]
+if missing:
+    print("warning: store links missing:", ", ".join(missing))
+
+
+def store_button(key, label, hint, icon):
+    href = STORES[key]
+    inner = f'<svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span><small>{hint}</small>{label}</span>'
+    if href:
+        return f'<a class="store" href="{href}">{inner}</a>'
+    return f'<span class="store" aria-disabled="true">{inner}</span>'
+
+
+PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+WATCH = '<circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 6.8 9.8 3h4.4l.8 3.8M9 17.2 9.8 21h4.4l.8-3.8M12 9.6V12l1.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+
 # Hero pieces, shared by the guide and the presentation page.
 HERO_H1 = f"""<h1>{t("Visualitza al canell la glucosa mentre fas esport.",
                "Visualiza en la muñeca la glucosa mientras haces deporte.",
@@ -50,11 +73,18 @@ HERO_INTRO = f"""{t("Glycosport porta la glucosa de la teva bomba Medtronic al r
 HERO_SUB = f"""{t("Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.",
            "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
            "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}"""
-HERO_JOIN = f"""<div class="join">
-          {t("En proves privades", "En pruebas privadas", "In private testing", "span", "status")}
-          <p>{t("Vols provar-ho? Escriu a", "¿Quieres probarlo? Escribe a", "Want to try it? Write to")} <a class="mail" href="mailto:glycosport@yogaiabcn.org?subject=Glycosport">glycosport@yogaiabcn.org</a>
-            <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button><br>
-            {t("i digues si tens iPhone o Android i quin rellotge Garmin fas servir.", "y di si tienes iPhone o Android y qué reloj Garmin usas.", "and say whether you have an iPhone or Android and which Garmin watch you use.")}</p>
+HERO_JOIN = f"""<div class="download">
+          {t("Descarrega-la", "Descárgala", "Download")}
+          <div class="stores">
+            {store_button("apple", "App Store", t("iPhone", "iPhone", "iPhone"), PHONE)}
+            {store_button("google", "Google Play", t("Android", "Android", "Android"), PHONE)}
+            {store_button("garmin", "Connect IQ", t("Rellotge Garmin", "Reloj Garmin", "Garmin watch"), WATCH)}
+          </div>
+          <nav class="jump">
+            <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
+            <a href="#compatibilitat">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
+            <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</a>
+          </nav>
         </div>"""
 HERO_WATCH = f"""<div class="watch-stage">
         <div class="watch" id="watch" role="img">
@@ -275,6 +305,22 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }}
 .mail {{ color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }}
 .join {{ display: grid; gap: 12px; justify-items: start; margin-top: 10px; }}
+.download {{ display: grid; gap: 12px; justify-items: start; margin-top: 14px; font-weight: 600; }}
+.stores {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+.store {{ display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 10px;
+  background: var(--ink); color: var(--paper); text-decoration: none; font: 600 16px/1.15 var(--font-body); }}
+.store small {{ display: block; font-size: 12px; font-weight: 500; opacity: .8; }}
+.store svg {{ width: 24px; height: 24px; flex: none; }}
+a.store:hover {{ background: #24302A; }}
+.store[aria-disabled="true"] {{ cursor: default; }}
+.jump {{ display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 500; font-size: 15px; }}
+.jump a {{ color: var(--ink); text-decoration-color: var(--clay); text-underline-offset: 4px; padding-block: 10px; }}
+section, #problemes {{ scroll-margin-top: 16px; }}
+@media (min-width: 1024px) {{
+  .hero {{ grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }}
+  .hero > div:first-child {{ grid-column: 1 / -1; }}
+  .hero .session {{ grid-column: auto; margin: 0; }}
+}}
 .join p {{ margin: 0; font-size: 16px; color: var(--ink); max-width: 34rem; }}
 .copy {{ font: 500 13px var(--font-body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
   padding: 4px 10px; margin-left: 6px; cursor: pointer; vertical-align: 1px; }}
@@ -416,13 +462,13 @@ footer a {{ color: var(--ink); }}
       <h2>{t("Guia d'ús", "Guía de uso", "How to use it")}</h2>
       {t("Primera configuració, en sis passos.", "Primera configuración, en seis pasos.", "First-time setup, in six steps.", "p", "lead")}
       <ol class="steps">
-        <li><div>{t("<strong>Demana l'accés a les proves.</strong> Escriu a glycosport@yogaiabcn.org. Rebràs una invitació a TestFlight (iPhone) o a la prova interna de Google Play (Android) per instal·lar l'app, i els dos fitxers del rellotge.",
-                    "<strong>Pide acceso a las pruebas.</strong> Escribe a glycosport@yogaiabcn.org. Recibirás una invitación a TestFlight (iPhone) o a la prueba interna de Google Play (Android) para instalar la app, y los dos archivos del reloj.",
-                    "<strong>Ask to join the testing.</strong> Write to glycosport@yogaiabcn.org. You will get an invitation to TestFlight (iPhone) or Google Play internal testing (Android) to install the app, plus the two watch files.")}</div></li>
+        <li><div>{t("<strong>Instal·la l'app Glycosport</strong> des de l'App Store (iPhone) o Google Play (Android).",
+                    "<strong>Instala la app Glycosport</strong> desde la App Store (iPhone) o Google Play (Android).",
+                    "<strong>Install the Glycosport app</strong> from the App Store (iPhone) or Google Play (Android).")}</div></li>
         <li><div>{t("<strong>Aparella el rellotge a Garmin Connect.</strong>", "<strong>Empareja el reloj en Garmin Connect.</strong>", "<strong>Pair your watch in Garmin Connect.</strong>")}</div></li>
-        <li><div>{t("<strong>Instal·la el Glance i el Data Field al rellotge.</strong> Durant les proves encara no són a la botiga Connect IQ: connecta el rellotge a l'ordinador amb el cable i copia els dos fitxers .prg que t'enviarem a la carpeta GARMIN/APPS (al Mac cal una app com OpenMTP). Quan surtin a la botiga, s'instal·laran des d'allà.",
-                    "<strong>Instala el Glance y el Data Field en el reloj.</strong> Durante las pruebas aún no están en la tienda Connect IQ: conecta el reloj al ordenador con el cable y copia los dos archivos .prg que te enviaremos en la carpeta GARMIN/APPS (en el Mac hace falta una app como OpenMTP). Cuando salgan en la tienda, se instalarán desde allí.",
-                    "<strong>Install the Glance and the Data Field on your watch.</strong> During testing they are not in the Connect IQ store yet: connect the watch to your computer with the cable and copy the two .prg files we send you into the GARMIN/APPS folder (on a Mac you need an app such as OpenMTP). Once they are in the store, you will install them from there.")}</div></li>
+        <li><div>{t("<strong>Instal·la el Glance i el Data Field</strong> des de la botiga Connect IQ (a l'app Connect IQ o a Garmin Connect). Després afegeix el Data Field a una pantalla de dades de l'activitat que facis servir.",
+                    "<strong>Instala el Glance y el Data Field</strong> desde la tienda Connect IQ (en la app Connect IQ o en Garmin Connect). Después añade el Data Field a una pantalla de datos de la actividad que uses.",
+                    "<strong>Install the Glance and the Data Field</strong> from the Connect IQ store (in the Connect IQ app or Garmin Connect). Then add the Data Field to a data screen of the activity you use.")}</div></li>
         <li><div>{t("<strong>Connecta la font de dades.</strong> iPhone: Ajustos → Connectar CareLink. Android: Ajustos → Font de dades → Accés a les notificacions.",
                     "<strong>Conecta la fuente de datos.</strong> iPhone: Ajustes → Conectar CareLink. Android: Ajustes → Fuente de datos → Acceso a las notificaciones.",
                     "<strong>Connect the data source.</strong> iPhone: Settings → Connect CareLink. Android: Settings → Data source → Notification access.")}</div></li>
@@ -473,7 +519,7 @@ footer a {{ color: var(--ink); }}
              "<ul><li>Ajustes → Datos y exportación → Exportar sesiones. Elige JSON completo (se puede volver a importar) o CSV (para hojas de cálculo).</li><li>Importar sesiones (JSON) recupera una exportación, también de otro teléfono, sin duplicar nada.</li><li>Los archivos contienen glucosa y ubicación: compártelos solo con personas de confianza.</li></ul>",
              "<ul><li>Settings → Data and export → Export sessions. Choose full JSON (can be imported again) or CSV (for spreadsheets).</li><li>Import sessions (JSON) restores an export, also from another phone, without duplicates.</li><li>Files contain glucose and location: share them only with people you trust.</li></ul>", "div")}
         </div>
-        <div>
+        <div id="problemes">
           <h3>{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</h3>
           {t("<ul><li>El rellotge no s'actualitza: obre Glycosport i comprova que Garmin Connect està connectat al rellotge.</li><li>Sessió de CareLink caducada: torna-la a connectar a Ajustos.</li><li>Per enviar-nos un problema des de l'iPhone: Ajustos → Sincronització → Registre i comparteix-lo. No conté valors de glucosa.</li></ul>",
              "<ul><li>El reloj no se actualiza: abre Glycosport y comprueba que Garmin Connect está conectado al reloj.</li><li>Sesión de CareLink caducada: vuelve a conectarla en Ajustes.</li><li>Para enviarnos un problema desde el iPhone: Ajustes → Sincronización → Registro y compártelo. No contiene valores de glucosa.</li></ul>",
@@ -799,8 +845,10 @@ body { overflow-x: clip; }
 .present { display: grid; gap: 56px; padding-block: 0 112px; }
 .intro { display: grid; gap: 14px; justify-items: center; text-align: center; }
 .intro > p { margin: 0; color: var(--muted); font-size: 20px; }
-.intro .l-ca:first-child, .intro .l-es:nth-child(2), .intro .l-en:nth-child(3) { color: var(--ink); }
+.intro > p:nth-of-type(-n+3) { color: var(--ink); }   /* the first paragraph, in its three languages */
 .intro .join { justify-items: center; margin-top: 6px; }
+.intro .download { justify-items: center; }
+.intro .stores, .intro .jump { justify-content: center; }
 .demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; }
 .demo .session { grid-column: auto; margin: 0; }
 @media (max-width: 860px) {
