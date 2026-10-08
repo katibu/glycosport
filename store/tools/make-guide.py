@@ -40,6 +40,73 @@ def watch_list():
     return "".join(rows)
 
 
+# Hero pieces, shared by the guide and the presentation page.
+HERO_H1 = f"""<h1>{t("Visualitza al canell la glucosa mentre fas esport.",
+               "Visualiza en la muñeca la glucosa mientras haces deporte.",
+               "See your glucose on your wrist while you train.")}</h1>"""
+HERO_INTRO = f"""{t("Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.",
+           "Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.",
+           "Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.", "p")}"""
+HERO_SUB = f"""{t("Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.",
+           "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
+           "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}"""
+HERO_JOIN = f"""<div class="join">
+          {t("En proves privades", "En pruebas privadas", "In private testing", "span", "status")}
+          <p>{t("Vols provar-ho? Escriu a", "¿Quieres probarlo? Escribe a", "Want to try it? Write to")} <a class="mail" href="mailto:glycosport@yogaiabcn.org?subject=Glycosport">glycosport@yogaiabcn.org</a>
+            <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button><br>
+            {t("i digues si tens iPhone o Android i quin rellotge Garmin fas servir.", "y di si tienes iPhone o Android y qué reloj Garmin usas.", "and say whether you have an iPhone or Android and which Garmin watch you use.")}</p>
+        </div>"""
+HERO_WATCH = f"""<div class="watch-stage">
+        <div class="watch" id="watch" aria-live="polite">
+          <div class="glance">
+            <div class="name">GLYCOSPORT</div>
+            <div class="value" id="w-value">128</div>
+            <svg class="arrow" id="w-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 L18 6 M9 6 H18 V15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="age" id="w-age"></div>
+          </div>
+        </div>
+        <ul class="legend">
+          <li><i style="--dot:#FFFFFF"></i>{t("En rang", "En rango", "In range")}</li>
+          <li><i style="--dot:#FF5500"></i>{t("Per sobre", "Por encima", "Above")}</li>
+          <li><i style="--dot:#FF0055"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
+        </ul>
+      </div>"""
+HERO_SESSION = f"""<figure class="session">
+        <div class="session-head">
+          {t("Exemple: una sortida de 60 minuts", "Ejemplo: una salida de 60 minutos", "Example: a 60-minute ride", "span", "title")}
+          <span class="clock" id="s-clock">0 min</span>
+        </div>
+        <div class="plot" id="plot">
+          <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="g-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"></linearGradient></defs>
+            <rect id="p-band" x="0" width="1000" fill="var(--band)"></rect>
+            <path id="p-terrain" fill="var(--terrain)"></path>
+            <rect id="p-gap" y="0" height="240" fill="var(--gap)"></rect>
+            <line id="p-carbs" y1="0" y2="240" stroke="var(--carbs)" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+            <path id="p-glucose" fill="none" stroke="url(#g-range)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <span class="thr" id="thr-high">180</span>
+          <span class="thr" id="thr-low">70</span>
+          <span class="gap-label" id="gap-label">{t("Sense dades noves", "Sin datos nuevos", "No new data")}</span>
+          <span class="mark-label" id="carbs-label">{t("CH 20 g", "HC 20 g", "Carbs 20 g")}</span>
+          <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
+          <div class="cursor" id="s-cursor"></div>
+          <div class="dot" id="s-dot"></div>
+          <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut · Minuto · Minute">
+        </div>
+        <figcaption class="session-foot">
+          <span class="keys">
+            <span><b style="--k:var(--ink)"></b>{t("Glucosa", "Glucosa", "Glucose")}</span>
+            <span><b class="area" style="--k:var(--band)"></b>{t("Franja 70–180", "Rango 70–180", "Range 70–180")}</span>
+            <span><b class="area" style="--k:var(--terrain)"></b>{t("Desnivell", "Desnivel", "Elevation")}</span>
+            <span><b style="--k:var(--carbs)"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
+            <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
+          </span>
+          {t("Arrossega sobre la corba per veure el rellotge a cada minut.", "Arrastra sobre la curva para ver el reloj en cada minuto.", "Drag across the curve to see the watch at each minute.")}
+        </figcaption>
+      </figure>"""
+
+
 HTML = f"""<title>Glycosport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -242,71 +309,13 @@ footer a {{ color: var(--ink); }}
   <main>
     <div class="hero">
       <div>
-        <h1>{t("Visualitza al canell la glucosa mentre fas esport.",
-               "Visualiza en la muñeca la glucosa mientras haces deporte.",
-               "See your glucose on your wrist while you train.")}</h1>
-        {t("Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.",
-           "Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.",
-           "Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.", "p")}
-        {t("Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.",
-           "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
-           "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}
-        <div class="join">
-          {t("En proves privades", "En pruebas privadas", "In private testing", "span", "status")}
-          <p>{t("Vols provar-ho? Escriu a", "¿Quieres probarlo? Escribe a", "Want to try it? Write to")} <a class="mail" href="mailto:glycosport@yogaiabcn.org?subject=Glycosport">glycosport@yogaiabcn.org</a>
-            <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button><br>
-            {t("i digues si tens iPhone o Android i quin rellotge Garmin fas servir.", "y di si tienes iPhone o Android y qué reloj Garmin usas.", "and say whether you have an iPhone or Android and which Garmin watch you use.")}</p>
-        </div>
+        {HERO_H1}
+        {HERO_INTRO}
+        {HERO_SUB}
+        {HERO_JOIN}
       </div>
-      <div class="watch-stage">
-        <div class="watch" id="watch" aria-live="polite">
-          <div class="glance">
-            <div class="name">GLYCOSPORT</div>
-            <div class="value" id="w-value">128</div>
-            <svg class="arrow" id="w-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 L18 6 M9 6 H18 V15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <div class="age" id="w-age"></div>
-          </div>
-        </div>
-        <ul class="legend">
-          <li><i style="--dot:#FFFFFF"></i>{t("En rang", "En rango", "In range")}</li>
-          <li><i style="--dot:#FF5500"></i>{t("Per sobre", "Por encima", "Above")}</li>
-          <li><i style="--dot:#FF0055"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
-        </ul>
-      </div>
-      <figure class="session">
-        <div class="session-head">
-          {t("Exemple: una sortida de 60 minuts", "Ejemplo: una salida de 60 minutos", "Example: a 60-minute ride", "span", "title")}
-          <span class="clock" id="s-clock">0 min</span>
-        </div>
-        <div class="plot" id="plot">
-          <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
-            <defs><linearGradient id="g-range" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"></linearGradient></defs>
-            <rect id="p-band" x="0" width="1000" fill="var(--band)"></rect>
-            <path id="p-terrain" fill="var(--terrain)"></path>
-            <rect id="p-gap" y="0" height="240" fill="var(--gap)"></rect>
-            <line id="p-carbs" y1="0" y2="240" stroke="var(--carbs)" stroke-width="2" vector-effect="non-scaling-stroke"></line>
-            <path id="p-glucose" fill="none" stroke="url(#g-range)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-          </svg>
-          <span class="thr" id="thr-high">180</span>
-          <span class="thr" id="thr-low">70</span>
-          <span class="gap-label" id="gap-label">{t("Sense dades noves", "Sin datos nuevos", "No new data")}</span>
-          <span class="mark-label" id="carbs-label">{t("CH 20 g", "HC 20 g", "Carbs 20 g")}</span>
-          <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
-          <div class="cursor" id="s-cursor"></div>
-          <div class="dot" id="s-dot"></div>
-          <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut · Minuto · Minute">
-        </div>
-        <figcaption class="session-foot">
-          <span class="keys">
-            <span><b style="--k:var(--ink)"></b>{t("Glucosa", "Glucosa", "Glucose")}</span>
-            <span><b class="area" style="--k:var(--band)"></b>{t("Franja 70–180", "Rango 70–180", "Range 70–180")}</span>
-            <span><b class="area" style="--k:var(--terrain)"></b>{t("Desnivell", "Desnivel", "Elevation")}</span>
-            <span><b style="--k:var(--carbs)"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
-            <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
-          </span>
-          {t("Arrossega sobre la corba per veure el rellotge a cada minut.", "Arrastra sobre la curva para ver el reloj en cada minuto.", "Drag across the curve to see the watch at each minute.")}
-        </figcaption>
-      </figure>
+      {HERO_WATCH}
+      {HERO_SESSION}
     </div>
 
     <section id="com-funciona">
@@ -720,3 +729,71 @@ minimal = HTML.replace("</style>", MINIMAL_CSS + "</style>", 1) + MINIMAL_JS
 out = ROOT / "docs/guia.html"
 out.write_text(minimal)
 print(out, len(minimal))
+
+# --- Presentation page: full-width video hero, centred title, 1200 px content ----------
+# Put the video file next to docs/presentacio.html and set its name here; until then a
+# placeholder keeps the space.
+VIDEO = None          # e.g. "glycosport.mp4"
+POSTER = None         # optional still image shown before the video plays
+
+if VIDEO:
+    video_block = (f'<video src="{VIDEO}"' + (f' poster="{POSTER}"' if POSTER else "") +
+                   ' autoplay muted loop playsinline aria-label="Glycosport"></video>')
+else:
+    video_block = ('<div class="video-placeholder"><span class="logo big" role="img" aria-label="Glycosport"></span>'
+                   + t("Vídeo de presentació", "Vídeo de presentación", "Presentation video", "span", "video-note") + '</div>')
+
+PRESENT_HERO = f"""    <div class="video-hero">{video_block}</div>
+    <div class="title-block">
+      {HERO_H1}
+    </div>
+    <div class="present">
+      <div class="intro">
+        {HERO_INTRO}
+        {HERO_SUB}
+        {HERO_JOIN}
+      </div>
+      <div class="demo">
+        {HERO_WATCH}
+        {HERO_SESSION}
+      </div>
+    </div>
+
+"""
+
+PRESENT_CSS = """
+/* Presentation page: video band edge to edge, centred title, content box up to 1200 px. */
+body { overflow-x: clip; }
+.wrap { max-width: 75rem; }
+.video-hero { width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: 16 / 9; max-height: 78vh;
+  background: #E9EDE8; position: relative; overflow: hidden; }
+.video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
+.logo.big { width: clamp(120px, 16vw, 220px); opacity: .5; }
+.video-note { font-size: 14px; color: var(--muted); }
+.title-block { text-align: center; padding-block: 64px 28px; }
+.title-block h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.04;
+  font-size: clamp(2.6rem, 6vw, 5rem); margin: 0; text-wrap: balance; }
+.present { display: grid; gap: 56px; padding-block: 0 112px; }
+.intro { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.intro > p { margin: 0; color: var(--muted); font-size: 20px; }
+.intro .l-ca:first-child, .intro .l-es:nth-child(2), .intro .l-en:nth-child(3) { color: var(--ink); }
+.intro .join { justify-items: center; margin-top: 6px; }
+.demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; }
+.demo .session { grid-column: auto; margin: 0; }
+@media (max-width: 860px) {
+  .demo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .title-block { padding-block: 40px 20px; }
+  .present { gap: 40px; padding-block: 0 72px; }
+  .intro > p { font-size: 18px; }
+}
+"""
+
+start = minimal.index('    <div class="hero">\n')
+end = minimal.index('    <section id="com-funciona">')
+present = minimal[:start] + PRESENT_HERO + minimal[end:]
+present = present.replace("<title>Glycosport</title>", "<title>Presentació Glycosport</title>", 1)
+present = present.replace("</style>", PRESENT_CSS + "</style>", 1)
+out = ROOT / "docs/presentacio.html"
+out.write_text(present)
+print(out, len(present))
