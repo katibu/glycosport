@@ -445,6 +445,12 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 .jump { font-weight: 700; font-size: clamp(0.8rem, 5vw - 3px, 1.5rem); letter-spacing: .05em; flex-wrap: nowrap;
   column-gap: clamp(10px, 2.5vw, 32px); }   /* the type shrinks with the screen so the three links always fit one line */
 .jump.stuck { padding-inline: 8px; }
+.jump .short { display: none; }
+@media (max-width: 640px) {   /* phones: shorter labels, so the type can stay larger */
+  .jump .full { display: none; }
+  .jump .short { display: inline; }
+  .jump { font-size: clamp(0.8rem, 6.4vw - 4px, 1.5rem); }
+}
 .jump a { white-space: nowrap; }
 .jump a { line-height: 20px; }
 .closing { font-weight: 650; font-size: 2rem; line-height: 1.1; }
@@ -490,9 +496,9 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
             <span class="store soon"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,128a79.94,79.94,0,0,0-32.7-64.47l-6.24-34.38A16,16,0,0,0,153.32,16H102.68A16,16,0,0,0,86.94,29.15L80.7,63.53a79.9,79.9,0,0,0,0,128.94l6.24,34.38A16,16,0,0,0,102.68,240h50.64a16,16,0,0,0,15.74-13.15l6.24-34.38A79.94,79.94,0,0,0,208,128ZM102.68,32h50.64l3.91,21.55a79.75,79.75,0,0,0-58.46,0ZM64,128a64,64,0,1,1,64,64A64.07,64.07,0,0,1,64,128Zm89.32,96H102.68l-3.91-21.55a79.75,79.75,0,0,0,58.46,0ZM120,128V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16H128A8,8,0,0,1,120,128Z"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span><span class="l l-es" lang="es">Reloj Garmin</span><span class="l l-en" lang="en">Garmin watch</span></small>Connect IQ</span><span class="l l-ca sr-only" lang="ca"> (aviat)</span><span class="l l-es sr-only" lang="es"> (pronto)</span><span class="l l-en sr-only" lang="en"> (coming soon)</span></span>
           </div>
           <div class="jump-slot" id="accessos"><nav class="jump">
-            <a href="#rellotges"><span class="l l-ca" lang="ca">Rellotges compatibles</span><span class="l l-es" lang="es">Relojes compatibles</span><span class="l l-en" lang="en">Compatible watches</span></a>
+            <a href="#rellotges"><span class="l l-ca" lang="ca"><span class='full'>Rellotges compatibles</span><span class='short'>Rellotges</span></span><span class="l l-es" lang="es"><span class='full'>Relojes compatibles</span><span class='short'>Relojes</span></span><span class="l l-en" lang="en"><span class='full'>Compatible watches</span><span class='short'>Watches</span></span></a>
             <a href="#guia"><span class="l l-ca" lang="ca">Guia d’ús</span><span class="l l-es" lang="es">Guía de uso</span><span class="l l-en" lang="en">How to use it</span></a>
-            <a href="#problemes"><span class="l l-ca" lang="ca">Si alguna cosa no va</span><span class="l l-es" lang="es">Si algo no funciona</span><span class="l l-en" lang="en">If something isn’t working</span></a>
+            <a href="#problemes"><span class="l l-ca" lang="ca">Si alguna cosa no va</span><span class="l l-es" lang="es">Si algo no funciona</span><span class="l l-en" lang="en"><span class='full'>If something isn’t working</span><span class='short'>Troubleshooting</span></span></a>
           </nav></div>
         </div>
       </div>

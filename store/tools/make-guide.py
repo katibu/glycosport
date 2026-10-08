@@ -102,9 +102,9 @@ HERO_JOIN = f"""<div class="download">
             {store_button("garmin", "Connect IQ", t("Rellotge Garmin", "Reloj Garmin", "Garmin watch"), WATCH)}
           </div>
           <div class="jump-slot" id="accessos"><nav class="jump">
-            <a href="#rellotges">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
+            <a href="#rellotges">{t("<span class='full'>Rellotges compatibles</span><span class='short'>Rellotges</span>", "<span class='full'>Relojes compatibles</span><span class='short'>Relojes</span>", "<span class='full'>Compatible watches</span><span class='short'>Watches</span>")}</a>
             <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
-            <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</a>
+            <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "<span class='full'>If something isn't working</span><span class='short'>Troubleshooting</span>")}</a>
           </nav></div>
         </div>"""
 HERO_WATCH = f"""<div class="watch-stage">
@@ -1164,6 +1164,12 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 .jump { font-weight: 700; font-size: clamp(0.8rem, 5vw - 3px, 1.5rem); letter-spacing: .05em; flex-wrap: nowrap;
   column-gap: clamp(10px, 2.5vw, 32px); }   /* the type shrinks with the screen so the three links always fit one line */
 .jump.stuck { padding-inline: 8px; }
+.jump .short { display: none; }
+@media (max-width: 640px) {   /* phones: shorter labels, so the type can stay larger */
+  .jump .full { display: none; }
+  .jump .short { display: inline; }
+  .jump { font-size: clamp(0.8rem, 6.4vw - 4px, 1.5rem); }
+}
 .jump a { white-space: nowrap; }
 .jump a { line-height: 20px; }
 .closing { font-weight: 650; font-size: 2rem; line-height: 1.1; }
