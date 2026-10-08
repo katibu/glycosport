@@ -162,7 +162,13 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; lin
 .disclaimer { background: var(--clay-soft); border-radius: 16px; padding: 22px 26px; max-width: 48rem; }
 .disclaimer p { margin: 0; }
 footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
-.mail { user-select: all; color: var(--ink); font-weight: 500; }
+.mail { color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.join { display: grid; gap: 12px; justify-items: start; margin-top: 10px; }
+.join p { margin: 0; font-size: 16px; color: var(--ink); max-width: 34rem; }
+.copy { font: 500 13px var(--font-body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 4px 10px; margin-left: 6px; cursor: pointer; vertical-align: 1px; }
+.copy:hover { color: var(--ink); border-color: #B9C2BC; }
+footer a { color: var(--ink); }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 16px 48px; gap: 28px; }
@@ -197,7 +203,12 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
         <h1><span class="l l-ca" lang="ca">Visualitza al canell la glucosa mentre fas esport.</span><span class="l l-es" lang="es">Visualiza en la muñeca la glucosa mientras haces deporte.</span><span class="l l-en" lang="en">See your glucose on your wrist while you train.</span></h1>
         <p class="l l-ca" lang="ca">Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.</p><p class="l l-es" lang="es">Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.</p><p class="l l-en" lang="en">Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.</p>
         <p class="l l-ca" lang="ca">Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.</p><p class="l l-es" lang="es">Para iPhone y Android, con un Glance y un Data Field para el reloj.</p><p class="l l-en" lang="en">For iPhone and Android, with a Glance and a Data Field for the watch.</p>
-        <span class="l l-ca status" lang="ca">En proves privades</span><span class="l l-es status" lang="es">En pruebas privadas</span><span class="l l-en status" lang="en">In private testing</span>
+        <div class="join">
+          <span class="l l-ca status" lang="ca">En proves privades</span><span class="l l-es status" lang="es">En pruebas privadas</span><span class="l l-en status" lang="en">In private testing</span>
+          <p><span class="l l-ca" lang="ca">Vols provar-ho? Escriu a</span><span class="l l-es" lang="es">¿Quieres probarlo? Escribe a</span><span class="l l-en" lang="en">Want to try it? Write to</span> <a class="mail" href="mailto:glycosport@yogaiabcn.org?subject=Glycosport">glycosport@yogaiabcn.org</a>
+            <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org"><span class="l l-ca" lang="ca">Copia</span><span class="l l-es" lang="es">Copia</span><span class="l l-en" lang="en">Copy</span></button><br>
+            <span class="l l-ca" lang="ca">i digues si tens iPhone o Android i quin rellotge Garmin fas servir.</span><span class="l l-es" lang="es">y di si tienes iPhone o Android y qué reloj Garmin usas.</span><span class="l l-en" lang="en">and say whether you have an iPhone or Android and which Garmin watch you use.</span></p>
+        </div>
       </div>
       <div class="watch-stage">
         <div class="watch" id="watch" aria-live="polite">
@@ -314,8 +325,9 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
 
     <section id="guia">
       <h2><span class="l l-ca" lang="ca">Guia d'ús</span><span class="l l-es" lang="es">Guía de uso</span><span class="l l-en" lang="en">How to use it</span></h2>
-      <p class="l l-ca lead" lang="ca">Primera configuració, en cinc passos.</p><p class="l l-es lead" lang="es">Primera configuración, en cinco pasos.</p><p class="l l-en lead" lang="en">First-time setup, in five steps.</p>
+      <p class="l l-ca lead" lang="ca">Primera configuració, en sis passos.</p><p class="l l-es lead" lang="es">Primera configuración, en seis pasos.</p><p class="l l-en lead" lang="en">First-time setup, in six steps.</p>
       <ol class="steps">
+        <li><div><span class="l l-ca" lang="ca"><strong>Demana l'accés a les proves.</strong> Escriu a glycosport@yogaiabcn.org. Rebràs una invitació a TestFlight (iPhone) o a la prova interna de Google Play (Android) per instal·lar l'app, i els dos fitxers del rellotge.</span><span class="l l-es" lang="es"><strong>Pide acceso a las pruebas.</strong> Escribe a glycosport@yogaiabcn.org. Recibirás una invitación a TestFlight (iPhone) o a la prueba interna de Google Play (Android) para instalar la app, y los dos archivos del reloj.</span><span class="l l-en" lang="en"><strong>Ask to join the testing.</strong> Write to glycosport@yogaiabcn.org. You will get an invitation to TestFlight (iPhone) or Google Play internal testing (Android) to install the app, plus the two watch files.</span></div></li>
         <li><div><span class="l l-ca" lang="ca"><strong>Aparella el rellotge a Garmin Connect.</strong></span><span class="l l-es" lang="es"><strong>Empareja el reloj en Garmin Connect.</strong></span><span class="l l-en" lang="en"><strong>Pair your watch in Garmin Connect.</strong></span></div></li>
         <li><div><span class="l l-ca" lang="ca"><strong>Instal·la el Glance i el Data Field al rellotge.</strong> Durant les proves encara no són a la botiga Connect IQ: connecta el rellotge a l'ordinador amb el cable i copia els dos fitxers .prg que t'enviarem a la carpeta GARMIN/APPS (al Mac cal una app com OpenMTP). Quan surtin a la botiga, s'instal·laran des d'allà.</span><span class="l l-es" lang="es"><strong>Instala el Glance y el Data Field en el reloj.</strong> Durante las pruebas aún no están en la tienda Connect IQ: conecta el reloj al ordenador con el cable y copia los dos archivos .prg que te enviaremos en la carpeta GARMIN/APPS (en el Mac hace falta una app como OpenMTP). Cuando salgan en la tienda, se instalarán desde allí.</span><span class="l l-en" lang="en"><strong>Install the Glance and the Data Field on your watch.</strong> During testing they are not in the Connect IQ store yet: connect the watch to your computer with the cable and copy the two .prg files we send you into the GARMIN/APPS folder (on a Mac you need an app such as OpenMTP). Once they are in the store, you will install them from there.</span></div></li>
         <li><div><span class="l l-ca" lang="ca"><strong>Connecta la font de dades.</strong> iPhone: Ajustos → Connectar CareLink. Android: Ajustos → Font de dades → Accés a les notificacions.</span><span class="l l-es" lang="es"><strong>Conecta la fuente de datos.</strong> iPhone: Ajustes → Conectar CareLink. Android: Ajustes → Fuente de datos → Acceso a las notificaciones.</span><span class="l l-en" lang="en"><strong>Connect the data source.</strong> iPhone: Settings → Connect CareLink. Android: Settings → Data source → Notification access.</span></div></li>
@@ -365,7 +377,9 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
   </main>
 
   <footer>
-    <span><span class="l l-ca" lang="ca">Contacte</span><span class="l l-es" lang="es">Contacto</span><span class="l l-en" lang="en">Contact</span>: <span class="mail">glycosport@yogaiabcn.org</span></span>
+    <span><span class="l l-ca" lang="ca">Contacte</span><span class="l l-es" lang="es">Contacto</span><span class="l l-en" lang="en">Contact</span>: <a class="mail" href="mailto:glycosport@yogaiabcn.org">glycosport@yogaiabcn.org</a>
+      <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org"><span class="l l-ca" lang="ca">Copia</span><span class="l l-es" lang="es">Copia</span><span class="l l-en" lang="en">Copy</span></button></span>
+    <a href="privacy-policy.html"><span class="l l-ca" lang="ca">Política de privadesa</span><span class="l l-es" lang="es">Política de privacidad</span><span class="l l-en" lang="en">Privacy policy</span></a>
     <span><span class="l l-ca" lang="ca">MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.</span><span class="l l-es" lang="es">MiniMed, CareLink y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.</span><span class="l l-en" lang="en">MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.</span></span>
   </footer>
 </div>
@@ -487,6 +501,22 @@ footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var
     paint();
   }
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
+  // Copy the address: mail links may not open everywhere, so the address is always copyable.
+  const COPIED = { ca: "Copiat", es: "Copiado", en: "Copied" };
+  document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", () => {
+    const done = () => {
+      const label = button.innerHTML;
+      button.textContent = COPIED[lang];
+      setTimeout(() => { button.innerHTML = label; }, 1800);
+    };
+    const select = () => {
+      const link = button.previousElementSibling;
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    };
+    try { navigator.clipboard.writeText(button.dataset.copy).then(done, select); } catch (e) { select(); }
+  }));
   setLang(lang);
   // Play when the ride is on screen (below the watch on phones), once.
   if (playing) {

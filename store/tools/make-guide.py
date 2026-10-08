@@ -204,7 +204,13 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .disclaimer {{ background: var(--clay-soft); border-radius: 16px; padding: 22px 26px; max-width: 48rem; }}
 .disclaimer p {{ margin: 0; }}
 footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }}
-.mail {{ user-select: all; color: var(--ink); font-weight: 500; }}
+.mail {{ color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }}
+.join {{ display: grid; gap: 12px; justify-items: start; margin-top: 10px; }}
+.join p {{ margin: 0; font-size: 16px; color: var(--ink); max-width: 34rem; }}
+.copy {{ font: 500 13px var(--font-body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 4px 10px; margin-left: 6px; cursor: pointer; vertical-align: 1px; }}
+.copy:hover {{ color: var(--ink); border-color: #B9C2BC; }}
+footer a {{ color: var(--ink); }}
 
 @media (max-width: 760px) {{
   .hero {{ grid-template-columns: minmax(0, 1fr); padding-block: 16px 48px; gap: 28px; }}
@@ -245,7 +251,12 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
         {t("Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.",
            "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
            "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}
-        {t("En proves privades", "En pruebas privadas", "In private testing", "span", "status")}
+        <div class="join">
+          {t("En proves privades", "En pruebas privadas", "In private testing", "span", "status")}
+          <p>{t("Vols provar-ho? Escriu a", "¿Quieres probarlo? Escribe a", "Want to try it? Write to")} <a class="mail" href="mailto:glycosport@yogaiabcn.org?subject=Glycosport">glycosport@yogaiabcn.org</a>
+            <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button><br>
+            {t("i digues si tens iPhone o Android i quin rellotge Garmin fas servir.", "y di si tienes iPhone o Android y qué reloj Garmin usas.", "and say whether you have an iPhone or Android and which Garmin watch you use.")}</p>
+        </div>
       </div>
       <div class="watch-stage">
         <div class="watch" id="watch" aria-live="polite">
@@ -392,8 +403,11 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
 
     <section id="guia">
       <h2>{t("Guia d'ús", "Guía de uso", "How to use it")}</h2>
-      {t("Primera configuració, en cinc passos.", "Primera configuración, en cinco pasos.", "First-time setup, in five steps.", "p", "lead")}
+      {t("Primera configuració, en sis passos.", "Primera configuración, en seis pasos.", "First-time setup, in six steps.", "p", "lead")}
       <ol class="steps">
+        <li><div>{t("<strong>Demana l'accés a les proves.</strong> Escriu a glycosport@yogaiabcn.org. Rebràs una invitació a TestFlight (iPhone) o a la prova interna de Google Play (Android) per instal·lar l'app, i els dos fitxers del rellotge.",
+                    "<strong>Pide acceso a las pruebas.</strong> Escribe a glycosport@yogaiabcn.org. Recibirás una invitación a TestFlight (iPhone) o a la prueba interna de Google Play (Android) para instalar la app, y los dos archivos del reloj.",
+                    "<strong>Ask to join the testing.</strong> Write to glycosport@yogaiabcn.org. You will get an invitation to TestFlight (iPhone) or Google Play internal testing (Android) to install the app, plus the two watch files.")}</div></li>
         <li><div>{t("<strong>Aparella el rellotge a Garmin Connect.</strong>", "<strong>Empareja el reloj en Garmin Connect.</strong>", "<strong>Pair your watch in Garmin Connect.</strong>")}</div></li>
         <li><div>{t("<strong>Instal·la el Glance i el Data Field al rellotge.</strong> Durant les proves encara no són a la botiga Connect IQ: connecta el rellotge a l'ordinador amb el cable i copia els dos fitxers .prg que t'enviarem a la carpeta GARMIN/APPS (al Mac cal una app com OpenMTP). Quan surtin a la botiga, s'instal·laran des d'allà.",
                     "<strong>Instala el Glance y el Data Field en el reloj.</strong> Durante las pruebas aún no están en la tienda Connect IQ: conecta el reloj al ordenador con el cable y copia los dos archivos .prg que te enviaremos en la carpeta GARMIN/APPS (en el Mac hace falta una app como OpenMTP). Cuando salgan en la tienda, se instalarán desde allí.",
@@ -466,7 +480,9 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
   </main>
 
   <footer>
-    <span>{t("Contacte", "Contacto", "Contact")}: <span class="mail">glycosport@yogaiabcn.org</span></span>
+    <span>{t("Contacte", "Contacto", "Contact")}: <a class="mail" href="mailto:glycosport@yogaiabcn.org">glycosport@yogaiabcn.org</a>
+      <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button></span>
+    <a href="privacy-policy.html">{t("Política de privadesa", "Política de privacidad", "Privacy policy")}</a>
     <span>{t("MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.",
              "MiniMed, CareLink y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.",
              "MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
@@ -590,6 +606,22 @@ footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: va
     paint();
   }}
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
+  // Copy the address: mail links may not open everywhere, so the address is always copyable.
+  const COPIED = {{ ca: "Copiat", es: "Copiado", en: "Copied" }};
+  document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", () => {{
+    const done = () => {{
+      const label = button.innerHTML;
+      button.textContent = COPIED[lang];
+      setTimeout(() => {{ button.innerHTML = label; }}, 1800);
+    }};
+    const select = () => {{
+      const link = button.previousElementSibling;
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    }};
+    try {{ navigator.clipboard.writeText(button.dataset.copy).then(done, select); }} catch (e) {{ select(); }}
+  }}));
   setLang(lang);
   // Play when the ride is on screen (below the watch on phones), once.
   if (playing) {{
