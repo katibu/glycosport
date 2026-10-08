@@ -178,6 +178,8 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; lin
 footer { border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
 .mail { color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .join { display: grid; gap: 12px; justify-items: start; margin-top: 10px; }
+.trust { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; font-size: 15px; color: var(--ink); max-width: 34rem; }
+.trust svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--go); }
 .download { display: grid; gap: 12px; justify-items: start; margin-top: 14px; font-weight: 600; }
 .stores { display: flex; flex-wrap: wrap; gap: 10px; }
 .store { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 10px;
@@ -233,6 +235,8 @@ footer a { color: var(--ink); }
         <h1><span class="l l-ca" lang="ca">Visualitza al canell la glucosa mentre fas esport.</span><span class="l l-es" lang="es">Visualiza en la muñeca la glucosa mientras haces deporte.</span><span class="l l-en" lang="en">See your glucose on your wrist while you train.</span></h1>
         <p class="l l-ca" lang="ca">Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.</p><p class="l l-es" lang="es">Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.</p><p class="l l-en" lang="en">Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.</p>
         <p class="l l-ca" lang="ca">Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.</p><p class="l l-es" lang="es">Para iPhone y Android, con un Glance y un Data Field para el reloj.</p><p class="l l-en" lang="en">For iPhone and Android, with a Glance and a Data Field for the watch.</p>
+        <p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="l l-ca" lang="ca">Només llegeix: no controla la bomba ni calcula dosis. La bomba i les seves alarmes són sempre la referència. Un projecte personal d'una persona amb diabetis tipus 1.</span><span class="l l-es" lang="es">Solo lee: no controla la bomba ni calcula dosis. La bomba y sus alarmas son siempre la referencia. Un proyecto personal de una persona con diabetes tipo 1.</span><span class="l l-en" lang="en">Read only: it never controls the pump or calculates doses. The pump and its alarms are always the reference. A personal project by a person with type 1 diabetes.</span></p>
         <div class="download">
           <span class="l l-ca" lang="ca">Descarrega-la</span><span class="l l-es" lang="es">Descárgala</span><span class="l l-en" lang="en">Download</span>
           <div class="stores">
@@ -293,7 +297,7 @@ footer a { color: var(--ink); }
             <span><b style="--k:var(--carbs)"></b><span class="l l-ca" lang="ca">Anotació de CH</span><span class="l l-es" lang="es">Anotación de HC</span><span class="l l-en" lang="en">Carb entry</span></span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b><span class="l l-ca" lang="ca">El rellotge no rep dades noves</span><span class="l l-es" lang="es">El reloj no recibe datos nuevos</span><span class="l l-en" lang="en">The watch gets no new data</span></span>
           </span>
-          <span class="l l-ca" lang="ca">Arrossega sobre la corba per veure el rellotge a cada minut.</span><span class="l l-es" lang="es">Arrastra sobre la curva para ver el reloj en cada minuto.</span><span class="l l-en" lang="en">Drag across the curve to see the watch at each minute.</span>
+          <span class="l l-ca" lang="ca">Arrossega sobre la corba per veure el rellotge a cada minut. Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».</span><span class="l l-es" lang="es">Arrastra sobre la curva para ver el reloj en cada minuto. En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».</span><span class="l l-en" lang="en">Drag across the curve to see the watch at each minute. In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».</span>
         </figcaption>
       </figure>
     </div>
@@ -544,7 +548,7 @@ footer a { color: var(--ink); }
   // One authored moment: the ride plays once through, then waits for the reader.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let playing = !still, started = null;
-  const RIDE_MS = 14000;
+  const RIDE_MS = 21000;
   function frame(now) {
     if (!playing) return;
     if (started === null) started = now;

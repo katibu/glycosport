@@ -75,6 +75,10 @@ HERO_INTRO = f"""{t("Glycosport porta la glucosa de la teva bomba Medtronic al r
 HERO_SUB = f"""{t("Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.",
            "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
            "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}"""
+HERO_TRUST = f"""<p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {t("Només llegeix: no controla la bomba ni calcula dosis. La bomba i les seves alarmes són sempre la referència. Un projecte personal d'una persona amb diabetis tipus 1.",
+             "Solo lee: no controla la bomba ni calcula dosis. La bomba y sus alarmas son siempre la referencia. Un proyecto personal de una persona con diabetes tipo 1.",
+             "Read only: it never controls the pump or calculates doses. The pump and its alarms are always the reference. A personal project by a person with type 1 diabetes.")}</p>"""
 HERO_JOIN = f"""<div class="download">
           {t("Descarrega-la", "Descárgala", "Download")}
           <div class="stores">
@@ -134,7 +138,9 @@ HERO_SESSION = f"""<figure class="session">
             <span><b style="--k:var(--carbs)"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
           </span>
-          {t("Arrossega sobre la corba per veure el rellotge a cada minut.", "Arrastra sobre la curva para ver el reloj en cada minuto.", "Drag across the curve to see the watch at each minute.")}
+          {t("Arrossega sobre la corba per veure el rellotge a cada minut. Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».",
+             "Arrastra sobre la curva para ver el reloj en cada minuto. En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».",
+             "Drag across the curve to see the watch at each minute. In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».")}
         </figcaption>
       </figure>"""
 
@@ -319,6 +325,8 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }}
 .mail {{ color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }}
 .join {{ display: grid; gap: 12px; justify-items: start; margin-top: 10px; }}
+.trust {{ display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 0; font-size: 15px; color: var(--ink); max-width: 34rem; }}
+.trust svg {{ width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--go); }}
 .download {{ display: grid; gap: 12px; justify-items: start; margin-top: 14px; font-weight: 600; }}
 .stores {{ display: flex; flex-wrap: wrap; gap: 10px; }}
 .store {{ display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px 8px 12px; border-radius: 10px;
@@ -374,6 +382,7 @@ footer a {{ color: var(--ink); }}
         {HERO_H1}
         {HERO_INTRO}
         {HERO_SUB}
+        {HERO_TRUST}
         {HERO_JOIN}
       </div>
       {HERO_WATCH}
@@ -683,7 +692,7 @@ footer a {{ color: var(--ink); }}
   // One authored moment: the ride plays once through, then waits for the reader.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let playing = !still, started = null;
-  const RIDE_MS = 14000;
+  const RIDE_MS = 21000;
   function frame(now) {{
     if (!playing) return;
     if (started === null) started = now;
@@ -846,6 +855,7 @@ PRESENT_HERO = f"""    <div class="video-hero">{video_block}</div>
       <div class="intro">
         {HERO_INTRO}
         {HERO_SUB}
+        {HERO_TRUST}
         {HERO_JOIN}
       </div>
       <div class="demo">
@@ -876,6 +886,7 @@ body { overflow-x: clip; }
 .intro .join { justify-items: center; margin-top: 6px; }
 .intro .download { justify-items: center; }
 .intro .stores, .intro .jump { justify-content: center; }
+.intro .trust { flex-direction: column; align-items: center; text-align: center; }
 .demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; }
 .demo .session { grid-column: auto; margin: 0; }
 @media (max-width: 860px) {
