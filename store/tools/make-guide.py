@@ -947,6 +947,17 @@ PAGE_JS = """<script>
     addEventListener("resize", () => { jump.classList.remove("stuck"); place(); });
     place();
   }
+  // Mark the link of the section being read.
+  if (jump && "IntersectionObserver" in window) {
+    const links = [...jump.querySelectorAll('a[href^="#"]')];
+    const seen = new Map();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => seen.set(e.target.id, e.isIntersecting));
+      const current = links.map(a => a.hash.slice(1)).filter(id => seen.get(id)).pop();
+      links.forEach(a => a.hash.slice(1) === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    links.forEach(a => { const el = document.getElementById(a.hash.slice(1)); if (el) io.observe(el); });
+  }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
   if (watch && "IntersectionObserver" in window) {
@@ -1120,11 +1131,14 @@ body.watch-on .mini { visibility: hidden; }
   .jump.stuck { flex-wrap: wrap; justify-content: center; overflow: visible; }
   .jump.stuck a { padding-block: 8px; }
   html #rellotges, html #guia, html #problemes { scroll-margin-top: 96px; }
+  html { scroll-padding-top: 88px; }
 }
 #rellotges, #guia, #problemes { scroll-margin-top: 64px; }
+html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pinned links */
+.jump a[aria-current] { color: var(--link); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .jump { gap: 0 clamp(16px, 2.5vw, 32px); font: 600 clamp(0.875rem, 0.78rem + 0.45vw, 1.125rem)/1.2 var(--font-display);
   text-transform: uppercase; letter-spacing: .04em; }
-.jump a { display: inline-block; transition: transform .2s cubic-bezier(.16, 1, .3, 1), color .2s ease; }
+.jump a { display: inline-block; padding-block: 12px; line-height: 20px; text-decoration-thickness: 1px; transition: transform .2s cubic-bezier(.16, 1, .3, 1), color .2s ease; }
 .jump a:hover, .jump a:focus-visible { transform: scale(1.1); }
 @media (prefers-reduced-motion: reduce) { .jump a { transition: color .2s ease; } .jump a:hover, .jump a:focus-visible { transform: none; } }
 @media print { .jump.stuck { position: static; } }
