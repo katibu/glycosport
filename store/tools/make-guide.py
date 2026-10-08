@@ -88,7 +88,7 @@ HERO_JOIN = f"""<div class="download">
             {store_button("google", "Google Play", t("Android", "Android", "Android"), PHONE)}
             {store_button("garmin", "Connect IQ", t("Rellotge Garmin", "Reloj Garmin", "Garmin watch"), WATCH)}
           </div>
-          <nav class="jump">
+          <nav class="jump" id="accessos">
             <a href="#rellotges">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
             <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
             <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</a>
@@ -115,7 +115,6 @@ HERO_SESSION = f"""<figure class="session">
         <div class="session-head">
           {t("Exemple: una sortida de 60 minuts", "Ejemplo: una salida de 60 minutos", "Example: a 60-minute ride", "span", "title")}
           <span class="mini" id="s-mini" aria-hidden="true"></span>
-          <button type="button" class="replay" id="replay" hidden>{t("Torna-la a reproduir", "Vuelve a reproducirla", "Play it again")}</button>
           <span class="clock" id="s-clock">0 min</span>
         </div>
         {t("Arrossega sobre la corba per veure el rellotge a cada minut.", "Arrastra sobre la curva para ver el reloj en cada minuto.", "Drag across the curve to see the watch at each minute.", "p", "hint")}
@@ -134,14 +133,17 @@ HERO_SESSION = f"""<figure class="session">
           <span class="mark-label" id="carbs-label">{t("CH 20 g", "HC 20 g", "Carbs 20 g")}</span>
           <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
           <div class="cursor" id="s-cursor"></div>
+          <div class="read" id="s-read"></div>
           <div class="dot" id="s-dot"></div>
           <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
+        <button type="button" class="replay" id="replay" data-playing="true"><span class="if-play">{t("Atura", "Detén", "Pause")}</span><span class="if-stop">{t("Torna-la a reproduir", "Vuelve a reproducirla", "Play it again")}</span></button>
         <figcaption class="session-foot">
           <span class="keys">
             <span><b style="--k:var(--ink)"></b>{t("Glucosa", "Glucosa", "Glucose")}</span>
             <span><b class="area" style="--k:var(--band)"></b>{t("Franja 70–180", "Rango 70–180", "Range 70–180")}</span>
             <span><b class="area" style="--k:var(--terrain)"></b>{t("Desnivell", "Desnivel", "Elevation")}</span>
+            <span><b class="ring"></b>{t("Lectura que veu el rellotge", "Lectura que ve el reloj", "Reading the watch shows")}</span>
             <span><b class="dash"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
           </span>
@@ -245,10 +247,18 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
+.jump {{ scroll-margin-top: 40vh; }}
 .totop {{ margin: 40px 0 0; font-size: 14px; }}
 .totop a {{ color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; display: inline-block; padding-block: 12px; }}
 .replay {{ font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }}
 .replay:hover {{ border-color: #8A918C; }}
+.replay {{ position: relative; margin-top: 12px; }}
+.replay::after {{ content: ""; position: absolute; inset: -9px -4px; }}
+.replay[data-playing="true"] .if-stop, .replay[data-playing="false"] .if-play {{ display: none; }}
+.read {{ position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink);
+  background: var(--surface); pointer-events: none; }}
+.read[hidden] {{ display: none; }}
+.keys b.ring {{ width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); }}
 .mini {{ display: none; font-size: 15px; font-variant-numeric: tabular-nums; }}
 .mini b {{ font: 700 1.3rem/1 var(--font-display); }}
 .hint {{ margin: -4px 0 12px; font-size: 14px; color: var(--muted); }}
@@ -458,7 +468,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
              "Glycosport reads the MiniMed Mobile notification on the same phone, without CareLink, so the reading reaches the watch almost at once. The notification only carries glucose and trend.", "p")}
         </div>
       </div>
-      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
+      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="caracteristiques">
@@ -480,11 +490,11 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
           "Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.",
           "Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.", "p")}</div>
         <div class="feature"><h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
-          "Glycosport no té servidor propi. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir l'HRV d'un fitxer FIT i, a l'iPhone, desar-ho a Apple Salut.",
-          "Glycosport no tiene servidor propio. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la HRV de un archivo FIT y, en el iPhone, guardarlo en Apple Salud.",
-          "Glycosport has no server of its own. Export sessions as JSON or CSV, import them on another phone, add HRV from a FIT file and, on iPhone, save to Apple Health.", "p")}</div>
+          "Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir l'HRV d'un fitxer FIT i, a l'iPhone, desar-ho a Apple Salut.",
+          "Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la HRV de un archivo FIT y, en el iPhone, guardarlo en Apple Salud.",
+          "Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone, add HRV from a FIT file and, on iPhone, save to Apple Health.", "p")}</div>
       </div>
-      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
+      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="compatibilitat">
@@ -509,7 +519,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
              "Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
         </div>
       </div>
-      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
+      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="guia">
@@ -575,7 +585,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
         </div>
       </div>
 
-      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
+      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section class="trouble" id="problemes">
@@ -595,7 +605,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       <p class="trouble-foot">{t("Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a glycosport@yogaiabcn.org. El registre no conté valors de glucosa.",
                                  "Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a glycosport@yogaiabcn.org. El registro no contiene valores de glucosa.",
                                  "If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to glycosport@yogaiabcn.org. The log contains no glucose values.")}</p>
-      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
+      <p class="totop"><a href="#accessos">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
 
     <section id="avis">
@@ -699,8 +709,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
   let minute = 0;
 
   function paint() {{
-    const shown = inGap(minute) ? GAP[0] : minute;          // the watch only knows the last reading it got
-    const g = Math.round(spline(G, shown)), l = level(g), age = ageAt(minute);
+    const age = ageAt(minute);
+    const shown = Math.max(0, minute - age);                // the reading on the watch was measured `age` min ago
+    const g = Math.round(spline(G, shown)), l = level(g);
     const stale = age > 15;
     const watch = $("watch");
     watch.style.setProperty("--v", stale ? "#FFFFFF" : face[l]);
@@ -715,11 +726,15 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
     $("s-cursor").style.left = left;
     $("s-dot").style.left = left;
     $("s-dot").style.top = pct(Y(spline(G, minute)), 240);
-    $("s-dot").style.setProperty("--dotc", paper[l]);
+    $("s-dot").style.setProperty("--dotc", paper[level(spline(G, minute))]);   // the real glucose now
+    const read = $("s-read");                                   // when the watch's reading was measured
+    read.hidden = stale;
+    read.style.left = pct(X(shown), 1000);
+    read.style.top = pct(Y(spline(G, shown)), 240);
     $("scrub").value = Math.round(minute);
     const glyph = {{"-45": "↑", "0": "↗", "45": "→", "90": "↘", "135": "↓"}}[String(arrowFor(shown))];
     $("s-mini").innerHTML = '<b style="color:' + (stale ? "var(--ink)" : paper[l]) + '">' + (stale ? "--" : g + " " + glyph) + '</b> '
-      + '<span style="color:' + (age > 10 ? "#9A6B00" : "var(--muted)") + '">' + AGE[lang](age) + '</span>';
+      + '<span style="color:' + (age > 10 ? "#7D5700" : "var(--muted)") + '">' + AGE[lang](age) + '</span>';
     // Spoken form of the same state, without a live region so autoplay never floods a screen reader.
     const say = SAY[lang];
     const reading = stale ? say.none(age) : g + " mg/dL, " + TREND[lang][String(arrowFor(shown))] + ", " + AGE[lang](age);
@@ -749,16 +764,17 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
     const p = Math.min((now - started) / RIDE_MS, 1);
     minute = minuteAt(p);
     paint();
-    if (p < 1) requestAnimationFrame(frame); else {{ playing = false; $("replay").hidden = false; }}
+    if (p < 1) requestAnimationFrame(frame); else stop();
   }}
+  const stop = () => {{ playing = false; $("replay").dataset.playing = "false"; }};
   $("replay").addEventListener("click", () => {{
-    $("replay").hidden = true; started = null; playing = true; requestAnimationFrame(frame);
+    if (playing) return stop();
+    $("replay").dataset.playing = "true"; started = null; playing = true; requestAnimationFrame(frame);
   }});
-  const stop = () => {{ playing = false; $("replay").hidden = false; }};
   const scrub = $("scrub");
   scrub.addEventListener("input", () => {{ stop(); minute = Number(scrub.value); paint(); }});
   ["pointerdown", "focus", "keydown"].forEach(e => scrub.addEventListener(e, stop));
-  if (still) minute = CARBS_AT;
+  if (still) {{ minute = CARBS_AT; $("replay").dataset.playing = "false"; }}
   drawPlot();
 
   function setLang(next) {{
@@ -768,6 +784,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
     document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === lang)));
     document.querySelector(".langs").setAttribute("aria-label", SAY[lang].group);
     try {{ localStorage.setItem("glycosport-lang", lang); }} catch (e) {{}}
+    if (!location.hash || codes.some(c => location.hash === "#" + c)) {{
+      try {{ history.replaceState(null, "", "#" + lang); }} catch (e) {{}}
+    }}
     paint();
   }}
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));

@@ -91,10 +91,18 @@ html { scrollbar-color: #B9C2BC transparent; }
 .glance .saved { display: block; color: #FF8A5C; }
 .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }
 .dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }
+.jump { scroll-margin-top: 40vh; }
 .totop { margin: 40px 0 0; font-size: 14px; }
 .totop a { color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; display: inline-block; padding-block: 12px; }
 .replay { font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
 .replay:hover { border-color: #8A918C; }
+.replay { position: relative; margin-top: 12px; }
+.replay::after { content: ""; position: absolute; inset: -9px -4px; }
+.replay[data-playing="true"] .if-stop, .replay[data-playing="false"] .if-play { display: none; }
+.read { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink);
+  background: var(--surface); pointer-events: none; }
+.read[hidden] { display: none; }
+.keys b.ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); }
 .mini { display: none; font-size: 15px; font-variant-numeric: tabular-nums; }
 .mini b { font: 700 1.3rem/1 var(--font-display); }
 .hint { margin: -4px 0 12px; font-size: 14px; color: var(--muted); }
@@ -272,7 +280,7 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
             <span class="store soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><small><span class="l l-ca" lang="ca">Android</span><span class="l l-es" lang="es">Android</span><span class="l l-en" lang="en">Android</span></small>Google Play</span><span class="l l-ca sr-only" lang="ca"> (aviat)</span><span class="l l-es sr-only" lang="es"> (pronto)</span><span class="l l-en sr-only" lang="en"> (coming soon)</span></span>
             <span class="store soon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 6.8 9.8 3h4.4l.8 3.8M9 17.2 9.8 21h4.4l.8-3.8M12 9.6V12l1.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span><span class="l l-es" lang="es">Reloj Garmin</span><span class="l l-en" lang="en">Garmin watch</span></small>Connect IQ</span><span class="l l-ca sr-only" lang="ca"> (aviat)</span><span class="l l-es sr-only" lang="es"> (pronto)</span><span class="l l-en sr-only" lang="en"> (coming soon)</span></span>
           </div>
-          <nav class="jump">
+          <nav class="jump" id="accessos">
             <a href="#rellotges"><span class="l l-ca" lang="ca">Rellotges compatibles</span><span class="l l-es" lang="es">Relojes compatibles</span><span class="l l-en" lang="en">Compatible watches</span></a>
             <a href="#guia"><span class="l l-ca" lang="ca">Guia d'ús</span><span class="l l-es" lang="es">Guía de uso</span><span class="l l-en" lang="en">How to use it</span></a>
             <a href="#problemes"><span class="l l-ca" lang="ca">Si alguna cosa no va</span><span class="l l-es" lang="es">Si algo no funciona</span><span class="l l-en" lang="en">If something isn't working</span></a>
@@ -300,7 +308,6 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
         <div class="session-head">
           <span class="l l-ca title" lang="ca">Exemple: una sortida de 60 minuts</span><span class="l l-es title" lang="es">Ejemplo: una salida de 60 minutos</span><span class="l l-en title" lang="en">Example: a 60-minute ride</span>
           <span class="mini" id="s-mini" aria-hidden="true"></span>
-          <button type="button" class="replay" id="replay" hidden><span class="l l-ca" lang="ca">Torna-la a reproduir</span><span class="l l-es" lang="es">Vuelve a reproducirla</span><span class="l l-en" lang="en">Play it again</span></button>
           <span class="clock" id="s-clock">0 min</span>
         </div>
         <p class="l l-ca hint" lang="ca">Arrossega sobre la corba per veure el rellotge a cada minut.</p><p class="l l-es hint" lang="es">Arrastra sobre la curva para ver el reloj en cada minuto.</p><p class="l l-en hint" lang="en">Drag across the curve to see the watch at each minute.</p>
@@ -319,14 +326,17 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
           <span class="mark-label" id="carbs-label"><span class="l l-ca" lang="ca">CH 20 g</span><span class="l l-es" lang="es">HC 20 g</span><span class="l l-en" lang="en">Carbs 20 g</span></span>
           <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
           <div class="cursor" id="s-cursor"></div>
+          <div class="read" id="s-read"></div>
           <div class="dot" id="s-dot"></div>
           <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
+        <button type="button" class="replay" id="replay" data-playing="true"><span class="if-play"><span class="l l-ca" lang="ca">Atura</span><span class="l l-es" lang="es">Detén</span><span class="l l-en" lang="en">Pause</span></span><span class="if-stop"><span class="l l-ca" lang="ca">Torna-la a reproduir</span><span class="l l-es" lang="es">Vuelve a reproducirla</span><span class="l l-en" lang="en">Play it again</span></span></button>
         <figcaption class="session-foot">
           <span class="keys">
             <span><b style="--k:var(--ink)"></b><span class="l l-ca" lang="ca">Glucosa</span><span class="l l-es" lang="es">Glucosa</span><span class="l l-en" lang="en">Glucose</span></span>
             <span><b class="area" style="--k:var(--band)"></b><span class="l l-ca" lang="ca">Franja 70–180</span><span class="l l-es" lang="es">Rango 70–180</span><span class="l l-en" lang="en">Range 70–180</span></span>
             <span><b class="area" style="--k:var(--terrain)"></b><span class="l l-ca" lang="ca">Desnivell</span><span class="l l-es" lang="es">Desnivel</span><span class="l l-en" lang="en">Elevation</span></span>
+            <span><b class="ring"></b><span class="l l-ca" lang="ca">Lectura que veu el rellotge</span><span class="l l-es" lang="es">Lectura que ve el reloj</span><span class="l l-en" lang="en">Reading the watch shows</span></span>
             <span><b class="dash"></b><span class="l l-ca" lang="ca">Anotació de CH</span><span class="l l-es" lang="es">Anotación de HC</span><span class="l l-en" lang="en">Carb entry</span></span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b><span class="l l-ca" lang="ca">El rellotge no rep dades noves</span><span class="l l-es" lang="es">El reloj no recibe datos nuevos</span><span class="l l-en" lang="en">The watch gets no new data</span></span>
           </span>
@@ -363,7 +373,7 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
           <p class="l l-ca" lang="ca">Glycosport llegeix la notificació de MiniMed Mobile al mateix telèfon, sense passar per CareLink, i la lectura arriba al rellotge gairebé al moment. La notificació només porta glucosa i tendència.</p><p class="l l-es" lang="es">Glycosport lee la notificación de MiniMed Mobile en el mismo teléfono, sin pasar por CareLink, y la lectura llega al reloj casi al momento. La notificación solo trae glucosa y tendencia.</p><p class="l l-en" lang="en">Glycosport reads the MiniMed Mobile notification on the same phone, without CareLink, so the reading reaches the watch almost at once. The notification only carries glucose and trend.</p>
         </div>
       </div>
-      <p class="totop"><a href="#inici"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
+      <p class="totop"><a href="#accessos"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
     </section>
 
     <section id="caracteristiques">
@@ -373,9 +383,9 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
         <div class="feature"><h3>Data Field</h3><p class="l l-ca" lang="ca">La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.</p><p class="l l-es" lang="es">La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.</p><p class="l l-en" lang="en">Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.</p></div>
         <div class="feature"><h3>Glance</h3><p class="l l-ca" lang="ca">Consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon. Toca'l per veure glucosa, mètriques, bomba i sensor.</p><p class="l l-es" lang="es">Consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono. Tócalo para ver glucosa, métricas, bomba y sensor.</p><p class="l l-en" lang="en">A quick look from the watch face, no activity needed. Each time you open it, it asks the phone for the reading. Tap it for glucose, metrics, pump and sensor.</p></div>
         <div class="feature"><h3><span class="l l-ca" lang="ca">Sessions</span><span class="l l-es" lang="es">Sesiones</span><span class="l l-en" lang="en">Sessions</span></h3><p class="l l-ca" lang="ca">Cada activitat queda desada amb freqüència cardíaca, ritme, desnivell i glucosa, la resposta fins a una hora després i les anotacions. Pots comparar fins a 3 sessions.</p><p class="l l-es" lang="es">Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.</p><p class="l l-en" lang="en">Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.</p></div>
-        <div class="feature"><h3><span class="l l-ca" lang="ca">Les teves dades, al teu telèfon</span><span class="l l-es" lang="es">Tus datos, en tu teléfono</span><span class="l l-en" lang="en">Your data stays on your phone</span></h3><p class="l l-ca" lang="ca">Glycosport no té servidor propi. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir l'HRV d'un fitxer FIT i, a l'iPhone, desar-ho a Apple Salut.</p><p class="l l-es" lang="es">Glycosport no tiene servidor propio. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la HRV de un archivo FIT y, en el iPhone, guardarlo en Apple Salud.</p><p class="l l-en" lang="en">Glycosport has no server of its own. Export sessions as JSON or CSV, import them on another phone, add HRV from a FIT file and, on iPhone, save to Apple Health.</p></div>
+        <div class="feature"><h3><span class="l l-ca" lang="ca">Les teves dades, al teu telèfon</span><span class="l l-es" lang="es">Tus datos, en tu teléfono</span><span class="l l-en" lang="en">Your data stays on your phone</span></h3><p class="l l-ca" lang="ca">Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir l'HRV d'un fitxer FIT i, a l'iPhone, desar-ho a Apple Salut.</p><p class="l l-es" lang="es">Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la HRV de un archivo FIT y, en el iPhone, guardarlo en Apple Salud.</p><p class="l l-en" lang="en">Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone, add HRV from a FIT file and, on iPhone, save to Apple Health.</p></div>
       </div>
-      <p class="totop"><a href="#inici"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
+      <p class="totop"><a href="#accessos"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
     </section>
 
     <section id="compatibilitat">
@@ -396,7 +406,7 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
           <p class="l l-ca planned" lang="ca">Previst: rellotges Suunto i COROS. Estem estudiant si s'hi pot fer l'equivalent del Glance i del Data Field.</p><p class="l l-es planned" lang="es">Previsto: relojes Suunto y COROS. Estamos estudiando si se puede hacer el equivalente del Glance y del Data Field.</p><p class="l l-en planned" lang="en">Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.</p>
         </div>
       </div>
-      <p class="totop"><a href="#inici"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
+      <p class="totop"><a href="#accessos"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
     </section>
 
     <section id="guia">
@@ -442,7 +452,7 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
         </div>
       </div>
 
-      <p class="totop"><a href="#inici"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
+      <p class="totop"><a href="#accessos"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
     </section>
 
     <section class="trouble" id="problemes">
@@ -460,7 +470,7 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
         <div class="trouble-row"><dt><span class="l l-ca" lang="ca">Glycosport i MiniMed Mobile no coincideixen (iPhone)</span><span class="l l-es" lang="es">Glycosport y MiniMed Mobile no coinciden (iPhone)</span><span class="l l-en" lang="en">Glycosport and MiniMed Mobile don't match (iPhone)</span></dt><dd><span class="l l-ca" lang="ca">És el retard normal de CareLink, uns 6 minuts: MiniMed Mobile va un valor per davant.</span><span class="l l-es" lang="es">Es el retraso normal de CareLink, unos 6 minutos: MiniMed Mobile va un valor por delante.</span><span class="l l-en" lang="en">That's CareLink's normal delay, about 6 minutes: MiniMed Mobile is one value ahead.</span></dd></div>
       </dl>
       <p class="trouble-foot"><span class="l l-ca" lang="ca">Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a glycosport@yogaiabcn.org. El registre no conté valors de glucosa.</span><span class="l l-es" lang="es">Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a glycosport@yogaiabcn.org. El registro no contiene valores de glucosa.</span><span class="l l-en" lang="en">If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to glycosport@yogaiabcn.org. The log contains no glucose values.</span></p>
-      <p class="totop"><a href="#inici"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
+      <p class="totop"><a href="#accessos"><span class="l l-ca" lang="ca">Torna a dalt</span><span class="l l-es" lang="es">Vuelve arriba</span><span class="l l-en" lang="en">Back to top</span></a></p>
     </section>
 
     <section id="avis">
@@ -559,8 +569,9 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
   let minute = 0;
 
   function paint() {
-    const shown = inGap(minute) ? GAP[0] : minute;          // the watch only knows the last reading it got
-    const g = Math.round(spline(G, shown)), l = level(g), age = ageAt(minute);
+    const age = ageAt(minute);
+    const shown = Math.max(0, minute - age);                // the reading on the watch was measured `age` min ago
+    const g = Math.round(spline(G, shown)), l = level(g);
     const stale = age > 15;
     const watch = $("watch");
     watch.style.setProperty("--v", stale ? "#FFFFFF" : face[l]);
@@ -575,11 +586,15 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
     $("s-cursor").style.left = left;
     $("s-dot").style.left = left;
     $("s-dot").style.top = pct(Y(spline(G, minute)), 240);
-    $("s-dot").style.setProperty("--dotc", paper[l]);
+    $("s-dot").style.setProperty("--dotc", paper[level(spline(G, minute))]);   // the real glucose now
+    const read = $("s-read");                                   // when the watch's reading was measured
+    read.hidden = stale;
+    read.style.left = pct(X(shown), 1000);
+    read.style.top = pct(Y(spline(G, shown)), 240);
     $("scrub").value = Math.round(minute);
     const glyph = {"-45": "↑", "0": "↗", "45": "→", "90": "↘", "135": "↓"}[String(arrowFor(shown))];
     $("s-mini").innerHTML = '<b style="color:' + (stale ? "var(--ink)" : paper[l]) + '">' + (stale ? "--" : g + " " + glyph) + '</b> '
-      + '<span style="color:' + (age > 10 ? "#9A6B00" : "var(--muted)") + '">' + AGE[lang](age) + '</span>';
+      + '<span style="color:' + (age > 10 ? "#7D5700" : "var(--muted)") + '">' + AGE[lang](age) + '</span>';
     // Spoken form of the same state, without a live region so autoplay never floods a screen reader.
     const say = SAY[lang];
     const reading = stale ? say.none(age) : g + " mg/dL, " + TREND[lang][String(arrowFor(shown))] + ", " + AGE[lang](age);
@@ -609,16 +624,17 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
     const p = Math.min((now - started) / RIDE_MS, 1);
     minute = minuteAt(p);
     paint();
-    if (p < 1) requestAnimationFrame(frame); else { playing = false; $("replay").hidden = false; }
+    if (p < 1) requestAnimationFrame(frame); else stop();
   }
+  const stop = () => { playing = false; $("replay").dataset.playing = "false"; };
   $("replay").addEventListener("click", () => {
-    $("replay").hidden = true; started = null; playing = true; requestAnimationFrame(frame);
+    if (playing) return stop();
+    $("replay").dataset.playing = "true"; started = null; playing = true; requestAnimationFrame(frame);
   });
-  const stop = () => { playing = false; $("replay").hidden = false; };
   const scrub = $("scrub");
   scrub.addEventListener("input", () => { stop(); minute = Number(scrub.value); paint(); });
   ["pointerdown", "focus", "keydown"].forEach(e => scrub.addEventListener(e, stop));
-  if (still) minute = CARBS_AT;
+  if (still) { minute = CARBS_AT; $("replay").dataset.playing = "false"; }
   drawPlot();
 
   function setLang(next) {
@@ -628,6 +644,9 @@ footer a::after, .copy::after, a.mail::after { content: ""; position: absolute; 
     document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === lang)));
     document.querySelector(".langs").setAttribute("aria-label", SAY[lang].group);
     try { localStorage.setItem("glycosport-lang", lang); } catch (e) {}
+    if (!location.hash || codes.some(c => location.hash === "#" + c)) {
+      try { history.replaceState(null, "", "#" + lang); } catch (e) {}
+    }
     paint();
   }
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
