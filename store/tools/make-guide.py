@@ -1018,10 +1018,51 @@ section#avis { border-top: 0; padding-block: 0 72px; }
 }
 """
 
+# Type system: 12 / 14 / 17 / 20 / 22 / 40 / 76 px (plus the watch's own sizes), in rem so the
+# reader's browser text size is respected. Appended last; later rules win.
+TYPE_CSS = """
+:root { --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; }
+body { font-size: 1.0625rem; }
+.intro > p, .lead { line-height: 1.5; }
+.intro > p { font-size: 1.25rem; }
+.lead { font-size: 1.25rem; max-width: 36rem; }
+.trouble dd, .trouble-foot { max-width: 36rem; }
+h3 { font-size: 1.375rem; }
+.session-head .title, .trust strong { font-size: 1.0625rem; }
+strong { font-weight: 700; }
+.need span.sub, .watches > p, .models summary > span:last-child, .family ul, .watches .planned, footer,
+.chain li small, .replay, .copy, .hint, .zone-caption, .video-note, .legend, .session-foot, .langs button, .jump, .totop { font-size: 0.875rem; }
+.chip, .legend .chip, .plot .mark-label, .plot .tick, .plot .thr, .plot .gap-label, .store small { font-size: 0.75rem; }
+.family h4 { font-size: 0.875rem; letter-spacing: .02em; }
+.glance .age { font-weight: 600; }
+@media (max-width: 560px) { .intro > p, .lead { font-size: 1.125rem; } }
+"""
+
+
+def typographic(html):
+    """Curly apostrophes, no break between a number and its unit, a real ellipsis,
+    only in visible text (never inside tags, scripts or styles)."""
+    parts = re.split(r'(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)', html, flags=re.S)
+    units = r'(min|g|U|s|h|mg/dL|mmol/L|mm|km|m)\b'
+    for i, part in enumerate(parts):
+        if not part or part.startswith('<'):
+            continue
+        part = re.sub(r"(?<=\w)'(?=\w)", "\u2019", part)
+        part = re.sub(r'(\d) ' + units, '\\1\u00a0\\2', part)
+        part = part.replace('...', '\u2026')
+        parts[i] = part
+    return ''.join(parts)
+
+
 start = minimal.index('    <div class="hero">\n')
 end = minimal.index('    <section id="com-funciona">')
 present = minimal[:start] + PRESENT_HERO + minimal[end:]
-present = present.replace("</style>", PRESENT_CSS + "</style>", 1)
+present = present.replace("</style>", PRESENT_CSS + TYPE_CSS + "</style>", 1)
+# Only the weights this page uses (the sport variant keeps its italics).
+present = re.sub(r'https://fonts\.googleapis\.com/css2\?[^"]+',
+                 "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap",
+                 present, count=1)
+present = typographic(present)
 out = ROOT / "docs/guia.html"
 out.write_text(present)
 print(out, len(present))
