@@ -58,7 +58,8 @@ def store_button(key, label, hint, icon):
     inner = f'<svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span><small>{hint}</small>{label}</span>'
     if href:
         return f'<a class="store" href="{href}">{inner}</a>'
-    return f'<span class="store soon">{inner}</span>'
+    soon = t(" (aviat)", " (pronto)", " (coming soon)", "span", "sr-only")
+    return f'<span class="store soon">{inner}{soon}</span>'
 
 
 PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
@@ -73,13 +74,13 @@ HERO_H1 = f"""<h1>{t("Visualitza al canell la glucosa mentre fas esport.",
 HERO_INTRO = f"""{t("Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.",
            "Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.",
            "Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.", "p")}"""
-HERO_SUB = f"""{t("Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.",
-           "Para iPhone y Android, con un Glance y un Data Field para el reloj.",
-           "For iPhone and Android, with a Glance and a Data Field for the watch.", "p")}"""
+HERO_SUB = f"""{t("Per a iPhone i Android. Al rellotge Garmin, un Glance per consultar&#8209;la des de l'esfera i un Data Field per veure&#8209;la dins de l'activitat.",
+           "Para iPhone y Android. En el reloj Garmin, un Glance para consultarla desde la esfera y un Data Field para verla dentro de la actividad.",
+           "For iPhone and Android. On the Garmin watch, a Glance to check it from the watch face and a Data Field to see it inside your activity.", "p")}"""
 HERO_TRUST = f"""<p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el faig servir quan entreno, amb la MiniMed 780G i un Garmin Enduro 3.",
-             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo uso cuando entreno, con la MiniMed 780G y un Garmin Enduro 3.",
-             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and use it when I train, with a MiniMed 780G and a Garmin Enduro 3.")}</span></p>"""
+          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el faig servir quan entreno, amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.",
+             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo uso cuando entreno, con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.",
+             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and use it when I train, with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.")}</span></p>"""
 HERO_JOIN = f"""<div class="download">
           {t("Descarrega-la", "Descárgala", "Download") if not missing else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores")}
           <div class="stores">
@@ -338,11 +339,11 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 .chip {{ display: inline-block; font: 600 13px/1.4 var(--font-display); letter-spacing: .02em; color: #FFFFFF; background: var(--face);
   border-radius: 6px; padding: 2px 8px; margin-block: 2px; }}
 .warn-chip {{ color: #E8C547; }}
-.trouble-foot {{ color: var(--muted); font-size: 15px; margin: 16px 0 0; max-width: 72ch; }}
+.trouble-foot {{ color: var(--ink); margin: 24px 0 0; max-width: 40rem; }}
 @media (max-width: 760px) {{ .trouble-row {{ grid-template-columns: minmax(0, 1fr); }} }}
 .zone-caption {{ font-size: 14px; color: var(--muted); max-width: 33rem; }}
 
-.disclaimer {{ background: var(--clay-soft); border-radius: 16px; padding: 24px 24px; max-width: 48rem; }}
+.disclaimer {{ background: var(--clay-soft); border-radius: 16px; padding: 24px 24px; max-width: 48rem; margin-inline: auto; }}
 .disclaimer p {{ margin: 0; max-width: 33rem; }}
 footer {{ border-top: 1px solid var(--line); padding-block: 32px 48px; color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }}
 .mail {{ color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); text-underline-offset: 3px; overflow-wrap: anywhere; }}
@@ -439,9 +440,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
             <li>Garmin Connect</li>
             <li>{t("Rellotge", "Reloj", "Watch")}</li>
           </ol>
-          {t("CareLink rep cada lectura uns 6 minuts després que la bomba la mesuri. Per això és normal que el rellotge mostri una lectura de 5 a 11 minuts i que MiniMed Mobile vagi un valor per davant.",
-             "CareLink recibe cada lectura unos 6 minutos después de que la bomba la mida. Por eso es normal que el reloj muestre una lectura de 5 a 11 minutos y que MiniMed Mobile vaya un valor por delante.",
-             "CareLink receives each reading about 6 minutes after the pump takes it, so a 5 to 11 minute old reading on the watch is normal, and MiniMed Mobile will be one value ahead.", "p")}
+          {t("CareLink, el núvol de Medtronic, rep cada lectura uns 6 minuts després que la bomba la mesuri. Per això és normal que el rellotge mostri una lectura de 5 a 11 minuts i que MiniMed Mobile vagi un valor per davant.",
+             "CareLink, la nube de Medtronic, recibe cada lectura unos 6 minutos después de que la bomba la mida. Por eso es normal que el reloj muestre una lectura de 5 a 11 minutos y que MiniMed Mobile vaya un valor por delante.",
+             "CareLink, Medtronic's cloud, receives each reading about 6 minutes after the pump takes it, so a 5 to 11 minute old reading on the watch is normal, and MiniMed Mobile will be one value ahead.", "p")}
         </div>
         <div class="path">
           <h3>Android</h3>
@@ -594,14 +595,14 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       <p class="trouble-foot">{t("Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a glycosport@yogaiabcn.org. El registre no conté valors de glucosa.",
                                  "Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a glycosport@yogaiabcn.org. El registro no contiene valores de glucosa.",
                                  "If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to glycosport@yogaiabcn.org. The log contains no glucose values.")}</p>
-  </section>
+      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
+    </section>
 
     <section id="avis">
       <div class="disclaimer">{t(
         "Glycosport és informatiu i només de lectura. No controla la bomba, no calcula dosis i no substitueix les alarmes de MiniMed Mobile ni del sensor. La bomba i les seves alarmes són sempre la referència.",
         "Glycosport es informativo y solo de lectura. No controla la bomba, no calcula dosis y no sustituye las alarmas de MiniMed Mobile ni del sensor. La bomba y sus alarmas son siempre la referencia.",
         "Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.", "p")}</div>
-      <p class="totop"><a href="#inici">{t("Torna a dalt", "Vuelve arriba", "Back to top")}</a></p>
     </section>
   </main>
 
@@ -946,7 +947,7 @@ body { overflow-x: clip; }
 .intro .join { justify-items: center; margin-top: 8px; }
 .intro .download { justify-items: center; }
 .intro .stores, .intro .jump { justify-content: center; }
-.intro .trust { flex-direction: column; align-items: center; text-align: center; }
+.intro .trust { flex-direction: row; align-items: flex-start; text-align: left; }   /* shield sits with its text */
 .demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; }
 .demo .session { grid-column: auto; margin: 0; }
 /* Layout pass: one rhythm (tight head, generous section break), no empty half in the guide,
@@ -986,7 +987,9 @@ section#avis { border-top: 0; padding-block: 0 72px; }
   .warn svg { grid-row: auto; }
 }
 @media (max-width: 860px) {
-  .mini { display: inline; margin-right: auto; }
+  .mini { display: inline; margin-right: auto; order: 1; }
+  .session-head .clock { order: 2; font-size: 1.1rem; }
+  .replay { order: 3; }
   .session-head { flex-wrap: wrap; row-gap: 8px; align-items: center; }
   .session-head .title { flex-basis: 100%; }
   .demo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
