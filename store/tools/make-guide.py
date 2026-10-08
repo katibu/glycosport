@@ -53,17 +53,28 @@ if missing:
     print("NOT READY TO PUBLISH: store links missing (" + ", ".join(missing) + "); buttons show as coming soon.")
 
 
-def store_button(key, label, hint, icon):
+def store_button(key, label, hint, glyph):
     href = STORES[key]
-    inner = f'<svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><span><small>{hint}</small>{label}</span>'
+    inner = f'{icon(glyph)}<span><small>{hint}</small>{label}</span>'
     if href:
         return f'<a class="store" href="{href}">{inner}</a>'
     soon = t(" (aviat)", " (pronto)", " (coming soon)", "span", "sr-only")
     return f'<span class="store soon">{inner}{soon}</span>'
 
 
-PHONE = '<rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-WATCH = '<circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 6.8 9.8 3h4.4l.8 3.8M9 17.2 9.8 21h4.4l.8-3.8M12 9.6V12l1.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+# Icons: Phosphor, regular weight (MIT, @phosphor-icons/core 2.1.1), 256-unit viewBox, filled with currentColor.
+PHONE = '<path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/>'
+WATCH = '<path d="M208,128a79.94,79.94,0,0,0-32.7-64.47l-6.24-34.38A16,16,0,0,0,153.32,16H102.68A16,16,0,0,0,86.94,29.15L80.7,63.53a79.9,79.9,0,0,0,0,128.94l6.24,34.38A16,16,0,0,0,102.68,240h50.64a16,16,0,0,0,15.74-13.15l6.24-34.38A79.94,79.94,0,0,0,208,128ZM102.68,32h50.64l3.91,21.55a79.75,79.75,0,0,0-58.46,0ZM64,128a64,64,0,1,1,64,64A64.07,64.07,0,0,1,64,128Zm89.32,96H102.68l-3.91-21.55a79.75,79.75,0,0,0,58.46,0ZM120,128V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16H128A8,8,0,0,1,120,128Z"/>'
+SHIELD = '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>'
+NO_CLOSE = '<path d="M213.92,210.62l-160-176A8,8,0,1,0,42.08,45.38L56,60.69V216a24,24,0,0,0,24,24h96a24,24,0,0,0,23.82-21.11l2.26,2.49a8,8,0,1,0,11.84-10.76ZM184,216a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V78.29l112,123.2ZM68.7,24a8,8,0,0,1,8-8H176a24,24,0,0,1,24,24V150.83a8,8,0,1,1-16,0V40a8,8,0,0,0-8-8H76.7A8,8,0,0,1,68.7,24Z"/>'
+RUN = '<path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/>'
+CHART = '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/>'
+LOCK = '<path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/>'
+
+
+def icon(paths, cls=""):
+    return f'<svg{" class=" + chr(34) + cls + chr(34) if cls else ""} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{paths}</svg>'
+
 
 P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # allowed there)
 
@@ -79,7 +90,7 @@ HERO_INTRO = f"""{t("Glycosport porta la glucosa de la teva bomba Medtronic al r
 HERO_SUB = f"""{t("Per a iPhone i Android. Al rellotge Garmin, un Glance per consultar&#8209;la des de l'esfera i un Data Field per veure&#8209;la dins de l'activitat.",
            "Para iPhone y Android. En el reloj Garmin, un Glance para consultarla desde la esfera y un Data Field para verla dentro de la actividad.",
            "For iPhone and Android. On the Garmin watch, a Glance to check it from the watch face and a Data Field to see it inside your activity.", "p")}"""
-HERO_TRUST = f"""<p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+HERO_TRUST = f"""<p class="trust">{icon(SHIELD)}
           <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el faig servir quan entreno, amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.",
              "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo uso cuando entreno, con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.",
              "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and use it when I train, with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.")}</span></p>"""
@@ -475,19 +486,19 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
          "Pensado para mirarlo de un vistazo durante el esfuerzo y analizarlo con calma después. En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.",
          "Built to be read at a glance during effort and studied calmly afterwards. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.", "p", "lead")}
       <div class="features">
-        <div class="feature"><h3>Data Field</h3>{t(
+        <div class="feature">{icon(RUN, "ficon")}<h3>Data Field</h3>{t(
           "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
           "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
           "Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump's temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.", "p")}</div>
-        <div class="feature"><h3>Glance</h3>{t(
+        <div class="feature">{icon(WATCH, "ficon")}<h3>Glance</h3>{t(
           "Consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon. Toca'l per veure glucosa, mètriques, bomba i sensor.",
           "Consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono. Tócalo para ver glucosa, métricas, bomba y sensor.",
           "A quick look from the watch face, no activity needed. Each time you open it, it asks the phone for the reading. Tap it for glucose, metrics, pump and sensor.", "p")}</div>
-        <div class="feature"><h3>{t("Sessions", "Sesiones", "Sessions")}</h3>{t(
+        <div class="feature">{icon(CHART, "ficon")}<h3>{t("Sessions", "Sesiones", "Sessions")}</h3>{t(
           "Cada activitat queda desada amb freqüència cardíaca, ritme, desnivell i glucosa, la resposta fins a una hora després i les anotacions. Pots comparar fins a 3 sessions.",
           "Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.",
           "Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.", "p")}</div>
-        <div class="feature"><h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
+        <div class="feature">{icon(LOCK, "ficon")}<h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
           "Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir la variabilitat cardíaca (HRV) del fitxer FIT de l'activitat i, a l'iPhone, desar-ho a Apple Salut.",
           "Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la variabilidad cardiaca (HRV) del archivo FIT de la actividad y, en el iPhone, guardarlo en Apple Salud.",
           "Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone, add heart rate variability (HRV) from the activity's FIT file and, on iPhone, save to Apple Health.", "p")}</div>
@@ -545,7 +556,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       </ol>
 
       <div class="warn os-ios">
-        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="4" width="18" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 26 V14 M15 19 L20 14 L25 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 8 L32 32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        {icon(NO_CLOSE)}
         <h3>{t("A l'iPhone, no tanquis Glycosport", "En el iPhone, no cierres Glycosport", "On iPhone, don't close Glycosport")}</h3>
         {t("Si el tanques lliscant-lo cap amunt al selector d'apps, iOS no deixa que el rellotge el torni a obrir i el rellotge deixa de rebre glucosa fins que tu obris l'app. Pots sortir-ne amb normalitat; només cal no tancar-lo del tot. Deixa també activada l'actualització en segon pla.",
            "Si lo cierras deslizándolo hacia arriba en el selector de apps, iOS no deja que el reloj lo vuelva a abrir y el reloj deja de recibir glucosa hasta que abras la app. Puedes salir de ella con normalidad; solo no la cierres del todo. Deja también activada la actualización en segundo plano.",
@@ -1140,6 +1151,26 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 .jump a:hover, .jump a:focus-visible { transform: scale(1.1); }
 @media (prefers-reduced-motion: reduce) { .jump a { transition: color .2s ease; } .jump a:hover, .jump a:focus-visible { transform: none; } }
 @media print { .jump.stuck { position: static; } }
+
+/* Headings and menu in Alumni Sans: tall, narrow, sporty. Text and the watch keep IBM Plex. */
+:root { --font-head: "Alumni Sans", "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; }
+h1, h2, h3, .title-block h1, .jump, .closing { font-family: var(--font-head); letter-spacing: 0; }
+.title-block h1 { font-weight: 700; font-size: clamp(3.25rem, 8vw, 6rem); line-height: .95; }
+h2 { font-weight: 700; font-size: clamp(2.25rem, 4.6vw, 3.25rem); line-height: 1; }
+h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
+.jump { font-weight: 700; font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); letter-spacing: .05em; }
+.jump a { line-height: 20px; }
+.closing { font-weight: 650; font-size: 2rem; line-height: 1.1; }
+
+/* Feature cards: Phosphor icon on each; the Data Field card wears the watch face, the data card the soft accent. */
+.ficon { width: 32px; height: 32px; color: var(--clay); margin-bottom: 16px; display: block; }
+.feature:nth-child(1) { background: var(--face); border-color: var(--face); color: #F2F4F1; }
+.feature:nth-child(1) p { color: #B9C2BC; }
+.feature:nth-child(1) .ficon { color: #E58A5C; }
+.feature:nth-child(4) { background: var(--clay-soft); border-color: var(--clay-soft); }
+.feature:nth-child(4) p { color: #4A4038; }
+.warn svg { width: 40px; height: 40px; }
+@media print { .jump.stuck { position: static; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } }
 """
 
@@ -1165,7 +1196,7 @@ present = minimal[:start] + PRESENT_HERO + minimal[end:]
 present = present.replace("</style>", PRESENT_CSS + TYPE_CSS + "</style>", 1)
 # Only the weights this page uses (the sport variant keeps its italics).
 present = re.sub(r'https://fonts\.googleapis\.com/css2\?[^"]+',
-                 "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap",
+                 "https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@500..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap",
                  present, count=1)
 present = typographic(present)
 out = ROOT / "docs/guia.html"
