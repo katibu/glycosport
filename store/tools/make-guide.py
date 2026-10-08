@@ -118,7 +118,7 @@ HERO_SESSION = f"""<figure class="session">
             <rect id="p-band" x="0" width="1000" fill="var(--band)"></rect>
             <path id="p-terrain" fill="var(--terrain)"></path>
             <rect id="p-gap" y="0" height="240" fill="var(--gap)"></rect>
-            <line id="p-carbs" y1="0" y2="240" stroke="var(--carbs)" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+            <line id="p-carbs" y1="0" y2="240" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"></line>
             <path id="p-glucose" fill="none" stroke="url(#g-range)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
           </svg>
           <span class="thr" id="thr-high">180</span>
@@ -135,7 +135,7 @@ HERO_SESSION = f"""<figure class="session">
             <span><b style="--k:var(--ink)"></b>{t("Glucosa", "Glucosa", "Glucose")}</span>
             <span><b class="area" style="--k:var(--band)"></b>{t("Franja 70–180", "Rango 70–180", "Range 70–180")}</span>
             <span><b class="area" style="--k:var(--terrain)"></b>{t("Desnivell", "Desnivel", "Elevation")}</span>
-            <span><b style="--k:var(--carbs)"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
+            <span><b class="dash"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("El rellotge no rep dades noves", "El reloj no recibe datos nuevos", "The watch gets no new data")}</span>
           </span>
           {t("Arrossega sobre la corba per veure el rellotge a cada minut. Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».",
@@ -232,7 +232,7 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .plot .tick {{ bottom: 6px; transform: translateX(-50%); }}
 .plot .tick.end {{ transform: none; }}
 .plot .thr {{ left: 10px; transform: translateY(-50%); }}
-.plot .mark-label {{ top: 10px; transform: translateX(6px); color: var(--carbs); font-weight: 600; font-size: 13px; }}
+.plot .mark-label {{ top: 10px; transform: translateX(6px); color: var(--ink); font-weight: 600; font-size: 13px; }}
 .plot .gap-label {{ position: absolute; top: 10px; transform: translateX(-50%); font-size: 12px; color: var(--muted); pointer-events: none; white-space: nowrap; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
@@ -241,6 +241,7 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .keys {{ display: flex; flex-wrap: wrap; gap: 6px 16px; }}
 .keys span {{ display: inline-flex; align-items: center; gap: 7px; }}
 .keys b {{ display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--k); }}
+.keys b.dash {{ background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 9px); height: 2px; }}
 .keys b.area {{ height: 10px; border-radius: 2px; }}
 
 /* Sections */
@@ -271,7 +272,7 @@ h3 {{ font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; li
 
 /* Compatibility */
 .compat {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; }}
-.need {{ list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }}
+.need {{ list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; align-self: start; align-content: start; }}
 .need li {{ padding-left: 26px; position: relative; }}
 .need li::before {{ content: ""; position: absolute; left: 2px; top: .55em; width: 12px; height: 7px; border-left: 2px solid var(--go); border-bottom: 2px solid var(--go); transform: rotate(-45deg); }}
 .need strong {{ display: block; }}
@@ -464,8 +465,9 @@ footer a {{ color: var(--ink); }}
       <div class="compat">
         <ul class="need">
           <li><strong>{t("Bomba Medtronic amb MiniMed Mobile", "Bomba Medtronic con MiniMed Mobile", "Medtronic pump with MiniMed Mobile")}</strong><span class="sub">{t("provat amb la MiniMed 780G; a l'iPhone hauria de servir qualsevol sistema que pugi dades a CareLink", "probado con la MiniMed 780G; en el iPhone debería servir cualquier sistema que suba datos a CareLink", "tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work")}</span></li>
-          <li><strong>{t("iPhone amb iOS 18.2 o posterior", "iPhone con iOS 18.2 o posterior", "iPhone with iOS 18.2 or later")}</strong><span class="sub">{t("i un compte de CareLink on MiniMed Mobile pugi les dades", "y una cuenta de CareLink donde MiniMed Mobile suba los datos", "and a CareLink account that MiniMed Mobile uploads to")}</span></li>
-          <li><strong>{t("o Android 8.0 o posterior", "o Android 8.0 o posterior", "or Android 8.0 or later")}</strong><span class="sub">{t("amb MiniMed Mobile al mateix telèfon", "con MiniMed Mobile en el mismo teléfono", "with MiniMed Mobile on the same phone")}</span></li>
+          <li><strong>{t("Un telèfon: iPhone o Android", "Un teléfono: iPhone o Android", "One phone: iPhone or Android")}</strong><span class="sub">{t("iPhone amb iOS 18.2 o posterior i un compte de CareLink on MiniMed Mobile pugi les dades, o bé Android 8.0 o posterior amb MiniMed Mobile al mateix telèfon",
+                    "iPhone con iOS 18.2 o posterior y una cuenta de CareLink donde MiniMed Mobile suba los datos, o bien Android 8.0 o posterior con MiniMed Mobile en el mismo teléfono",
+                    "an iPhone with iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to, or an Android phone with 8.0 or later and MiniMed Mobile on the same phone")}</span></li>
           <li><strong>Garmin Connect</strong><span class="sub">{t("al telèfon, amb el rellotge aparellat", "en el teléfono, con el reloj emparejado", "on the phone, with your watch paired")}</span></li>
         </ul>
         <div class="watches">
