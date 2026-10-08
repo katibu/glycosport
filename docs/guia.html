@@ -287,6 +287,35 @@ footer { padding-block: 40px 64px; }
   .chain li.slow:not(:last-child)::after { background: repeating-linear-gradient(180deg, #B9C2BC 0 6px, transparent 6px 11px); }
 }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } }
+
+/* Presentation page: video band edge to edge, centred title, content box up to 1200 px. */
+body { overflow-x: clip; }
+.wrap { max-width: 75rem; }
+.video-hero { width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: 16 / 9; max-height: 78vh;
+  background: #E9EDE8; position: relative; overflow: hidden; }
+.video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
+.logo.big { width: clamp(120px, 16vw, 220px); opacity: .5; }
+.video-note { font-size: 14px; color: var(--muted); }
+.title-block { text-align: center; padding-block: 64px 28px; }
+.title-block h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.04;
+  font-size: clamp(2.6rem, 6vw, 5rem); margin: 0; text-wrap: balance; }
+.present { display: grid; gap: 56px; padding-block: 0 112px; }
+.intro { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.intro > p { margin: 0; color: var(--muted); font-size: 20px; }
+.intro > p:nth-of-type(-n+3) { color: var(--ink); }   /* the first paragraph, in its three languages */
+.intro .join { justify-items: center; margin-top: 6px; }
+.intro .download { justify-items: center; }
+.intro .stores, .intro .jump { justify-content: center; }
+.intro .trust { flex-direction: column; align-items: center; text-align: center; }
+.demo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; }
+.demo .session { grid-column: auto; margin: 0; }
+@media (max-width: 860px) {
+  .demo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .title-block { padding-block: 40px 20px; }
+  .present { gap: 40px; padding-block: 0 72px; }
+  .intro > p { font-size: 18px; }
+}
 </style>
 
 <div class="wrap">
@@ -300,9 +329,12 @@ footer { padding-block: 40px 64px; }
   </header>
 
   <main>
-    <div class="hero">
-      <div>
-        <h1><span class="l l-ca" lang="ca">Visualitza al canell la glucosa mentre fas esport.</span><span class="l l-es" lang="es">Visualiza en la muñeca la glucosa mientras haces deporte.</span><span class="l l-en" lang="en">See your glucose on your wrist while you train.</span></h1>
+    <div class="video-hero"><div class="video-placeholder"><span class="logo big" role="img" aria-label="Glycosport"></span><span class="l l-ca video-note" lang="ca">Vídeo de presentació</span><span class="l l-es video-note" lang="es">Vídeo de presentación</span><span class="l l-en video-note" lang="en">Presentation video</span></div></div>
+    <div class="title-block">
+      <h1><span class="l l-ca" lang="ca">Visualitza al canell la glucosa mentre fas esport.</span><span class="l l-es" lang="es">Visualiza en la muñeca la glucosa mientras haces deporte.</span><span class="l l-en" lang="en">See your glucose on your wrist while you train.</span></h1>
+    </div>
+    <div class="present">
+      <div class="intro">
         <p class="l l-ca" lang="ca">Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.</p><p class="l l-es" lang="es">Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.</p><p class="l l-en" lang="en">Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.</p>
         <p class="l l-ca" lang="ca">Per a iPhone i Android, amb un Glance i un Data Field per al rellotge.</p><p class="l l-es" lang="es">Para iPhone y Android, con un Glance y un Data Field para el reloj.</p><p class="l l-en" lang="en">For iPhone and Android, with a Glance and a Data Field for the watch.</p>
         <p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -321,7 +353,8 @@ footer { padding-block: 40px 64px; }
           </nav>
         </div>
       </div>
-      <div class="watch-stage">
+      <div class="demo">
+        <div class="watch-stage">
         <div class="watch" id="watch" role="img">
           <div class="glance">
             <div class="name">GLYCOSPORT</div>
@@ -336,7 +369,7 @@ footer { padding-block: 40px 64px; }
           <li><i style="--dot:#FF0055"></i><span class="l l-ca" lang="ca">Per sota o &gt;250</span><span class="l l-es" lang="es">Por debajo o &gt;250</span><span class="l l-en" lang="en">Below or &gt;250</span></li>
         </ul>
       </div>
-      <figure class="session">
+        <figure class="session">
         <div class="session-head">
           <span class="l l-ca title" lang="ca">Exemple: una sortida de 60 minuts</span><span class="l l-es title" lang="es">Ejemplo: una salida de 60 minutos</span><span class="l l-en title" lang="en">Example: a 60-minute ride</span>
           <span class="clock" id="s-clock">0 min</span>
@@ -370,6 +403,7 @@ footer { padding-block: 40px 64px; }
           <span class="l l-ca" lang="ca">Arrossega sobre la corba per veure el rellotge a cada minut. Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «--».</span><span class="l l-es" lang="es">Arrastra sobre la curva para ver el reloj en cada minuto. En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «--».</span><span class="l l-en" lang="en">Drag across the curve to see the watch at each minute. In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «--».</span>
         </figcaption>
       </figure>
+      </div>
     </div>
 
     <section id="com-funciona">

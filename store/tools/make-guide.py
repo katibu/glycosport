@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Builds docs/guia.html (minimal, published) and docs/guia-esport.html: the public Glycosport guide in Catalan, Spanish and English.
+"""Builds docs/guia.html, the single public Glycosport page (video hero, then the guide), in Catalan, Spanish and English.
+Also keeps docs/guia-esport.html, the earlier sport-style variant, for reference.
 
 One layout, three texts. Every translatable piece is written once as (ca, es, en)
 and rendered as three sibling elements; the page shows the chosen language.
@@ -842,12 +843,9 @@ MINIMAL_JS = """<script>
 """
 
 minimal = HTML.replace("</style>", MINIMAL_CSS + "</style>", 1) + MINIMAL_JS
-out = ROOT / "docs/guia.html"
-out.write_text(minimal)
-print(out, len(minimal))
 
 # --- Presentation page: full-width video hero, centred title, 1200 px content ----------
-# Put the video file next to docs/presentacio.html and set its name here; until then a
+# Put the video file next to docs/guia.html and set its name here; until then a
 # placeholder keeps the space.
 VIDEO = None          # e.g. "glycosport.mp4"
 POSTER = None         # optional still image shown before the video plays
@@ -912,8 +910,7 @@ body { overflow-x: clip; }
 start = minimal.index('    <div class="hero">\n')
 end = minimal.index('    <section id="com-funciona">')
 present = minimal[:start] + PRESENT_HERO + minimal[end:]
-present = present.replace("<title>Glycosport</title>", "<title>Presentació Glycosport</title>", 1)
 present = present.replace("</style>", PRESENT_CSS + "</style>", 1)
-out = ROOT / "docs/presentacio.html"
+out = ROOT / "docs/guia.html"
 out.write_text(present)
 print(out, len(present))

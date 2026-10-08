@@ -102,7 +102,7 @@ No s'inicia la integració CareLink fins que el PoC iPhone ↔ Garmin funcioni d
 
 - [x] Guia d'usuari de l'app, el Glance i el Data Field: [`docs/guia-usuari.md`](docs/guia-usuari.md).
 - [ ] Explicar també a l'app i a la fitxa de la botiga (la guia ja ho diu) que a l'iPhone no s'ha de tancar Glycosport des del selector d'apps: iOS no el torna a obrir i el rellotge deixa de rebre glucosa fins que l'usuari l'obre (vist al registre del 5 d'octubre de 2026, de 23:30 a 08:52). El Glance ja avisa amb «Obre Glycosport i comprova cobertura».
-- [x] Pàgina web de la guia en català, castellà i anglès: [`docs/guia.html`](docs/guia.html), versió minimalista, generada amb `store/tools/make-guide.py` (la versió esportiva queda a `docs/guia-esport.html`).
+- [x] Pàgina web única de Glycosport en català, castellà i anglès: [`docs/guia.html`](docs/guia.html), amb vídeo a dalt (espai reservat fins que hi hagi el vídeo; `VIDEO` a `store/tools/make-guide.py`), títol centrat, el rellotge i la sortida d'exemple, i a sota tota la guia. La versió esportiva antiga queda a `docs/guia-esport.html`.
 - [ ] Revisar la guia amb el rellotge i les apps reals, fer pública la pàgina i enllaçar-la des de les botigues i l'app.
 - [ ] Substituir la sortida d'exemple de la guia web (`store/tools/make-guide.py`, constants `G`, `E` i `CARBS_AT`) per una sessió real més llarga registrada amb el Data Field, amb anotacions de CH i els paràmetres de l'activitat. L'usuari exportarà el JSON; cal anonimitzar-la (sense hora real, localització ni nom) abans de posar-la a la pàgina.
 
@@ -141,6 +141,6 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 ## Publicació oberta
 
 - [ ] Publicar l'app a l'App Store (revisió d'Apple, no només TestFlight), a Google Play (producció) i el Glance i el Data Field a la botiga Connect IQ.
-- [x] Guia i presentació preparades per a la publicació oberta: botons de descàrrega (App Store, Google Play, Connect IQ), passos d'instal·lació des de les botigues, enllaços directes a la guia, compatibles i problemes.
+- [x] Pàgina preparada per a la publicació oberta: botons de descàrrega (App Store, Google Play, Connect IQ), passos d'instal·lació des de les botigues, enllaços directes a la guia, compatibles i problemes.
 - [ ] Posar els enllaços de les tres botigues a `STORES` de `store/tools/make-guide.py`, regenerar i publicar la guia quan les apps siguin públiques (fins llavors els botons no porten enlloc i el generador avisa).
 - [ ] Bústia de suggeriments: decidir l'adreça o el formulari i posar-la a la guia, a l'app (Ajustos) i a les fitxes de les botigues.
