@@ -426,18 +426,6 @@ body.watch-on .mini { visibility: hidden; }
 .jump.stuck { position: fixed; top: 0; left: 0; right: 0; z-index: 10; justify-content: center; flex-wrap: nowrap; overflow-x: auto;
   padding-inline: 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 2px 8px rgba(23, 33, 28, .06); }
 .jump.stuck a { white-space: nowrap; flex: none; }
-.jump-links { display: contents; }
-.jump-toggle { display: none; }
-@media (max-width: 640px) {   /* phones: the pinned bar folds the links behind one button */
-  .jump.stuck { flex-direction: column; align-items: stretch; flex-wrap: nowrap; overflow: visible; padding: 0; }
-  .jump.stuck .jump-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; width: 100%;
-    border: 0; background: none; color: var(--ink); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-  .jump-toggle svg { width: 22px; height: 22px; flex: none; }
-  .jump.stuck .jump-links { display: none; }
-  .jump.stuck.open .jump-links { display: flex; flex-direction: column; align-items: center; padding: 4px 16px 12px; border-top: 1px solid var(--line); }
-  .jump.stuck .jump-links a { padding-block: 12px; }
-  .jump.stuck .jump-links a:hover, .jump.stuck .jump-links a:focus-visible { transform: none; }
-}
 #rellotges, #guia, #problemes { scroll-margin-top: 64px; }
 html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pinned links */
 .jump a[aria-current] { color: var(--link); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
@@ -454,7 +442,10 @@ h1, h2, h3, .title-block h1, .jump, .closing { font-family: var(--font-head); le
 .title-block h1 { font-weight: 700; font-size: clamp(3.25rem, 8vw, 6rem); line-height: .95; }
 h2 { font-weight: 700; font-size: clamp(2.25rem, 4.6vw, 3.25rem); line-height: 1; }
 h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
-.jump { font-weight: 700; font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); letter-spacing: .05em; }
+.jump { font-weight: 700; font-size: clamp(0.8rem, 5vw - 3px, 1.5rem); letter-spacing: .05em; flex-wrap: nowrap;
+  column-gap: clamp(10px, 2.5vw, 32px); }   /* the type shrinks with the screen so the three links always fit one line */
+.jump.stuck { padding-inline: 8px; }
+.jump a { white-space: nowrap; }
 .jump a { line-height: 20px; }
 .closing { font-weight: 650; font-size: 2rem; line-height: 1.1; }
 
@@ -499,12 +490,9 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
             <span class="store soon"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,128a79.94,79.94,0,0,0-32.7-64.47l-6.24-34.38A16,16,0,0,0,153.32,16H102.68A16,16,0,0,0,86.94,29.15L80.7,63.53a79.9,79.9,0,0,0,0,128.94l6.24,34.38A16,16,0,0,0,102.68,240h50.64a16,16,0,0,0,15.74-13.15l6.24-34.38A79.94,79.94,0,0,0,208,128ZM102.68,32h50.64l3.91,21.55a79.75,79.75,0,0,0-58.46,0ZM64,128a64,64,0,1,1,64,64A64.07,64.07,0,0,1,64,128Zm89.32,96H102.68l-3.91-21.55a79.75,79.75,0,0,0,58.46,0ZM120,128V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16H128A8,8,0,0,1,120,128Z"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span><span class="l l-es" lang="es">Reloj Garmin</span><span class="l l-en" lang="en">Garmin watch</span></small>Connect IQ</span><span class="l l-ca sr-only" lang="ca"> (aviat)</span><span class="l l-es sr-only" lang="es"> (pronto)</span><span class="l l-en sr-only" lang="en"> (coming soon)</span></span>
           </div>
           <div class="jump-slot" id="accessos"><nav class="jump">
-            <button type="button" class="jump-toggle" aria-expanded="false" aria-controls="jump-links"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></svg><span class="jt-label"><span class="l l-ca" lang="ca">Menú</span><span class="l l-es" lang="es">Menú</span><span class="l l-en" lang="en">Menu</span></span></button>
-            <div class="jump-links" id="jump-links">
             <a href="#rellotges"><span class="l l-ca" lang="ca">Rellotges compatibles</span><span class="l l-es" lang="es">Relojes compatibles</span><span class="l l-en" lang="en">Compatible watches</span></a>
             <a href="#guia"><span class="l l-ca" lang="ca">Guia d’ús</span><span class="l l-es" lang="es">Guía de uso</span><span class="l l-en" lang="en">How to use it</span></a>
             <a href="#problemes"><span class="l l-ca" lang="ca">Si alguna cosa no va</span><span class="l l-es" lang="es">Si algo no funciona</span><span class="l l-en" lang="en">If something isn’t working</span></a>
-            </div>
           </nav></div>
         </div>
       </div>
@@ -952,33 +940,33 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
   // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
   const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
   if (jump) {
-    const hold = () => { if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px"; };
-    hold();
-    addEventListener("resize", hold);
-    if ("IntersectionObserver" in window) {
-      // The slot's top edge leaving the viewport upwards is the moment to pin.
-      new IntersectionObserver(([e]) => { hold(); jump.classList.toggle("stuck", e.boundingClientRect.top < 0); },
-        { rootMargin: "0px 0px 100000px 0px", threshold: [0, 1] }).observe(slot);   // only the top edge counts
-    }
+    // A passive scroll check, at most once a frame. Not an IntersectionObserver: inside the cross-origin
+    // frame the page is published in, observers ignore rootMargin and the bar stayed pinned at the top.
+    let ticking = false;
+    const place = () => {
+      ticking = false;
+      if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px";
+      jump.classList.toggle("stuck", slot.getBoundingClientRect().top < 0);
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
+    addEventListener("resize", () => { jump.classList.remove("stuck"); place(); });
+    place();
   }
-  // Mark the link of the section being read.
-  if (jump && "IntersectionObserver" in window) {
+  // Mark the link of the section being read: the last target whose top has passed 35 % of the window.
+  if (jump) {
     const links = [...jump.querySelectorAll('a[href^="#"]')];
-    const seen = new Map();
-    const toggle = jump.querySelector(".jump-toggle"), label = toggle.querySelector(".jt-label"), menuText = label.innerHTML;
-    const setOpen = v => { jump.classList.toggle("open", v); toggle.setAttribute("aria-expanded", String(v)); };
-    toggle.addEventListener("click", () => setOpen(!jump.classList.contains("open")));
-    links.forEach(a => a.addEventListener("click", () => setOpen(false)));
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && jump.classList.contains("open")) { setOpen(false); toggle.focus(); } });
-    new MutationObserver(() => { if (!jump.classList.contains("stuck")) setOpen(false); }).observe(jump, { attributes: true, attributeFilter: ["class"] });
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => seen.set(e.target.id, e.isIntersecting));
-      const current = links.map(a => a.hash.slice(1)).filter(id => seen.get(id)).pop();
-      links.forEach(a => a.hash.slice(1) === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
-      const on = links.find(a => a.hasAttribute("aria-current"));
-      label.innerHTML = on ? on.innerHTML : menuText;
-    }, { rootMargin: "-30% 0px -60% 0px" });
-    links.forEach(a => { const el = document.getElementById(a.hash.slice(1)); if (el) io.observe(el); });
+    const targets = links.map(a => document.getElementById(a.hash.slice(1)));
+    let busy = false;
+    const mark = () => {
+      busy = false;
+      const line = innerHeight * .35;
+      let current = -1;
+      targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= line && el.getBoundingClientRect().bottom > 0) current = i; });
+      if (targets.every(el => el && el.getBoundingClientRect().bottom < line)) current = -1;
+      links.forEach((a, i) => i === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+    };
+    addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
   }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
