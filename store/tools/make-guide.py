@@ -1116,8 +1116,17 @@ body.watch-on .mini { visibility: hidden; }
 .jump.stuck { position: fixed; top: 0; left: 0; right: 0; z-index: 10; justify-content: center; flex-wrap: nowrap; overflow-x: auto;
   padding-inline: 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 2px 8px rgba(23, 33, 28, .06); }
 .jump.stuck a { white-space: nowrap; flex: none; }
-@media (max-width: 560px) { .jump.stuck { justify-content: flex-start; } }
+@media (max-width: 560px) {   /* phones: wrap onto two centred lines rather than hide a link off screen */
+  .jump.stuck { flex-wrap: wrap; justify-content: center; overflow: visible; }
+  .jump.stuck a { padding-block: 8px; }
+  html #rellotges, html #guia, html #problemes { scroll-margin-top: 96px; }
+}
 #rellotges, #guia, #problemes { scroll-margin-top: 64px; }
+.jump { gap: 0 clamp(16px, 2.5vw, 32px); font: 600 clamp(0.875rem, 0.78rem + 0.45vw, 1.125rem)/1.2 var(--font-display);
+  text-transform: uppercase; letter-spacing: .04em; }
+.jump a { display: inline-block; transition: transform .2s cubic-bezier(.16, 1, .3, 1), color .2s ease; }
+.jump a:hover, .jump a:focus-visible { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .jump a { transition: color .2s ease; } .jump a:hover, .jump a:focus-visible { transform: none; } }
 @media print { .jump.stuck { position: static; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } }
 """
