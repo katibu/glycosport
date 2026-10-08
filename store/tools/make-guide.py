@@ -69,6 +69,7 @@ SHIELD = '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102
 NO_CLOSE = '<path d="M213.92,210.62l-160-176A8,8,0,1,0,42.08,45.38L56,60.69V216a24,24,0,0,0,24,24h96a24,24,0,0,0,23.82-21.11l2.26,2.49a8,8,0,1,0,11.84-10.76ZM184,216a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V78.29l112,123.2ZM68.7,24a8,8,0,0,1,8-8H176a24,24,0,0,1,24,24V150.83a8,8,0,1,1-16,0V40a8,8,0,0,0-8-8H76.7A8,8,0,0,1,68.7,24Z"/>'
 RUN = '<path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/>'
 CHART = '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/>'
+MENU = '<path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>'
 LOCK = '<path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/>'
 
 
@@ -102,9 +103,12 @@ HERO_JOIN = f"""<div class="download">
             {store_button("garmin", "Connect IQ", t("Rellotge Garmin", "Reloj Garmin", "Garmin watch"), WATCH)}
           </div>
           <div class="jump-slot" id="accessos"><nav class="jump">
+            <button type="button" class="jump-toggle" aria-expanded="false" aria-controls="jump-links">{icon(MENU)}<span class="jt-label">{t("Menú", "Menú", "Menu")}</span></button>
+            <div class="jump-links" id="jump-links">
             <a href="#rellotges">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
             <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
             <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</a>
+            </div>
           </nav></div>
         </div>"""
 HERO_WATCH = f"""<div class="watch-stage">
@@ -961,10 +965,18 @@ PAGE_JS = """<script>
   if (jump && "IntersectionObserver" in window) {
     const links = [...jump.querySelectorAll('a[href^="#"]')];
     const seen = new Map();
+    const toggle = jump.querySelector(".jump-toggle"), label = toggle.querySelector(".jt-label"), menuText = label.innerHTML;
+    const setOpen = v => { jump.classList.toggle("open", v); toggle.setAttribute("aria-expanded", String(v)); };
+    toggle.addEventListener("click", () => setOpen(!jump.classList.contains("open")));
+    links.forEach(a => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && jump.classList.contains("open")) { setOpen(false); toggle.focus(); } });
+    new MutationObserver(() => { if (!jump.classList.contains("stuck")) setOpen(false); }).observe(jump, { attributes: true, attributeFilter: ["class"] });
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => seen.set(e.target.id, e.isIntersecting));
       const current = links.map(a => a.hash.slice(1)).filter(id => seen.get(id)).pop();
       links.forEach(a => a.hash.slice(1) === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+      const on = links.find(a => a.hasAttribute("aria-current"));
+      label.innerHTML = on ? on.innerHTML : menuText;
     }, { rootMargin: "-30% 0px -60% 0px" });
     links.forEach(a => { const el = document.getElementById(a.hash.slice(1)); if (el) io.observe(el); });
   }
@@ -1137,10 +1149,17 @@ body.watch-on .mini { visibility: hidden; }
 .jump.stuck { position: fixed; top: 0; left: 0; right: 0; z-index: 10; justify-content: center; flex-wrap: nowrap; overflow-x: auto;
   padding-inline: 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 2px 8px rgba(23, 33, 28, .06); }
 .jump.stuck a { white-space: nowrap; flex: none; }
-@media (max-width: 560px) {   /* phones: wrap onto two centred lines rather than hide a link off screen */
-  .jump.stuck { flex-wrap: wrap; justify-content: center; overflow: visible; }
-  html #rellotges, html #guia, html #problemes { scroll-margin-top: 104px; }
-  html { scroll-padding-top: 96px; }
+.jump-links { display: contents; }
+.jump-toggle { display: none; }
+@media (max-width: 640px) {   /* phones: the pinned bar folds the links behind one button */
+  .jump.stuck { flex-direction: column; align-items: stretch; flex-wrap: nowrap; overflow: visible; padding: 0; }
+  .jump.stuck .jump-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; width: 100%;
+    border: 0; background: none; color: var(--ink); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+  .jump-toggle svg { width: 22px; height: 22px; flex: none; }
+  .jump.stuck .jump-links { display: none; }
+  .jump.stuck.open .jump-links { display: flex; flex-direction: column; align-items: center; padding: 4px 16px 12px; border-top: 1px solid var(--line); }
+  .jump.stuck .jump-links a { padding-block: 12px; }
+  .jump.stuck .jump-links a:hover, .jump.stuck .jump-links a:focus-visible { transform: none; }
 }
 #rellotges, #guia, #problemes { scroll-margin-top: 64px; }
 html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pinned links */
