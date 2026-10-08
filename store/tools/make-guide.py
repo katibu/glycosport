@@ -90,11 +90,11 @@ HERO_JOIN = f"""<div class="download">
             {store_button("google", "Google Play", t("Android", "Android", "Android"), PHONE)}
             {store_button("garmin", "Connect IQ", t("Rellotge Garmin", "Reloj Garmin", "Garmin watch"), WATCH)}
           </div>
-          <nav class="jump" id="accessos">
+          <div class="jump-slot" id="accessos"><nav class="jump">
             <a href="#rellotges">{t("Rellotges compatibles", "Relojes compatibles", "Compatible watches")}</a>
             <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
             <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</a>
-          </nav>
+          </nav></div>
         </div>"""
 HERO_WATCH = f"""<div class="watch-stage">
         <div class="watch" id="watch" role="img">
@@ -249,7 +249,7 @@ html {{ scrollbar-color: #B9C2BC transparent; }}
 .glance .saved {{ display: block; color: #FF8A5C; }}
 .cursor {{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }}
 .dot {{ position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }}
-.jump {{ scroll-margin-top: 40vh; }}
+.jump-slot {{ scroll-margin-top: 40vh; }}
 .totop {{ margin: 40px 0 0; font-size: 14px; }}
 .totop a {{ color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; display: inline-block; padding-block: 12px; }}
 .replay {{ font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }}
@@ -939,6 +939,19 @@ PAGE_JS = """<script>
   document.addEventListener("click", e => { if (e.target.closest('a[href^="#"]')) showAll(); });
   addEventListener("hashchange", showAll);
   addEventListener("beforeprint", showAll);
+  // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
+  const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
+  if (jump) {
+    let ticking = false;
+    const place = () => {
+      ticking = false;
+      if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px";
+      jump.classList.toggle("stuck", slot.getBoundingClientRect().top < 0);
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
+    addEventListener("resize", () => { jump.classList.remove("stuck"); place(); });
+    place();
+  }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
   if (watch && "IntersectionObserver" in window) {
@@ -1105,6 +1118,12 @@ body.watch-on .mini { visibility: hidden; }
   .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
   .feature:nth-child(n) { grid-column: span 3; }
 }
+.jump.stuck { position: fixed; top: 0; left: 0; right: 0; z-index: 10; justify-content: center; flex-wrap: nowrap; overflow-x: auto;
+  padding-inline: 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 2px 8px rgba(23, 33, 28, .06); }
+.jump.stuck a { white-space: nowrap; flex: none; }
+@media (max-width: 560px) { .jump.stuck { justify-content: flex-start; } }
+#rellotges, #guia, #problemes { scroll-margin-top: 64px; }
+@media print { .jump.stuck { position: static; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } }
 """
 

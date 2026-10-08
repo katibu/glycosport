@@ -91,7 +91,7 @@ html { scrollbar-color: #B9C2BC transparent; }
 .glance .saved { display: block; color: #FF8A5C; }
 .cursor { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .55; pointer-events: none; }
 .dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 4px var(--surface), 0 2px 8px rgba(23,33,28,.35); pointer-events: none; }
-.jump { scroll-margin-top: 40vh; }
+.jump-slot { scroll-margin-top: 40vh; }
 .totop { margin: 40px 0 0; font-size: 14px; }
 .totop a { color: var(--muted); text-decoration-color: #8A918C; text-underline-offset: 4px; display: inline-block; padding-block: 12px; }
 .replay { font: 500 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
@@ -426,6 +426,12 @@ body.watch-on .mini { visibility: hidden; }
   .paths { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
   .feature:nth-child(n) { grid-column: span 3; }
 }
+.jump.stuck { position: fixed; top: 0; left: 0; right: 0; z-index: 10; justify-content: center; flex-wrap: nowrap; overflow-x: auto;
+  padding-inline: 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 2px 8px rgba(23, 33, 28, .06); }
+.jump.stuck a { white-space: nowrap; flex: none; }
+@media (max-width: 560px) { .jump.stuck { justify-content: flex-start; } }
+#rellotges, #guia, #problemes { scroll-margin-top: 64px; }
+@media print { .jump.stuck { position: static; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } }
 </style>
 
@@ -457,11 +463,11 @@ body.watch-on .mini { visibility: hidden; }
             <span class="store soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><small><span class="l l-ca" lang="ca">Android</span><span class="l l-es" lang="es">Android</span><span class="l l-en" lang="en">Android</span></small>Google Play</span><span class="l l-ca sr-only" lang="ca"> (aviat)</span><span class="l l-es sr-only" lang="es"> (pronto)</span><span class="l l-en sr-only" lang="en"> (coming soon)</span></span>
             <span class="store soon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 6.8 9.8 3h4.4l.8 3.8M9 17.2 9.8 21h4.4l.8-3.8M12 9.6V12l1.6 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span><span class="l l-es" lang="es">Reloj Garmin</span><span class="l l-en" lang="en">Garmin watch</span></small>Connect IQ</span><span class="l l-ca sr-only" lang="ca"> (aviat)</span><span class="l l-es sr-only" lang="es"> (pronto)</span><span class="l l-en sr-only" lang="en"> (coming soon)</span></span>
           </div>
-          <nav class="jump" id="accessos">
+          <div class="jump-slot" id="accessos"><nav class="jump">
             <a href="#rellotges"><span class="l l-ca" lang="ca">Rellotges compatibles</span><span class="l l-es" lang="es">Relojes compatibles</span><span class="l l-en" lang="en">Compatible watches</span></a>
             <a href="#guia"><span class="l l-ca" lang="ca">Guia d’ús</span><span class="l l-es" lang="es">Guía de uso</span><span class="l l-en" lang="en">How to use it</span></a>
             <a href="#problemes"><span class="l l-ca" lang="ca">Si alguna cosa no va</span><span class="l l-es" lang="es">Si algo no funciona</span><span class="l l-en" lang="en">If something isn’t working</span></a>
-          </nav>
+          </nav></div>
         </div>
       </div>
       <div class="demo">
@@ -907,6 +913,19 @@ body.watch-on .mini { visibility: hidden; }
   document.addEventListener("click", e => { if (e.target.closest('a[href^="#"]')) showAll(); });
   addEventListener("hashchange", showAll);
   addEventListener("beforeprint", showAll);
+  // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
+  const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
+  if (jump) {
+    let ticking = false;
+    const place = () => {
+      ticking = false;
+      if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px";
+      jump.classList.toggle("stuck", slot.getBoundingClientRect().top < 0);
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
+    addEventListener("resize", () => { jump.classList.remove("stuck"); place(); });
+    place();
+  }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
   if (watch && "IntersectionObserver" in window) {
