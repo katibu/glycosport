@@ -1298,7 +1298,7 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 
 /* apple.com pass: frosted pinned menu, the real app in a phone frame, gentle damped depth, a watch that breathes. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .jump.stuck { background: rgba(228, 228, 231, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  .jump.stuck { background: rgba(250, 250, 250, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
     box-shadow: 0 1px 0 rgba(23, 33, 28, .06); }
 }
 @media (prefers-reduced-transparency: reduce) { .jump.stuck { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -1377,9 +1377,8 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 @media print { .jump.stuck { position: static; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } }
 
-/* Page ground #E4E4E7: lines, muted text and links adjusted to keep their contrast on it. */
-:root { --paper: #E4E4E7; --line: #CFD2D4; --muted: #56625B; --link: #8E4C2E; }
-.video-hero { background: #DCDDE0; }
+/* Page ground #FAFAFA. */
+:root { --paper: #FAFAFA; }
 """
 
 
