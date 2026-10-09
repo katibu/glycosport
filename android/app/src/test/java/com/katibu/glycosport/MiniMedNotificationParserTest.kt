@@ -25,7 +25,8 @@ class MiniMedNotificationParserTest {
         postTime: Long = now * 1000,
         whenTime: Long = 0,
         packageName: String = eu,
-    ) = NotificationSnapshot(packageName, postTime, whenTime, title, text, null, null, null)
+        bigText: String? = null,
+    ) = NotificationSnapshot(packageName, postTime, whenTime, title, text, bigText, null, null)
 
     private fun reading(result: ParseResult): GlucoseReading {
         assertTrue("Expected a reading, got $result", result is ParseResult.Reading)
@@ -50,6 +51,11 @@ class MiniMedNotificationParserTest {
     @Test fun otherNumbersWithUnitsAreIgnored() {
         val r = reading(MiniMedNotificationParser.parse(snapshot("Insulina activa 1.2 U · 118"), now))
         assertEquals(118, r.glucoseMgdl)
+    }
+
+    @Test fun theSameNumberRepeatedAcrossFieldsIsOneReading() {
+        val r = reading(MiniMedNotificationParser.parse(snapshot("112 →", bigText = "112 →"), now))
+        assertEquals(112, r.glucoseMgdl)
     }
 
     @Test fun ambiguousNumbersAreRejected() {

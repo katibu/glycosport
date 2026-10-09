@@ -1,5 +1,6 @@
 package com.katibu.glycosport.ui
 
+import android.widget.Toast
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.clickable
@@ -48,6 +49,9 @@ fun ExportRow() {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { write(context, filename, content()) } }
                 .onSuccess { share(context, it, filename, mimeType) }
+                .onFailure {
+                    Toast.makeText(context, t("No s’ha pogut preparar l’exportació.", "No se ha podido preparar la exportación.", "The export could not be prepared."), Toast.LENGTH_LONG).show()
+                }
             preparing = false
         }
     }

@@ -112,11 +112,13 @@ class ActivityLog private constructor(context: Context) {
         setInterventions(_interventions.value + Intervention(sessionStart = sessionStart, timestamp = timestamp, kind = kind, amount = amount, source = Intervention.Source.GARMIN))
     }
 
+    @Synchronized
     fun addIntervention(summary: ActivitySummary, timestamp: Long, kind: Intervention.Kind, amount: Double) {
         if (amount <= 0) return
         setInterventions(_interventions.value + Intervention(sessionStart = summary.startedAt, timestamp = timestamp, kind = kind, amount = amount))
     }
 
+    @Synchronized
     fun deleteIntervention(intervention: Intervention) = setInterventions(_interventions.value.filterNot { it.id == intervention.id })
 
     sealed interface HrvImportResult {
@@ -197,6 +199,7 @@ class ActivityLog private constructor(context: Context) {
         return SessionImportResult(sessions.size, (_summaries.value.map { it.startedAt }.toSet() - before).size, newInterventions.size)
     }
 
+    @Synchronized
     fun rename(summary: ActivitySummary, name: String) {
         val normalized = name.trim()
         if (normalized.isEmpty()) names.remove(summary.startedAt) else names[summary.startedAt] = normalized
@@ -223,6 +226,7 @@ class ActivityLog private constructor(context: Context) {
 
     fun deleteSessionsOlderThanThreeMonths() = sessionsOlderThanThreeMonths().forEach(::delete)
 
+    @Synchronized
     fun csv(): String {
         val header = "record_type,session_name,session_start,session_end,hrv_initial_rmssd_ms,hrv_final_rmssd_ms,hrv_average_rmssd_ms,timestamp,elapsed_minutes,sport,subsport,classification,heart_rate,heart_rate_zone,power,speed,distance,calories,altitude,total_ascent,temperature,latitude,longitude,glucose,glucose_timestamp,temporary_target_remaining_minutes,event_type,event_amount,event_unit,event_source"
         val rows = _summaries.value.flatMap { summary ->
@@ -258,6 +262,7 @@ class ActivityLog private constructor(context: Context) {
         return (listOf(header) + rows + events).joinToString("\n")
     }
 
+    @Synchronized
     fun json(): String = JSONObject()
         .put("version", 5)
         .put("activitySamples", JSONArray(SessionGrouper.groups(_samples.value).flatMap(SessionGrouper::exportableSamples).sortedBy { it.timestamp }.map(::encodeSample)))

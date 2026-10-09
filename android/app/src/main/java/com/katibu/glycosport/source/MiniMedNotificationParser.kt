@@ -92,8 +92,9 @@ object MiniMedNotificationParser {
             val unit = if (match.groupValues[2].lowercase().startsWith("mmol")) Unit.MMOL else Unit.MGDL
             return value to unit
         }
-        // Without a unit, accept only a single unambiguous number.
-        val numbers = bareNumber.findAll(text).map { it.groupValues[1] }.toList()
+        // Without a unit, accept only a single unambiguous number. Apps often repeat the same text in
+        // text, bigText and ticker, so the same number seen twice still counts as one.
+        val numbers = bareNumber.findAll(text).map { it.groupValues[1] }.distinct().toList()
         if (numbers.size != 1) return null
         val raw = numbers.first()
         val value = raw.replace(',', '.').toDoubleOrNull() ?: return null
