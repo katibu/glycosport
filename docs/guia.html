@@ -517,6 +517,35 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 @media print { .jump.stuck { position: static; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } }
 
+/* Privacy and cookie policies in dialogs; the links still go to the pages without JavaScript. */
+dialog.policy { width: min(44rem, calc(100vw - 32px)); max-height: min(86vh, 900px); padding: 0; border: 0; border-radius: 16px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(23, 33, 28, .45); overflow: hidden; }
+dialog.policy[open] { display: flex; flex-direction: column; }
+dialog.policy::backdrop { background: rgba(14, 19, 17, .55); }
+html:has(dialog.policy[open]) { overflow: hidden; }
+.policy-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 0 28px; }
+.policy-head h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.25rem); }
+.policy-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); cursor: pointer; }
+.policy-close:hover { background: rgba(23, 33, 28, .06); }
+.policy-close svg { width: 20px; height: 20px; }
+.policy-updated { margin: 4px 28px 0; font-size: .875rem; color: var(--muted); }
+.policy-body { overflow-y: auto; padding: 16px 28px 28px; overscroll-behavior: contain; }
+.policy-body > div { display: flex; flex-direction: column; gap: 14px; }
+.policy-body h3 { font-size: 1.375rem; margin: 12px 0 0; }
+.policy-body p, .policy-body ul { margin: 0; max-width: 38rem; }
+.policy-body ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.policy-body .lead { font-size: 1.125rem; margin: 0; }
+.policy-body .data { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.policy-body .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.policy-body .row:first-child { border-top: 0; }
+.policy-body .row dd { margin: 0; color: var(--muted); }
+.policy-body .notice { border-left: 3px solid var(--clay); padding-left: 14px; }
+.policy-body .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.policy-body .email { font-weight: 600; }
+.policy-body a { color: var(--link); }
+@media (max-width: 560px) { .policy-body .row { grid-template-columns: minmax(0, 1fr); } .policy-head { padding-left: 20px; } .policy-body, .policy-updated { padding-inline: 20px; margin-inline: 0; } .policy-updated { padding-left: 20px; } }
+
 /* Page ground #FAFAFA. */
 :root { --paper: #FAFAFA; }
 </style>
@@ -810,6 +839,91 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
     <span><span class="l l-ca" lang="ca">MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.</span><span class="l l-es" lang="es">MiniMed, CareLink y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.</span><span class="l l-en" lang="en">MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.</span></span>
   </footer>
   <span class="sr-only" id="copy-status" aria-live="polite"></span>
+  <dialog class="policy" id="dlg-privacy" aria-labelledby="dlg-privacy-title">
+    <div class="policy-head">
+      <h2 id="dlg-privacy-title"><span class="l l-ca" lang="ca">Política de privadesa</span><span class="l l-es" lang="es">Política de privacidad</span><span class="l l-en" lang="en">Privacy policy</span></h2>
+      <button type="button" class="policy-close" data-close><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg><span class="sr-only"><span class="l l-ca" lang="ca">Tanca</span><span class="l l-es" lang="es">Cierra</span><span class="l l-en" lang="en">Close</span></span></button>
+    </div>
+    <p class="policy-updated"><span class="l l-ca" lang="ca">Darrera actualització: 29 de setembre de 2026</span><span class="l l-es" lang="es">Última actualización: 29 de septiembre de 2026</span><span class="l l-en" lang="en">Last updated: 29 September 2026</span></p>
+    <div class="policy-body"><div class="l l-ca" lang="ca">
+    <p class="lead">Glycosport és una app informativa que mostra la glucosa del sensor al telèfon i a un rellotge Garmin. No té cap servidor propi: el desenvolupador no rep, no desa i no ven cap dada.</p>
+    <h3>Quines dades fa servir i on queden</h3>
+    <dl class="data">
+      <div class="row"><dt>Glucosa, tendència, insulina activa i estat de la bomba (iPhone)</dt><dd>Del teu compte de Medtronic CareLink. Queden al telèfon i s’envien al teu rellotge Garmin.</dd></div>
+      <div class="row"><dt>Glucosa i tendència (Android)</dt><dd>De la notificació de MiniMed Mobile al mateix telèfon. Queden al telèfon i s’envien al teu rellotge Garmin.</dd></div>
+      <div class="row"><dt>Credencials i sessió de CareLink (iPhone)</dt><dd>Al clauer del telèfon. Només s’envien a Medtronic per iniciar sessió.</dd></div>
+      <div class="row"><dt>Sessions, CH, insulina i HRV</dt><dd>Del Data Field de Garmin, del que anotes i dels fitxers FIT o JSON que importes. Només al telèfon.</dd></div>
+      <div class="row"><dt>Registre de sincronització</dt><dd>Hores i temps d’espera, sense valors de glucosa. Només al telèfon, fins que tu l’exportes.</dd></div>
+    </dl>
+    <ul>
+      <li><strong>Apple Salut (opcional):</strong> si ho actives, Glycosport hi escriu la glucosa i el CH i la insulina de les sessions. No en llegeix res.</li>
+      <li><strong>Garmin:</strong> les lectures arriben al rellotge a través de l’app Garmin Connect del telèfon.</li>
+      <li><strong>Sense publicitat, analítica ni seguiment.</strong> No s’utilitza cap SDK de publicitat ni d’estadístiques.</li>
+    </ul>
+    <h3>Els teus drets</h3>
+    <p>Pots esborrar les sessions des de l’app, desconnectar CareLink a Ajustos i retirar el permís d’Apple Salut o d’accés a les notificacions des dels ajustos del sistema. Si esborres l’app, s’esborren totes les dades que conserva.</p>
+    <h3>Avís mèdic</h3>
+    <p class="notice">Glycosport no és un dispositiu mèdic. La bomba, el sensor i les seves alarmes són sempre la referència. No s’ha de fer servir per prendre decisions de tractament ni de dosis d’insulina.</p>
+    <h3>Contacte</h3>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copia</button></div>
+  </div><div class="l l-es" lang="es">
+    <p class="lead">Glycosport es una app informativa que muestra la glucosa del sensor en el teléfono y en un reloj Garmin. No tiene servidor propio: el desarrollador no recibe, no guarda y no vende ningún dato.</p>
+    <p>Las lecturas vienen de tu propia cuenta de Medtronic CareLink (iPhone) o de la notificación de MiniMed Mobile en el mismo teléfono (Android). Se guardan solo en el teléfono y se envían solo a tu reloj Garmin, a través de la app Garmin Connect, y a Apple Salud si lo activas; de Salud no se lee nada. Las credenciales de CareLink quedan en el llavero del teléfono y solo se envían a Medtronic para iniciar sesión. Las sesiones, el CH, la insulina y la HRV se guardan solo en el teléfono. No hay publicidad, analítica ni seguimiento.</p>
+    <p>Puedes borrar las sesiones desde la app, desconectar CareLink en Ajustes y retirar los permisos de Salud o de notificaciones desde los ajustes del sistema. Al borrar la app se borran todos sus datos.</p>
+    <p class="notice">Glycosport no es un dispositivo médico. La bomba, el sensor y sus alarmas son siempre la referencia. No debe usarse para decisiones de tratamiento ni de dosis de insulina.</p>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copiar</button></div>
+  </div><div class="l l-en" lang="en">
+    <p class="lead">Glycosport is an informational app that shows sensor glucose on the phone and on a Garmin watch. It has no server of its own: the developer receives, stores and sells no data.</p>
+    <p>Readings come from your own Medtronic CareLink account (iPhone) or from the MiniMed Mobile notification on the same phone (Android). They are kept only on the phone and sent only to your Garmin watch, through the Garmin Connect app, and to Apple Health if you turn that on; nothing is read from Health. CareLink credentials stay in the phone’s Keychain and are sent only to Medtronic to sign in. Sessions, carbohydrates, insulin and HRV are kept only on the phone. There is no advertising, analytics or tracking.</p>
+    <p>You can delete sessions in the app, disconnect CareLink in Settings, and remove Health or notification access in the system settings. Deleting the app deletes all its data.</p>
+    <p class="notice">Glycosport is not a medical device. The pump, the sensor and their alarms are always the reference. It must not be used for treatment or insulin-dosing decisions.</p>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copy</button></div>
+  </div></div>
+  </dialog>
+  <dialog class="policy" id="dlg-cookies" aria-labelledby="dlg-cookies-title">
+    <div class="policy-head">
+      <h2 id="dlg-cookies-title"><span class="l l-ca" lang="ca">Política de cookies</span><span class="l l-es" lang="es">Política de cookies</span><span class="l l-en" lang="en">Cookie policy</span></h2>
+      <button type="button" class="policy-close" data-close><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg><span class="sr-only"><span class="l l-ca" lang="ca">Tanca</span><span class="l l-es" lang="es">Cierra</span><span class="l l-en" lang="en">Close</span></span></button>
+    </div>
+    <p class="policy-updated"><span class="l l-ca" lang="ca">Darrera actualització: 9 d’octubre de 2026</span><span class="l l-es" lang="es">Última actualización: 9 de octubre de 2026</span><span class="l l-en" lang="en">Last updated: 9 October 2026</span></p>
+    <div class="policy-body"><div class="l l-ca" lang="ca">
+    <p class="lead">Aquest web no fa servir cookies. No hi ha analítica, publicitat ni seguiment.</p>
+    <h3>Preferències desades al teu navegador</h3>
+    <p>Perquè la pàgina recordi el que tries, el navegador desa dues dades al teu dispositiu (<em>localStorage</em>). No s’envien enlloc i no t’identifiquen:</p>
+    <dl class="data"><div class="row"><dt><code>glycosport-lang</code></dt><dd>L’idioma de la pàgina (català, castellà o anglès).</dd></div><div class="row"><dt><code>glycosport-os</code></dt><dd>El telèfon que tries a la guia (iPhone, Android o tots dos).</dd></div></dl>
+    <p>Com que només serveixen per al que tu mateix demanes, no cal demanar-te consentiment. Les pots esborrar des de la configuració del navegador (dades dels llocs web).</p>
+    <h3>Serveis de tercers</h3>
+    <p>Les lletres de la pàgina es descarreguen de Google Fonts. En fer-ho, Google rep l’adreça IP del teu dispositiu, com en qualsevol descàrrega; segons Google, Google Fonts no posa cookies.</p>
+    <h3>L’app</h3>
+    <p>Aquesta política és només del web. Per a l’app Glycosport (iPhone, Android i Garmin), consulta la <a href="privacy-policy.html">política de privadesa</a>.</p>
+    <h3>Contacte</h3>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copia</button></div>
+  </div><div class="l l-es" lang="es">
+    <p class="lead">Esta web no usa cookies. No hay analítica, publicidad ni seguimiento.</p>
+    <h3>Preferencias guardadas en tu navegador</h3>
+    <p>Para que la página recuerde lo que eliges, el navegador guarda dos datos en tu dispositivo (<em>localStorage</em>). No se envían a ningún sitio y no te identifican:</p>
+    <dl class="data"><div class="row"><dt><code>glycosport-lang</code></dt><dd>El idioma de la página (catalán, castellano o inglés).</dd></div><div class="row"><dt><code>glycosport-os</code></dt><dd>El teléfono que eliges en la guía (iPhone, Android o los dos).</dd></div></dl>
+    <p>Como solo sirven para lo que tú mismo pides, no hace falta pedirte consentimiento. Puedes borrarlas desde la configuración del navegador (datos de sitios web).</p>
+    <h3>Servicios de terceros</h3>
+    <p>Las letras de la página se descargan de Google Fonts. Al hacerlo, Google recibe la dirección IP de tu dispositivo, como en cualquier descarga; según Google, Google Fonts no pone cookies.</p>
+    <h3>La app</h3>
+    <p>Esta política es solo de la web. Para la app Glycosport (iPhone, Android y Garmin), consulta la <a href="privacy-policy.html">política de privacidad</a>.</p>
+    <h3>Contacto</h3>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copiar</button></div>
+  </div><div class="l l-en" lang="en">
+    <p class="lead">This website uses no cookies. There is no analytics, advertising or tracking.</p>
+    <h3>Preferences kept in your browser</h3>
+    <p>So the page remembers your choices, your browser keeps two values on your device (<em>localStorage</em>). They are not sent anywhere and do not identify you:</p>
+    <dl class="data"><div class="row"><dt><code>glycosport-lang</code></dt><dd>The page language (Catalan, Spanish or English).</dd></div><div class="row"><dt><code>glycosport-os</code></dt><dd>The phone you pick in the guide (iPhone, Android or both).</dd></div></dl>
+    <p>As they only serve what you ask for yourself, no consent is needed. You can delete them in your browser settings (website data).</p>
+    <h3>Third-party services</h3>
+    <p>The page’s fonts are downloaded from Google Fonts. Like any download, this gives Google your device’s IP address; Google states that Google Fonts sets no cookies.</p>
+    <h3>The app</h3>
+    <p>This policy covers the website only. For the Glycosport app (iPhone, Android and Garmin), see the <a href="privacy-policy.html">privacy policy</a>.</p>
+    <h3>Contact</h3>
+    <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copy</button></div>
+  </div></div>
+  </dialog>
   <noscript><style>.watch-stage, .session { display: none !important; }</style></noscript>
 </div>
 
@@ -1128,6 +1242,21 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
       if (b) go(b.closest(".device"), b.dataset.go);
     });
   }
+  // Policies open in a dialog over the page (Escape, the close button or the backdrop closes it).
+  const dialogs = { "privacy-policy.html": "dlg-privacy", "cookies.html": "dlg-cookies" };
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    const id = a && dialogs[a.getAttribute("href")];
+    const dlg = id && document.getElementById(id);
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    e.preventDefault();
+    document.querySelectorAll("dialog.policy[open]").forEach(d => d.close());
+    dlg.showModal();
+    dlg.querySelector(".policy-body").scrollTop = 0;
+  });
+  document.querySelectorAll("dialog.policy").forEach(d => d.addEventListener("click", e => {
+    if (e.target === d || e.target.closest("[data-close]")) d.close();
+  }));
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
   if (watch && "IntersectionObserver" in window) {

@@ -70,6 +70,7 @@ NO_CLOSE = '<path d="M213.92,210.62l-160-176A8,8,0,1,0,42.08,45.38L56,60.69V216a
 RUN = '<path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/>'
 CHART = '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/>'
 BACK = '<path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/>'   # Phosphor caret-left, bold
+CLOSE = '<path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/>'   # Phosphor x, bold
 LOCK = '<path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/>'
 
 
@@ -153,6 +154,31 @@ def phone(platform):
           </div>
         </div>
       </figure>'''
+
+
+def policy(file):
+    """The three language sections of a policy page (docs/<file>), for a dialog on this page.
+    The pages stay the source and keep working on their own."""
+    html = (ROOT / "docs" / file).read_text()
+    out = []
+    for lg in ("ca", "es", "en"):
+        m = re.search(r'<section id="%s" lang="%s">(.*?)</section>' % (lg, lg), html, re.S)
+        body = re.sub(r"\s*<h2>.*?</h2>", "", m.group(1), count=1)
+        body = body.replace('<button type="button" data-copy=', '<button type="button" class="copy" data-copy=')
+        body = body.replace(' style="color: var(--clay)"', "")
+        out.append(f'<div class="l l-{lg}" lang="{lg}">{body}</div>')
+    return "".join(out)
+
+
+def policy_dialog(key, file, title, updated):
+    return f'''<dialog class="policy" id="dlg-{key}" aria-labelledby="dlg-{key}-title">
+    <div class="policy-head">
+      <h2 id="dlg-{key}-title">{title}</h2>
+      <button type="button" class="policy-close" data-close>{icon(CLOSE)}<span class="sr-only">{t("Tanca", "Cierra", "Close")}</span></button>
+    </div>
+    <p class="policy-updated">{updated}</p>
+    <div class="policy-body">{policy(file)}</div>
+  </dialog>'''
 
 
 P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # allowed there)
@@ -730,6 +756,8 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
              "MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
   </footer>
   <span class="sr-only" id="copy-status" aria-live="polite"></span>
+  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 29 de setembre de 2026", "Última actualización: 29 de septiembre de 2026", "Last updated: 29 September 2026"))}
+  {policy_dialog("cookies", "cookies.html", t("Política de cookies", "Política de cookies", "Cookie policy"), t("Darrera actualització: 9 d'octubre de 2026", "Última actualización: 9 de octubre de 2026", "Last updated: 9 October 2026"))}
   <noscript><style>.watch-stage, .session {{ display: none !important; }}</style></noscript>
 </div>
 
@@ -1117,6 +1145,21 @@ PAGE_JS = """<script>
       if (b) go(b.closest(".device"), b.dataset.go);
     });
   }
+  // Policies open in a dialog over the page (Escape, the close button or the backdrop closes it).
+  const dialogs = { "privacy-policy.html": "dlg-privacy", "cookies.html": "dlg-cookies" };
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    const id = a && dialogs[a.getAttribute("href")];
+    const dlg = id && document.getElementById(id);
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    e.preventDefault();
+    document.querySelectorAll("dialog.policy[open]").forEach(d => d.close());
+    dlg.showModal();
+    dlg.querySelector(".policy-body").scrollTop = 0;
+  });
+  document.querySelectorAll("dialog.policy").forEach(d => d.addEventListener("click", e => {
+    if (e.target === d || e.target.closest("[data-close]")) d.close();
+  }));
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
   if (watch && "IntersectionObserver" in window) {
@@ -1376,6 +1419,35 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 .warn svg { width: 40px; height: 40px; }
 @media print { .jump.stuck { position: static; } }
 @media print { .rv { opacity: 1 !important; transform: none !important; } }
+
+/* Privacy and cookie policies in dialogs; the links still go to the pages without JavaScript. */
+dialog.policy { width: min(44rem, calc(100vw - 32px)); max-height: min(86vh, 900px); padding: 0; border: 0; border-radius: 16px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(23, 33, 28, .45); overflow: hidden; }
+dialog.policy[open] { display: flex; flex-direction: column; }
+dialog.policy::backdrop { background: rgba(14, 19, 17, .55); }
+html:has(dialog.policy[open]) { overflow: hidden; }
+.policy-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 0 28px; }
+.policy-head h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.25rem); }
+.policy-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); cursor: pointer; }
+.policy-close:hover { background: rgba(23, 33, 28, .06); }
+.policy-close svg { width: 20px; height: 20px; }
+.policy-updated { margin: 4px 28px 0; font-size: .875rem; color: var(--muted); }
+.policy-body { overflow-y: auto; padding: 16px 28px 28px; overscroll-behavior: contain; }
+.policy-body > div { display: flex; flex-direction: column; gap: 14px; }
+.policy-body h3 { font-size: 1.375rem; margin: 12px 0 0; }
+.policy-body p, .policy-body ul { margin: 0; max-width: 38rem; }
+.policy-body ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.policy-body .lead { font-size: 1.125rem; margin: 0; }
+.policy-body .data { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.policy-body .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 16px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.policy-body .row:first-child { border-top: 0; }
+.policy-body .row dd { margin: 0; color: var(--muted); }
+.policy-body .notice { border-left: 3px solid var(--clay); padding-left: 14px; }
+.policy-body .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.policy-body .email { font-weight: 600; }
+.policy-body a { color: var(--link); }
+@media (max-width: 560px) { .policy-body .row { grid-template-columns: minmax(0, 1fr); } .policy-head { padding-left: 20px; } .policy-body, .policy-updated { padding-inline: 20px; margin-inline: 0; } .policy-updated { padding-left: 20px; } }
 
 /* Page ground #FAFAFA. */
 :root { --paper: #FAFAFA; }
