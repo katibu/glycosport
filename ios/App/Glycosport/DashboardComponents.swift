@@ -34,6 +34,12 @@ struct DataPathStatus: Equatable {
         garminStatus: GarminBridge.Status,
         now: Date
     ) -> DataPathStatus {
+        #if DEBUG
+        // Simulator screenshots: every link as it looks when everything works.
+        if ProcessInfo.processInfo.arguments.contains("-demoConnected") {
+            return DataPathStatus(states: Dictionary(uniqueKeysWithValues: DataPathNode.allCases.map { ($0, .ok) }), message: nil)
+        }
+        #endif
         let policy = FreshnessPolicy.standard
         var states: [DataPathNode: DataPathState] = [.iPhone: .ok]
         var message: String?
@@ -153,7 +159,7 @@ struct GlucoseHeroCard: View {
             (Text(L10n.t("Fa ", "Hace ", "")) + Text("\(ageMinutes) min").bold()
                 + Text(L10n.t("", "", " ago"))
                 + Text(" · " + L10n.t("mesurada a les ", "medida a las ", "measured at ")
-                       + reading.sourceTimestamp.formatted(date: .omitted, time: .shortened))
+                       + reading.sourceTimestamp.formatted(.app(date: .omitted, time: .shortened)))
                     .foregroundStyle(.secondary))
                 .font(.plex(.subheadline))
                 .foregroundStyle(freshness == .recent ? Color.primary : Theme.warning)
@@ -218,7 +224,7 @@ struct UploadGapNotice: View {
     let lastUpload: Date
 
     var body: some View {
-        let time = lastUpload.formatted(date: .omitted, time: .shortened)
+        let time = lastUpload.formatted(.app(date: .omitted, time: .shortened))
         Label {
             Text(L10n.t(
                 "CareLink està connectat, però MiniMed Mobile no hi puja dades des de les \(time). Comprova MiniMed Mobile i la bomba; no cal tornar a connectar Glycosport.",

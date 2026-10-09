@@ -38,6 +38,8 @@ extension View {
     func glycosportScreen() -> some View {
         self
             .scrollContentBackground(.hidden)
+            // Lists did not leave room for the custom tab bar: their last row ended up under it.
+            .contentMargins(.bottom, 56, for: .scrollContent)
             .background(Theme.background.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
     }

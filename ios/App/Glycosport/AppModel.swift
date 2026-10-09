@@ -320,7 +320,7 @@ final class AppModel: ObservableObject {
         importAlertTitle = L10n.t("Importació FIT", "Importación FIT", "FIT import")
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        let time: (Date) -> String = { $0.formatted(date: .abbreviated, time: .shortened) }
+        let time: (Date) -> String = { $0.formatted(.app(date: .abbreviated, time: .shortened)) }
         do {
             let activity = try FitFile.activity(from: Data(contentsOf: url))
             switch activityLog.importHRV(from: activity) {

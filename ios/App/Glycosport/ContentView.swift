@@ -20,6 +20,16 @@ enum L10n {
         default: en
         }
     }
+
+    /// Dates and times in the app's language, not the phone's.
+    static var locale: Locale { Locale(identifier: language) }
+}
+
+extension FormatStyle where Self == Date.FormatStyle {
+    /// Like `.formatted(date:time:)`, in the app's language.
+    static func app(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> Date.FormatStyle {
+        Date.FormatStyle(date: date, time: time, locale: L10n.locale)
+    }
 }
 
 struct ContentView: View {
@@ -320,12 +330,12 @@ private struct GlucoseHistorySection: View {
                 .frame(height: 180)
                 .accessibilityLabel(L10n.t("Corba de glucosa", "Curva de glucosa", "Glucose curve"))
                 HStack(spacing: 8) {
-                    Text(window.start.formatted(date: .abbreviated, time: .shortened))
+                    Text(window.start.formatted(.app(date: .abbreviated, time: .shortened)))
                     Spacer(minLength: 4)
                     Image(systemName: "arrow.right")
                         .accessibilityHidden(true)
                     Spacer(minLength: 4)
-                    Text(window.end.formatted(date: .abbreviated, time: .shortened))
+                    Text(window.end.formatted(.app(date: .abbreviated, time: .shortened)))
                 }
                 .font(.plex(.caption))
                 .foregroundStyle(.secondary)
@@ -483,7 +493,7 @@ private struct SessionsView: View {
                                 } label: {
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text(latest.activityName).font(.plex(.headline))
-                                        Text(latest.startedAt.formatted(date: .abbreviated, time: .shortened))
+                                        Text(latest.startedAt.formatted(.app(date: .abbreviated, time: .shortened)))
                                         Text("\(latest.durationMinutes) min · \(latest.classification.title)")
                                             .font(.plex(.caption)).foregroundStyle(.secondary)
                                     }
@@ -530,7 +540,7 @@ private struct SessionsView: View {
                                 } label: {
                                     VStack(alignment: .leading, spacing: 5) {
                                         Text(summary.activityName).font(.plex(.headline))
-                                        Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(.secondary)
+                                        Text(summary.startedAt.formatted(.app(date: .abbreviated, time: .shortened))).foregroundStyle(.secondary)
                                         HStack {
                                             // Explicit colours: inherited tint could fall back to system blue.
                                             Label {
@@ -660,11 +670,11 @@ private struct SessionDetailView: View {
                 LabeledContent(L10n.t("Classificació", "Clasificación", "Classification"), value: currentSummary.classification.title)
                 LabeledContent(
                     L10n.t("Data i hora inicial", "Fecha y hora inicial", "Start date and time"),
-                    value: currentSummary.startedAt.formatted(date: .abbreviated, time: .shortened)
+                    value: currentSummary.startedAt.formatted(.app(date: .abbreviated, time: .shortened))
                 )
                 LabeledContent(
                     L10n.t("Data i hora final", "Fecha y hora final", "End date and time"),
-                    value: model.activityLog.endDate(for: currentSummary).formatted(date: .abbreviated, time: .shortened)
+                    value: model.activityLog.endDate(for: currentSummary).formatted(.app(date: .abbreviated, time: .shortened))
                 )
                 LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(currentSummary.durationMinutes) min")
             }
@@ -751,7 +761,7 @@ private struct SessionDetailView: View {
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text(interventionAmount(intervention))
-                                    Text(intervention.timestamp.formatted(date: .omitted, time: .shortened))
+                                    Text(intervention.timestamp.formatted(.app(date: .omitted, time: .shortened)))
                                         .font(.plex(.caption))
                                         .foregroundStyle(.secondary)
                                 }
@@ -796,18 +806,18 @@ private struct SessionDetailView: View {
                     .foregroundStyle(.orange)
                     if let requested = model.careLinkHistoryRequestedRange {
                         Text(L10n.t(
-                            "Període demanat: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened)).",
-                            "Periodo solicitado: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened)).",
-                            "Requested period: \(requested.lowerBound.formatted(date: .abbreviated, time: .shortened)) – \(requested.upperBound.formatted(date: .abbreviated, time: .shortened))."
+                            "Període demanat: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                            "Periodo solicitado: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                            "Requested period: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened)))."
                         ))
                         .font(.plex(.footnote))
                         .foregroundStyle(.secondary)
                     }
                     if let range = model.careLinkHistoryRange {
                         Text(L10n.t(
-                            "CareLink ha retornat \(model.careLinkHistoryCount) lectures entre \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) i \(range.upperBound.formatted(date: .abbreviated, time: .shortened)).",
-                            "CareLink ha devuelto \(model.careLinkHistoryCount) lecturas entre \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) y \(range.upperBound.formatted(date: .abbreviated, time: .shortened)).",
-                            "CareLink returned \(model.careLinkHistoryCount) readings between \(range.lowerBound.formatted(date: .abbreviated, time: .shortened)) and \(range.upperBound.formatted(date: .abbreviated, time: .shortened))."
+                            "CareLink ha retornat \(model.careLinkHistoryCount) lectures entre \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) i \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                            "CareLink ha devuelto \(model.careLinkHistoryCount) lecturas entre \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) y \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                            "CareLink returned \(model.careLinkHistoryCount) readings between \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) and \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened)))."
                         ))
                         .font(.plex(.footnote))
                         .foregroundStyle(.secondary)
@@ -1498,9 +1508,9 @@ private struct ChartTimeFooter: View {
     var body: some View {
         if let start, let end {
             HStack {
-                Label(start.formatted(date: .omitted, time: .shortened), systemImage: "play.fill")
+                Label(start.formatted(.app(date: .omitted, time: .shortened)), systemImage: "play.fill")
                 Spacer()
-                Label(end.formatted(date: .omitted, time: .shortened), systemImage: "stop.fill")
+                Label(end.formatted(.app(date: .omitted, time: .shortened)), systemImage: "stop.fill")
             }
             .font(.plex(.caption2))
             .foregroundStyle(.secondary)
@@ -1525,7 +1535,7 @@ private struct TemporaryTargetFooter: View {
         if let interval {
             Label(
                 L10n.t("Objectiu temporal detectat", "Objetivo temporal detectado", "Temporary target detected") +
-                ": \(interval.start.formatted(date: .omitted, time: .shortened))–\(interval.end.formatted(date: .omitted, time: .shortened))",
+                ": \(interval.start.formatted(.app(date: .omitted, time: .shortened)))–\(interval.end.formatted(.app(date: .omitted, time: .shortened)))",
                 systemImage: "target"
             )
             .font(.plex(.caption))
@@ -1551,7 +1561,7 @@ private struct ComparisonsView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(summary.activityName)
-                                    Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.plex(.caption)).foregroundStyle(.secondary)
+                                    Text(summary.startedAt.formatted(.app(date: .abbreviated, time: .shortened))).font(.plex(.caption)).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: selected.contains(summary.startedAt) ? "checkmark.circle.fill" : "circle")
@@ -1563,7 +1573,7 @@ private struct ComparisonsView: View {
                 if !selectedSummaries.isEmpty {
                     ForEach(selectedSummaries) { summary in
                         NormalizedActivityChart(
-                            title: summary.activityName + " · " + summary.startedAt.formatted(date: .abbreviated, time: .shortened),
+                            title: summary.activityName + " · " + summary.startedAt.formatted(.app(date: .abbreviated, time: .shortened)),
                             samples: model.activityLog.samples(for: summary),
                             glucose: model.activityLog.glucoseDuring(summary),
                             interventions: model.activityLog.interventions(for: summary)
@@ -1573,7 +1583,7 @@ private struct ComparisonsView: View {
                         ForEach(selectedSummaries) { summary in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(summary.activityName).font(.plex(.headline))
-                                Text(summary.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.plex(.caption))
+                                Text(summary.startedAt.formatted(.app(date: .abbreviated, time: .shortened))).font(.plex(.caption))
                                 Text("\(summary.durationMinutes) min · " + (summary.averageGlucose.map { "\($0) mg/dL" } ?? "—"))
                             }
                         }
@@ -1776,7 +1786,7 @@ private struct SettingsView: View {
                         } else if let exportedAt = model.health.lastExportAt {
                             LabeledContent(
                                 L10n.t("Darrera glucosa desada", "Última glucosa guardada", "Last glucose saved"),
-                                value: exportedAt.formatted(date: .omitted, time: .shortened)
+                                value: exportedAt.formatted(.app(date: .omitted, time: .shortened))
                             )
                         }
                         Text(L10n.t(
@@ -2192,7 +2202,7 @@ private struct SyncLogView: View {
                 ForEach(log.events.suffix(100).reversed()) { event in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
-                            Text(event.date.formatted(date: .abbreviated, time: .standard))
+                            Text(event.date.formatted(.app(date: .abbreviated, time: .standard)))
                             Spacer()
                             Text(event.outcome.label)
                                 .foregroundStyle(event.outcome.isSuccess ? Color.primary : Color.orange)
