@@ -584,12 +584,11 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
     </section>
 
     <section id="app" class="app-show" data-platform="ios">
-      <h2>{t("L'app, al telèfon", "La app, en el teléfono", "The app, on your phone")}</h2>
+      <h2 id="app-title">{t("L'app, al telèfon", "La app, en el teléfono", "The app, on your phone")}</h2>
       {t("Toca Ara, Sessions o Ajustos i desplaça la pantalla. A Sessions, obre la sortida.",
          "Toca Ahora, Sesiones o Ajustes y desplaza la pantalla. En Sesiones, abre la salida.",
          "Tap Now, Sessions or Settings and scroll the screen. In Sessions, open the workout.", "p", "lead")}
-      <div class="os-pick app-pick" role="group" aria-labelledby="app-pick-label">
-        <span id="app-pick-label">{t("Mostra:", "Muestra:", "Show:")}</span>
+      <div class="os-pick app-pick" role="group" aria-labelledby="app-title">
         <button type="button" data-platform="ios" aria-pressed="true">iPhone</button>
         <button type="button" data-platform="android" aria-pressed="false">Android</button>
       </div>
@@ -724,6 +723,7 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
     <span>{t("Contacte", "Contacto", "Contact")}: <a class="mail" href="mailto:glycosport@yogaiabcn.org">glycosport@yogaiabcn.org</a>
       <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button></span>
     <a href="privacy-policy.html">{t("Política de privadesa", "Política de privacidad", "Privacy policy")}</a>
+    <a href="cookies.html">{t("Política de cookies", "Política de cookies", "Cookie policy")}</a>
     <span>{t("MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.",
              "MiniMed, CareLink y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.",
              "MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
