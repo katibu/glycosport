@@ -32,7 +32,21 @@ ZONES = [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 9)]   # % of maxi
 
 
 def parse(ts):
+    """ISO text (iPhone export) or epoch seconds (Android export)."""
+    if isinstance(ts, (int, float)):
+        return datetime.fromtimestamp(ts, timezone.utc)
     return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+
+# The Android export writes short keys; read them under the iPhone's names.
+ANDROID_KEYS = {"ts": "timestamp", "start": "startTimestamp", "state": "timerState", "elapsed": "elapsedMilliseconds",
+                "hr": "heartRate", "zone": "heartRateZone", "pwr": "power", "spd": "speed", "cad": "cadence",
+                "dist": "distance", "alt": "altitude", "asc": "totalAscent", "temp": "temperature",
+                "sg": "glucose", "sgts": "glucoseTimestamp"}
+
+
+def long_keys(row):
+    return {ANDROID_KEYS.get(k, k): v for k, v in row.items()}
 
 
 def iso(dt):
@@ -83,11 +97,14 @@ def fit_activities(folder):
 def load():
     path = export_path()
     data = json.loads(path.read_text())
-    glucose = sorted(((parse(g["timestamp"]), g["glucose"]) for g in data.get("glucoseSamples", [])), key=lambda g: g[0])
+    glucose = sorted(((parse(g["timestamp"]), g["glucose"]) for g in map(long_keys, data.get("glucoseSamples", []))),
+                     key=lambda g: g[0])
     samples = [dict(s, _t=parse(s["timestamp"]), _start=parse(s["startTimestamp"]) if s.get("startTimestamp") else None)
-               for s in data.get("activitySamples", [])]
-    events = [dict(e, _t=parse(e["timestamp"]), _start=parse(e["sessionStart"])) for e in data.get("interventions", [])]
+               for s in map(long_keys, data.get("activitySamples", []))]
+    events = [dict(e, _t=parse(e["timestamp"]), _start=parse(e["sessionStart"]))
+              for e in map(long_keys, data.get("interventions", []))]
     fits = fit_activities(Path(os.environ.get("GLYCOSPORT_FIT", str(path.parent))).expanduser())
+    fits = list({f["start"]: f for f in fits}.values())   # the same activity as .zip and .fit counts once
 
     sessions = []
     for s in data.get("sessions", []):
@@ -467,6 +484,8 @@ TOOLS = {
 
 def handle(msg):
     method, params = msg.get("method"), msg.get("params") or {}
+    if not isinstance(params, dict):
+        params = {}
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
@@ -488,19 +507,33 @@ def handle(msg):
     raise LookupError(f"Method not found: {method}")
 
 
+def reply_to(line):
+    """The answer to one line of input, or None for a notification. Never raises: a bad line
+    gets a JSON-RPC error and the server keeps serving."""
+    try:
+        msg = json.loads(line)
+    except json.JSONDecodeError as error:
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {error}"}}
+    if not isinstance(msg, dict):
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid request"}}
+    if "id" not in msg:
+        return None  # notifications need no answer
+    try:
+        return {"jsonrpc": "2.0", "id": msg["id"], "result": handle(msg)}
+    except LookupError as error:
+        return {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": str(error)}}
+    except Exception as error:
+        return {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32603, "message": f"Internal error: {error}"}}
+
+
 def main():
     for line in sys.stdin:
         if not line.strip():
             continue
-        msg = json.loads(line)
-        if "id" not in msg:
-            continue  # notifications need no answer
-        try:
-            reply = {"jsonrpc": "2.0", "id": msg["id"], "result": handle(msg)}
-        except LookupError as error:
-            reply = {"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": str(error)}}
-        sys.stdout.write(json.dumps(reply, ensure_ascii=False) + "\n")
-        sys.stdout.flush()
+        reply = reply_to(line)
+        if reply is not None:
+            sys.stdout.write(json.dumps(reply, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
 
 
 if __name__ == "__main__":

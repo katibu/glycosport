@@ -63,4 +63,34 @@ load = server.tool_load({"dies": 400})
 assert load["dies"][0]["dia"] == "2026-09-28" and load["dies"][0]["carrega"] > 0, load["dies"][:2]
 assert server.tool_patterns({})["sessions_analitzades"] == 1
 assert server.handle({"method": "tools/call", "params": {"name": "resposta_glucosa", "arguments": {"id": "2001-01-01"}}})["isError"]
+# A bad line gets an error and the server keeps going.
+assert server.reply_to("not json")["error"]["code"] == -32700
+assert server.reply_to("[1]")["error"]["code"] == -32600
+assert server.reply_to('{"jsonrpc":"2.0","id":7,"method":"tools/list","params":[1]}')["id"] == 7
+assert server.reply_to('{"jsonrpc":"2.0","id":8,"method":"ping"}')["result"] == {}
+
+# The same activity downloaded twice (a .zip and its .fit) counts once.
+import zipfile
+with zipfile.ZipFile(folder / "tirada.zip", "w") as z:
+    z.writestr("123_ACTIVITY.fit", (folder / "tirada.fit").read_bytes())
+assert [s["font"] for s in server.tool_list({})["sessions"]] == ["Glycosport + FIT", "FIT"]
+assert server.tool_load({"dies": 400}) == load
+
+# An Android export (short keys, epoch seconds) reads the same.
+start = int(datetime(2026, 10, 1, 8, 0, tzinfo=timezone.utc).timestamp())
+android = {
+    "version": 5,
+    "sessions": [{"name": "Tirada", "startedAt": "2026-10-01T08:00:00Z", "endedAt": "2026-10-01T09:00:00Z", "durationMinutes": 60}],
+    "activitySamples": [{"ts": start + 3600, "start": start, "sport": 1, "hr": 150, "dist": 10000, "asc": 120, "elapsed": 3600000}],
+    "glucoseSamples": [{"ts": start + m * 60, "sg": g}
+                       for m, g in [(-3, 160), (15, 140), (30, 110), (40, 68), (45, 64), (50, 80), (60, 100), (90, 130)]],
+    "interventions": [{"id": "a", "kind": "carbohydrates", "amount": 20, "ts": start + 2400, "sessionStart": start, "source": "garmin"}],
+}
+android_file = folder / "glycosport-sessions-android.json"
+android_file.write_text(json.dumps(android))
+os.environ["GLYCOSPORT_EXPORT"] = str(android_file)
+a = server.tool_response({"id": "2026-10-01T08:00:00Z"})
+assert (a["glucosa_inici"], a["glucosa_minima"], a["glucosa_final"]) == (160, 64, 100), a
+assert a["anotacions"][0]["glucosa"] == 68, a["anotacions"]
+assert a["esport"] == "córrer" and a["esforç"]["fitxer_fit"] in ("tirada.fit", "tirada.zip"), a
 print("ok")

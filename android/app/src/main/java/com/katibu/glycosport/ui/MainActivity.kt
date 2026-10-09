@@ -7,6 +7,9 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -114,14 +117,21 @@ private fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
     }
 }
 
-/** Current time, refreshed every 30 s so ages and freshness stay honest. */
+/**
+ * Current time, refreshed every 30 s so ages and freshness stay honest. It is read again each time
+ * the app comes back to the screen: the 30 s timer does not run while the phone sleeps, and an old
+ * reading must not look current right after unlocking.
+ */
 @Composable
 fun rememberNow(): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis() / 1000) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(30_000)
-            now = System.currentTimeMillis() / 1000
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                now = System.currentTimeMillis() / 1000
+                delay(30_000)
+            }
         }
     }
     return now
