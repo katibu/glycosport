@@ -172,7 +172,9 @@ class BridgeView extends WatchUi.DataField {
             state = STATE_DELAYED;
         }
         var data = reading as Lang.Dictionary;
-        drawReading(dc, GlucoseDraw.text(data), data["trend"], data["tt"], age / 60, state, GlucoseColor.forReading(data));
+        // `tt` is the time left when the reading was taken; count down the minutes since.
+        var tt = data["tt"] instanceof Lang.Number ? (data["tt"] as Lang.Number) - age / 60 : null;
+        drawReading(dc, GlucoseDraw.text(data), data["trend"], tt, age / 60, state, GlucoseColor.forReading(data));
     }
 
     private function drawNoData(dc as Graphics.Dc) as Void {
@@ -335,7 +337,8 @@ class BridgeView extends WatchUi.DataField {
     private function flushPendingInterventions() as Void {
         var now = Time.now().value();
         if (!System.getDeviceSettings().phoneConnected) { return; }
-        if (interventionSending || now - lastInterventionAttempt < 15) { return; }
+        // A send whose callback never came frees the queue after 60 s.
+        if ((interventionSending && now - lastInterventionAttempt < 60) || now - lastInterventionAttempt < 15) { return; }
         var pending = Storage.getValue("pendingInterventions");
         if (pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }
         if (!(pending[0] instanceof Lang.Dictionary)) {

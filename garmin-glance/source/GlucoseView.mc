@@ -77,7 +77,7 @@ class GlucoseView extends WatchUi.View {
         } else {
             var valueColor = GlucoseColor.forReading(reading);
             dc.setColor(valueColor, Graphics.COLOR_BLACK);
-            var text = glucose.toString();
+            var text = GlucoseDraw.text(reading);
             dc.drawText(dc.getWidth() * 0.44, px(42), Graphics.FONT_NUMBER_MEDIUM, text, Graphics.TEXT_JUSTIFY_CENTER);
             // The arrow follows the number's real width, which differs per watch font.
             var arrowX = dc.getWidth() * 0.44 + dc.getTextWidthInPixels(text, Graphics.FONT_NUMBER_MEDIUM) / 2 + px(14) + px(17);
@@ -93,18 +93,23 @@ class GlucoseView extends WatchUi.View {
             dc.drawText(dc.getWidth() / 2, ageY, Graphics.FONT_XTINY, (age / 60).toString() + " min", Graphics.TEXT_JUSTIFY_CENTER);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         }
-        drawHistory(dc, reading["h"]);
+        drawHistory(dc, reading["h"], reading["unit"]);
     }
 
     private function drawMetricsPage(dc as Graphics.Dc, reading) as Void {
         dc.drawText(dc.getWidth() / 2, px(18), Graphics.FONT_XTINY, localized(Rez.Strings.MetricsHeader), Graphics.TEXT_JUSTIFY_CENTER);
         drawMetric(dc, px(72), localized(Rez.Strings.Average), valueWithSuffix(reading["avg"], ""));
         drawMetric(dc, px(116), localized(Rez.Strings.ActiveInsulin), valueWithSuffix(reading["iob"], " U"));
-        drawMetric(dc, px(160), localized(Rez.Strings.TemporaryTarget), minutesText(reading["tt"]));
+        // `tt` is the time left when the reading was taken; count down the minutes since.
+        var age = Freshness.ageSeconds(reading["ts"], Time.now().value());
+        var tt = reading["tt"];
+        if (tt instanceof Lang.Number && age != null) { tt = tt - age / 60; }
+        if (tt instanceof Lang.Number && tt < 0) { tt = 0; }
+        drawMetric(dc, px(160), localized(Rez.Strings.TemporaryTarget), minutesText(tt));
         drawMetric(dc, px(204), localized(Rez.Strings.InRange), valueWithSuffix(reading["tir"], "%"));
     }
 
-    private function drawHistory(dc as Graphics.Dc, history) as Void {
+    private function drawHistory(dc as Graphics.Dc, history, unit) as Void {
         var left = px(75);
         var right = dc.getWidth() - px(75);
         var top = _chartTop > px(116) ? _chartTop : px(116);
@@ -142,7 +147,7 @@ class GlucoseView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         // The maximum sits left of the axis, clear of the reading's age above.
-        dc.drawText(left - px(6), top, Graphics.FONT_XTINY, maximum.toString(), Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(left - px(6), top, Graphics.FONT_XTINY, GlucoseDraw.text({"sg" => maximum, "unit" => unit}), Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
         dc.drawText(right, bottom + px(5), Graphics.FONT_XTINY, "1 h", Graphics.TEXT_JUSTIFY_RIGHT);
 
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_BLACK);
