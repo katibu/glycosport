@@ -34,9 +34,6 @@ class BridgeView extends WatchUi.DataField {
         DataField.initialize();
     }
 
-    function onLayout(dc as Graphics.Dc) as Void {
-    }
-
     function compute(info as Activity.Info) as Void {
         // Activity telemetry is optional. It must never be allowed to break the
         // glucose data field if a profile value or the BLE mailbox is unavailable.
@@ -44,7 +41,7 @@ class BridgeView extends WatchUi.DataField {
             sendActivitySample(info);
         } catch (error) {
         }
-        requestReadingIfDue();
+        requestReading(false);
         flushPendingInterventions();
     }
 
@@ -106,16 +103,6 @@ class BridgeView extends WatchUi.DataField {
 
     function onShow() as Void {
         requestReading(true);
-    }
-
-    function onHide() as Void {
-    }
-
-    private function requestReadingIfDue() as Void {
-        var now = Time.now().value();
-        if (lastRefreshRequest == 0 || now - lastRefreshRequest >= REFRESH_SECONDS) {
-            requestReading(false);
-        }
     }
 
     private function requestReading(force) as Void {
@@ -270,9 +257,7 @@ class BridgeView extends WatchUi.DataField {
             if (currentStartTime != null) { payload["start"] = currentStartTime; }
             var pending = Storage.getValue("pendingInterventions");
             if (pending == null || !(pending instanceof Array)) { pending = []; }
-            pending.add(payload);
-            while (pending.size() > 20) { pending.remove(0); }
-            Storage.setValue("pendingInterventions", pending);
+            Storage.setValue("pendingInterventions", InterventionQueue.add(pending, payload));
             incrementInterventionUseCount();
             flushPendingInterventions();
             return true;
@@ -358,20 +343,17 @@ class BridgeView extends WatchUi.DataField {
         lastInterventionAttempt = now;
         try {
             interventionSending = true;
-            Communications.transmit(head, null, new InterventionConnectionListener(self));
+            Communications.transmit(head, null, new InterventionConnectionListener(self, head["ts"], head["kind"]));
         } catch (error) {
             interventionSending = false;
         }
     }
 
-    function onInterventionTransmitted(success) as Void {
+    function onInterventionTransmitted(ts, kind, success) as Void {
         interventionSending = false;
         var pending = Storage.getValue("pendingInterventions");
-        if (pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }
-        var head = pending[0];
-        pending.remove(head);
-        if (!success) { pending.add(head); }
-        Storage.setValue("pendingInterventions", pending);
+        if (!(pending instanceof Array)) { return; }
+        Storage.setValue("pendingInterventions", InterventionQueue.settle(pending, ts, kind, success));
     }
 
     // Fixed sizes were drawn for the Enduro 3 (280 px); px() scales them on
@@ -525,10 +507,14 @@ class RefreshConnectionListener extends Communications.ConnectionListener {
 
 class InterventionConnectionListener extends Communications.ConnectionListener {
     private var view;
-    function initialize(dataFieldView) {
+    private var ts;
+    private var kind;
+    function initialize(dataFieldView, entryTs, entryKind) {
         ConnectionListener.initialize();
         view = dataFieldView;
+        ts = entryTs;
+        kind = entryKind;
     }
-    function onComplete() as Void { view.onInterventionTransmitted(true); }
-    function onError() as Void { view.onInterventionTransmitted(false); }
+    function onComplete() as Void { view.onInterventionTransmitted(ts, kind, true); }
+    function onError() as Void { view.onInterventionTransmitted(ts, kind, false); }
 }
