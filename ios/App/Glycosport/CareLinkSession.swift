@@ -20,6 +20,10 @@ final class CareLinkSession: ObservableObject {
     }
 
     @Published private(set) var status: Status = .disconnected
+    #if DEBUG
+    /// Simulator screenshots only.
+    func demoConnect() { status = .connected }
+    #endif
     @Published private(set) var lastError: String?
     @Published var showsLogin = false
     @Published private(set) var hasSavedLogin: Bool

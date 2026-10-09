@@ -33,6 +33,10 @@ final class GarminBridge: NSObject, ObservableObject {
     /// discovery is still reporting `.connecting`. Requiring `.ready` made the
     /// manual send button remain disabled after restoring a paired watch.
     var canSend: Bool { device != nil && status != .sending }
+    #if DEBUG
+    /// Simulator screenshots only.
+    func demoConnect(device name: String) { deviceName = name; status = .sent; lastSentAt = Date() }
+    #endif
     var displayDeviceName: String { deviceName?.isEmpty == false ? deviceName! : "Garmin" }
 
     private lazy var sdk = ConnectIQ.sharedInstance()

@@ -255,7 +255,10 @@ private struct DashboardView: View {
     }
 
     private var garminSendIsAvailable: Bool {
-        model.reading != nil && model.garminBridge.canSend && !model.careLinkIsLoading
+        #if DEBUG
+        if AppModel.demoConnected { return true }
+        #endif
+        return model.reading != nil && model.garminBridge.canSend && !model.careLinkIsLoading
     }
 
     private func temporaryTargetDescription(_ minutes: Int?) -> String {
@@ -1765,7 +1768,7 @@ private struct SettingsView: View {
                     }
                 }
                 if HealthExport.isAvailable {
-                    Section("Apple Salut") {
+                    Section(L10n.t("Apple Salut", "Apple Salud", "Apple Health")) {
                         Toggle(
                             L10n.t("Desar a Apple Salut", "Guardar en Apple Salud", "Save to Apple Health"),
                             isOn: Binding(

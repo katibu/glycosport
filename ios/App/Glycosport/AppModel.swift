@@ -93,8 +93,18 @@ final class AppModel: ObservableObject {
                         + (stored ? L10n.t("desada", "guardada", "saved") : L10n.t("descartada", "descartada", "discarded")),
                      now: Date())
         }
-        Task { await careLinkSession.restore() }
+        Task {
+            await careLinkSession.restore()
+            #if DEBUG
+            if Self.demoConnected { careLinkSession.demoConnect() }
+            #endif
+        }
         #if DEBUG
+        // Simulator screenshots: CareLink, the source and the watch as they look when everything works.
+        if Self.demoConnected {
+            sourceName = "CareLink"
+            garminBridge.demoConnect(device: "Enduro 3")
+        }
         // Simulator screenshots without a CareLink account.
         if ProcessInfo.processInfo.arguments.contains("-demoReading") {
             showDemoReading()
@@ -120,8 +130,15 @@ final class AppModel: ObservableObject {
         garminBridge.send(reading, history: readingHistory, metrics: careLinkMetrics)
     }
 
+    #if DEBUG
+    static let demoConnected = ProcessInfo.processInfo.arguments.contains("-demoConnected")
+    #endif
+
     @discardableResult
     func refreshFromCareLink() async -> Bool {
+        #if DEBUG
+        if Self.demoConnected { return true }   // no CareLink account in the simulator
+        #endif
         guard !careLinkIsLoading else { return false }
         careLinkIsLoading = true
         lastError = nil
