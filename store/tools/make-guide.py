@@ -1364,7 +1364,7 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 }
 .jump a { white-space: nowrap; }
 .jump a { line-height: 20px; }
-.closing { font-weight: 650; font-size: 2rem; line-height: 1.25; }
+.closing { font-weight: 650; font-size: 2rem; line-height: 1.3; }
 
 /* Feature cards: Phosphor icon on each; the Data Field card wears the watch face, the data card the soft accent. */
 .ficon { width: 32px; height: 32px; color: var(--clay); margin-bottom: 16px; display: block; }
