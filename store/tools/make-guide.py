@@ -505,6 +505,14 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       </div>
     </section>
 
+    <section id="app" class="app-show">
+      <h2>{t("L'app, al telèfon", "La app, en el teléfono", "The app, on your phone")}</h2>
+      {t("Cada sortida queda desada amb la glucosa, les anotacions i com ha respost la glucosa després.",
+         "Cada salida queda guardada con la glucosa, las anotaciones y cómo ha respondido la glucosa después.",
+         "Every workout is saved with glucose, your entries and how glucose responded afterwards.", "p", "lead")}
+      <div class="phones"><figure class="phone p1" data-depth="-1"><img class="l l-ca" lang="ca" src="img/app-ca-2-sessions.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Pantalla Sessions de l'app: les sessions desades, amb durada i glucosa mitjana, i els botons per comparar-les i importar l'HRV."><img class="l l-es" lang="es" src="img/app-es-2-sessions.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Pantalla Sesiones de la app: las sesiones guardadas, con duración y glucosa media, y los botones para compararlas e importar la HRV."><img class="l l-en" lang="en" src="img/app-en-2-sessions.jpg" width="540" height="960" loading="lazy" decoding="async" alt="The app's Sessions screen: saved sessions with duration and average glucose, plus buttons to compare them and import HRV."></figure><figure class="phone p2" data-depth="1"><img class="l l-ca" lang="ca" src="img/app-ca-3-session.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Detall d'una sessió: una anotació de 25 g de CH i com ha canviat la glucosa als 15, 30 i 60 minuts."><img class="l l-es" lang="es" src="img/app-es-3-session.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Detalle de una sesión: una anotación de 25 g de HC y cómo ha cambiado la glucosa a los 15, 30 y 60 minutos."><img class="l l-en" lang="en" src="img/app-en-3-session.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Session detail: a 25 g carb entry and how glucose changed at 15, 30 and 60 minutes."></figure></div>
+    </section>
+
     <section id="compatibilitat">
       <h2>{t("Què necessites", "Qué necesitas", "What you need")}</h2>
       <div class="compat">
@@ -976,6 +984,23 @@ PAGE_JS = """<script>
     addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
     mark();
   }
+  // Damped depth: phones drift a little against each other while their section crosses the screen.
+  const deep = [...document.querySelectorAll("[data-depth]")];
+  if (deep.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let now = 0, goal = 0, running = false;
+    const sec = deep[0].closest("section");
+    const aim = () => {
+      const r = sec.getBoundingClientRect();
+      goal = Math.max(-1, Math.min(1, (innerHeight / 2 - (r.top + r.height / 2)) / innerHeight));   // -1 below, 0 centred, 1 above
+    };
+    const step = () => {
+      now += (goal - now) * .12;
+      deep.forEach(el => el.style.setProperty("--lift", (now * -36 * el.dataset.depth).toFixed(1) + "px"));
+      if (Math.abs(goal - now) > .001) requestAnimationFrame(step); else running = false;
+    };
+    addEventListener("scroll", () => { aim(); if (!running) { running = true; requestAnimationFrame(step); } }, { passive: true });
+    aim(); now = goal; step();
+  }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
   if (watch && "IntersectionObserver" in window) {
@@ -1154,6 +1179,24 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 .jump a:hover, .jump a:focus-visible { transform: scale(1.1); }
 @media (prefers-reduced-motion: reduce) { .jump a { transition: color .2s ease; } .jump a:hover, .jump a:focus-visible { transform: none; } }
 @media print { .jump.stuck { position: static; } }
+
+/* apple.com pass: frosted pinned menu, the real app in a phone frame, gentle damped depth, a watch that breathes. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .jump.stuck { background: rgba(247, 248, 246, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 1px 0 rgba(23, 33, 28, .06); }
+}
+@media (prefers-reduced-transparency: reduce) { .jump.stuck { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.app-show { text-align: center; }
+.app-show .lead { margin-inline: auto; }
+.phones { display: flex; justify-content: center; align-items: flex-start; gap: clamp(20px, 5vw, 64px); padding-block: 24px 8px; }
+.phone { margin: 0; width: min(280px, 42vw); aspect-ratio: 9 / 16; border-radius: clamp(22px, 4vw, 40px); padding: clamp(6px, 1vw, 10px);
+  background: #121614; box-shadow: 0 30px 60px -20px rgba(23, 33, 28, .35), 0 0 0 1px rgba(23, 33, 28, .12);
+  transform: translate3d(0, var(--lift, 0px), 0); will-change: transform; }
+.phone img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: clamp(16px, 3.2vw, 31px); }
+.phone.p2 { margin-top: clamp(32px, 7vw, 96px); }
+@keyframes breathe { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: no-preference) { #watch { animation: breathe 6s ease-in-out infinite; } }
+@media (prefers-reduced-motion: reduce) { .phone { transform: none; } }
 
 /* Headings and menu in Alumni Sans: tall, narrow, sporty. Text and the watch keep IBM Plex. */
 :root { --font-head: "Alumni Sans", "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; }

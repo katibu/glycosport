@@ -436,6 +436,24 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 @media (prefers-reduced-motion: reduce) { .jump a { transition: color .2s ease; } .jump a:hover, .jump a:focus-visible { transform: none; } }
 @media print { .jump.stuck { position: static; } }
 
+/* apple.com pass: frosted pinned menu, the real app in a phone frame, gentle damped depth, a watch that breathes. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .jump.stuck { background: rgba(247, 248, 246, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 1px 0 rgba(23, 33, 28, .06); }
+}
+@media (prefers-reduced-transparency: reduce) { .jump.stuck { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.app-show { text-align: center; }
+.app-show .lead { margin-inline: auto; }
+.phones { display: flex; justify-content: center; align-items: flex-start; gap: clamp(20px, 5vw, 64px); padding-block: 24px 8px; }
+.phone { margin: 0; width: min(280px, 42vw); aspect-ratio: 9 / 16; border-radius: clamp(22px, 4vw, 40px); padding: clamp(6px, 1vw, 10px);
+  background: #121614; box-shadow: 0 30px 60px -20px rgba(23, 33, 28, .35), 0 0 0 1px rgba(23, 33, 28, .12);
+  transform: translate3d(0, var(--lift, 0px), 0); will-change: transform; }
+.phone img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: clamp(16px, 3.2vw, 31px); }
+.phone.p2 { margin-top: clamp(32px, 7vw, 96px); }
+@keyframes breathe { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: no-preference) { #watch { animation: breathe 6s ease-in-out infinite; } }
+@media (prefers-reduced-motion: reduce) { .phone { transform: none; } }
+
 /* Headings and menu in Alumni Sans: tall, narrow, sporty. Text and the watch keep IBM Plex. */
 :root { --font-head: "Alumni Sans", "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; }
 h1, h2, h3, .title-block h1, .jump, .closing { font-family: var(--font-head); letter-spacing: 0; }
@@ -601,6 +619,12 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
         <div class="feature"><svg class="ficon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/></svg><h3><span class="l l-ca" lang="ca">Sessions</span><span class="l l-es" lang="es">Sesiones</span><span class="l l-en" lang="en">Sessions</span></h3><p class="l l-ca" lang="ca">Cada activitat queda desada amb freqüència cardíaca, ritme, desnivell i glucosa, la resposta fins a una hora després i les anotacions. Pots comparar fins a 3 sessions.</p><p class="l l-es" lang="es">Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.</p><p class="l l-en" lang="en">Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.</p></div>
         <div class="feature"><svg class="ficon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg><h3><span class="l l-ca" lang="ca">Les teves dades, al teu telèfon</span><span class="l l-es" lang="es">Tus datos, en tu teléfono</span><span class="l l-en" lang="en">Your data stays on your phone</span></h3><p class="l l-ca" lang="ca">Glycosport no té servidor propi. A l’iPhone, l’inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir la variabilitat cardíaca (HRV) del fitxer FIT de l’activitat i, a l’iPhone, desar-ho a Apple Salut.</p><p class="l l-es" lang="es">Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la variabilidad cardiaca (HRV) del archivo FIT de la actividad y, en el iPhone, guardarlo en Apple Salud.</p><p class="l l-en" lang="en">Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone’s Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone, add heart rate variability (HRV) from the activity’s FIT file and, on iPhone, save to Apple Health.</p></div>
       </div>
+    </section>
+
+    <section id="app" class="app-show">
+      <h2><span class="l l-ca" lang="ca">L’app, al telèfon</span><span class="l l-es" lang="es">La app, en el teléfono</span><span class="l l-en" lang="en">The app, on your phone</span></h2>
+      <p class="l l-ca lead" lang="ca">Cada sortida queda desada amb la glucosa, les anotacions i com ha respost la glucosa després.</p><p class="l l-es lead" lang="es">Cada salida queda guardada con la glucosa, las anotaciones y cómo ha respondido la glucosa después.</p><p class="l l-en lead" lang="en">Every workout is saved with glucose, your entries and how glucose responded afterwards.</p>
+      <div class="phones"><figure class="phone p1" data-depth="-1"><img class="l l-ca" lang="ca" src="img/app-ca-2-sessions.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Pantalla Sessions de l'app: les sessions desades, amb durada i glucosa mitjana, i els botons per comparar-les i importar l'HRV."><img class="l l-es" lang="es" src="img/app-es-2-sessions.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Pantalla Sesiones de la app: las sesiones guardadas, con duración y glucosa media, y los botones para compararlas e importar la HRV."><img class="l l-en" lang="en" src="img/app-en-2-sessions.jpg" width="540" height="960" loading="lazy" decoding="async" alt="The app's Sessions screen: saved sessions with duration and average glucose, plus buttons to compare them and import HRV."></figure><figure class="phone p2" data-depth="1"><img class="l l-ca" lang="ca" src="img/app-ca-3-session.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Detall d'una sessió: una anotació de 25 g de CH i com ha canviat la glucosa als 15, 30 i 60 minuts."><img class="l l-es" lang="es" src="img/app-es-3-session.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Detalle de una sesión: una anotación de 25 g de HC y cómo ha cambiado la glucosa a los 15, 30 y 60 minutos."><img class="l l-en" lang="en" src="img/app-en-3-session.jpg" width="540" height="960" loading="lazy" decoding="async" alt="Session detail: a 25 g carb entry and how glucose changed at 15, 30 and 60 minutes."></figure></div>
     </section>
 
     <section id="compatibilitat">
@@ -973,6 +997,23 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
     };
     addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
     mark();
+  }
+  // Damped depth: phones drift a little against each other while their section crosses the screen.
+  const deep = [...document.querySelectorAll("[data-depth]")];
+  if (deep.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let now = 0, goal = 0, running = false;
+    const sec = deep[0].closest("section");
+    const aim = () => {
+      const r = sec.getBoundingClientRect();
+      goal = Math.max(-1, Math.min(1, (innerHeight / 2 - (r.top + r.height / 2)) / innerHeight));   // -1 below, 0 centred, 1 above
+    };
+    const step = () => {
+      now += (goal - now) * .12;
+      deep.forEach(el => el.style.setProperty("--lift", (now * -36 * el.dataset.depth).toFixed(1) + "px"));
+      if (Math.abs(goal - now) > .001) requestAnimationFrame(step); else running = false;
+    };
+    addEventListener("scroll", () => { aim(); if (!running) { running = true; requestAnimationFrame(step); } }, { passive: true });
+    aim(); now = goal; step();
   }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
