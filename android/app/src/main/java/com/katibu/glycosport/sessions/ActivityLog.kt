@@ -323,30 +323,9 @@ class ActivityLog private constructor(context: Context) {
 
     // Persistence (private app storage)
 
-    /**
-     * Reads one store file. A file that exists but cannot be read is moved aside to
-     * `<name>.corrupt-<time>` first: otherwise the next save would replace it, and with it
-     * session glucose that exists nowhere else, with an almost empty file.
-     */
-    private fun <T> read(name: String, empty: T, parse: (String) -> T): T {
-        val file = File(directory, name)
-        if (!file.exists()) return empty
-        return runCatching { parse(file.readText()) }.getOrElse {
-            file.renameTo(File(directory, "$name.corrupt-${System.currentTimeMillis() / 1000}"))
-            empty
-        }
-    }
+    private fun <T> read(name: String, empty: T, parse: (String) -> T): T = StoreFiles.read(directory, name, empty, parse)
 
-    /** Write to a temporary file, then rename it over the old one, so a crash never leaves half a file. */
-    private fun write(name: String, text: String) {
-        val file = File(directory, name)
-        val temp = File(directory, "$name.tmp")
-        temp.writeText(text)
-        if (!temp.renameTo(file)) {
-            file.delete()
-            check(temp.renameTo(file)) { "could not save $name" }
-        }
-    }
+    private fun write(name: String, text: String) = StoreFiles.write(directory, name, text)
 
     private fun <T> load(name: String, decode: (JSONObject) -> T): List<T> = read(name, emptyList()) { text ->
         val array = JSONArray(text)
@@ -493,5 +472,33 @@ class ActivityLog private constructor(context: Context) {
         private fun JSONObject.optLongOrNull(key: String): Long? = if (isNull(key)) null else optLong(key)
         private fun JSONObject.optIntOrNull(key: String): Int? = if (isNull(key)) null else optInt(key)
         fun JSONObject.optDoubleOrNull(key: String): Double? = if (isNull(key)) null else optDouble(key)
+    }
+}
+
+/** Store files: read without losing an unreadable file, write without ever leaving half a file. */
+internal object StoreFiles {
+    /**
+     * A file that exists but cannot be read is moved aside to `<name>.corrupt-<time>` first:
+     * otherwise the next save would replace it, and with it session glucose that exists nowhere
+     * else, with an almost empty file.
+     */
+    fun <T> read(directory: File, name: String, empty: T, parse: (String) -> T): T {
+        val file = File(directory, name)
+        if (!file.exists()) return empty
+        return runCatching { parse(file.readText()) }.getOrElse {
+            file.renameTo(File(directory, "$name.corrupt-${System.currentTimeMillis() / 1000}"))
+            empty
+        }
+    }
+
+    /** Write to a temporary file, then rename it over the old one. */
+    fun write(directory: File, name: String, text: String) {
+        val file = File(directory, name)
+        val temp = File(directory, "$name.tmp")
+        temp.writeText(text)
+        if (!temp.renameTo(file)) {
+            file.delete()
+            check(temp.renameTo(file)) { "could not save $name" }
+        }
     }
 }
