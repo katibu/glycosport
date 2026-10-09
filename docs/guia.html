@@ -457,9 +457,15 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
 .hot:focus-visible { outline: 3px solid var(--clay); outline-offset: 0; }
 .hot.open { left: 8%; width: 84%; top: 64.7%; height: 13%; }
-.hot.back { left: 0; top: 0; width: 20%; height: 2.4%; }
+.hot.back { left: 0; top: 0; width: 20%; height: 0; padding-top: 15%; }   /* padding % follows the width, like the image */
+.device.ios { border-radius: 56px; padding: 11px; }
+.device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
+.device.ios .hot.open { left: 4%; width: 92%; top: 58.6%; height: 13%; }
+.device.ios .hot.back { padding-top: 14%; }
+.app-show[data-platform="ios"] .device.android, .app-show[data-platform="android"] .device.ios { display: none; }
+.app-pick { justify-content: center; margin: -16px 0 32px; }
 .tabbar { position: relative; flex: none; }
-.tabs { position: absolute; inset: 0 0 30% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs { position: absolute; inset: 0 0 25% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
 .tabs button { border: 0; background: transparent; cursor: pointer; }
 .tabs button:focus-visible { outline: 3px solid var(--clay); outline-offset: -3px; border-radius: 12px; }
 .app-note { margin: 16px auto 0; font-size: .875rem; color: var(--muted); }
@@ -633,31 +639,57 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
       </div>
     </section>
 
-    <section id="app" class="app-show">
+    <section id="app" class="app-show" data-platform="ios">
       <h2><span class="l l-ca" lang="ca">L’app, al telèfon</span><span class="l l-es" lang="es">La app, en el teléfono</span><span class="l l-en" lang="en">The app, on your phone</span></h2>
       <p class="l l-ca lead" lang="ca">Toca Ara, Sessions o Ajustos i desplaça la pantalla. A Sessions, obre la sortida.</p><p class="l l-es lead" lang="es">Toca Ahora, Sesiones o Ajustes y desplaza la pantalla. En Sesiones, abre la salida.</p><p class="l l-en lead" lang="en">Tap Now, Sessions or Settings and scroll the screen. In Sessions, open the workout.</p>
-      <figure class="device">
+      <div class="os-pick app-pick" role="group" aria-labelledby="app-pick-label">
+        <span id="app-pick-label"><span class="l l-ca" lang="ca">Mostra:</span><span class="l l-es" lang="es">Muestra:</span><span class="l l-en" lang="en">Show:</span></span>
+        <button type="button" data-platform="ios" aria-pressed="true">iPhone</button>
+        <button type="button" data-platform="android" aria-pressed="false">Android</button>
+      </div>
+      <figure class="device ios" data-platform="ios">
+        <div class="screen">
+          <img class="sbar" src="img/iphone/status.webp" width="540" height="72" alt="">
+          <div class="scroller" tabindex="0">
+            <div class="view" data-view="now" role="tabpanel" id="ios-now"><img class="l l-ca" lang="ca" src="img/iphone/ca-now.webp" width="540" height="1505" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."><img class="l l-es" lang="es" src="img/iphone/es-now.webp" width="540" height="1505" loading="lazy" decoding="async" alt="Pantalla Ahora: la glucosa del sensor, la tendencia, la antigüedad de la lectura, la curva de 24 horas y el camino del dato."><img class="l l-en" lang="en" src="img/iphone/en-now.webp" width="540" height="1505" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
+            <div class="view" data-view="sessions" role="tabpanel" id="ios-sessions" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-sessions.webp" width="540" height="982" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><img class="l l-es" lang="es" src="img/iphone/es-sessions.webp" width="540" height="982" loading="lazy" decoding="async" alt="Pantalla Sesiones: las salidas guardadas con duración y glucosa media."><img class="l l-en" lang="en" src="img/iphone/en-sessions.webp" width="540" height="982" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span><span class="l l-es" lang="es">Abre la salida</span><span class="l l-en" lang="en">Open the workout</span></span></button></div>
+            <div class="view" data-view="session" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-session.webp" width="540" height="3620" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."><img class="l l-es" lang="es" src="img/iphone/es-session.webp" width="540" height="3649" loading="lazy" decoding="async" alt="Detalle de una salida: datos, anotación de 20 g de HC con el cambio de glucosa, y las curvas de glucosa, intensidad, desnivel y pulso."><img class="l l-en" lang="en" src="img/iphone/en-session.webp" width="540" height="3620" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."><button type="button" class="hot back" data-go="sessions"><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span><span class="l l-es" lang="es">Vuelve a Sesiones</span><span class="l l-en" lang="en">Back to Sessions</span></span></button></div>
+            <div class="view" data-view="settings" role="tabpanel" id="ios-settings" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-settings.webp" width="540" height="3211" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."><img class="l l-es" lang="es" src="img/iphone/es-settings.webp" width="540" height="3270" loading="lazy" decoding="async" alt="Pantalla Ajustes: fuente de datos, Garmin, rango de glucosa, idioma y exportación."><img class="l l-en" lang="en" src="img/iphone/en-settings.webp" width="540" height="3182" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
+          </div>
+          <div class="tabbar">
+            <div class="navimg" data-for="now"><img class="l l-ca" src="img/iphone/ca-nav-now.webp" width="540" height="119" loading="lazy" decoding="async" alt=""><img class="l l-es" src="img/iphone/es-nav-now.webp" width="540" height="119" loading="lazy" decoding="async" alt=""><img class="l l-en" src="img/iphone/en-nav-now.webp" width="540" height="119" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="sessions" hidden><img class="l l-ca" src="img/iphone/ca-nav-sessions.webp" width="540" height="119" loading="lazy" decoding="async" alt=""><img class="l l-es" src="img/iphone/es-nav-sessions.webp" width="540" height="119" loading="lazy" decoding="async" alt=""><img class="l l-en" src="img/iphone/en-nav-sessions.webp" width="540" height="119" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="settings" hidden><img class="l l-ca" src="img/iphone/ca-nav-settings.webp" width="540" height="119" loading="lazy" decoding="async" alt=""><img class="l l-es" src="img/iphone/es-nav-settings.webp" width="540" height="119" loading="lazy" decoding="async" alt=""><img class="l l-en" src="img/iphone/en-nav-settings.webp" width="540" height="119" loading="lazy" decoding="async" alt=""></div>
+            <div class="tabs" role="tablist">
+              <button type="button" role="tab" data-go="now" aria-controls="ios-now" aria-selected="true"><span class="sr-only"><span class="l l-ca" lang="ca">Ara</span><span class="l l-es" lang="es">Ahora</span><span class="l l-en" lang="en">Now</span></span></button>
+              <button type="button" role="tab" data-go="sessions" aria-controls="ios-sessions" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Sessions</span><span class="l l-es" lang="es">Sesiones</span><span class="l l-en" lang="en">Sessions</span></span></button>
+              <button type="button" role="tab" data-go="settings" aria-controls="ios-settings" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Ajustos</span><span class="l l-es" lang="es">Ajustes</span><span class="l l-en" lang="en">Settings</span></span></button>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure class="device android" data-platform="android">
         <div class="screen">
           <img class="sbar" src="img/app/status.webp" width="540" height="55" alt="">
-          <div class="scroller" id="app-scroller" tabindex="0">
-            <div class="view" data-view="now" role="tabpanel" id="view-now"><img class="l l-ca" lang="ca" src="img/app/ca-now.webp" width="540" height="1380" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."><img class="l l-es" lang="es" src="img/app/es-now.webp" width="540" height="1380" loading="lazy" decoding="async" alt="Pantalla Ahora: la glucosa del sensor, la tendencia, la antigüedad de la lectura, la curva de 24 horas y el camino del dato."><img class="l l-en" lang="en" src="img/app/en-now.webp" width="540" height="1380" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
-            <div class="view" data-view="sessions" role="tabpanel" id="view-sessions" hidden><img class="l l-ca" lang="ca" src="img/app/ca-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><img class="l l-es" lang="es" src="img/app/es-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Pantalla Sesiones: las salidas guardadas con duración y glucosa media."><img class="l l-en" lang="en" src="img/app/en-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span><span class="l l-es" lang="es">Abre la salida</span><span class="l l-en" lang="en">Open the workout</span></span></button></div>
-            <div class="view" data-view="session" id="view-session" hidden><img class="l l-ca" lang="ca" src="img/app/ca-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."><img class="l l-es" lang="es" src="img/app/es-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detalle de una salida: datos, anotación de 20 g de HC con el cambio de glucosa, y las curvas de glucosa, intensidad, desnivel y pulso."><img class="l l-en" lang="en" src="img/app/en-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."><button type="button" class="hot back" data-go="sessions"><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span><span class="l l-es" lang="es">Vuelve a Sesiones</span><span class="l l-en" lang="en">Back to Sessions</span></span></button></div>
-            <div class="view" data-view="settings" role="tabpanel" id="view-settings" hidden><img class="l l-ca" lang="ca" src="img/app/ca-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."><img class="l l-es" lang="es" src="img/app/es-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Pantalla Ajustes: fuente de datos, Garmin, rango de glucosa, idioma y exportación."><img class="l l-en" lang="en" src="img/app/en-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
+          <div class="scroller" tabindex="0">
+            <div class="view" data-view="now" role="tabpanel" id="android-now"><img class="l l-ca" lang="ca" src="img/app/ca-now.webp" width="540" height="1380" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."><img class="l l-es" lang="es" src="img/app/es-now.webp" width="540" height="1380" loading="lazy" decoding="async" alt="Pantalla Ahora: la glucosa del sensor, la tendencia, la antigüedad de la lectura, la curva de 24 horas y el camino del dato."><img class="l l-en" lang="en" src="img/app/en-now.webp" width="540" height="1380" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
+            <div class="view" data-view="sessions" role="tabpanel" id="android-sessions" hidden><img class="l l-ca" lang="ca" src="img/app/ca-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><img class="l l-es" lang="es" src="img/app/es-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Pantalla Sesiones: las salidas guardadas con duración y glucosa media."><img class="l l-en" lang="en" src="img/app/en-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span><span class="l l-es" lang="es">Abre la salida</span><span class="l l-en" lang="en">Open the workout</span></span></button></div>
+            <div class="view" data-view="session" hidden><img class="l l-ca" lang="ca" src="img/app/ca-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."><img class="l l-es" lang="es" src="img/app/es-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detalle de una salida: datos, anotación de 20 g de HC con el cambio de glucosa, y las curvas de glucosa, intensidad, desnivel y pulso."><img class="l l-en" lang="en" src="img/app/en-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."><button type="button" class="hot back" data-go="sessions"><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span><span class="l l-es" lang="es">Vuelve a Sesiones</span><span class="l l-en" lang="en">Back to Sessions</span></span></button></div>
+            <div class="view" data-view="settings" role="tabpanel" id="android-settings" hidden><img class="l l-ca" lang="ca" src="img/app/ca-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."><img class="l l-es" lang="es" src="img/app/es-settings.webp" width="540" height="2322" loading="lazy" decoding="async" alt="Pantalla Ajustes: fuente de datos, Garmin, rango de glucosa, idioma y exportación."><img class="l l-en" lang="en" src="img/app/en-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
           </div>
           <div class="tabbar">
             <div class="navimg" data-for="now"><img class="l l-ca" src="img/app/ca-nav-now.webp" width="540" height="110" loading="lazy" decoding="async" alt=""><img class="l l-es" src="img/app/es-nav-now.webp" width="540" height="110" loading="lazy" decoding="async" alt=""><img class="l l-en" src="img/app/en-nav-now.webp" width="540" height="110" loading="lazy" decoding="async" alt=""></div>
             <div class="navimg" data-for="sessions" hidden><img class="l l-ca" src="img/app/ca-nav-sessions.webp" width="540" height="110" loading="lazy" decoding="async" alt=""><img class="l l-es" src="img/app/es-nav-sessions.webp" width="540" height="110" loading="lazy" decoding="async" alt=""><img class="l l-en" src="img/app/en-nav-sessions.webp" width="540" height="110" loading="lazy" decoding="async" alt=""></div>
             <div class="navimg" data-for="settings" hidden><img class="l l-ca" src="img/app/ca-nav-settings.webp" width="540" height="110" loading="lazy" decoding="async" alt=""><img class="l l-es" src="img/app/es-nav-settings.webp" width="540" height="110" loading="lazy" decoding="async" alt=""><img class="l l-en" src="img/app/en-nav-settings.webp" width="540" height="110" loading="lazy" decoding="async" alt=""></div>
             <div class="tabs" role="tablist">
-              <button type="button" role="tab" data-go="now" aria-controls="view-now" aria-selected="true"><span class="sr-only"><span class="l l-ca" lang="ca">Ara</span><span class="l l-es" lang="es">Ahora</span><span class="l l-en" lang="en">Now</span></span></button>
-              <button type="button" role="tab" data-go="sessions" aria-controls="view-sessions" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Sessions</span><span class="l l-es" lang="es">Sesiones</span><span class="l l-en" lang="en">Sessions</span></span></button>
-              <button type="button" role="tab" data-go="settings" aria-controls="view-settings" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Ajustos</span><span class="l l-es" lang="es">Ajustes</span><span class="l l-en" lang="en">Settings</span></span></button>
+              <button type="button" role="tab" data-go="now" aria-controls="android-now" aria-selected="true"><span class="sr-only"><span class="l l-ca" lang="ca">Ara</span><span class="l l-es" lang="es">Ahora</span><span class="l l-en" lang="en">Now</span></span></button>
+              <button type="button" role="tab" data-go="sessions" aria-controls="android-sessions" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Sessions</span><span class="l l-es" lang="es">Sesiones</span><span class="l l-en" lang="en">Sessions</span></span></button>
+              <button type="button" role="tab" data-go="settings" aria-controls="android-settings" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Ajustos</span><span class="l l-es" lang="es">Ajustes</span><span class="l l-en" lang="en">Settings</span></span></button>
             </div>
           </div>
         </div>
       </figure>
-      <p class="l l-ca app-note" lang="ca">Captures de l’app Android amb dades de demostració.</p><p class="l l-es app-note" lang="es">Capturas de la app Android con datos de demostración.</p><p class="l l-en app-note" lang="en">Android app screens with demo data.</p>
+      <p class="l l-ca app-note" lang="ca">Captures de l’app amb dades de demostració.</p><p class="l l-es app-note" lang="es">Capturas de la app con datos de demostración.</p><p class="l l-en app-note" lang="en">App screens with demo data.</p>
     </section>
 
     <section id="compatibilitat">
@@ -1031,18 +1063,27 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
     addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
     mark();
   }
-  // The app section: tabs, the open workout and back, as in the app.
-  const scroller = document.getElementById("app-scroller");
-  if (scroller) {
-    const sec = scroller.closest("section");
+  // The app section: iPhone or Android; in each, the tabs, the open workout and back, as in the app.
+  const appSec = document.getElementById("app");
+  if (appSec) {
     const tabOf = { now: "now", sessions: "sessions", session: "sessions", settings: "settings" };
-    const go = view => {
-      sec.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
-      sec.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
-      sec.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
-      scroller.scrollTop = 0;
+    const go = (dev, view) => {
+      dev.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
+      dev.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
+      dev.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
+      dev.querySelector(".scroller").scrollTop = 0;
     };
-    sec.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+    const show = platform => {
+      appSec.dataset.platform = platform;
+      appSec.querySelectorAll(".app-pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.platform === platform)));
+    };
+    show(document.body.dataset.os === "android" ? "android" : "ios");
+    appSec.addEventListener("click", e => {
+      const p = e.target.closest(".app-pick button");
+      if (p) return show(p.dataset.platform);
+      const b = e.target.closest("[data-go]");
+      if (b) go(b.closest(".device"), b.dataset.go);
+    });
   }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");

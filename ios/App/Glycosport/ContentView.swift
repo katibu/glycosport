@@ -71,6 +71,9 @@ struct ContentView: View {
     }
 
     private func presentCareLinkLoginIfNeeded(_ status: CareLinkSession.Status) {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demoReading") { return }   // simulator screenshots
+        #endif
         guard !hasPresentedCareLinkLogin, status == .disconnected || status == .sessionExpired else { return }
         hasPresentedCareLinkLogin = true
         model.careLinkSession.beginLogin()

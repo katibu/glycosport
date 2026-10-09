@@ -92,18 +92,66 @@ SCREENS = {
                  "Pantalla Ajustes: fuente de datos, Garmin, rango de glucosa, idioma y exportación.",
                  "Settings screen: data source, Garmin, glucose range, language and export."),
 }
-SCREEN_H = {"now": 2760, "sessions": 1746, "session": 6815, "settings": 4600}   # content height at 1080 px wide
 
 
-def screen_imgs(key):
-    return "".join(
-        f'<img class="l l-{lg}" lang="{lg}" src="img/app/{lg}-{key}.webp" width="540" height="{SCREEN_H[key] // 2}" loading="lazy" decoding="async" alt="{a.replace(chr(34), "&quot;")}">'
-        for lg, a in zip(("ca", "es", "en"), SCREENS[key]))
+def webp_size(path):
+    """Width and height of a WebP file (lossy VP8, lossless VP8L or extended VP8X)."""
+    d = path.read_bytes()[:30]
+    kind = d[12:16]
+    if kind == b"VP8 ":
+        return int.from_bytes(d[26:28], "little") & 0x3FFF, int.from_bytes(d[28:30], "little") & 0x3FFF
+    if kind == b"VP8L":
+        v = int.from_bytes(d[21:25], "little")
+        return (v & 0x3FFF) + 1, ((v >> 14) & 0x3FFF) + 1
+    return int.from_bytes(d[24:27], "little") + 1, int.from_bytes(d[27:30], "little") + 1
 
 
-def nav_imgs(key):
-    return "".join(f'<img class="l l-{lg}" src="img/app/{lg}-nav-{key}.webp" width="540" height="110" loading="lazy" decoding="async" alt="">'
-                   for lg in ("ca", "es", "en"))
+PHONES = {"android": "img/app", "ios": "img/iphone"}   # folders under docs/
+
+
+def screen_imgs(platform, key):
+    folder = PHONES[platform]
+    out = []
+    for lg, a in zip(("ca", "es", "en"), SCREENS[key]):
+        w, h = webp_size(ROOT / "docs" / folder / f"{lg}-{key}.webp")
+        out.append(f'<img class="l l-{lg}" lang="{lg}" src="{folder}/{lg}-{key}.webp" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{a.replace(chr(34), "&quot;")}">')
+    return "".join(out)
+
+
+def nav_imgs(platform, key):
+    folder = PHONES[platform]
+    out = []
+    for lg in ("ca", "es", "en"):
+        w, h = webp_size(ROOT / "docs" / folder / f"{lg}-nav-{key}.webp")
+        out.append(f'<img class="l l-{lg}" src="{folder}/{lg}-nav-{key}.webp" width="{w}" height="{h}" loading="lazy" decoding="async" alt="">')
+    return "".join(out)
+
+
+def phone(platform):
+    folder = PHONES[platform]
+    sw, sh = webp_size(ROOT / "docs" / folder / "status.webp")
+    p = platform
+    return f'''<figure class="device {p}" data-platform="{p}">
+        <div class="screen">
+          <img class="sbar" src="{folder}/status.webp" width="{sw}" height="{sh}" alt="">
+          <div class="scroller" tabindex="0">
+            <div class="view" data-view="now" role="tabpanel" id="{p}-now">{screen_imgs(p, "now")}</div>
+            <div class="view" data-view="sessions" role="tabpanel" id="{p}-sessions" hidden>{screen_imgs(p, "sessions")}<button type="button" class="hot open" data-go="session"><span class="sr-only">{t("Obre la sortida", "Abre la salida", "Open the workout")}</span></button></div>
+            <div class="view" data-view="session" hidden>{screen_imgs(p, "session")}<button type="button" class="hot back" data-go="sessions"><span class="sr-only">{t("Torna a Sessions", "Vuelve a Sesiones", "Back to Sessions")}</span></button></div>
+            <div class="view" data-view="settings" role="tabpanel" id="{p}-settings" hidden>{screen_imgs(p, "settings")}</div>
+          </div>
+          <div class="tabbar">
+            <div class="navimg" data-for="now">{nav_imgs(p, "now")}</div>
+            <div class="navimg" data-for="sessions" hidden>{nav_imgs(p, "sessions")}</div>
+            <div class="navimg" data-for="settings" hidden>{nav_imgs(p, "settings")}</div>
+            <div class="tabs" role="tablist">
+              <button type="button" role="tab" data-go="now" aria-controls="{p}-now" aria-selected="true"><span class="sr-only">{t("Ara", "Ahora", "Now")}</span></button>
+              <button type="button" role="tab" data-go="sessions" aria-controls="{p}-sessions" aria-selected="false"><span class="sr-only">{t("Sessions", "Sesiones", "Sessions")}</span></button>
+              <button type="button" role="tab" data-go="settings" aria-controls="{p}-settings" aria-selected="false"><span class="sr-only">{t("Ajustos", "Ajustes", "Settings")}</span></button>
+            </div>
+          </div>
+        </div>
+      </figure>'''
 
 
 P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # allowed there)
@@ -535,33 +583,19 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
       </div>
     </section>
 
-    <section id="app" class="app-show">
+    <section id="app" class="app-show" data-platform="ios">
       <h2>{t("L'app, al telèfon", "La app, en el teléfono", "The app, on your phone")}</h2>
       {t("Toca Ara, Sessions o Ajustos i desplaça la pantalla. A Sessions, obre la sortida.",
          "Toca Ahora, Sesiones o Ajustes y desplaza la pantalla. En Sesiones, abre la salida.",
          "Tap Now, Sessions or Settings and scroll the screen. In Sessions, open the workout.", "p", "lead")}
-      <figure class="device">
-        <div class="screen">
-          <img class="sbar" src="img/app/status.webp" width="540" height="55" alt="">
-          <div class="scroller" id="app-scroller" tabindex="0">
-            <div class="view" data-view="now" role="tabpanel" id="view-now">{screen_imgs('now')}</div>
-            <div class="view" data-view="sessions" role="tabpanel" id="view-sessions" hidden>{screen_imgs('sessions')}<button type="button" class="hot open" data-go="session"><span class="sr-only">{t("Obre la sortida", "Abre la salida", "Open the workout")}</span></button></div>
-            <div class="view" data-view="session" id="view-session" hidden>{screen_imgs('session')}<button type="button" class="hot back" data-go="sessions"><span class="sr-only">{t("Torna a Sessions", "Vuelve a Sesiones", "Back to Sessions")}</span></button></div>
-            <div class="view" data-view="settings" role="tabpanel" id="view-settings" hidden>{screen_imgs('settings')}</div>
-          </div>
-          <div class="tabbar">
-            <div class="navimg" data-for="now">{nav_imgs('now')}</div>
-            <div class="navimg" data-for="sessions" hidden>{nav_imgs('sessions')}</div>
-            <div class="navimg" data-for="settings" hidden>{nav_imgs('settings')}</div>
-            <div class="tabs" role="tablist">
-              <button type="button" role="tab" data-go="now" aria-controls="view-now" aria-selected="true"><span class="sr-only">{t("Ara", "Ahora", "Now")}</span></button>
-              <button type="button" role="tab" data-go="sessions" aria-controls="view-sessions" aria-selected="false"><span class="sr-only">{t("Sessions", "Sesiones", "Sessions")}</span></button>
-              <button type="button" role="tab" data-go="settings" aria-controls="view-settings" aria-selected="false"><span class="sr-only">{t("Ajustos", "Ajustes", "Settings")}</span></button>
-            </div>
-          </div>
-        </div>
-      </figure>
-      {t("Captures de l'app Android amb dades de demostració.", "Capturas de la app Android con datos de demostración.", "Android app screens with demo data.", "p", "app-note")}
+      <div class="os-pick app-pick" role="group" aria-labelledby="app-pick-label">
+        <span id="app-pick-label">{t("Mostra:", "Muestra:", "Show:")}</span>
+        <button type="button" data-platform="ios" aria-pressed="true">iPhone</button>
+        <button type="button" data-platform="android" aria-pressed="false">Android</button>
+      </div>
+      {phone("ios")}
+      {phone("android")}
+      {t("Captures de l'app amb dades de demostració.", "Capturas de la app con datos de demostración.", "App screens with demo data.", "p", "app-note")}
     </section>
 
     <section id="compatibilitat">
@@ -1035,18 +1069,27 @@ PAGE_JS = """<script>
     addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
     mark();
   }
-  // The app section: tabs, the open workout and back, as in the app.
-  const scroller = document.getElementById("app-scroller");
-  if (scroller) {
-    const sec = scroller.closest("section");
+  // The app section: iPhone or Android; in each, the tabs, the open workout and back, as in the app.
+  const appSec = document.getElementById("app");
+  if (appSec) {
     const tabOf = { now: "now", sessions: "sessions", session: "sessions", settings: "settings" };
-    const go = view => {
-      sec.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
-      sec.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
-      sec.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
-      scroller.scrollTop = 0;
+    const go = (dev, view) => {
+      dev.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
+      dev.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
+      dev.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
+      dev.querySelector(".scroller").scrollTop = 0;
     };
-    sec.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+    const show = platform => {
+      appSec.dataset.platform = platform;
+      appSec.querySelectorAll(".app-pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.platform === platform)));
+    };
+    show(document.body.dataset.os === "android" ? "android" : "ios");
+    appSec.addEventListener("click", e => {
+      const p = e.target.closest(".app-pick button");
+      if (p) return show(p.dataset.platform);
+      const b = e.target.closest("[data-go]");
+      if (b) go(b.closest(".device"), b.dataset.go);
+    });
   }
   // The compact readout above the chart is only for when the watch itself is off screen.
   const watch = document.getElementById("watch");
@@ -1248,9 +1291,15 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
 .hot:focus-visible { outline: 3px solid var(--clay); outline-offset: 0; }
 .hot.open { left: 8%; width: 84%; top: 64.7%; height: 13%; }
-.hot.back { left: 0; top: 0; width: 20%; height: 2.4%; }
+.hot.back { left: 0; top: 0; width: 20%; height: 0; padding-top: 15%; }   /* padding % follows the width, like the image */
+.device.ios { border-radius: 56px; padding: 11px; }
+.device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
+.device.ios .hot.open { left: 4%; width: 92%; top: 58.6%; height: 13%; }
+.device.ios .hot.back { padding-top: 14%; }
+.app-show[data-platform="ios"] .device.android, .app-show[data-platform="android"] .device.ios { display: none; }
+.app-pick { justify-content: center; margin: -16px 0 32px; }
 .tabbar { position: relative; flex: none; }
-.tabs { position: absolute; inset: 0 0 30% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabs { position: absolute; inset: 0 0 25% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
 .tabs button { border: 0; background: transparent; cursor: pointer; }
 .tabs button:focus-visible { outline: 3px solid var(--clay); outline-offset: -3px; border-radius: 12px; }
 .app-note { margin: 16px auto 0; font-size: .875rem; color: var(--muted); }

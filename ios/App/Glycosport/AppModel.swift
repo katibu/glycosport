@@ -102,6 +102,12 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-demoSession") {
             addDemoSession()
         }
+        // A full JSON export placed in Documents (the web page's demo ride and 24 h of glucose).
+        if ProcessInfo.processInfo.arguments.contains("-demoImport"),
+           let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
+           let data = try? Data(contentsOf: docs.appendingPathComponent("glycosport-demo.json")) {
+            _ = try? activityLog.importExport(data)
+        }
         #endif
     }
 
