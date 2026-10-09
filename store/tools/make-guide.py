@@ -69,6 +69,7 @@ SHIELD = '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102
 NO_CLOSE = '<path d="M213.92,210.62l-160-176A8,8,0,1,0,42.08,45.38L56,60.69V216a24,24,0,0,0,24,24h96a24,24,0,0,0,23.82-21.11l2.26,2.49a8,8,0,1,0,11.84-10.76ZM184,216a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V78.29l112,123.2ZM68.7,24a8,8,0,0,1,8-8H176a24,24,0,0,1,24,24V150.83a8,8,0,1,1-16,0V40a8,8,0,0,0-8-8H76.7A8,8,0,0,1,68.7,24Z"/>'
 RUN = '<path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/>'
 CHART = '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/>'
+BACK = '<path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/>'   # Phosphor caret-left, bold
 LOCK = '<path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/>'
 
 
@@ -134,10 +135,10 @@ def phone(platform):
     return f'''<figure class="device {p}" data-platform="{p}">
         <div class="screen">
           <img class="sbar" src="{folder}/status.webp" width="{sw}" height="{sh}" alt="">
-          <div class="scroller" tabindex="0">
+          <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
             <div class="view" data-view="now" role="tabpanel" id="{p}-now">{screen_imgs(p, "now")}</div>
             <div class="view" data-view="sessions" role="tabpanel" id="{p}-sessions" hidden>{screen_imgs(p, "sessions")}<button type="button" class="hot open" data-go="session"><span class="sr-only">{t("Obre la sortida", "Abre la salida", "Open the workout")}</span></button></div>
-            <div class="view" data-view="session" hidden>{screen_imgs(p, "session")}<button type="button" class="hot back" data-go="sessions"><span class="sr-only">{t("Torna a Sessions", "Vuelve a Sesiones", "Back to Sessions")}</span></button></div>
+            <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions">{icon(BACK)}<span class="sr-only">{t("Torna a Sessions", "Vuelve a Sesiones", "Back to Sessions")}</span></button>{screen_imgs(p, "session")}</div>
             <div class="view" data-view="settings" role="tabpanel" id="{p}-settings" hidden>{screen_imgs(p, "settings")}</div>
           </div>
           <div class="tabbar">
@@ -1031,6 +1032,7 @@ PAGE_JS = """<script>
       if (!b) return;
       set(b.dataset.os);
       try { localStorage.setItem("glycosport-os", b.dataset.os); } catch (e) {}
+      document.dispatchEvent(new CustomEvent("glycosport:os", { detail: b.dataset.os }));
     });
   }
   // Jumping to a section or printing must not land on blocks still waiting to fade in.
@@ -1077,16 +1079,40 @@ PAGE_JS = """<script>
       dev.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
       dev.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
       dev.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
-      dev.querySelector(".scroller").scrollTop = 0;
+      const sc = dev.querySelector(".scroller");
+      sc.scrollTop = 0;
+      sc.classList.toggle("at-end", sc.scrollHeight <= sc.clientHeight + 2);
+      const hint = dev.querySelector(".hot.open");
+      hint.classList.remove("hint");
+      if (view === "sessions") { void hint.offsetWidth; hint.classList.add("hint"); }
     };
+    appSec.querySelectorAll(".scroller").forEach(sc => sc.addEventListener("scroll", () =>
+      sc.classList.toggle("at-end", sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6), { passive: true }));
     const show = platform => {
       appSec.dataset.platform = platform;
       appSec.querySelectorAll(".app-pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.platform === platform)));
     };
     show(document.body.dataset.os === "android" ? "android" : "ios");
+    // One platform choice for the whole page: the guide's picker and this one move together.
+    document.addEventListener("glycosport:os", e => { if (e.detail) show(e.detail); });
+    // Warm the screens of the language in use once the phone comes near, so a tab never opens on black.
+    if ("IntersectionObserver" in window) {
+      const warm = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        warm.disconnect();
+        const lang = document.body.dataset.lang || "ca";
+        appSec.querySelectorAll(".screen img.l-" + lang).forEach(img => { const im = new Image(); im.src = img.currentSrc || img.src; });
+      }, { rootMargin: "600px 0px" });
+      warm.observe(appSec);
+    }
     appSec.addEventListener("click", e => {
       const p = e.target.closest(".app-pick button");
-      if (p) return show(p.dataset.platform);
+      if (p) {
+        show(p.dataset.platform);
+        const twin = document.querySelector('#os-pick [data-os="' + (p.dataset.platform === "ios" ? "ios" : "android") + '"]');
+        if (twin) twin.click();
+        return;
+      }
       const b = e.target.closest("[data-go]");
       if (b) go(b.closest(".device"), b.dataset.go);
     });
@@ -1291,11 +1317,26 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
 .hot:focus-visible { outline: 3px solid var(--clay); outline-offset: 0; }
 .hot.open { left: 8%; width: 84%; top: 64.7%; height: 13%; }
-.hot.back { left: 0; top: 0; width: 20%; height: 0; padding-top: 15%; }   /* padding % follows the width, like the image */
+.hot:hover { background: rgba(255, 255, 255, .06); }
+.hot.open.hint { animation: tap-hint 1.6s ease-in-out 2; }
+@keyframes tap-hint { 50% { background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 2px rgba(255, 255, 255, .35) inset; } }
+/* Back stays reachable while the workout scrolls: a real button pinned over the app's own arrow. */
+.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px;
+  border: 0; border-radius: 50%; background: rgba(30, 36, 33, .88); color: #E58A5C; cursor: pointer; }
+.back svg { width: 20px; height: 20px; }
+.back:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+/* A soft fade at the bottom says there is more below; it goes once you reach the end. */
+.scroller { overscroll-behavior: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
+.scroller.at-end { -webkit-mask-image: none; mask-image: none; }
+.tabs button { position: relative; }
+.tabs button::after { content: ""; position: absolute; inset: -10px 0 0; }   /* ≥44 px tall even on narrow phones */
+.tabs button:hover { background: rgba(255, 255, 255, .05); }
+@media (max-width: 760px) { .device { width: min(320px, 82vw, 33svh); } }   /* leaves page above and below to scroll */
+@media (prefers-reduced-motion: reduce) { .hot.open.hint { animation: none; } }
 .device.ios { border-radius: 56px; padding: 11px; }
 .device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
 .device.ios .hot.open { left: 4%; width: 92%; top: 58.6%; height: 13%; }
-.device.ios .hot.back { padding-top: 14%; }
 .app-show[data-platform="ios"] .device.android, .app-show[data-platform="android"] .device.ios { display: none; }
 .app-pick { justify-content: center; margin: -16px 0 32px; }
 .tabbar { position: relative; flex: none; }
@@ -1323,7 +1364,7 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 }
 .jump a { white-space: nowrap; }
 .jump a { line-height: 20px; }
-.closing { font-weight: 650; font-size: 2rem; line-height: 1.1; }
+.closing { font-weight: 650; font-size: 2rem; line-height: 1.25; }
 
 /* Feature cards: Phosphor icon on each; the Data Field card wears the watch face, the data card the soft accent. */
 .ficon { width: 32px; height: 32px; color: var(--clay); margin-bottom: 16px; display: block; }

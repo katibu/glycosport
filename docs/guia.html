@@ -457,11 +457,26 @@ html { scroll-padding-top: 72px; }   /* keyboard focus never lands under the pin
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
 .hot:focus-visible { outline: 3px solid var(--clay); outline-offset: 0; }
 .hot.open { left: 8%; width: 84%; top: 64.7%; height: 13%; }
-.hot.back { left: 0; top: 0; width: 20%; height: 0; padding-top: 15%; }   /* padding % follows the width, like the image */
+.hot:hover { background: rgba(255, 255, 255, .06); }
+.hot.open.hint { animation: tap-hint 1.6s ease-in-out 2; }
+@keyframes tap-hint { 50% { background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 2px rgba(255, 255, 255, .35) inset; } }
+/* Back stays reachable while the workout scrolls: a real button pinned over the app's own arrow. */
+.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px;
+  border: 0; border-radius: 50%; background: rgba(30, 36, 33, .88); color: #E58A5C; cursor: pointer; }
+.back svg { width: 20px; height: 20px; }
+.back:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+/* A soft fade at the bottom says there is more below; it goes once you reach the end. */
+.scroller { overscroll-behavior: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
+.scroller.at-end { -webkit-mask-image: none; mask-image: none; }
+.tabs button { position: relative; }
+.tabs button::after { content: ""; position: absolute; inset: -10px 0 0; }   /* ≥44 px tall even on narrow phones */
+.tabs button:hover { background: rgba(255, 255, 255, .05); }
+@media (max-width: 760px) { .device { width: min(320px, 82vw, 33svh); } }   /* leaves page above and below to scroll */
+@media (prefers-reduced-motion: reduce) { .hot.open.hint { animation: none; } }
 .device.ios { border-radius: 56px; padding: 11px; }
 .device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
 .device.ios .hot.open { left: 4%; width: 92%; top: 58.6%; height: 13%; }
-.device.ios .hot.back { padding-top: 14%; }
 .app-show[data-platform="ios"] .device.android, .app-show[data-platform="android"] .device.ios { display: none; }
 .app-pick { justify-content: center; margin: -16px 0 32px; }
 .tabbar { position: relative; flex: none; }
@@ -489,7 +504,7 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
 }
 .jump a { white-space: nowrap; }
 .jump a { line-height: 20px; }
-.closing { font-weight: 650; font-size: 2rem; line-height: 1.1; }
+.closing { font-weight: 650; font-size: 2rem; line-height: 1.25; }
 
 /* Feature cards: Phosphor icon on each; the Data Field card wears the watch face, the data card the soft accent. */
 .ficon { width: 32px; height: 32px; color: var(--clay); margin-bottom: 16px; display: block; }
@@ -649,10 +664,10 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
       <figure class="device ios" data-platform="ios">
         <div class="screen">
           <img class="sbar" src="img/iphone/status.webp" width="540" height="72" alt="">
-          <div class="scroller" tabindex="0">
+          <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
             <div class="view" data-view="now" role="tabpanel" id="ios-now"><img class="l l-ca" lang="ca" src="img/iphone/ca-now.webp" width="540" height="1427" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."><img class="l l-es" lang="es" src="img/iphone/es-now.webp" width="540" height="1427" loading="lazy" decoding="async" alt="Pantalla Ahora: la glucosa del sensor, la tendencia, la antigüedad de la lectura, la curva de 24 horas y el camino del dato."><img class="l l-en" lang="en" src="img/iphone/en-now.webp" width="540" height="1427" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
             <div class="view" data-view="sessions" role="tabpanel" id="ios-sessions" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-sessions.webp" width="540" height="982" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><img class="l l-es" lang="es" src="img/iphone/es-sessions.webp" width="540" height="982" loading="lazy" decoding="async" alt="Pantalla Sesiones: las salidas guardadas con duración y glucosa media."><img class="l l-en" lang="en" src="img/iphone/en-sessions.webp" width="540" height="982" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span><span class="l l-es" lang="es">Abre la salida</span><span class="l l-en" lang="en">Open the workout</span></span></button></div>
-            <div class="view" data-view="session" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-session.webp" width="540" height="3668" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."><img class="l l-es" lang="es" src="img/iphone/es-session.webp" width="540" height="3698" loading="lazy" decoding="async" alt="Detalle de una salida: datos, anotación de 20 g de HC con el cambio de glucosa, y las curvas de glucosa, intensidad, desnivel y pulso."><img class="l l-en" lang="en" src="img/iphone/en-session.webp" width="540" height="3668" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."><button type="button" class="hot back" data-go="sessions"><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span><span class="l l-es" lang="es">Vuelve a Sesiones</span><span class="l l-en" lang="en">Back to Sessions</span></span></button></div>
+            <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span><span class="l l-es" lang="es">Vuelve a Sesiones</span><span class="l l-en" lang="en">Back to Sessions</span></span></button><img class="l l-ca" lang="ca" src="img/iphone/ca-session.webp" width="540" height="3668" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."><img class="l l-es" lang="es" src="img/iphone/es-session.webp" width="540" height="3698" loading="lazy" decoding="async" alt="Detalle de una salida: datos, anotación de 20 g de HC con el cambio de glucosa, y las curvas de glucosa, intensidad, desnivel y pulso."><img class="l l-en" lang="en" src="img/iphone/en-session.webp" width="540" height="3668" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."></div>
             <div class="view" data-view="settings" role="tabpanel" id="ios-settings" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-settings.webp" width="540" height="3400" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."><img class="l l-es" lang="es" src="img/iphone/es-settings.webp" width="540" height="3459" loading="lazy" decoding="async" alt="Pantalla Ajustes: fuente de datos, Garmin, rango de glucosa, idioma y exportación."><img class="l l-en" lang="en" src="img/iphone/en-settings.webp" width="540" height="3371" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
           </div>
           <div class="tabbar">
@@ -670,10 +685,10 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
       <figure class="device android" data-platform="android">
         <div class="screen">
           <img class="sbar" src="img/app/status.webp" width="540" height="55" alt="">
-          <div class="scroller" tabindex="0">
+          <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
             <div class="view" data-view="now" role="tabpanel" id="android-now"><img class="l l-ca" lang="ca" src="img/app/ca-now.webp" width="540" height="1342" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."><img class="l l-es" lang="es" src="img/app/es-now.webp" width="540" height="1342" loading="lazy" decoding="async" alt="Pantalla Ahora: la glucosa del sensor, la tendencia, la antigüedad de la lectura, la curva de 24 horas y el camino del dato."><img class="l l-en" lang="en" src="img/app/en-now.webp" width="540" height="1342" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
             <div class="view" data-view="sessions" role="tabpanel" id="android-sessions" hidden><img class="l l-ca" lang="ca" src="img/app/ca-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><img class="l l-es" lang="es" src="img/app/es-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Pantalla Sesiones: las salidas guardadas con duración y glucosa media."><img class="l l-en" lang="en" src="img/app/en-sessions.webp" width="540" height="873" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span><span class="l l-es" lang="es">Abre la salida</span><span class="l l-en" lang="en">Open the workout</span></span></button></div>
-            <div class="view" data-view="session" hidden><img class="l l-ca" lang="ca" src="img/app/ca-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."><img class="l l-es" lang="es" src="img/app/es-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detalle de una salida: datos, anotación de 20 g de HC con el cambio de glucosa, y las curvas de glucosa, intensidad, desnivel y pulso."><img class="l l-en" lang="en" src="img/app/en-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."><button type="button" class="hot back" data-go="sessions"><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span><span class="l l-es" lang="es">Vuelve a Sesiones</span><span class="l l-en" lang="en">Back to Sessions</span></span></button></div>
+            <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span><span class="l l-es" lang="es">Vuelve a Sesiones</span><span class="l l-en" lang="en">Back to Sessions</span></span></button><img class="l l-ca" lang="ca" src="img/app/ca-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."><img class="l l-es" lang="es" src="img/app/es-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Detalle de una salida: datos, anotación de 20 g de HC con el cambio de glucosa, y las curvas de glucosa, intensidad, desnivel y pulso."><img class="l l-en" lang="en" src="img/app/en-session.webp" width="540" height="3407" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."></div>
             <div class="view" data-view="settings" role="tabpanel" id="android-settings" hidden><img class="l l-ca" lang="ca" src="img/app/ca-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."><img class="l l-es" lang="es" src="img/app/es-settings.webp" width="540" height="2322" loading="lazy" decoding="async" alt="Pantalla Ajustes: fuente de datos, Garmin, rango de glucosa, idioma y exportación."><img class="l l-en" lang="en" src="img/app/en-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
           </div>
           <div class="tabbar">
@@ -1025,6 +1040,7 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
       if (!b) return;
       set(b.dataset.os);
       try { localStorage.setItem("glycosport-os", b.dataset.os); } catch (e) {}
+      document.dispatchEvent(new CustomEvent("glycosport:os", { detail: b.dataset.os }));
     });
   }
   // Jumping to a section or printing must not land on blocks still waiting to fade in.
@@ -1071,16 +1087,40 @@ h3 { font-weight: 650; font-size: 1.75rem; line-height: 1.05; }
       dev.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
       dev.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
       dev.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
-      dev.querySelector(".scroller").scrollTop = 0;
+      const sc = dev.querySelector(".scroller");
+      sc.scrollTop = 0;
+      sc.classList.toggle("at-end", sc.scrollHeight <= sc.clientHeight + 2);
+      const hint = dev.querySelector(".hot.open");
+      hint.classList.remove("hint");
+      if (view === "sessions") { void hint.offsetWidth; hint.classList.add("hint"); }
     };
+    appSec.querySelectorAll(".scroller").forEach(sc => sc.addEventListener("scroll", () =>
+      sc.classList.toggle("at-end", sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6), { passive: true }));
     const show = platform => {
       appSec.dataset.platform = platform;
       appSec.querySelectorAll(".app-pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.platform === platform)));
     };
     show(document.body.dataset.os === "android" ? "android" : "ios");
+    // One platform choice for the whole page: the guide's picker and this one move together.
+    document.addEventListener("glycosport:os", e => { if (e.detail) show(e.detail); });
+    // Warm the screens of the language in use once the phone comes near, so a tab never opens on black.
+    if ("IntersectionObserver" in window) {
+      const warm = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        warm.disconnect();
+        const lang = document.body.dataset.lang || "ca";
+        appSec.querySelectorAll(".screen img.l-" + lang).forEach(img => { const im = new Image(); im.src = img.currentSrc || img.src; });
+      }, { rootMargin: "600px 0px" });
+      warm.observe(appSec);
+    }
     appSec.addEventListener("click", e => {
       const p = e.target.closest(".app-pick button");
-      if (p) return show(p.dataset.platform);
+      if (p) {
+        show(p.dataset.platform);
+        const twin = document.querySelector('#os-pick [data-os="' + (p.dataset.platform === "ios" ? "ios" : "android") + '"]');
+        if (twin) twin.click();
+        return;
+      }
       const b = e.target.closest("[data-go]");
       if (b) go(b.closest(".device"), b.dataset.go);
     });
