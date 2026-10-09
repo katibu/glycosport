@@ -35,7 +35,7 @@ A read-only bridge between the Medtronic MiniMed ecosystem (any system that uplo
 - Range colours shared by phone and watch: white in range, dark orange above range up to 250 mg/dL, raspberry below range or above 250.
 - Glance: opens and asks the phone; four detail pages (glucose, metrics, pump, sensor); optional background refresh every 5/10/15/30 min (iPhone).
 - Data Field: glucose, trend, age, temporary target; asks the phone every 2 minutes; logs carbs (5 g steps) and insulin (0.5 U steps) with tap zones; queues entries when the phone is away.
-- Sessions: activity telemetry plus glucose, CH/insulin entries, comparison of up to 3 sessions, HRV from Garmin FIT files, export JSON/CSV, import JSON, Apple Health (iPhone).
+- Sessions: activity telemetry plus glucose, CH/insulin entries, comparison of up to 3 sessions, export JSON/CSV, import JSON, Apple Health (iPhone).
 - Languages: Catalan, Spanish, English. Units: mg/dL and mmol/L.
 - iPhone needs iOS 18.2+ and a CareLink account; Android needs 8.0+ with MiniMed Mobile on the same phone.
 - Garmin apps must not change their typography (owner's decision).

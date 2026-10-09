@@ -456,7 +456,6 @@ private struct SessionsView: View {
     @State private var pendingDeletion: ActivitySummary?
     @State private var visibleSessionCount = 10
     @State private var showsThreeMonthCleanup = false
-    @State private var importsFIT = false
 
     private var featuredSession: ActivitySummary? {
         model.activityLog.recentSummaries().first
@@ -518,18 +517,6 @@ private struct SessionsView: View {
                                 Label(L10n.t("Comparar sessions", "Comparar sesiones", "Compare sessions"), systemImage: "chart.xyaxis.line")
                             }
                             .disabled(model.activityLog.summaries.count < 2)
-                            Button {
-                                importsFIT = true
-                            } label: {
-                                Label(L10n.t("Importar HRV d’un fitxer FIT", "Importar HRV de un archivo FIT", "Import HRV from a FIT file"), systemImage: "waveform.path.ecg")
-                            }
-                        } footer: {
-                            Text(L10n.t(
-                                "Exporta l’activitat original des de Garmin Connect (.fit o .zip) i importa-la aquí: s’associa sola a la sessió que comença a la mateixa hora.",
-                                "Exporta la actividad original desde Garmin Connect (.fit o .zip) e impórtala aquí: se asocia sola a la sesión que empieza a la misma hora.",
-                                "Export the original activity from Garmin Connect (.fit or .zip) and import it here: it attaches to the session that starts at the same time."
-                            ))
-                            .font(.plex(.footnote))
                         }
                         Section(L10n.t("Sessions guardades", "Sesiones guardadas", "Saved sessions")) {
                             ForEach(visibleSessions) { summary in
@@ -580,9 +567,6 @@ private struct SessionsView: View {
             }
             .glycosportScreen()
             .navigationTitle(L10n.t("Sessions", "Sesiones", "Sessions"))
-            .fileImporter(isPresented: $importsFIT, allowedContentTypes: FitFile.contentTypes) { result in
-                if case let .success(url) = result { model.importFIT(from: url) }
-            }
             .alert(
                 L10n.t("Eliminar aquesta sessió?", "¿Eliminar esta sesión?", "Delete this session?"),
                 isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } })
@@ -639,7 +623,6 @@ private struct SessionDetailView: View {
     @State private var interventionKind: SessionIntervention.Kind?
     @State private var pendingInterventionDeletion: SessionIntervention?
     @State private var isHRVExpanded = false
-    @State private var importsFIT = false
 
     private var currentSummary: ActivitySummary {
         model.activityLog.summaries.first {
@@ -681,6 +664,8 @@ private struct SessionDetailView: View {
                 )
                 LabeledContent(L10n.t("Durada", "Duración", "Duration"), value: "\(currentSummary.durationMinutes) min")
             }
+            // Only sessions with HRV imported before FIT import moved to the MCP server.
+            if [currentSummary.previousNightHRV, currentSummary.initialHRV, currentSummary.finalHRV, currentSummary.averageHRV].contains(where: { $0 != nil }) {
             Section {
                 DisclosureGroup(isExpanded: $isHRVExpanded) {
                     hrvRow(L10n.t("Nit anterior", "Noche anterior", "Previous night"), currentSummary.previousNightHRV)
@@ -707,19 +692,6 @@ private struct SessionDetailView: View {
                     }
                     .font(.plex(.footnote, .semibold))
                     .foregroundStyle(.orange)
-
-                    Button {
-                        importsFIT = true
-                    } label: {
-                        Label(L10n.t("Importar fitxer FIT", "Importar archivo FIT", "Import FIT file"), systemImage: "square.and.arrow.down")
-                    }
-                    Text(L10n.t(
-                        "L’inici (primers 5 min), el final (últims 5 min) i la mitjana es calculen amb RMSSD a partir dels intervals entre batecs del fitxer FIT de l’activitat. La dada de la nit anterior estarà disponible quan integrem l’API oficial de Garmin Connect.",
-                        "El inicio (primeros 5 min), el final (últimos 5 min) y la media se calculan con RMSSD a partir de los intervalos entre latidos del archivo FIT de la actividad. El dato de la noche anterior estará disponible al integrar la API oficial de Garmin Connect.",
-                        "Start (first 5 min), end (last 5 min) and average are calculated as RMSSD from the beat-to-beat intervals in the activity FIT file. Previous-night data will be available after integrating the official Garmin Connect API."
-                    ))
-                    .font(.plex(.caption))
-                    .foregroundStyle(.secondary)
                 } label: {
                     Label(
                         L10n.t("Variabilitat cardíaca (RMSSD/HRV)", "Variabilidad cardíaca (RMSSD/HRV)", "Heart-rate variability (RMSSD/HRV)"),
@@ -727,6 +699,7 @@ private struct SessionDetailView: View {
                     )
                     .font(.plex(.headline))
                 }
+            }
             }
             Section(L10n.t("Nom de la sessió", "Nombre de la sesión", "Session name")) {
                 TextField(
@@ -872,9 +845,6 @@ private struct SessionDetailView: View {
         }
         .glycosportScreen()
         .navigationTitle(displayedName)
-        .fileImporter(isPresented: $importsFIT, allowedContentTypes: FitFile.contentTypes) { result in
-            if case let .success(url) = result { model.importFIT(from: url) }
-        }
         .onAppear { sessionName = currentSummary.customName ?? "" }
         .sheet(item: $interventionKind) { kind in
             InterventionEntrySheet(

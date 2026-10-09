@@ -604,9 +604,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
           "Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.",
           "Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.", "p")}</div>
         <div class="feature">{icon(LOCK, "ficon")}<h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
-          "Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon, afegir la variabilitat cardíaca (HRV) del fitxer FIT de l'activitat i, a l'iPhone, desar-ho a Apple Salut.",
-          "Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono, añadir la variabilidad cardiaca (HRV) del archivo FIT de la actividad y, en el iPhone, guardarlo en Apple Salud.",
-          "Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone, add heart rate variability (HRV) from the activity's FIT file and, on iPhone, save to Apple Health.", "p")}</div>
+          "Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon i, a l'iPhone, desar-ho a Apple Salut.",
+          "Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono y, en el iPhone, guardarlo en Apple Salud.",
+          "Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone and, on iPhone, save to Apple Health.", "p")}</div>
       </div>
     </section>
 
@@ -702,9 +702,9 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
         </details>
         <details class="more">
           <summary><h3>{t("Sessions", "Sesiones", "Sessions")}</h3></summary>
-          {t("<ul><li>Cada activitat feta amb el Data Field apareix a la pestanya Sessions.</li><li>Les anotacions de CH (taronja) i insulina (violeta) surten com a línies a la gràfica.</li><li>Pots canviar el nom, afegir o esborrar anotacions, comparar sessions i importar la variabilitat cardíaca (HRV) del fitxer FIT de l'activitat.</li></ul>",
-             "<ul><li>Cada actividad hecha con el Data Field aparece en la pestaña Sesiones.</li><li>Las anotaciones de HC (naranja) e insulina (violeta) salen como líneas en la gráfica.</li><li>Puedes cambiar el nombre, añadir o borrar anotaciones, comparar sesiones e importar la variabilidad cardiaca (HRV) del archivo FIT de la actividad.</li></ul>",
-             "<ul><li>Every activity recorded with the Data Field shows up in the Sessions tab.</li><li>Carb (orange) and insulin (violet) entries appear as lines on the chart.</li><li>Rename, add or delete entries, compare sessions and import heart rate variability (HRV) from the activity's FIT file.</li></ul>", "div")}
+          {t("<ul><li>Cada activitat feta amb el Data Field apareix a la pestanya Sessions.</li><li>Les anotacions de CH (taronja) i insulina (violeta) surten com a línies a la gràfica.</li><li>Pots canviar el nom, afegir o esborrar anotacions i comparar sessions.</li></ul>",
+             "<ul><li>Cada actividad hecha con el Data Field aparece en la pestaña Sesiones.</li><li>Las anotaciones de HC (naranja) e insulina (violeta) salen como líneas en la gráfica.</li><li>Puedes cambiar el nombre, añadir o borrar anotaciones y comparar sesiones.</li></ul>",
+             "<ul><li>Every activity recorded with the Data Field shows up in the Sessions tab.</li><li>Carb (orange) and insulin (violet) entries appear as lines on the chart.</li><li>Rename, add or delete entries and compare sessions.</li></ul>", "div")}
         </details>
         <details class="more">
           <summary><h3>{t("Exportar i importar", "Exportar e importar", "Export and import")}</h3></summary>

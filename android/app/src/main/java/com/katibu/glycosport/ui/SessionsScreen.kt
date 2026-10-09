@@ -95,8 +95,6 @@ private fun SessionList(onOpen: (Long) -> Unit, onCompare: () -> Unit) {
     var pendingDeletion by remember { mutableStateOf<ActivitySummary?>(null) }
     var showsCleanup by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { showsCleanup = log.sessionsOlderThanThreeMonths().isNotEmpty() }
-    val importFit = rememberFitImporter()
-
     Column(Modifier.fillMaxSize()) {
         ScreenTitle(t("Sessions", "Sesiones", "Sessions"))
         if (summaries.isEmpty()) {
@@ -125,15 +123,8 @@ private fun SessionList(onOpen: (Long) -> Unit, onCompare: () -> Unit) {
                 }
             }
             item {
-                Column {
                 Section(" ") {
                     ActionRow(t("Comparar sessions", "Comparar sesiones", "Compare sessions"), enabled = summaries.size >= 2, onClick = onCompare)
-                    Divider()
-                    ActionRow(t("Importar HRV d’un fitxer FIT", "Importar HRV de un archivo FIT", "Import HRV from a FIT file"), onClick = importFit)
-                }
-                FootnoteRow(t("Exporta l’activitat original des de Garmin Connect (.fit o .zip) i importa-la aquí: s’associa sola a la sessió que comença a la mateixa hora.",
-                    "Exporta la actividad original desde Garmin Connect (.fit o .zip) e impórtala aquí: se asocia sola a la sesión que empieza a la misma hora.",
-                    "Export the original activity from Garmin Connect (.fit or .zip) and import it here: it attaches to the session that starts at the same time."))
                 }
             }
             item {
@@ -211,7 +202,6 @@ private fun SessionDetail(start: Long, onBack: () -> Unit) {
     val allInterventions by log.interventions.collectAsStateWithLifecycle()
     val low by preferences.targetLow.collectAsStateWithLifecycle()
     val high by preferences.targetHigh.collectAsStateWithLifecycle()
-    val importFit = rememberFitImporter()
     val summary = summaries.firstOrNull { it.startedAt == start } ?: run { onBack(); return }
     val samples = log.samplesFor(summary)
     val glucose = log.glucoseDuring(summary)
@@ -235,20 +225,15 @@ private fun SessionDetail(start: Long, onBack: () -> Unit) {
                     LabeledRow(t("Durada", "Duración", "Duration"), "${summary.durationMinutes} min")
                 }
             }
-            item {
+            // Only sessions with HRV imported before FIT import moved to the MCP server.
+            if (listOf(summary.initialHRV, summary.finalHRV, summary.averageHRV).any { it != null }) item {
                 Section(" ") {
                     NavigationRow(t("Variabilitat cardíaca (RMSSD/HRV)", "Variabilidad cardíaca (RMSSD/HRV)", "Heart-rate variability (RMSSD/HRV)"), if (showsHrv) "▾" else "") { showsHrv = !showsHrv }
                     if (showsHrv) {
                         fun hrv(value: Double?) = value?.let { "${it.roundToInt()} ms" } ?: t("No disponible", "No disponible", "Unavailable")
-                        Divider(); LabeledRow(t("Nit anterior", "Noche anterior", "Previous night"), hrv(null))
                         Divider(); LabeledRow(t("Inici", "Inicio", "Start"), hrv(summary.initialHRV))
                         Divider(); LabeledRow(t("Final", "Final", "End"), hrv(summary.finalHRV))
                         Divider(); LabeledRow(t("Mitjana", "Media", "Average"), hrv(summary.averageHRV))
-                        Divider()
-                        ActionRow(t("Importar fitxer FIT", "Importar archivo FIT", "Import FIT file"), onClick = importFit)
-                        FootnoteRow(t("L’inici (primers 5 min), el final (últims 5 min) i la mitjana es calculen amb RMSSD a partir dels intervals entre batecs del fitxer FIT de l’activitat. La dada de la nit anterior estarà disponible quan integrem l’API oficial de Garmin Connect.",
-                            "El inicio (primeros 5 min), el final (últimos 5 min) y la media se calculan con RMSSD a partir de los intervalos entre latidos del archivo FIT de la actividad. El dato de la noche anterior estará disponible al integrar la API oficial de Garmin Connect.",
-                            "Start (first 5 min), end (last 5 min) and average are calculated as RMSSD from the beat-to-beat intervals in the activity FIT file. Previous-night data will be available after integrating the official Garmin Connect API."))
                         Divider()
                         FootnoteRow(t("L’HRV mesurada amb RMSSD reflecteix la variació entre batecs i aporta una finestra sobre la resposta del sistema nerviós autònom. Té més valor quan s’interpreta juntament amb la glucosa, el descans i la intensitat de l’exercici.",
                             "La HRV medida mediante RMSSD refleja la variación entre latidos y aporta una ventana sobre la respuesta del sistema nervioso autónomo. Tiene más valor cuando se interpreta junto con la glucosa, el descanso y la intensidad del ejercicio.",

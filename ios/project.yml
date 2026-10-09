@@ -63,19 +63,6 @@ targets:
         # Required with the HealthKit entitlement even though Glycosport never reads Health data.
         NSHealthShareUsageDescription: Glycosport no llegeix cap dada d’Apple Salut. Només hi escriu, si ho actives, la glucosa de CareLink i el CH i la insulina que anotes a les sessions.
         NSHealthUpdateUsageDescription: Glycosport desa a Apple Salut, si ho actives, la glucosa llegida de CareLink i els hidrats de carboni i la insulina que anotes a les sessions.
-        # Open or share .fit / .zip activity files with Glycosport (HRV import).
-        UTImportedTypeDeclarations:
-          - UTTypeIdentifier: com.garmin.fit
-            UTTypeDescription: Garmin FIT activity
-            UTTypeConformsTo: [public.data]
-            UTTypeTagSpecification:
-              public.filename-extension: [fit, FIT]
-        CFBundleDocumentTypes:
-          - CFBundleTypeName: Garmin FIT activity
-            CFBundleTypeRole: Viewer
-            LSHandlerRank: Alternate
-            LSItemContentTypes: [com.garmin.fit, public.zip-archive]
-        LSSupportsOpeningDocumentsInPlace: false
         UIAppFonts:
           - IBMPlexSans-Regular.ttf
           - IBMPlexSans-Medium.ttf

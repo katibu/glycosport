@@ -27,7 +27,6 @@ SESSIONS
 • Cada activitat amb el Data Field queda guardada amb freqüència cardíaca, desnivell, velocitat i glucosa
 • Anota hidrats de carboni i insulina, des del telèfon o des del rellotge
 • Resposta de la glucosa als 15, 30 i 60 minuts, i comparació entre sessions
-• HRV (RMSSD) a partir dels fitxers FIT de Garmin
 • Exportació CSV i JSON, i importació JSON
 
 PRIVACITAT
@@ -67,7 +66,6 @@ SESIONES
 • Cada actividad con el Data Field queda guardada con frecuencia cardíaca, desnivel, velocidad y glucosa
 • Anota hidratos de carbono e insulina, desde el teléfono o desde el reloj
 • Respuesta de la glucosa a los 15, 30 y 60 minutos, y comparación entre sesiones
-• HRV (RMSSD) a partir de los archivos FIT de Garmin
 • Exportación CSV y JSON, e importación JSON
 
 PRIVACIDAD
@@ -107,7 +105,6 @@ SESSIONS
 • Every activity recorded with the Data Field is saved with heart rate, climb, speed and glucose
 • Log carbohydrates and insulin from the phone or the watch
 • Glucose response at 15, 30 and 60 minutes, and session comparisons
-• HRV (RMSSD) from Garmin FIT files
 • CSV and JSON export, and JSON import
 
 PRIVACY

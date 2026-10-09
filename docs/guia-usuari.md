@@ -138,7 +138,6 @@ Cada activitat feta amb el Data Field es converteix en una sessió a la pestanya
 - Resposta de la glucosa durant la sessió i l'hora següent.
 - Comparació de fins a 3 sessions.
 - Canviar el nom, afegir o esborrar anotacions i eliminar la sessió.
-- **Importar HRV d'un fitxer FIT** de Garmin per afegir la variabilitat cardíaca.
 
 ## Exportar i importar
 

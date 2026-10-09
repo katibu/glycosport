@@ -121,26 +121,6 @@ class ActivityLog private constructor(context: Context) {
     @Synchronized
     fun deleteIntervention(intervention: Intervention) = setInterventions(_interventions.value.filterNot { it.id == intervention.id })
 
-    sealed interface HrvImportResult {
-        data class Imported(val sessionStart: Long, val values: HrvCalculator.SessionValues) : HrvImportResult
-        data class NoMatchingSession(val start: Long?) : HrvImportResult
-        data class NoBeatToBeatData(val beats: Int) : HrvImportResult
-    }
-
-    /** Attaches the RMSSD of a Garmin FIT file to the session that started at the same time (±3 min). */
-    @Synchronized
-    fun importHrv(activity: FitActivity): HrvImportResult {
-        val start = activity.start ?: return HrvImportResult.NoMatchingSession(null)
-        val summary = _summaries.value.minByOrNull { abs(it.startedAt - start) }
-            ?.takeIf { abs(it.startedAt - start) <= 180 } ?: return HrvImportResult.NoMatchingSession(start)
-        val values = HrvCalculator.sessionValues(activity.rrIntervalsMs)
-        if (values.initial == null && values.final == null && values.average == null) return HrvImportResult.NoBeatToBeatData(values.beats)
-        hrvArchives[summary.startedAt] = values
-        saveHrv()
-        rebuild()
-        return HrvImportResult.Imported(summary.startedAt, values)
-    }
-
     data class SessionImportResult(val sessionsInFile: Int, val newSessions: Int, val newInterventions: Int)
 
     /**
@@ -187,7 +167,7 @@ class ActivityLog private constructor(context: Context) {
             val name = session.optString("name")
             // A name different from the one the app derives was a custom name.
             if (names[summary.startedAt] == null && name.isNotBlank() && name != summary.activityName) names[summary.startedAt] = name
-            val hrv = HrvCalculator.SessionValues(
+            val hrv = HrvValues(
                 session.optDoubleOrNull("initialHRV"), session.optDoubleOrNull("finalHRV"), session.optDoubleOrNull("averageHRV"), 0,
             )
             if (hrvArchives[summary.startedAt] == null && (hrv.initial != null || hrv.final != null || hrv.average != null)) {
@@ -356,11 +336,11 @@ class ActivityLog private constructor(context: Context) {
         write("archives.json", json.toString())
     }
 
-    private fun loadHrv(): Map<Long, HrvCalculator.SessionValues> = read("hrv.json", emptyMap()) { text ->
+    private fun loadHrv(): Map<Long, HrvValues> = read("hrv.json", emptyMap()) { text ->
         val json = JSONObject(text)
         json.keys().asSequence().associate { key ->
             val j = json.getJSONObject(key)
-            key.toLong() to HrvCalculator.SessionValues(j.optDoubleOrNull("initial"), j.optDoubleOrNull("final"), j.optDoubleOrNull("average"), j.optInt("beats"))
+            key.toLong() to HrvValues(j.optDoubleOrNull("initial"), j.optDoubleOrNull("final"), j.optDoubleOrNull("average"), j.optInt("beats"))
         }
     }
 
@@ -474,6 +454,9 @@ class ActivityLog private constructor(context: Context) {
         fun JSONObject.optDoubleOrNull(key: String): Double? = if (isNull(key)) null else optDouble(key)
     }
 }
+
+/** HRV of a session: imported earlier from a FIT file, or restored from a JSON export. */
+data class HrvValues(val initial: Double?, val final: Double?, val average: Double?, val beats: Int)
 
 /** Store files: read without losing an unreadable file, write without ever leaving half a file. */
 internal object StoreFiles {

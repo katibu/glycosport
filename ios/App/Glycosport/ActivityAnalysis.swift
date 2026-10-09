@@ -613,44 +613,6 @@ final class ActivityLog: ObservableObject {
         persistInterventions()
     }
 
-    func storeHRV(_ archive: SessionHRVArchive) {
-        sessionHRVArchives.removeAll { abs($0.sessionStart.timeIntervalSince(archive.sessionStart)) < 1 }
-        sessionHRVArchives.append(archive)
-        persistSessionHRV()
-        rebuildSummaries()
-    }
-
-    enum HRVImportResult: Equatable {
-        case imported(sessionStart: Date, values: HRVCalculator.SessionValues)
-        case noMatchingSession(start: Date?)
-        case noBeatToBeatData(beats: Int)
-    }
-
-    /// Attaches the RMSSD of a Garmin FIT file to the session that started at
-    /// the same time (within 3 minutes). Previous-night HRV is kept as is.
-    func importHRV(from activity: FitActivity) -> HRVImportResult {
-        guard let start = activity.start,
-              let summary = summaries.min(by: {
-                  abs($0.startedAt.timeIntervalSince(start)) < abs($1.startedAt.timeIntervalSince(start))
-              }),
-              abs(summary.startedAt.timeIntervalSince(start)) <= 180 else {
-            return .noMatchingSession(start: activity.start)
-        }
-        let values = HRVCalculator.sessionValues(rr: activity.rrIntervalsMs)
-        guard values.initial != nil || values.final != nil || values.average != nil else {
-            return .noBeatToBeatData(beats: values.beats)
-        }
-        storeHRV(SessionHRVArchive(
-            sessionStart: summary.startedAt,
-            previousNight: hrvArchive(for: summary.startedAt)?.previousNight,
-            initial: values.initial,
-            final: values.final,
-            average: values.average,
-            updatedAt: Date()
-        ))
-        return .imported(sessionStart: summary.startedAt, values: values)
-    }
-
     /// Merges a JSON export (this or an earlier version of the app) into the
     /// log. Nothing already stored is overwritten.
     func importExport(_ data: Data) throws -> SessionImportResult {

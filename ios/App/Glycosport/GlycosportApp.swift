@@ -123,21 +123,16 @@ struct GlycosportApp: App {
                     urlRouter.receive(url)
                 }
                 .onReceive(urlRouter.$pendingURL.compactMap { $0 }) { url in
-                    // A shared or opened .fit/.zip file, otherwise Garmin Connect's reply.
-                    if url.isFileURL {
-                        model.importFIT(from: url)
-                    } else {
-                        model.garminBridge.handleDeviceSelection(url: url)
-                    }
+                    model.garminBridge.handleDeviceSelection(url: url)
                     urlRouter.pendingURL = nil
                 }
                 .alert(
-                    model.importAlertTitle,
-                    isPresented: Binding(get: { model.fitImportMessage != nil }, set: { if !$0 { model.fitImportMessage = nil } })
+                    L10n.t("Importació de sessions", "Importación de sesiones", "Sessions import"),
+                    isPresented: Binding(get: { model.importMessage != nil }, set: { if !$0 { model.importMessage = nil } })
                 ) {
-                    Button("OK", role: .cancel) { model.fitImportMessage = nil }
+                    Button("OK", role: .cancel) { model.importMessage = nil }
                 } message: {
-                    Text(model.fitImportMessage ?? "")
+                    Text(model.importMessage ?? "")
                 }
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
