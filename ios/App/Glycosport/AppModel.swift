@@ -280,9 +280,10 @@ final class AppModel: ObservableObject {
     /// Simulator only: a sample reading for screenshots without CareLink.
     private func showDemoReading() {
         let now = Date()
+        // Measured 6 minutes ago, as CareLink usually delivers it on iPhone.
         reading = displayed(try! GlucoseReading(
             glucose: 112, unit: .mgdl, trend: .downRight,
-            sourceTimestamp: now, receivedTimestamp: now, status: .ok
+            sourceTimestamp: now.addingTimeInterval(-6 * 60), receivedTimestamp: now, status: .ok
         ))
     }
 
