@@ -23,3 +23,6 @@ Quintero Segura, Arnaldo.pdf
 
 # Connect IQ crash logs
 CIQ_LOG.*
+
+# Strix security scan output
+strix_runs/
