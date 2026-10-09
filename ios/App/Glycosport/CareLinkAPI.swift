@@ -119,7 +119,7 @@ struct CareLinkAPI {
             timeoutInterval: 20
         )
         request.httpMethod = method
-        credential.install(in: .shared)
+        credential.install(in: CareLinkHTTP.cookies)
         request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
         let cookieHeader = credential.cookieHeader(for: url)
         if !cookieHeader.isEmpty {
@@ -149,7 +149,7 @@ struct CareLinkAPI {
         var lastError: Error?
         for attempt in 0..<3 {
             do {
-                return try await URLSession.shared.data(for: request)
+                return try await CareLinkHTTP.session.data(for: request)
             } catch {
                 if error is CancellationError { throw error }
                 lastError = error
@@ -610,4 +610,19 @@ enum CareLinkReadingParser {
         let later = date.addingTimeInterval(3600)
         return formatter.string(from: later) == formatter.string(from: date) ? later : nil
     }
+}
+
+/// CareLink requests run on an in-memory session: the sign-in cookies they need come from the
+/// Keychain credential and are never written to the app's cookie files (which device backups include).
+enum CareLinkHTTP {
+    static let cookies: HTTPCookieStorage = URLSessionConfiguration.ephemeral.httpCookieStorage ?? HTTPCookieStorage()
+    static let session: URLSession = {
+        // Earlier builds kept these cookies in the shared, on-disk store: remove them once.
+        for cookie in HTTPCookieStorage.shared.cookies ?? [] where cookie.domain.hasSuffix("minimed.eu") || cookie.domain.hasSuffix("minimed.com") {
+            HTTPCookieStorage.shared.deleteCookie(cookie)
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieStorage = cookies
+        return URLSession(configuration: configuration)
+    }()
 }

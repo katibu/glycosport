@@ -1024,6 +1024,12 @@ final class ActivityLog: ObservableObject {
                 for: group,
                 glucoseSamples: cachedFiveMinuteGlucose
             ) else { return nil }
+            // Sessions older than the 30-day cache keep their glucose in the archive: the average and
+            // change must come from the same values as the session's chart.
+            if sessionGlucoseArchives.contains(where: { abs($0.sessionStart.timeIntervalSince(summary.startedAt)) < 1 }),
+               let archived = ActivityAnalyzer.summary(for: group, glucoseSamples: fiveMinuteGlucose(for: summary)) {
+                summary = archived
+            }
             let key = sessionKey(summary.startedAt)
             summary.customName = names[key]
             if let archive = hrv[key] {

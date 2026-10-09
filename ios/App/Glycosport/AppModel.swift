@@ -472,11 +472,13 @@ final class AppModel: ObservableObject {
         let defaults = UserDefaults.standard
         let lastSync = defaults.object(forKey: fullHistorySyncKey) as? Date
         guard force || lastSync.map({ now.timeIntervalSince($0) >= 6 * 60 * 60 }) ?? true else { return }
-        let succeeded = await reconcileCareLinkHistory(
-            from: now.addingTimeInterval(-30 * 24 * 60 * 60),
-            to: now
-        )
-        if succeeded { defaults.set(now, forKey: fullHistorySyncKey) }
+        // The attempt counts even when it fails: a broken history endpoint must not be called again
+        // on every 5-minute refresh. This background copy only stores; it shows no message, so it
+        // never puts a history error over a live reading that is fine.
+        defaults.set(now, forKey: fullHistorySyncKey)
+        if let history = try? await careLinkSession.glucoseHistory(from: now.addingTimeInterval(-30 * 24 * 60 * 60), to: now) {
+            activityLog.recordGlucose(history)
+        }
     }
 
     @discardableResult

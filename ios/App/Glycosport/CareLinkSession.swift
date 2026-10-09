@@ -199,7 +199,9 @@ final class CareLinkSession: ObservableObject {
                 return snapshot
             } catch CareLinkAPIError.authenticationRequired {
                 usesConnect = connect.hasCredential
-                status = .sessionExpired
+                // Connect renews itself: while it still holds a credential, one refused request
+                // (a server glitch) must not stop every later refresh until the app is relaunched.
+                status = connect.hasCredential ? .connected : .sessionExpired
                 throw CareLinkAPIError.authenticationRequired
             }
         }
@@ -344,14 +346,14 @@ private final class CareLinkPatientAuthentication {
         guard let url = URL(string: "https://carelink.minimed.eu/patient/users/me") else {
             throw CareLinkSessionError.invalidURL
         }
-        credential.install(in: .shared)
+        credential.install(in: CareLinkHTTP.cookies)
         var request = URLRequest(url: url)
         request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
         request.setValue(credential.cookieHeader(for: url), forHTTPHeaderField: "Cookie")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 20
 
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (_, response) = try await CareLinkHTTP.session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
         if http.statusCode == 401 || http.statusCode == 403 {
             CareLinkAuthTrace.shared.record("verificació HTTP \(http.statusCode), \(CareLinkPatientToken.remainingDescription(credential.token))")
@@ -380,7 +382,7 @@ private final class CareLinkPatientAuthentication {
 private struct CareLinkPatientReauthentication {
     func renew(credential: CareLinkStoredCredential) async throws -> CareLinkStoredCredential {
         let url = URL(string: "https://carelink.minimed.eu/patient/sso/reauth")!
-        credential.install(in: .shared)
+        credential.install(in: CareLinkHTTP.cookies)
         var request = URLRequest(
             url: url,
             cachePolicy: .reloadIgnoringLocalAndRemoteCacheData,
@@ -395,7 +397,7 @@ private struct CareLinkPatientReauthentication {
         request.setValue(credential.cookieHeader(for: url), forHTTPHeaderField: "Cookie")
         request.setValue("no-cache, no-store, max-age=0", forHTTPHeaderField: "Cache-Control")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await CareLinkHTTP.session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
         if http.statusCode == 401 || http.statusCode == 403 {
             CareLinkAuthTrace.shared.record("renovació (reauth) HTTP \(http.statusCode), \(CareLinkPatientToken.remainingDescription(credential.token))")
@@ -405,7 +407,7 @@ private struct CareLinkPatientReauthentication {
             throw CareLinkAPIError.http(http.statusCode)
         }
         let rotatedCookies = CareLinkReauthenticationResponse.cookies(response: http) +
-            CareLinkStoredCredential.capturedCookies(from: .shared)
+            CareLinkStoredCredential.capturedCookies(from: CareLinkHTTP.cookies)
         guard let token = CareLinkReauthenticationResponse.token(
             data: data,
             response: http,
