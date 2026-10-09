@@ -138,7 +138,7 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 - [ ] Dades diàries de Garmin (son, estrès, Body Battery, FC en repòs, estat de l'HRV) des de l'exportació del compte: comprovar què porta el zip.
 - [ ] Provar-lo a Claude Desktop amb exportacions reals i decidir si es publica.
 - [x] Registrat a Claude Code (àmbit d'usuari, `GLYCOSPORT_EXPORT=~/Downloads`).
-- [ ] Prova de 7 dies d'AthleteData (servei de pagament, accés oficial a Garmin, sense glucosa) al costat del nostre MCP, per decidir quines mètriques de Garmin val la pena llegir nosaltres des de l'exportació del compte. L'inici de sessió no oficial (Taxuspt/garmin_mcp, instal·lat a `~/src/garmin_mcp`) dona 429 de Garmin des del 2026-10-09.
+- [ ] Prova de 7 dies d'AthleteData (servei de pagament, accés oficial a Garmin, sense glucosa) al costat del nostre MCP, per decidir quines mètriques de Garmin val la pena llegir nosaltres des de l'exportació del compte. L'inici de sessió no oficial (Taxuspt/garmin_mcp) va donar 429 de Garmin el 2026-10-09; provat i desinstal·lat.
 
 ## Publicació oberta
 
