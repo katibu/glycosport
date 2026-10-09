@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Builds docs/guia.html, the single public Glycosport page (video hero, then the guide), in Catalan, Spanish and English.
-Also keeps docs/guia-esport.html, the earlier sport-style variant, for reference.
 
 One layout, three texts. Every translatable piece is written once as (ca, es, en)
 and rendered as three sibling elements; the page shows the chosen language.
@@ -960,11 +959,6 @@ footer a::after, .copy::after, a.mail::after {{ content: ""; position: absolute;
 </script>
 """
 
-# The sport variant is kept for reference; the minimal one is the published guide (docs/guia.html).
-out = ROOT / "docs/guia-esport.html"
-out.write_text(HTML)
-print(out, len(HTML))
-
 # Minimal variant: same content and brand (IBM Plex, clay, ink), quieter composition.
 # Overrides are appended after the base CSS so they win at equal specificity.
 MINIMAL_CSS = """
@@ -1473,7 +1467,7 @@ start = minimal.index('    <div class="hero">\n')
 end = minimal.index('    <section id="com-funciona">')
 present = minimal[:start] + PRESENT_HERO + minimal[end:]
 present = present.replace("</style>", PRESENT_CSS + TYPE_CSS + "</style>", 1)
-# Only the weights this page uses (the sport variant keeps its italics).
+# Only the weights this page uses.
 present = re.sub(r'https://fonts\.googleapis\.com/css2\?[^"]+',
                  "https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@500..800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap",
                  present, count=1)
