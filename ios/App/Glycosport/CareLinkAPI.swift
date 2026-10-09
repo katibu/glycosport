@@ -278,13 +278,19 @@ enum CareLinkReadingParser {
     static func parse(_ data: Data, receivedAt: Date) throws -> GlucoseReading {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let glucose = glucoseValue(in: root), glucose > 0,
-              let sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
+              var sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
         // A reading cannot be newer than this phone's clock, nor newer than
         // CareLink's own record of the latest upload. Clamping such a value to
         // "now" would present an old reading as fresh (for example a pump
         // local time read as UTC), so it is rejected instead.
         let tolerance = FreshnessPolicy.clockSkewTolerance
         let serverTime = latestServerTime(in: root)
+        // In the repeated hour, the later instant is the real one when CareLink's upload time
+        // (or this phone's clock) is already past it.
+        if let later = repeatedHourLater(sourceDate, timeZone: pumpTimeZone),
+           later <= (serverTime ?? receivedAt).addingTimeInterval(tolerance) {
+            sourceDate = later
+        }
         if sourceDate > receivedAt.addingTimeInterval(tolerance) ||
             serverTime.map({ sourceDate > $0.addingTimeInterval(tolerance) }) == true {
             throw CareLinkAPIError.invalidReading(
@@ -333,10 +339,18 @@ enum CareLinkReadingParser {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let values = root["sgs"] as? [[String: Any]] else { return [] }
         let oldest = now.addingTimeInterval(-TimeInterval(max(1, hours) * 60 * 60))
+        // CareLink lists readings oldest first. In the hour that repeats when summer time ends,
+        // a reading that would go back in time belongs to the second pass of that hour.
+        var previous: Date?
         return values.compactMap { item -> GlucoseSample? in
             guard let value = number(item["sg"]), value > 0,
-                  let timestamp = sampleDate(item),
-                  timestamp >= oldest,
+                  var timestamp = sampleDate(item) else { return nil }
+            if let last = previous, timestamp < last,
+               let later = repeatedHourLater(timestamp, timeZone: pumpTimeZone), later > last {
+                timestamp = later
+            }
+            previous = timestamp
+            guard timestamp >= oldest,
                   timestamp <= now.addingTimeInterval(60) else { return nil }
             return GlucoseSample(timestamp: timestamp, glucose: mgdl(value, in: root))
         }
@@ -576,8 +590,24 @@ enum CareLinkReadingParser {
         formatter.timeZone = timeZone
         for format in ["yyyy-MM-dd'T'HH:mm:ss.SSS", "yyyy-MM-dd'T'HH:mm:ss"] {
             formatter.dateFormat = format
-            if let date = formatter.date(from: wallClock) { return date }
+            if let date = formatter.date(from: wallClock) {
+                // When summer time ends, one wall-clock hour happens twice. Take the earlier
+                // instant: a reading may then look an hour older, never an hour fresher.
+                let earlier = date.addingTimeInterval(-3600)
+                return formatter.string(from: earlier) == formatter.string(from: date) ? earlier : date
+            }
         }
         return nil
+    }
+
+    /// The second instant with the same wall-clock time, if `date` falls in the hour that
+    /// repeats when summer time ends (as returned by `pumpClockDate`).
+    static func repeatedHourLater(_ date: Date, timeZone: TimeZone) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        let later = date.addingTimeInterval(3600)
+        return formatter.string(from: later) == formatter.string(from: date) ? later : nil
     }
 }

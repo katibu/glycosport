@@ -54,5 +54,10 @@ class SessionImportTest {
     @Test fun skipsRowsItCannotRead() {
         assertNull(ActivityLog.decodeAnySample(JSONObject("""{"heartRate":120}""")))
         assertNull(ActivityLog.decodeAnyIntervention(JSONObject("""{"kind":"coffee","sessionStart":1,"ts":2}""")))
+        // No amount, zero or text: skipped instead of becoming NaN.
+        assertNull(ActivityLog.decodeAnyIntervention(JSONObject("""{"kind":"carbohydrates","sessionStart":1,"ts":2}""")))
+        assertNull(ActivityLog.decodeAnyIntervention(JSONObject("""{"kind":"insulin","sessionStart":1,"ts":2,"amount":0}""")))
+        assertNull(ActivityLog.decodeAnyIntervention(JSONObject("""{"kind":"insulin","sessionStart":1,"ts":2,"amount":"x"}""")))
+        assertNull(ActivityLog.decodeAnyGlucose(JSONObject("""{"ts":1,"sg":0}""")))
     }
 }

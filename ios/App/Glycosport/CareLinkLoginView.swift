@@ -151,7 +151,14 @@ final class CareLinkBrowserModel: NSObject, ObservableObject, WKNavigationDelega
     /// Fills whichever Auth0/CareLink login step is currently visible. It is
     /// submitted automatically only when the page has no reCAPTCHA: attempting
     /// to submit before the user solves it leaves CareLink's form unusable.
+    /// The saved login is only ever typed into Medtronic's own pages (CareLink and its sign-in host).
+    nonisolated static func isCareLinkHost(_ url: URL?) -> Bool {
+        guard let host = url?.host?.lowercased(), url?.scheme == "https" else { return false }
+        return ["minimed.eu", "minimed.com", "medtronic.com"].contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
     func fillAndSubmit(login: CareLinkSavedLogin) async throws -> String? {
+        guard Self.isCareLinkHost(webView.url) else { return nil }
         let username = try Self.javascriptLiteral(login.username)
         let password = try Self.javascriptLiteral(login.password)
         let script = """

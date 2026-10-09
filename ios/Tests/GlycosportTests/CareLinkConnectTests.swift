@@ -52,6 +52,18 @@ final class CareLinkConnectTests: XCTestCase {
         XCTAssertNotNil(CareLinkConnectConfiguration.trustedURL("https://carelink.minimed.eu/x"))
     }
 
+    /// The saved CareLink login is typed only into Medtronic pages, never into a page a link led to.
+    func testSavedLoginIsOnlyFilledOnMedtronicHosts() {
+        XCTAssertTrue(CareLinkBrowserModel.isCareLinkHost(URL(string: "https://carelink.minimed.eu/app/login")))
+        XCTAssertTrue(CareLinkBrowserModel.isCareLinkHost(URL(string: "https://carelink-login.minimed.eu/u/login")))
+        XCTAssertTrue(CareLinkBrowserModel.isCareLinkHost(URL(string: "https://mdtlogin.medtronic.com/")))
+        XCTAssertFalse(CareLinkBrowserModel.isCareLinkHost(URL(string: "https://example.com/login")))
+        XCTAssertFalse(CareLinkBrowserModel.isCareLinkHost(URL(string: "https://minimed.eu.example.com/")))
+        XCTAssertFalse(CareLinkBrowserModel.isCareLinkHost(URL(string: "https://evilminimed.eu/")))
+        XCTAssertFalse(CareLinkBrowserModel.isCareLinkHost(URL(string: "http://carelink.minimed.eu/")))
+        XCTAssertFalse(CareLinkBrowserModel.isCareLinkHost(nil))
+    }
+
     func testPKCEChallengeIsBase64URLSHA256OfVerifier() {
         let pkce = CareLinkPKCE(verifier: "dBjftJeZ4CVP-mJ92K9KmP2dBEo1-qkK7Mv3jhh4gnY", state: "s")
         XCTAssertEqual(pkce.challenge, "mY_tL67awY19gdAnyF0rwssQPCY_lbfWQdiFYLLbcFM")

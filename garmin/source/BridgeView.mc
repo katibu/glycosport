@@ -4,6 +4,7 @@ using Toybox.Activity;
 using Toybox.Application.Storage;
 using Toybox.Application.Properties;
 using Toybox.Communications;
+using Toybox.System;
 using Toybox.Time;
 using Toybox.UserProfile;
 using Toybox.WatchUi;
@@ -329,9 +330,11 @@ class BridgeView extends WatchUi.DataField {
     // The phone saves an entry but the watch does not always get the
     // confirmation, so one entry could block the queue forever (a 5 September
     // insulin entry did). Each entry gets at most 5 attempts, 15 s apart, and a
-    // failed one moves to the back; the phone ignores duplicates.
+    // failed one moves to the back; the phone ignores duplicates. Attempts only
+    // count while a phone is connected: entries logged away from the phone wait.
     private function flushPendingInterventions() as Void {
         var now = Time.now().value();
+        if (!System.getDeviceSettings().phoneConnected) { return; }
         if (interventionSending || now - lastInterventionAttempt < 15) { return; }
         var pending = Storage.getValue("pendingInterventions");
         if (pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }

@@ -318,53 +318,74 @@ class ActivityLog private constructor(context: Context) {
 
     // Persistence (private app storage)
 
-    private fun <T> load(name: String, decode: (JSONObject) -> T): List<T> = runCatching {
-        val array = JSONArray(File(directory, name).readText())
-        (0 until array.length()).map { decode(array.getJSONObject(it)) }
-    }.getOrDefault(emptyList())
-
-    private fun <T> save(name: String, items: List<T>, encode: (T) -> JSONObject) {
+    /**
+     * Reads one store file. A file that exists but cannot be read is moved aside to
+     * `<name>.corrupt-<time>` first: otherwise the next save would replace it, and with it
+     * session glucose that exists nowhere else, with an almost empty file.
+     */
+    private fun <T> read(name: String, empty: T, parse: (String) -> T): T {
         val file = File(directory, name)
-        val temp = File(directory, "$name.tmp")
-        temp.writeText(JSONArray(items.map(encode)).toString())
-        temp.renameTo(file)
+        if (!file.exists()) return empty
+        return runCatching { parse(file.readText()) }.getOrElse {
+            file.renameTo(File(directory, "$name.corrupt-${System.currentTimeMillis() / 1000}"))
+            empty
+        }
     }
 
-    private fun loadNames(): Map<Long, String> = runCatching {
-        val json = JSONObject(File(directory, "names.json").readText())
+    /** Write to a temporary file, then rename it over the old one, so a crash never leaves half a file. */
+    private fun write(name: String, text: String) {
+        val file = File(directory, name)
+        val temp = File(directory, "$name.tmp")
+        temp.writeText(text)
+        if (!temp.renameTo(file)) {
+            file.delete()
+            check(temp.renameTo(file)) { "could not save $name" }
+        }
+    }
+
+    private fun <T> load(name: String, decode: (JSONObject) -> T): List<T> = read(name, emptyList()) { text ->
+        val array = JSONArray(text)
+        (0 until array.length()).map { decode(array.getJSONObject(it)) }
+    }
+
+    private fun <T> save(name: String, items: List<T>, encode: (T) -> JSONObject) =
+        write(name, JSONArray(items.map(encode)).toString())
+
+    private fun loadNames(): Map<Long, String> = read("names.json", emptyMap()) { text ->
+        val json = JSONObject(text)
         json.keys().asSequence().associate { it.toLong() to json.getString(it) }
-    }.getOrDefault(emptyMap())
+    }
 
-    private fun saveNames() = File(directory, "names.json").writeText(JSONObject(names.mapKeys { it.key.toString() }).toString())
+    private fun saveNames() = write("names.json", JSONObject(names.mapKeys { it.key.toString() }).toString())
 
-    private fun loadArchives(): Map<Long, List<StoredGlucose>> = runCatching {
-        val json = JSONObject(File(directory, "archives.json").readText())
+    private fun loadArchives(): Map<Long, List<StoredGlucose>> = read("archives.json", emptyMap()) { text ->
+        val json = JSONObject(text)
         json.keys().asSequence().associate { key ->
             val array = json.getJSONArray(key)
             key.toLong() to (0 until array.length()).map { decodeGlucose(array.getJSONObject(it)) }
         }
-    }.getOrDefault(emptyMap())
+    }
 
     private fun saveArchives() {
         val json = JSONObject()
         archives.forEach { (start, samples) -> json.put(start.toString(), JSONArray(samples.map(::encodeGlucose))) }
-        File(directory, "archives.json").writeText(json.toString())
+        write("archives.json", json.toString())
     }
 
-    private fun loadHrv(): Map<Long, HrvCalculator.SessionValues> = runCatching {
-        val json = JSONObject(File(directory, "hrv.json").readText())
+    private fun loadHrv(): Map<Long, HrvCalculator.SessionValues> = read("hrv.json", emptyMap()) { text ->
+        val json = JSONObject(text)
         json.keys().asSequence().associate { key ->
             val j = json.getJSONObject(key)
             key.toLong() to HrvCalculator.SessionValues(j.optDoubleOrNull("initial"), j.optDoubleOrNull("final"), j.optDoubleOrNull("average"), j.optInt("beats"))
         }
-    }.getOrDefault(emptyMap())
+    }
 
     private fun saveHrv() {
         val json = JSONObject()
         hrvArchives.forEach { (start, v) ->
             json.put(start.toString(), JSONObject().put("initial", v.initial).put("final", v.final).put("average", v.average).put("beats", v.beats))
         }
-        File(directory, "hrv.json").writeText(json.toString())
+        write("hrv.json", json.toString())
     }
 
     companion object {
@@ -433,7 +454,7 @@ class ActivityLog private constructor(context: Context) {
 
         fun decodeAnyGlucose(j: JSONObject): StoredGlucose? {
             val timestamp = j.epoch("ts") ?: j.epoch("timestamp") ?: return null
-            val value = j.optIntOrNull("sg") ?: j.optIntOrNull("glucose") ?: return null
+            val value = (j.optIntOrNull("sg") ?: j.optIntOrNull("glucose"))?.takeIf { it in 20..600 } ?: return null
             return StoredGlucose(timestamp, value)
         }
 
@@ -441,9 +462,11 @@ class ActivityLog private constructor(context: Context) {
             val start = j.epoch("sessionStart") ?: return null
             val timestamp = j.epoch("ts") ?: j.epoch("timestamp") ?: return null
             val kind = Intervention.Kind.fromWire(j.optString("kind")) ?: return null
+            // A missing or non-numeric amount would be NaN: it cannot be saved and crashes the session screen.
+            val amount = j.optDouble("amount").takeIf { it > 0 && it.isFinite() } ?: return null
             return Intervention(
                 id = j.optString("id").ifBlank { java.util.UUID.randomUUID().toString() }.lowercase(),
-                sessionStart = start, timestamp = timestamp, kind = kind, amount = j.optDouble("amount"),
+                sessionStart = start, timestamp = timestamp, kind = kind, amount = amount,
                 source = if (j.optString("source") == "garmin") Intervention.Source.GARMIN else Intervention.Source.MANUAL,
             )
         }

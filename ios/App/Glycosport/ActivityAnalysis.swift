@@ -466,29 +466,23 @@ final class ActivityLog: ObservableObject {
     @Published private(set) var interventions: [SessionIntervention] = []
 
     init() {
-        if let data = try? Data(contentsOf: Self.storageURL),
-           let stored = try? JSONDecoder.export.decode([GarminActivitySample].self, from: data) {
+        if let stored = Self.loadStored([GarminActivitySample].self, from: Self.storageURL) {
             samples = stored
         }
-        if let data = try? Data(contentsOf: Self.glucoseStorageURL),
-           let stored = try? JSONDecoder.export.decode([StoredGlucoseSample].self, from: data) {
+        if let stored = Self.loadStored([StoredGlucoseSample].self, from: Self.glucoseStorageURL) {
             glucoseSamples = Self.deduplicatedGlucose(stored)
             if glucoseSamples.count != stored.count { persistGlucose() }
         }
-        if let data = try? Data(contentsOf: Self.metadataStorageURL),
-           let stored = try? JSONDecoder.export.decode([ActivitySessionMetadata].self, from: data) {
+        if let stored = Self.loadStored([ActivitySessionMetadata].self, from: Self.metadataStorageURL) {
             sessionMetadata = stored
         }
-        if let data = try? Data(contentsOf: Self.sessionGlucoseStorageURL),
-           let stored = try? JSONDecoder.export.decode([SessionGlucoseArchive].self, from: data) {
+        if let stored = Self.loadStored([SessionGlucoseArchive].self, from: Self.sessionGlucoseStorageURL) {
             sessionGlucoseArchives = stored
         }
-        if let data = try? Data(contentsOf: Self.sessionHRVStorageURL),
-           let stored = try? JSONDecoder.export.decode([SessionHRVArchive].self, from: data) {
+        if let stored = Self.loadStored([SessionHRVArchive].self, from: Self.sessionHRVStorageURL) {
             sessionHRVArchives = stored
         }
-        if let data = try? Data(contentsOf: Self.interventionsStorageURL),
-           let stored = try? JSONDecoder.export.decode([SessionIntervention].self, from: data) {
+        if let stored = Self.loadStored([SessionIntervention].self, from: Self.interventionsStorageURL) {
             interventions = stored.sorted { $0.timestamp < $1.timestamp }
         }
         rebuildDerivedState()
@@ -681,7 +675,11 @@ final class ActivityLog: ObservableObject {
         }
 
         let known = Set(interventions.map(\.id))
-        let newInterventions = (export.interventions).filter { !known.contains($0.id) }
+        // Each id once, and only real amounts: a repeated id would break the Apple Health sync.
+        var seen = known
+        let newInterventions = export.interventions.filter {
+            $0.amount > 0 && $0.amount.isFinite && seen.insert($0.id).inserted
+        }
         if !newInterventions.isEmpty {
             interventions = (interventions + newInterventions).sorted { $0.timestamp < $1.timestamp }
             persistInterventions()
@@ -930,6 +928,21 @@ final class ActivityLog: ObservableObject {
             to: Self.interventionsStorageURL,
             options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
         )
+    }
+
+    /// Reads one store file. A file that exists but cannot be read or decoded is moved aside to
+    /// `<name>.unreadable-<time>.json` first: the next write would otherwise replace months of data
+    /// (sessions, archived glucose, entries) with an empty list.
+    static func loadStored<T: Decodable>(_ type: T.Type, from url: URL) -> T? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        do {
+            return try JSONDecoder.export.decode(T.self, from: Data(contentsOf: url))
+        } catch {
+            let stamp = Int(Date().timeIntervalSince1970)
+            let aside = url.deletingPathExtension().appendingPathExtension("unreadable-\(stamp).json")
+            try? FileManager.default.moveItem(at: url, to: aside)
+            return nil
+        }
     }
 
     private static var storageURL: URL {

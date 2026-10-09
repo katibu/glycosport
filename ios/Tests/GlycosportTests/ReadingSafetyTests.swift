@@ -105,6 +105,41 @@ final class PumpClockTests: XCTestCase {
         )
     }
 
+    /// 25 October 2026: 02:00-02:59 happens twice in Madrid (00:xxZ, then 01:xxZ).
+    func testRepeatedHourDefaultsToTheEarlierInstant() {
+        XCTAssertEqual(
+            CareLinkReadingParser.pumpClockDate("2026-10-25T02:30:00Z", timeZone: madrid),
+            utc.date(from: "2026-10-25T00:30:00Z")
+        )
+    }
+
+    func testRepeatedHourLiveReadingFollowsCareLinkUploadTime() throws {
+        func reading(uploadedAt: String) throws -> GlucoseReading {
+            let upload = utc.date(from: uploadedAt)!
+            return try parse([
+                "lastSG": ["sg": 120, "datetime": "2026-10-25T02:30:00.000Z"],
+                "lastMedicalDeviceDataUpdateServerTime": Int(upload.timeIntervalSince1970 * 1000)
+            ], receivedAt: upload.addingTimeInterval(60))
+        }
+        // First pass of the hour (summer time): accepted, not rejected as "future".
+        XCTAssertEqual(try reading(uploadedAt: "2026-10-25T00:31:00Z").sourceTimestamp, utc.date(from: "2026-10-25T00:30:00Z"))
+        // Second pass (winter time): the later instant, so it is not shown an hour old.
+        XCTAssertEqual(try reading(uploadedAt: "2026-10-25T01:31:00Z").sourceTimestamp, utc.date(from: "2026-10-25T01:30:00Z"))
+    }
+
+    func testRepeatedHourHistoryStaysInOrder() throws {
+        let times = ["2026-10-25T01:55:00", "2026-10-25T02:30:00", "2026-10-25T02:55:00",
+                     "2026-10-25T02:05:00", "2026-10-25T02:30:00", "2026-10-25T03:00:00"]
+        let payload: [String: Any] = ["sgs": times.enumerated().map { ["sg": 100 + $0.offset, "datetime": $0.element + ".000Z"] }]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let samples = CareLinkReadingParser.$pumpTimeZone.withValue(madrid) {
+            CareLinkReadingParser.history(data, now: utc.date(from: "2026-10-25T02:10:00Z")!)
+        }
+        XCTAssertEqual(samples.map(\.glucose), [100, 101, 102, 103, 104, 105])
+        XCTAssertEqual(samples[4].timestamp, utc.date(from: "2026-10-25T01:30:00Z"))
+        XCTAssertEqual(samples[5].timestamp, utc.date(from: "2026-10-25T02:00:00Z"))
+    }
+
     func testOffsetSuffixIsIgnoredInFavourOfTheWallClock() {
         XCTAssertEqual(
             CareLinkReadingParser.pumpClockDate("2026-07-01T16:30:00.000-00:00", timeZone: madrid),

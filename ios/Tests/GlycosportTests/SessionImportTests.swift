@@ -3,6 +3,51 @@ import XCTest
 
 @MainActor
 final class SessionImportTests: XCTestCase {
+    /// A store file that cannot be decoded is moved aside, never left to be overwritten.
+    func testUnreadableStoreFileIsMovedAsideNotLost() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("glycosport-session-interventions-v1.json")
+        try Data("not json".utf8).write(to: file)
+
+        XCTAssertNil(ActivityLog.loadStored([SessionIntervention].self, from: file))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        let kept = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        XCTAssertEqual(kept.count, 1)
+        XCTAssertTrue(kept[0].contains("unreadable"))
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(kept[0])), Data("not json".utf8))
+        // A missing file is simply empty: nothing to move.
+        XCTAssertNil(ActivityLog.loadStored([SessionIntervention].self, from: file))
+    }
+
+    /// A file with the same entry twice, or an entry without a real amount, adds one clean entry.
+    func testImportKeepsEachEntryOnceAndOnlyRealAmounts() throws {
+        let log = ActivityLog()
+        let start = Int(Date().timeIntervalSince1970) - 4 * 24 * 3600
+        for minute in 0...20 {
+            log.append(payload: [
+                "ts": start + minute * 60, "start": start, "state": minute == 20 ? 3 : 1,
+                "elapsed": minute * 60_000, "sport": 1, "hr": 120
+            ], glucoseReading: nil, careLinkMetrics: nil)
+        }
+        let summary = try XCTUnwrap(log.summaries.first { Int($0.startedAt.timeIntervalSince1970) == start })
+        defer { log.delete(summary) }
+        let iso = { (offset: Int) in ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: TimeInterval(start + offset))) }
+        let entry = { (id: String, amount: String) in
+            #"{"id": "\#(id)", "sessionStart": "\#(iso(0))", "timestamp": "\#(iso(600))", "kind": "carbohydrates", "amount": \#(amount), "source": "manual"}"#
+        }
+        let json = """
+        {"version": 5, "activitySamples": [], "glucoseSamples": [], "sessions": [],
+         "interventions": [\(entry("A1B2C3D4-0000-4000-8000-000000000001", "20")),
+                           \(entry("A1B2C3D4-0000-4000-8000-000000000001", "20")),
+                           \(entry("A1B2C3D4-0000-4000-8000-000000000002", "0"))]}
+        """
+        let result = try log.importExport(Data(json.utf8))
+        XCTAssertEqual(result.newInterventions, 1)
+        XCTAssertEqual(log.interventions.filter { $0.id.uuidString.hasPrefix("A1B2C3D4") }.count, 1)
+    }
+
     /// An export from an earlier build: no interventions and no HRV fields.
     func testOlderExportsWithoutInterventionsStillDecode() throws {
         let json = """

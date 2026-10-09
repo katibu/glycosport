@@ -134,7 +134,7 @@ final class HealthExport: ObservableObject {
     func sync(interventions: [SessionIntervention]) async {
         guard isEnabled else { return }
         var exported = Set(defaults.stringArray(forKey: exportedInterventionsKey) ?? [])
-        let current = Dictionary(uniqueKeysWithValues: interventions.map { (HealthSamples.interventionSyncID($0.id), $0) })
+        let current = Dictionary(interventions.map { (HealthSamples.interventionSyncID($0.id), $0) }, uniquingKeysWith: { first, _ in first })
         let toSave = current.filter { !exported.contains($0.key) }.map(\.value).filter { isAuthorized(for: $0.kind) }
         let toDelete = exported.subtracting(current.keys)
         do {
