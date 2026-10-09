@@ -20,6 +20,8 @@ final class CareLinkSession: ObservableObject {
     }
 
     @Published private(set) var status: Status = .disconnected
+    /// CareLink Connect refusals in a row; a third one means the access is really gone.
+    private var connectRefusals = 0
     #if DEBUG
     /// Simulator screenshots only.
     func demoConnect() { status = .connected }
@@ -194,14 +196,16 @@ final class CareLinkSession: ObservableObject {
             do {
                 let payload = try await connect.latestPayload()
                 let snapshot = try CareLinkAPI.snapshot(from: payload, now: Date())
+                connectRefusals = 0
                 status = .connected
                 lastError = nil
                 return snapshot
             } catch CareLinkAPIError.authenticationRequired {
                 usesConnect = connect.hasCredential
-                // Connect renews itself: while it still holds a credential, one refused request
-                // (a server glitch) must not stop every later refresh until the app is relaunched.
-                status = connect.hasCredential ? .connected : .sessionExpired
+                // Connect renews itself: one refused request (a server glitch) must not stop every
+                // later refresh. Three in a row mean the access is gone, so ask to sign in again.
+                connectRefusals += 1
+                status = connect.hasCredential && connectRefusals < 3 ? .connected : .sessionExpired
                 throw CareLinkAPIError.authenticationRequired
             }
         }

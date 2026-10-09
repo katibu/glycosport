@@ -466,12 +466,12 @@ final class AppModel: ObservableObject {
     /// Downloads CareLink's complete rolling dashboard window in the
     /// background. Six-hour throttling survives app restarts; session-linked
     /// samples are retained locally after they leave CareLink's 30-day window.
-    func syncThirtyDayCareLinkHistoryIfNeeded(now: Date = Date(), force: Bool = false) async {
+    func syncThirtyDayCareLinkHistoryIfNeeded(now: Date = Date()) async {
         guard careLinkSession.status == .connected,
               careLinkSession.supportsDashboardHistory else { return }
         let defaults = UserDefaults.standard
         let lastSync = defaults.object(forKey: fullHistorySyncKey) as? Date
-        guard force || lastSync.map({ now.timeIntervalSince($0) >= 6 * 60 * 60 }) ?? true else { return }
+        guard lastSync.map({ now.timeIntervalSince($0) >= 6 * 60 * 60 }) ?? true else { return }
         // The attempt counts even when it fails: a broken history endpoint must not be called again
         // on every 5-minute refresh. This background copy only stores; it shows no message, so it
         // never puts a history error over a live reading that is fine.
@@ -480,10 +480,8 @@ final class AppModel: ObservableObject {
             activityLog.recordGlucose(history)
         }
     }
-
-    @discardableResult
-    private func reconcileCareLinkHistory(from start: Date, to end: Date) async -> Bool {
-        guard !careLinkHistoryIsLoading, start < end else { return false }
+    private func reconcileCareLinkHistory(from start: Date, to end: Date) async {
+        guard !careLinkHistoryIsLoading, start < end else { return }
         careLinkHistoryIsLoading = true
         careLinkHistoryRequestedRange = start...end
         careLinkHistoryRange = nil
@@ -522,7 +520,6 @@ final class AppModel: ObservableObject {
                     "Associated \(requestedHistory.count) readings with the session and saved the complete available period."
                 )
             }
-            return true
         } catch CareLinkAPIError.authenticationRequired {
             careLinkHistoryMessage = L10n.t(
                 "La sessió de CareLink ha caducat. Torna-la a connectar.",
@@ -530,7 +527,6 @@ final class AppModel: ObservableObject {
                 "The CareLink session has expired. Connect it again."
             )
             lastError = careLinkHistoryMessage
-            return false
         } catch CareLinkAPIError.http(let status) {
             careLinkHistoryMessage = L10n.t(
                 "CareLink ha retornat un error HTTP en recuperar l’historial",
@@ -538,7 +534,6 @@ final class AppModel: ObservableObject {
                 "CareLink returned an HTTP error while recovering history"
             ) + " \(status)."
             lastError = careLinkHistoryMessage
-            return false
         } catch CareLinkAPIError.historyRequiresPatientSession {
             careLinkHistoryMessage = L10n.t(
                 "L’historial de 30 dies necessita també la sessió web de pacient de CareLink. CareLink Connect només dona les darreres 24 h.",
@@ -546,7 +541,6 @@ final class AppModel: ObservableObject {
                 "The 30-day history also needs the CareLink patient web session. CareLink Connect only provides the last 24 h."
             )
             lastError = careLinkHistoryMessage
-            return false
         } catch CareLinkAPIError.invalidHistory(let diagnostic) {
             careLinkHistoryMessage = L10n.t(
                 "CareLink ha respost sense historial interpretable",
@@ -554,7 +548,6 @@ final class AppModel: ObservableObject {
                 "CareLink returned no readable history"
             ) + ". \(diagnostic)"
             lastError = careLinkHistoryMessage
-            return false
         } catch {
             careLinkHistoryMessage = L10n.t(
                 "No s’ha pogut recuperar l’historial de CareLink.",
@@ -562,7 +555,6 @@ final class AppModel: ObservableObject {
                 "CareLink history could not be recovered."
             )
             lastError = careLinkHistoryMessage
-            return false
         }
     }
 

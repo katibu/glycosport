@@ -278,19 +278,13 @@ enum CareLinkReadingParser {
     static func parse(_ data: Data, receivedAt: Date) throws -> GlucoseReading {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let glucose = glucoseValue(in: root), glucose > 0,
-              var sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
+              let sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
         // A reading cannot be newer than this phone's clock, nor newer than
         // CareLink's own record of the latest upload. Clamping such a value to
         // "now" would present an old reading as fresh (for example a pump
         // local time read as UTC), so it is rejected instead.
         let tolerance = FreshnessPolicy.clockSkewTolerance
         let serverTime = latestServerTime(in: root)
-        // In the repeated hour, the later instant is the real one when CareLink's upload time
-        // (or this phone's clock) is already past it.
-        if let later = repeatedHourLater(sourceDate, timeZone: pumpTimeZone),
-           later <= (serverTime ?? receivedAt).addingTimeInterval(tolerance) {
-            sourceDate = later
-        }
         if sourceDate > receivedAt.addingTimeInterval(tolerance) ||
             serverTime.map({ sourceDate > $0.addingTimeInterval(tolerance) }) == true {
             throw CareLinkAPIError.invalidReading(
@@ -339,13 +333,15 @@ enum CareLinkReadingParser {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let values = root["sgs"] as? [[String: Any]] else { return [] }
         let oldest = now.addingTimeInterval(-TimeInterval(max(1, hours) * 60 * 60))
-        // CareLink lists readings oldest first. In the hour that repeats when summer time ends,
-        // a reading that would go back in time belongs to the second pass of that hour.
+        // In the hour that repeats when summer time ends, a reading that would go back in time
+        // belongs to the second pass of that hour. Only for a list that runs oldest first.
+        let dated = values.compactMap(sampleDate)
+        let ascending = (dated.first ?? .distantPast) <= (dated.last ?? .distantPast)
         var previous: Date?
         return values.compactMap { item -> GlucoseSample? in
             guard let value = number(item["sg"]), value > 0,
                   var timestamp = sampleDate(item) else { return nil }
-            if let last = previous, timestamp < last,
+            if ascending, let last = previous, timestamp < last,
                let later = repeatedHourLater(timestamp, timeZone: pumpTimeZone), later > last {
                 timestamp = later
             }

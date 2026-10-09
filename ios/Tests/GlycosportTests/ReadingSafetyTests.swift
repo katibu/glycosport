@@ -113,18 +113,25 @@ final class PumpClockTests: XCTestCase {
         )
     }
 
-    func testRepeatedHourLiveReadingFollowsCareLinkUploadTime() throws {
-        func reading(uploadedAt: String) throws -> GlucoseReading {
-            let upload = utc.date(from: uploadedAt)!
-            return try parse([
-                "lastSG": ["sg": 120, "datetime": "2026-10-25T02:30:00.000Z"],
-                "lastMedicalDeviceDataUpdateServerTime": Int(upload.timeIntervalSince1970 * 1000)
-            ], receivedAt: upload.addingTimeInterval(60))
+    func testRepeatedHourLiveReadingNeverLooksFresher() throws {
+        // 02:30 can be 00:30Z or 01:30Z. Even when CareLink's upload is at 01:31Z the reading
+        // may be the first one with the sensor lost since: it must not be shown as 1 min old.
+        let upload = utc.date(from: "2026-10-25T01:31:00Z")!
+        let reading = try parse([
+            "lastSG": ["sg": 120, "datetime": "2026-10-25T02:30:00.000Z"],
+            "lastMedicalDeviceDataUpdateServerTime": Int(upload.timeIntervalSince1970 * 1000)
+        ], receivedAt: upload.addingTimeInterval(60))
+        XCTAssertEqual(reading.sourceTimestamp, utc.date(from: "2026-10-25T00:30:00Z"))
+    }
+
+    func testRepeatedHourNewestFirstListIsLeftAlone() throws {
+        let times = ["2026-10-25T03:00:00", "2026-10-25T02:55:00", "2026-10-25T02:30:00"]
+        let payload: [String: Any] = ["sgs": times.enumerated().map { ["sg": 100 + $0.offset, "datetime": $0.element + ".000Z"] }]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let samples = CareLinkReadingParser.$pumpTimeZone.withValue(madrid) {
+            CareLinkReadingParser.history(data, now: utc.date(from: "2026-10-25T02:10:00Z")!)
         }
-        // First pass of the hour (summer time): accepted, not rejected as "future".
-        XCTAssertEqual(try reading(uploadedAt: "2026-10-25T00:31:00Z").sourceTimestamp, utc.date(from: "2026-10-25T00:30:00Z"))
-        // Second pass (winter time): the later instant, so it is not shown an hour old.
-        XCTAssertEqual(try reading(uploadedAt: "2026-10-25T01:31:00Z").sourceTimestamp, utc.date(from: "2026-10-25T01:30:00Z"))
+        XCTAssertEqual(samples.map(\.timestamp), [utc.date(from: "2026-10-25T00:30:00Z"), utc.date(from: "2026-10-25T00:55:00Z"), utc.date(from: "2026-10-25T02:00:00Z")])
     }
 
     func testRepeatedHourHistoryStaysInOrder() throws {
