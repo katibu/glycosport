@@ -79,6 +79,10 @@ final class AppModel: ObservableObject {
             guard let self else { return }
             self.activityLog.append(payload: payload, glucoseReading: self.reading, careLinkMetrics: self.careLinkMetrics)
         }
+        garminBridge.onSendResult = { [weak self] result in
+            self?.log(.garminRequest, UIApplication.shared.applicationState == .background, .unchanged,
+                      detail: "Garmin · " + result, now: Date())
+        }
         garminBridge.onIntervention = { [weak self] payload in
             guard let self else { return }
             let before = self.activityLog.interventions.count

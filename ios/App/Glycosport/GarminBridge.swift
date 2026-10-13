@@ -28,6 +28,8 @@ final class GarminBridge: NSObject, ObservableObject {
     var onRefreshRequested: ((String?) -> Void)?
     var onActivitySample: (([String: Any]) -> Void)?
     var onIntervention: (([String: Any]) -> Void)?
+    /// Diagnostic line for the sync log: what Garmin answered for each app, or that it did not answer.
+    var onSendResult: ((String) -> Void)?
 
     /// Garmin Connect can queue a Connect IQ message even while device
     /// discovery is still reporting `.connecting`. Requiring `.ready` made the
@@ -54,6 +56,8 @@ final class GarminBridge: NSObject, ObservableObject {
     private var pendingHistory: [GlucoseSample] = []
     private var pendingMetrics: CareLinkMetrics?
     private var retryCount = 0
+    private var lastAttemptID: UUID?
+    private var unanswered: Set<String> = []
 
     override init() {
         autoSyncEnabled = UserDefaults.standard.bool(forKey: "garmin.autoSync.enabled")
@@ -147,19 +151,35 @@ final class GarminBridge: NSObject, ObservableObject {
         pendingSendCompletions = apps.count
         successfulSendCompletions = 0
         failedSendResultCode = nil
+        lastAttemptID = attemptID
+        unanswered = Set(apps.map(appName))
 
         for app in apps {
+            let name = appName(app)
             sdk?.sendMessage(
                 reading.garminPayload(history: history, metrics: metrics),
                 to: app,
                 progress: { _, _ in },
                 completion: { [weak self] result in
                     Task { @MainActor in
-                        self?.recordSendCompletion(result, attemptID: attemptID)
+                        guard let self else { return }
+                        if self.lastAttemptID == attemptID {
+                            self.unanswered.remove(name)
+                            self.onSendResult?(name + ": " + (result == .success
+                                ? L10n.t("rebut al rellotge", "recibido en el reloj", "received by the watch")
+                                : L10n.t("rebutjat", "rechazado", "rejected") + " (" + NSStringFromSendMessageResult(result) + ")"))
+                        }
+                        self.recordSendCompletion(result, attemptID: attemptID)
                     }
                 },
                 isTransient: false
             )
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(30))
+            guard let self, self.lastAttemptID == attemptID, !self.unanswered.isEmpty else { return }
+            self.onSendResult?(self.unanswered.sorted().joined(separator: ", ") + ": "
+                + L10n.t("Garmin no ha respost en 30 s", "Garmin no ha respondido en 30 s", "no answer from Garmin in 30 s"))
         }
 
         // The SDK can keep its completion pending indefinitely when no Connect IQ
@@ -172,6 +192,8 @@ final class GarminBridge: NSObject, ObservableObject {
             "Message delivered to Garmin Connect; waiting for \(displayDeviceName) to collect it."
         )
     }
+
+    private func appName(_ app: IQApp) -> String { app.uuid == glanceUUID ? "Glance" : "Data Field" }
 
     private func configure(_ selected: IQDevice) {
         if let device {
