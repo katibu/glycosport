@@ -58,6 +58,10 @@ final class GarminBridge: NSObject, ObservableObject {
     private var retryCount = 0
     private var lastAttemptID: UUID?
     private var unanswered: Set<String> = []
+    private var attemptAnswered = false
+    /// Sends in a row where Garmin received nothing; after a long time in the background
+    /// the SDK can stop delivering phone → watch while watch → phone keeps working.
+    private var sendsWithoutDelivery = 0
 
     override init() {
         autoSyncEnabled = UserDefaults.standard.bool(forKey: "garmin.autoSync.enabled")
@@ -153,6 +157,7 @@ final class GarminBridge: NSObject, ObservableObject {
         failedSendResultCode = nil
         lastAttemptID = attemptID
         unanswered = Set(apps.map(appName))
+        attemptAnswered = false
 
         for app in apps {
             let name = appName(app)
@@ -165,6 +170,7 @@ final class GarminBridge: NSObject, ObservableObject {
                         guard let self else { return }
                         if self.lastAttemptID == attemptID {
                             self.unanswered.remove(name)
+                            if result == .success { self.attemptAnswered = true; self.sendsWithoutDelivery = 0 }
                             self.onSendResult?(name + ": " + (result == .success
                                 ? L10n.t("rebut al rellotge", "recibido en el reloj", "received by the watch")
                                 : L10n.t("rebutjat", "rechazado", "rejected") + " (" + NSStringFromSendMessageResult(result) + ")"))
@@ -177,9 +183,14 @@ final class GarminBridge: NSObject, ObservableObject {
         }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(30))
-            guard let self, self.lastAttemptID == attemptID, !self.unanswered.isEmpty else { return }
-            self.onSendResult?(self.unanswered.sorted().joined(separator: ", ") + ": "
-                + L10n.t("Garmin no ha respost en 30 s", "Garmin no ha respondido en 30 s", "no answer from Garmin in 30 s"))
+            guard let self, self.lastAttemptID == attemptID else { return }
+            if !self.unanswered.isEmpty {
+                self.onSendResult?(self.unanswered.sorted().joined(separator: ", ") + ": "
+                    + L10n.t("Garmin no ha respost en 30 s", "Garmin no ha respondido en 30 s", "no answer from Garmin in 30 s"))
+            }
+            guard !self.attemptAnswered else { return }
+            self.sendsWithoutDelivery += 1
+            if self.sendsWithoutDelivery >= 3 { self.reconnect() }
         }
 
         // The SDK can keep its completion pending indefinitely when no Connect IQ
@@ -194,6 +205,32 @@ final class GarminBridge: NSObject, ObservableObject {
     }
 
     private func appName(_ app: IQApp) -> String { app.uuid == glanceUUID ? "Glance" : "Data Field" }
+
+    /// Registers the watch and both apps again with the SDK, as a relaunch of the app does,
+    /// and logs what Garmin Connect reports about each app.
+    private func reconnect() {
+        guard let device else { return }
+        onSendResult?(L10n.t(
+            "\(sendsWithoutDelivery) enviaments seguits sense arribar al rellotge: es torna a connectar amb Garmin",
+            "\(sendsWithoutDelivery) envíos seguidos sin llegar al reloj: se vuelve a conectar con Garmin",
+            "\(sendsWithoutDelivery) sends in a row did not reach the watch: reconnecting to Garmin"))
+        sendsWithoutDelivery = 0
+        sdk?.unregister(forAllAppMessages: self)
+        configure(device)
+        for app in apps {
+            let name = appName(app)
+            sdk?.getAppStatus(app) { [weak self] appStatus in
+                let installed = appStatus?.isInstalled, version = appStatus?.version
+                Task { @MainActor in
+                    let state = installed.map {
+                        $0 ? L10n.t("instal·lada", "instalada", "installed") + " (v\(version ?? 0))"
+                            : L10n.t("no instal·lada al rellotge", "no instalada en el reloj", "not installed on the watch")
+                    } ?? L10n.t("Garmin Connect no respon", "Garmin Connect no responde", "Garmin Connect does not answer")
+                    self?.onSendResult?(name + ": " + state)
+                }
+            }
+        }
+    }
 
     private func configure(_ selected: IQDevice) {
         if let device {
