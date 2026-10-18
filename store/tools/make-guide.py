@@ -420,19 +420,6 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 .grat.br { bottom: 0; right: 0; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
 .video-hero { position: absolute; inset: 0; }
 .video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.video-placeholder { position: absolute; right: 0; top: 0; }
-.video-note {
-  display: block;
-  font: 500 .8125rem/1 var(--font-num);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  background: var(--sheet);
-  border-left: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
-  padding: 8px 12px;
-  white-space: nowrap;
-}
-.logo.big { display: none; }
 .sheet-legend { grid-area: legend; display: flex; flex-direction: column; gap: 16px; padding: 28px 28px 24px; background: var(--sheet); }
 .sheet-legend > p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); max-width: 34rem; }
 .sheet-legend > p + p { color: var(--muted); }
@@ -461,15 +448,27 @@ a.store:hover::after { transform: translateX(4px); }
 .trust strong { color: var(--ink); }
 .trust svg { width: 20px; height: 20px; color: var(--go); margin-top: 2px; }
 .trust strong { display: block; font-size: 1rem; }
-.sheet-profile {
-  grid-area: profile;
-  display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-  padding: 28px 32px 32px;
-  border-top: 1px solid var(--ink);
+.sheet-profile { grid-area: profile; padding: 28px 32px 32px; border-top: 1px solid var(--ink); }
+.sheet > .watch-stage {
+  grid-area: field;
+  align-self: end;
+  justify-self: end;
+  z-index: 2;
+  margin: 0 22px 44px 0;
+  padding: 18px 18px 14px;
+  background: var(--sheet);
+  border: 1px solid var(--ink);
+  box-shadow: 0 0 0 4px var(--sheet), 0 0 0 5px var(--ink);
+  max-width: 270px;
 }
+.sheet > .watch-stage .watch { width: 200px; }
+.sheet > .watch-stage .glance .value { font-size: 58px; }
+.sheet > .watch-stage .glance .arrow { width: 36px; height: 36px; }
+.sheet > .watch-stage .glance .age { font-size: 14px; }
+.sheet > .watch-stage .legend { font-size: .75rem; gap: 4px 10px; }
+.sheet.has-video { grid-template-areas: "field legend" "watch watch" "profile profile"; }
+.sheet.has-video > .watch-stage { grid-area: watch; justify-self: center; margin: 24px 0 0; max-width: none; }
+.route .pin { fill: var(--pinc, var(--clay)); stroke: #FFFFFF; stroke-width: 5; }
 
 /* Index strip under the sheet: the jump links */
 .jump-slot { margin: 18px 6px 0; }
@@ -852,16 +851,16 @@ html:has(dialog.policy[open]) { overflow: hidden; }
 
 /* Narrower sheets */
 @media (max-width: 1023px) {
-  .sheet { grid-template-columns: minmax(0, 1fr); grid-template-areas: "field" "legend" "profile"; }
+  .sheet, .sheet.has-video { grid-template-columns: minmax(0, 1fr); grid-template-areas: "field" "legend" "watch" "profile"; }
+  .sheet > .watch-stage { grid-area: watch; justify-self: stretch; margin: 0; padding: 28px 20px 8px; border: 0; border-top: 1px solid var(--ink); box-shadow: none; max-width: none; }
+  .sheet > .watch-stage .watch { width: min(70vw, 260px); }
   .sheet-field { min-height: clamp(260px, 56vw, 420px); border-right: 0; border-bottom: 1px solid var(--ink); }
-  .sheet-profile { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 28px; }
   main > section { grid-template-columns: minmax(0, 1fr); }
   main > section > *, main > section > h2 { grid-column: 1; }
   main > section > h2 { position: static; grid-row: auto; margin-bottom: 24px; }
   .compat { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
-  .sheet-profile { grid-template-columns: minmax(0, 1fr); }
   .mini { display: inline; margin-right: auto; order: 1; }
   .session-head { flex-wrap: wrap; row-gap: 8px; align-items: center; }
   .session-head .title { flex-basis: 100%; }
@@ -883,8 +882,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
   footer { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .video-placeholder { top: 21px; right: auto; left: 0; }
-  .video-note { border-left: 0; border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); }
 }
 @media (max-width: 640px) {
   .jump .full { display: none; }
@@ -1249,6 +1246,12 @@ HTML = f"""<meta charset="utf-8">
     $("s-dot").style.left = left;
     $("s-dot").style.top = pct(Y(spline(G, minute)), 240);
     $("s-dot").style.setProperty("--dotc", paper[level(spline(G, minute))]);   // the real glucose now
+    const way = $("m-way"), pin = $("m-pin");                   // the same minute on the map's trail
+    if (way && pin) {{
+      const at = way.getPointAtLength(way.getTotalLength() * Math.min(minute, 60) / 60);
+      pin.setAttribute("cx", at.x.toFixed(1)); pin.setAttribute("cy", at.y.toFixed(1));
+      pin.style.setProperty("--pinc", level(spline(G, minute)) === "range" ? "var(--clay)" : face[level(spline(G, minute))]);
+    }}
     const read = $("s-read");                                   // when the watch's reading was measured
     read.hidden = stale;
     read.style.left = pct(X(shown), 1000);
@@ -1508,12 +1511,14 @@ ROUTE = f"""<svg class="route" viewBox="0 0 1600 900" preserveAspectRatio="xMidY
     <text x="880" y="592">28°00′ N</text><text x="880" y="248">28°02′ N</text>
   </g>
   <g class="north" transform="translate(1110 170)"><path d="M0 34V-26M-9 -12 0 -30 9 -12"/><text x="0" y="62">N</text></g>
-  <g class="scale" transform="translate(880 860)">
+  <g class="scale" transform="translate(470 150)">
     <rect width="92.5" height="9"/><rect class="w" x="92.5" width="92.5" height="9"/>
     <text x="0" y="-10">0</text><text x="92.5" y="-10">1</text><text x="185" y="-10">2 km</text>
   </g>
   <path class="trail" pathLength="1000" style="--len:1000" d="M650 900 C680 868 712 836 736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647"/>
   <circle class="stop" cx="736" cy="802" r="11"/><circle class="stop end" cx="731" cy="647" r="11"/>
+  <path id="m-way" d="M736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647" fill="none" stroke="none"/>
+  <circle class="pin" id="m-pin" cx="736" cy="802" r="15"/>
   <path class="peak" d="M708 440 l14 -24 l14 24 z"/>
 </svg>"""
 TOPO = topo.svg().replace('aria-hidden="true">', 'aria-hidden="true"><image href="img/relleu.webp" width="1600" height="900" preserveAspectRatio="none"/>', 1)
@@ -1524,19 +1529,14 @@ TOPO = topo.svg().replace('aria-hidden="true">', 'aria-hidden="true"><image href
 VIDEO = None          # e.g. "glycosport.mp4"
 POSTER = None         # optional still image shown before the video plays
 
-placeholder = ('<div class="video-placeholder">'
-               + t("Vídeo de presentació · aviat", "Vídeo de presentación · pronto", "Presentation video · soon", "span", "video-note") + '</div>')
-if VIDEO:
-    video_block = placeholder + (f'<video src="{VIDEO}"' + (f' poster="{POSTER}"' if POSTER else "") +
-                   ' autoplay muted loop playsinline aria-label="Glycosport"></video>')
-else:
-    video_block = placeholder
+video_block = (f'<div class="video-hero"><video src="{VIDEO}"' + (f' poster="{POSTER}"' if POSTER else "") +
+               ' autoplay muted loop playsinline aria-label="Glycosport"></video></div>') if VIDEO else ""
 
-PRESENT_HERO = f"""    <div class="sheet">
+PRESENT_HERO = f"""    <div class="sheet{' has-video' if VIDEO else ''}">
       <div class="sheet-field">
         {TOPO}
         {ROUTE}
-        <div class="video-hero">{video_block}</div>
+        {video_block}
         <span class="grat tl" aria-hidden="true">PUMORI · KHUMBU · NEPAL</span>
         <span class="grat br" aria-hidden="true">FULL 1 · CORBES CADA 100 M</span>
       </div>
@@ -1548,8 +1548,8 @@ PRESENT_HERO = f"""    <div class="sheet">
         {HERO_JOIN}
         {HERO_TRUST}
       </div>
+      {HERO_WATCH}
       <div class="sheet-profile">
-        {HERO_WATCH}
         {HERO_SESSION}
       </div>
     </div>
