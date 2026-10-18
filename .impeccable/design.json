@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-18T16:32:20+00:00",
+  "title": "Design System: Glycosport",
+  "extensions": {
+    "colorMeta": {
+      "clay": {
+        "role": "primary",
+        "displayName": "Expedition Clay",
+        "canonical": "#C27A56",
+        "tonalRamp": [
+          "#180500",
+          "#3F1803",
+          "#6C2C02",
+          "#904C29",
+          "#B56E4A",
+          "#DA906C",
+          "#FCB795",
+          "#FEEAE0"
+        ]
+      },
+      "clay-text": {
+        "role": "primary",
+        "displayName": "Fired Clay Text",
+        "canonical": "#9A5434",
+        "tonalRamp": [
+          "#1A0400",
+          "#411500",
+          "#6D2B06",
+          "#914C2C",
+          "#B66D4D",
+          "#DB906E",
+          "#FDB697",
+          "#FFE9E0"
+        ]
+      },
+      "clay-soft": {
+        "role": "primary",
+        "displayName": "Clay Wash",
+        "canonical": "#F1DFD3",
+        "tonalRamp": [
+          "#130803",
+          "#2F2219",
+          "#4D3F35",
+          "#6D5E53",
+          "#8F7F74",
+          "#B2A196",
+          "#D7C5BA",
+          "#FDEBDE"
+        ]
+      },
+      "pine-ink": {
+        "role": "neutral",
+        "displayName": "Pine Ink",
+        "canonical": "#1C3128",
+        "tonalRamp": [
+          "#000F08",
+          "#152A21",
+          "#32483E",
+          "#51675D",
+          "#71897E",
+          "#93ACA0",
+          "#B7D0C4",
+          "#DCF6E9"
+        ]
+      },
+      "pine-muted": {
+        "role": "neutral",
+        "displayName": "Pine Muted",
+        "canonical": "#4A5B51",
+        "tonalRamp": [
+          "#020F07",
+          "#1A2920",
+          "#36463D",
+          "#55665C",
+          "#75877D",
+          "#98AA9F",
+          "#BBCFC3",
+          "#E0F4E8"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Map Paper",
+        "canonical": "#FAFAFA",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Legend White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#C3CDC2",
+        "tonalRamp": [
+          "#070D06",
+          "#20271F",
+          "#3C453C",
+          "#5B645A",
+          "#7C857B",
+          "#9FA89E",
+          "#C2CCC1",
+          "#E8F2E7"
+        ]
+      },
+      "contour": {
+        "role": "map",
+        "displayName": "Contour Brown",
+        "canonical": "#7A5634",
+        "tonalRamp": [
+          "#150800",
+          "#371E03",
+          "#5B3917",
+          "#7D5937",
+          "#A07A57",
+          "#C49C78",
+          "#EAC09B",
+          "#FFEAD9"
+        ]
+      },
+      "contour-index": {
+        "role": "map",
+        "displayName": "Index Contour",
+        "canonical": "#6A4426",
+        "tonalRamp": [
+          "#160700",
+          "#3B1C01",
+          "#5D381A",
+          "#7F5739",
+          "#A27859",
+          "#C69B7B",
+          "#ECBF9E",
+          "#FFEADC"
+        ]
+      },
+      "graticule-ink": {
+        "role": "map",
+        "displayName": "Graticule Blue",
+        "canonical": "#1F4F78",
+        "tonalRamp": [
+          "#000C1B",
+          "#002745",
+          "#13456D",
+          "#366590",
+          "#5787B3",
+          "#79AAD9",
+          "#9CCFFF",
+          "#E2F0FE"
+        ]
+      },
+      "terrain-fill": {
+        "role": "map",
+        "displayName": "Terrain Fill",
+        "canonical": "#E2D8C8",
+        "tonalRamp": [
+          "#110A02",
+          "#2B2418",
+          "#494134",
+          "#696052",
+          "#8A8172",
+          "#ADA494",
+          "#D2C8B8",
+          "#F7EDDD"
+        ]
+      },
+      "glucose": {
+        "role": "data",
+        "displayName": "Glucose Blue",
+        "canonical": "#2B8AC0",
+        "tonalRamp": [
+          "#000D18",
+          "#02283D",
+          "#0D4766",
+          "#0C6897",
+          "#2C8BC1",
+          "#55AFE7",
+          "#94D2FC",
+          "#E0F1FD"
+        ]
+      },
+      "carbs": {
+        "role": "data",
+        "displayName": "Carbs Vermilion",
+        "canonical": "#C2410C",
+        "tonalRamp": [
+          "#1B0300",
+          "#451101",
+          "#722509",
+          "#A73606",
+          "#D55325",
+          "#FD784C",
+          "#FEB59D",
+          "#FEEAE3"
+        ]
+      },
+      "insulin": {
+        "role": "data",
+        "displayName": "Insulin Violet",
+        "canonical": "#6D28D9",
+        "tonalRamp": [
+          "#0F002A",
+          "#2C0362",
+          "#4C129D",
+          "#6E29DA",
+          "#8B5DF6",
+          "#A990FF",
+          "#CAC0FC",
+          "#EEECFE"
+        ]
+      },
+      "range-high": {
+        "role": "state",
+        "displayName": "Range Orange",
+        "canonical": "#FF5500",
+        "tonalRamp": [
+          "#1B0300",
+          "#451100",
+          "#722506",
+          "#A73500",
+          "#D65221",
+          "#FE7749",
+          "#FFB49C",
+          "#FEEAE3"
+        ]
+      },
+      "range-critical": {
+        "role": "state",
+        "displayName": "Range Raspberry",
+        "canonical": "#FF0055",
+        "tonalRamp": [
+          "#1E0004",
+          "#4A0514",
+          "#7E0226",
+          "#B2163D",
+          "#EB2053",
+          "#FB7382",
+          "#FDB2B6",
+          "#FFE8E9"
+        ]
+      },
+      "switch-on": {
+        "role": "state",
+        "displayName": "Switch Green",
+        "canonical": "#2F8F4E",
+        "tonalRamp": [
+          "#001003",
+          "#012E11",
+          "#0A5025",
+          "#047536",
+          "#3A9856",
+          "#60BC78",
+          "#85E29B",
+          "#C9FED4"
+        ]
+      },
+      "watch-face": {
+        "role": "neutral",
+        "displayName": "Watch Face",
+        "canonical": "#0E1311",
+        "tonalRamp": [
+          "#080C0A",
+          "#212624",
+          "#3E4441",
+          "#5D6360",
+          "#7D8481",
+          "#A0A7A4",
+          "#C4CBC8",
+          "#E9F0ED"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Sheet Title",
+        "purpose": "h1 in the legend, once per page."
+      },
+      "headline": {
+        "displayName": "Place-Name Heading",
+        "purpose": "Section headings, uppercase, in the margin column; also the index strip."
+      },
+      "title": {
+        "displayName": "Legend Term",
+        "purpose": "h3: legend terms, boxed-note and disclosure titles."
+      },
+      "body": {
+        "displayName": "Prose",
+        "purpose": "All running text, 36-40rem measure."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Muted opening paragraph of a section."
+      },
+      "label": {
+        "displayName": "Legend Caption",
+        "purpose": "Uppercase caption naming the block it sits on; never a kicker above a heading."
+      },
+      "numeral": {
+        "displayName": "Measurement",
+        "purpose": "Every number, coordinate, code and date, tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "neatline",
+        "value": "0 0 0 5px var(--paper), 0 0 0 6px var(--ink)",
+        "purpose": "Double neatline around the sheet and dialogs."
+      },
+      {
+        "name": "device-lift",
+        "value": "0 30px 60px -20px rgba(28,49,40,.35), 0 0 0 1px rgba(28,49,40,.14)",
+        "purpose": "Phone mockup only."
+      },
+      {
+        "name": "watch-inset",
+        "value": "0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px rgba(28,49,40,.35)",
+        "purpose": "Round watch inset: ringed like a map detail circle, lifted as a real object."
+      },
+      {
+        "name": "dialog-lift",
+        "value": "0 0 0 5px var(--sheet), 0 0 0 6px var(--ink), 0 16px 32px -12px rgba(28,49,40,.4)",
+        "purpose": "Open policy dialog."
+      },
+      {
+        "name": "strip-lift",
+        "value": "0 2px 10px rgba(28,49,40,.08)",
+        "purpose": "Fixed jump strip."
+      }
+    ],
+    "motion": [
+      {
+        "name": "trail-draw",
+        "value": "2.4s cubic-bezier(.16, 1, .3, 1) .3s",
+        "purpose": "The clay trail draws itself on load; only under prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Store-row arrow slide (.2s, 4px)."
+      },
+      {
+        "name": "fill-hover",
+        "value": "background-color .2s ease",
+        "purpose": "Index strip cell hover."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "560px"
+      },
+      {
+        "name": "short-labels",
+        "value": "640px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "profile-stack",
+        "value": "860px"
+      },
+      {
+        "name": "sheet-stack",
+        "value": "1023px"
+      },
+      {
+        "name": "waypoints",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Segmented Picker",
+      "kind": "button",
+      "refersTo": "segmented-button",
+      "description": "Platform, device and language choice: ruled cells sharing borders; the pressed cell is pine.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-b\" aria-pressed=\"true\">iPhone</button><button class=\"ds-seg-b\" aria-pressed=\"false\">Android</button></div>",
+      "css": ":root{--paper:#FAFAFA;--sheet:#FFFFFF;--ink:#1C3128;--muted:#4A5B51;--line:#C3CDC2;--clay:#C27A56;--link:#9A5434} .ds-seg{display:flex} .ds-seg-b{min-height:44px;padding:0 18px;font:600 .9375rem \"IBM Plex Sans\",sans-serif;color:#1C3128;background:transparent;border:1px solid #1C3128;cursor:pointer} .ds-seg-b+.ds-seg-b{border-left:0} .ds-seg-b:hover{background:#FFFFFF} .ds-seg-b[aria-pressed=\"true\"]{background:#1C3128;color:#FAFAFA} .ds-seg-b:focus-visible{outline:2px solid #C27A56;outline-offset:3px}"
+    },
+    {
+      "name": "Utility Button",
+      "kind": "button",
+      "refersTo": "utility-button",
+      "description": "Replay and copy: a mono uppercase ruled box.",
+      "html": "<button class=\"ds-util\">Copia</button>",
+      "css": ".ds-util{font:500 .8125rem \"IBM Plex Mono\",monospace;letter-spacing:.04em;text-transform:uppercase;color:#1C3128;background:transparent;border:1px solid #1C3128;padding:8px 12px;cursor:pointer} .ds-util:hover{background:#FFFFFF} .ds-util:focus-visible{outline:2px solid #C27A56;outline-offset:3px}"
+    },
+    {
+      "name": "Index Strip",
+      "kind": "nav",
+      "refersTo": "jump-strip-link",
+      "description": "The jump menu under the sheet: equal Alumni Sans cells between pine rules.",
+      "html": "<nav class=\"ds-jump\"><a href=\"#\" aria-current=\"true\">Rellotges compatibles</a><a href=\"#\">Guia d'ús</a><a href=\"#\">Si alguna cosa no va</a></nav>",
+      "css": ".ds-jump{display:flex;border-block:1px solid #1C3128;font:700 1.25rem/1.2 \"Alumni Sans\",\"IBM Plex Sans Condensed\",sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#FAFAFA} .ds-jump a{flex:1 1 0;text-align:center;white-space:nowrap;padding:14px 12px;color:#1C3128;text-decoration:none;transition:background-color .2s ease} .ds-jump a+a{border-left:1px solid #1C3128} .ds-jump a:hover{background:#FFFFFF} .ds-jump a[aria-current]{background:#1C3128;color:#FAFAFA} .ds-jump a:focus-visible{outline:2px solid #C27A56;outline-offset:3px}"
+    },
+    {
+      "name": "Store Row",
+      "kind": "custom",
+      "refersTo": "store-row",
+      "description": "Legend entry for a store: ruled symbol tile, name over platform, clay arrow that slides on hover.",
+      "html": "<a class=\"ds-store\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M11 18.5h2\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg><span>App Store<small>iPhone</small></span><i></i></a>",
+      "css": ".ds-store{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:6px 0;border-top:1px solid #1C3128;border-bottom:1px solid #C3CDC2;color:#1C3128;text-decoration:none;font:600 1rem/1.15 \"IBM Plex Sans\",sans-serif} .ds-store svg{width:36px;height:36px;padding:6px;border:1px solid #1C3128;background:#FAFAFA;color:#C27A56;box-sizing:border-box} .ds-store small{display:block;font:400 .8125rem/1.3 \"IBM Plex Sans\",sans-serif;color:#4A5B51} .ds-store i{width:16px;height:16px;background:#C27A56;clip-path:polygon(0 42%,62% 42%,40% 15%,52% 5%,100% 50%,52% 95%,40% 85%,62% 58%,0 58%);transition:transform .2s cubic-bezier(.16,1,.3,1)} .ds-store:hover i{transform:translateX(4px)} .ds-store:focus-visible{outline:2px solid #C27A56;outline-offset:3px}"
+    },
+    {
+      "name": "Legend Box",
+      "kind": "card",
+      "refersTo": "legend-box",
+      "description": "White inset box with a 1px pine frame: compatible watches, warnings, the disclaimer.",
+      "html": "<div class=\"ds-box\"><h3>Rellotges Garmin compatibles</h3><p>El Glance i el Data Field funcionen en aquests 29 models.</p></div>",
+      "css": ".ds-box{max-width:44rem;padding:22px 28px;border:1px solid #1C3128;background:#FFFFFF;color:#1C3128} .ds-box h3{margin:0 0 6px;font:700 1.625rem/1.1 \"Alumni Sans\",\"IBM Plex Sans Condensed\",sans-serif} .ds-box p{margin:0;font:400 .9375rem/1.6 \"IBM Plex Sans\",sans-serif;color:#4A5B51}"
+    },
+    {
+      "name": "Waypoint Heading",
+      "kind": "custom",
+      "description": "Section heading on the dashed clay margin trail, marked by a hollow pine ring.",
+      "html": "<div class=\"ds-wp\"><h2>Guia d'ús</h2></div>",
+      "css": ".ds-wp{position:relative;padding:24px 0 48px;background:#FAFAFA} .ds-wp::before{content:\"\";position:absolute;left:6px;top:0;bottom:0;width:3px;background:repeating-linear-gradient(180deg,#C27A56 0 9px,transparent 9px 16px)} .ds-wp h2{position:relative;margin:0;padding-left:32px;font:700 2.375rem/1.05 \"Alumni Sans\",\"IBM Plex Sans Condensed\",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#1C3128} .ds-wp h2::before{content:\"\";position:absolute;left:0;top:.1em;width:15px;height:15px;border-radius:50%;border:2.5px solid #1C3128;background:#FAFAFA;box-sizing:border-box}"
+    },
+    {
+      "name": "Route Steps",
+      "kind": "custom",
+      "refersTo": "step-marker",
+      "description": "Numbered stations in Plex Mono joined by a dashed clay line.",
+      "html": "<ol class=\"ds-steps\"><li><span>Instal·la l'app Glycosport</span></li><li><span>Aparella el rellotge a Garmin Connect</span></li><li><span>Instal·la el Glance i el Data Field</span></li></ol>",
+      "css": ".ds-steps{list-style:none;counter-reset:s;padding:0;margin:0;font:400 1.0625rem/1.6 \"IBM Plex Sans\",sans-serif;color:#1C3128} .ds-steps li{counter-increment:s;position:relative;display:grid;grid-template-columns:34px 1fr;column-gap:18px;padding-bottom:22px} .ds-steps li::before{content:counter(s);width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid #1C3128;background:#FAFAFA;display:grid;place-items:center;font:500 .9375rem/1 \"IBM Plex Mono\",monospace;position:relative;z-index:1} .ds-steps li:not(:last-child)::after{content:\"\";position:absolute;left:16px;top:34px;bottom:0;width:2px;background:repeating-linear-gradient(180deg,#C27A56 0 6px,transparent 6px 11px)} .ds-steps li span{padding-top:4px;font-weight:600}"
+    },
+    {
+      "name": "Policy Dialog",
+      "kind": "custom",
+      "refersTo": "policy-dialog",
+      "description": "Legend-white dialog with the double neatline and a square close button.",
+      "html": "<div class=\"ds-dlg\"><div class=\"ds-dlg-h\"><h2>Política de privacitat</h2><button class=\"ds-x\" aria-label=\"Tanca\"><svg viewBox=\"0 0 18 18\"><path d=\"M3 3l12 12M15 3L3 15\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg></button></div><p class=\"ds-dlg-u\">2026-10-01</p><p class=\"ds-dlg-b\">Glycosport no té servidor propi.</p></div>",
+      "css": ".ds-dlg{max-width:44rem;margin:8px;border:1px solid #1C3128;background:#FFFFFF;color:#1C3128;box-shadow:0 0 0 5px #FFFFFF,0 0 0 6px #1C3128,0 16px 32px -12px rgba(28,49,40,.4)} .ds-dlg-h{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 20px 0 28px} .ds-dlg-h h2{margin:0;font:700 1.625rem/1.05 \"Alumni Sans\",sans-serif;letter-spacing:.1em;text-transform:uppercase} .ds-x{display:grid;place-items:center;width:44px;height:44px;border:1px solid #1C3128;background:transparent;color:#1C3128;cursor:pointer} .ds-x:hover{background:#FAFAFA} .ds-x:focus-visible{outline:2px solid #C27A56;outline-offset:3px} .ds-x svg{width:18px;height:18px} .ds-dlg-u{margin:4px 28px 0;font:500 .8125rem \"IBM Plex Mono\",monospace;color:#4A5B51} .ds-dlg-b{margin:0;padding:16px 28px 28px;font:400 1.0625rem/1.6 \"IBM Plex Sans\",sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Excursion Sheet",
+    "overview": "The page is one printed excursion map, of the kind ICGC or Editorial Alpina publish: a neatline frames the first viewport, the map field is real terrain, the product is explained in the legend, and glucose is drawn as one more route. The terrain is the real Pumori (7161 m) and the Khumbu, Nepal, rendered from AWS Terrain Tiles (SRTM, NASA) as shaded relief with elevation tints (moraine browns to snow, light from the north-west), contours every 100 m with an index line every 500 m, a graticule at real coordinates, north arrow, kilometre scale bar and sheet number. The real trail from Gorak Shep to Kala Patthar is drawn in clay.\n\nThe ground is a near-white paper (#FAFAFA) with pure white legend and inset boxes; ink is a deep pine, never black. Structure comes from ruled frames and hairlines, the way a map legend is built, not from cards, fills or shadows. Below the sheet the guide reads as a route: on desktop a dashed clay trail runs down the left margin and every section heading is a waypoint on it; setup steps are numbered stations joined by the same dashed clay line. The only dark surfaces are the watch and the phone, shown as the real devices.\n\nDensity is calm and legible: one prose column at 36-40rem, generous section rhythm (64px), and every number set in mono so it reads as a measurement. The map is a field, not a poster: it carries no place names (the owner removed them) and its single authored motion is the trail drawing itself on load.",
+    "keyCharacteristics": [
+      "Near-white paper with white ruled boxes; pine ink; clay as the one brand accent and the route colour.",
+      "Real terrain as the hero field, with true cartographic furniture and no place names.",
+      "Square ruled frames everywhere; round shapes only for waypoints, stations and real devices.",
+      "Alumni Sans for headings and the index strip, IBM Plex Sans for prose, Plex Sans Condensed for map and legend labels, Plex Mono for every number.",
+      "One authored motion: the clay trail draws itself; everything else stays still."
+    ],
+    "rules": [
+      {
+        "name": "The Shared Meaning Rule",
+        "body": "Glucose is blue, carbs vermilion, insulin violet, and the range colours are the watch's own. No web surface reassigns them to decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Clay Is the Route Rule",
+        "body": "Clay marks the path: the trail, the margin route, step connectors, arrows and symbols. It is not a section background or a button fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pine, Not Black Rule",
+        "body": "Ink is pine (`pine-ink`); pure black appears only inside device mockups.",
+        "section": "colors"
+      },
+      {
+        "name": "The Every Number in Mono Rule",
+        "body": "Coordinates, minutes, mg/dL, thresholds, step counters and language codes are set in Plex Mono with tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Alumni Owns Headings Rule",
+        "body": "Alumni Sans is for h1-h3, the jump strip and the closing line; it never sets prose or numbers.",
+        "section": "typography"
+      },
+      {
+        "name": "The Waypoint Rule",
+        "body": "From 1024px up, a 3px dashed clay trail (9px dash, 7px gap) runs down the left margin of every section, and each section heading is a waypoint: a 15px hollow pine ring on paper.",
+        "section": "layout"
+      },
+      {
+        "name": "The Drawn Depth Rule",
+        "body": "Paper elements are separated by rules, never by shadows; a shadow means a real object sits on the sheet.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** frame every paper block with a 1px pine rule and divide its rows with hairlines.",
+      "**Do** set every number, coordinate and code in IBM Plex Mono with tabular figures.",
+      "**Do** keep clay for routes, symbols, arrows and focus; use the deepened clay for clay-coloured text.",
+      "**Do** use the real watch range colours and the glucose blue, carbs vermilion and insulin violet whenever data appears.",
+      "**Do** keep the logo, clay and IBM Plex; Alumni Sans only for headings, the index strip and the closing line.",
+      "**Do** keep motion to the trail drawing itself, and respect reduced motion."
+    ],
+    "donts": [
+      "**Don't** put place names on the map field.",
+      "**Don't** tint the ground green-grey or cream; the paper is #FAFAFA with white boxes.",
+      "**Don't** separate paper blocks with shadows or rounded cards; rounding is for route points and real devices.",
+      "**Don't** use black for ink or dark sections outside the watch and phone.",
+      "**Don't** reuse the uppercase label style as a kicker above a heading; it only names the block it sits on."
+    ]
+  }
+}
