@@ -1510,9 +1510,9 @@ ROUTE = f"""<svg class="route" viewBox="0 0 1600 900" preserveAspectRatio="xMidY
     <rect width="92.5" height="9"/><rect class="w" x="92.5" width="92.5" height="9"/>
     <text x="0" y="-10">0</text><text x="92.5" y="-10">1</text><text x="185" y="-10">2 km</text>
   </g>
-  <path class="trail" pathLength="1000" style="--len:1000" d="M650 900 C680 868 712 836 736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647"/>
-  <circle class="stop" cx="736" cy="802" r="11"/><circle class="stop end" cx="731" cy="647" r="11"/>
-  <path id="m-way" d="M736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647" fill="none" stroke="none"/>
+  <path class="trail" pathLength="1000" style="--len:1000" d="M650 900 C680 868 712 836 736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647 L724 612 L726 575 L738 540 L722 505 L734 470 L722 440"/>
+  <circle class="stop" cx="736" cy="802" r="11"/><circle class="stop" cx="731" cy="647" r="9"/>
+  <path id="m-way" d="M736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647 L724 612 L726 575 L738 540 L722 505 L734 470 L722 440" fill="none" stroke="none"/>
   <circle class="pin" id="m-pin" cx="736" cy="802" r="15"/>
   <path class="peak" d="M708 440 l14 -24 l14 24 z"/>
 </svg>"""
