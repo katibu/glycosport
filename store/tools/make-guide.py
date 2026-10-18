@@ -202,9 +202,9 @@ MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>" 
 HERO_H1 = f"""<h1>{t("No t'aturis:<br> la glucosa, al canell.<br> La suor, cosa teva.",
                "No pares:<br> glucosa en la muñeca.<br> El sudor, cosa tuya.",
                "Don't stop:<br> glucose on your wrist.<br> The sweat's on you.")}</h1>"""
-HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la passa al Garmin i la desa amb l'entrenament: després veus què ha fet a cada pujada.",
-           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la pasa al Garmin y la guarda con el entrenamiento: luego ves qué ha hecho en cada subida.",
-           "Your Medtronic pump already knows your glucose. Glycosport hands it to your Garmin and saves it with the workout, so afterwards you see what it did on every climb.", "p")}"""
+HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la passa al Garmin i la desa amb l'entrenament: després veus què has fet i ho pots comparar i analitzar.",
+           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la pasa al Garmin y la guarda con el entrenamiento: luego ves lo que has hecho y puedes compararlo y analizarlo.",
+           "Your Medtronic pump already knows your glucose. Glycosport hands it to your Garmin and saves it with the workout, so afterwards you see what you did and can compare and analyse it.", "p")}"""
 HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, entre el ritme i el desnivell.",
            "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, entre el ritmo y el desnivel.",
            "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, next to pace and elevation.", "p")}"""
