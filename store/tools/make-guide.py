@@ -202,12 +202,12 @@ MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>" 
 HERO_H1 = f"""<h1>{t("No t'aturis:<br> la glucosa, al canell.<br> La suor, cosa teva.",
                "No pares:<br> glucosa en la muñeca.<br> El sudor, cosa tuya.",
                "Don't stop:<br> glucose on your wrist.<br> The sweat's on you.")}</h1>"""
-HERO_INTRO = f"""{t("Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.",
-           "Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.",
-           "Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.", "p")}"""
-HERO_SUB = f"""{t("Per a iPhone i Android. Al rellotge Garmin, un Glance per consultar&#8209;la des de l'esfera i un Data Field per veure&#8209;la dins de l'activitat.",
-           "Para iPhone y Android. En el reloj Garmin, un Glance para consultarla desde la esfera y un Data Field para verla dentro de la actividad.",
-           "For iPhone and Android. On the Garmin watch, a Glance to check it from the watch face and a Data Field to see it inside your activity.", "p")}"""
+HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la passa al Garmin i la desa amb l'entrenament: després veus què ha fet a cada pujada.",
+           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la pasa al Garmin y la guarda con el entrenamiento: luego ves qué ha hecho en cada subida.",
+           "Your Medtronic pump already knows your glucose. Glycosport hands it to your Garmin and saves it with the workout, so afterwards you see what it did on every climb.", "p")}"""
+HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, entre el ritme i el desnivell.",
+           "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, entre el ritmo y el desnivel.",
+           "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, next to pace and elevation.", "p")}"""
 HERO_TRUST = f"""<p class="trust">{msym(MS_EYE)}
           <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el faig servir quan entreno, amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.",
              "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo uso cuando entreno, con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.",
