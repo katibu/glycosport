@@ -381,6 +381,8 @@ enum ActivitySessionGrouper {
     /// Garmin can emit an initial timer-state sample before `Activity.Info.startTime`
     /// is available. Associate only those inferred starts that are very close to
     /// an explicit Garmin start, avoiding a second empty session.
+    static let preStartSeconds: TimeInterval = 15 * 60
+
     static func groups(_ samples: [GarminActivitySample]) -> [[GarminActivitySample]] {
         let explicitStarts = Array(Set(samples.compactMap(\.startTimestamp))).sorted()
         let grouped = Dictionary(grouping: samples) { sample -> Int in
@@ -412,11 +414,20 @@ enum ActivitySessionGrouper {
             return close
         }
 
+        let elapsed = TimeInterval(sample.elapsedMilliseconds) / 1_000
+        // Waiting on the start screen (GPS, a gel) sends samples before the timer has a
+        // start: they belong to the start that follows within 15 minutes.
+        if elapsed == 0, let next = starts.first(where: {
+            let ahead = $0.timeIntervalSince(sample.timestamp)
+            return ahead >= 0 && ahead <= preStartSeconds
+        }) {
+            return next
+        }
+
         // A stop-state sample may lose startTime. elapsedTime excludes pauses,
         // so timestamp-elapsed can be far from the real start. Attach it to the
         // most recent explicit start only when its elapsed duration fits inside
         // that activity's wall-clock window.
-        let elapsed = TimeInterval(sample.elapsedMilliseconds) / 1_000
         if elapsed == 0, sample.timerState != 3 {
             return starts.reversed().first { start in
                 let wallClock = sample.timestamp.timeIntervalSince(start)
@@ -589,7 +600,7 @@ final class ActivityLog: ObservableObject {
             summaries.first { abs($0.startedAt.timeIntervalSince(start)) < 120 }
         } ?? summaries.first { candidate in
             let end = endDate(for: candidate).addingTimeInterval(60 * 60)
-            return timestamp >= candidate.startedAt && timestamp <= end
+            return timestamp >= candidate.startedAt.addingTimeInterval(-ActivitySessionGrouper.preStartSeconds) && timestamp <= end
         }
         // No session yet and no start sent: keep the entry at its own time rather than lose it.
         let sessionStart = summary?.startedAt ?? explicitStart ?? timestamp

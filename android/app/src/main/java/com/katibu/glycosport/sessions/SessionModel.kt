@@ -202,6 +202,8 @@ object ActivityAnalyzer {
 }
 
 object SessionGrouper {
+    const val PRE_START_SECONDS = 15 * 60L
+
     /**
      * Garmin can emit a timer-state sample before startTime exists; attach it
      * to a nearby explicit start instead of creating an empty extra session.
@@ -222,9 +224,12 @@ object SessionGrouper {
 
     private fun matchingExplicitStart(sample: ActivitySample, inferred: Long, starts: List<Long>): Long? {
         starts.map { it to abs(it - inferred) }.filter { it.second <= 120 }.minByOrNull { it.second }?.let { return it.first }
+        val elapsed = sample.elapsedMilliseconds / 1000
+        // Waiting on the start screen (GPS, a gel) sends samples before the timer has a
+        // start: they belong to the start that follows within 15 minutes.
+        if (elapsed == 0L) starts.firstOrNull { it - sample.timestamp in 0..PRE_START_SECONDS }?.let { return it }
         // A stop sample may lose startTime; elapsed excludes pauses, so attach it
         // to the latest start whose wall-clock window can contain it.
-        val elapsed = sample.elapsedMilliseconds / 1000
         if (elapsed == 0L && sample.timerState != 3) {
             return starts.reversed().firstOrNull { start ->
                 val wall = sample.timestamp - start

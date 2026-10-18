@@ -269,6 +269,20 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(summary?.sampleCount, 3)
     }
 
+    func testWaitingBeforeTheTimerStartsIsNotAGhostSession() throws {
+        // Three minutes waiting for GPS: the watch sends a stopped sample with no start time.
+        let explicitStart = Date(timeIntervalSince1970: 1_900_000_000)
+        let waiting = activitySample(start: explicitStart.addingTimeInterval(-180), minute: 0, subSport: 0, zone: nil, glucose: nil,
+                                     hasExplicitStart: false, timerState: 0)
+        let recorded = [
+            activitySample(start: explicitStart, minute: 0, subSport: 0, zone: 2, glucose: 125),
+            activitySample(start: explicitStart, minute: 1, subSport: 0, zone: 2, glucose: 123)
+        ]
+        let groups = ActivitySessionGrouper.groups([waiting] + recorded)
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(ActivityAnalyzer.summary(for: try XCTUnwrap(groups.first))?.startedAt, explicitStart)
+    }
+
     func testActivitySessionGrouperKeepsSeparateNearbyActivities() {
         let firstStart = Date(timeIntervalSince1970: 1_900_000_000)
         let secondStart = firstStart.addingTimeInterval(10 * 60)

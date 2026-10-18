@@ -80,7 +80,7 @@ final class AppModel: ObservableObject {
             self.activityLog.append(payload: payload, glucoseReading: self.reading, careLinkMetrics: self.careLinkMetrics)
         }
         garminBridge.onSendResult = { [weak self] result in
-            self?.log(.garminRequest, UIApplication.shared.applicationState == .background, .unchanged,
+            self?.log(.garminRequest, UIApplication.shared.applicationState == .background, .note,
                       detail: "Garmin · " + result, now: Date())
         }
         garminBridge.onIntervention = { [weak self] payload in
@@ -89,7 +89,7 @@ final class AppModel: ObservableObject {
             self.activityLog.addGarminIntervention(payload: payload)
             // Diagnostic: every CH/insulin entry from the watch is visible in the sync log.
             let stored = self.activityLog.interventions.count > before
-            self.log(.garminRequest, UIApplication.shared.applicationState == .background, .unchanged,
+            self.log(.garminRequest, UIApplication.shared.applicationState == .background, .note,
                      detail: L10n.t("Anotació del rellotge", "Anotación del reloj", "Watch entry") + ": "
                         + "\(payload["kind"] ?? "?") \(payload["amount"] ?? "?") · "
                         + (stored ? L10n.t("desada", "guardada", "saved") : L10n.t("descartada", "descartada", "discarded")),

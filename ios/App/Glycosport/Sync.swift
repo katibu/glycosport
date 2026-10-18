@@ -23,6 +23,9 @@ enum SyncTrigger: String, Codable, CaseIterable, Sendable {
 
 enum SyncOutcome: String, Codable, Sendable {
     case newReading, unchanged, offline, authenticationRequired, failed, skipped
+    /// A diagnostic line (Garmin's answer, a watch entry): not an update attempt,
+    /// so it never counts as a success or hides the last failure.
+    case note
 }
 
 /// One update attempt. Deliberately holds no glucose values or identifiers:

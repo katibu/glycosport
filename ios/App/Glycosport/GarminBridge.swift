@@ -1,5 +1,6 @@
 import ConnectIQ
 import Foundation
+import UIKit
 
 @MainActor
 final class GarminBridge: NSObject, ObservableObject {
@@ -188,7 +189,10 @@ final class GarminBridge: NSObject, ObservableObject {
                 self.onSendResult?(self.unanswered.sorted().joined(separator: ", ") + ": "
                     + L10n.t("Garmin no ha respost en 30 s", "Garmin no ha respondido en 30 s", "no answer from Garmin in 30 s"))
             }
-            guard !self.attemptAnswered else { return }
+            // Only a watch that is connected and an app in the foreground can expect an answer
+            // within 30 s: a watch away overnight, or an app iOS suspended, is not a stuck SDK.
+            guard !self.attemptAnswered, self.status != .disconnected,
+                  UIApplication.shared.applicationState == .active else { return }
             self.sendsWithoutDelivery += 1
             if self.sendsWithoutDelivery >= 3 { self.reconnect() }
         }
@@ -214,7 +218,6 @@ final class GarminBridge: NSObject, ObservableObject {
             "\(sendsWithoutDelivery) enviaments seguits sense arribar al rellotge: es torna a connectar amb Garmin",
             "\(sendsWithoutDelivery) envíos seguidos sin llegar al reloj: se vuelve a conectar con Garmin",
             "\(sendsWithoutDelivery) sends in a row did not reach the watch: reconnecting to Garmin"))
-        sendsWithoutDelivery = 0
         sdk?.unregister(forAllAppMessages: self)
         configure(device)
         for app in apps {
@@ -233,6 +236,7 @@ final class GarminBridge: NSObject, ObservableObject {
     }
 
     private func configure(_ selected: IQDevice) {
+        sendsWithoutDelivery = 0
         if let device {
             sdk?.unregister(forDeviceEvents: device, delegate: self)
         }

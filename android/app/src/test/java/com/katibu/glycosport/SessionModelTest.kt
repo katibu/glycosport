@@ -81,6 +81,15 @@ class SessionModelTest {
         assertEquals(3, summary.sampleCount)
     }
 
+    @Test fun waitingBeforeTheTimerStartsIsNotAGhostSession() {
+        // Three minutes waiting for GPS: the watch sends a stopped sample with no start time.
+        val waiting = sample(start = start - 180, minute = 0, zone = null, glucose = null, hasExplicitStart = false, timerState = 0)
+        val recorded = listOf(sample(minute = 0, zone = 2, glucose = 125), sample(minute = 1, zone = 2, glucose = 123))
+        val groups = SessionGrouper.groups(listOf(waiting) + recorded)
+        assertEquals(1, groups.size)
+        assertEquals(start, ActivityAnalyzer.summary(groups.first())!!.startedAt)
+    }
+
     @Test fun nearbyActivitiesStaySeparate() {
         val samples = listOf(sample(minute = 0, zone = 2, glucose = 125), sample(start = start + 600, minute = 0, zone = 2, glucose = 120))
         assertEquals(2, SessionGrouper.groups(samples).size)

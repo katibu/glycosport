@@ -103,7 +103,7 @@ class ActivityLog private constructor(context: Context) {
         val amount = double(payload["amount"])?.takeIf { it > 0 } ?: return
         val explicitStart = long(payload["start"])
         val summary = explicitStart?.let { start -> _summaries.value.firstOrNull { abs(it.startedAt - start) < 120 } }
-            ?: _summaries.value.firstOrNull { timestamp >= it.startedAt && timestamp <= endDate(it) + 3600 }
+            ?: _summaries.value.firstOrNull { timestamp >= it.startedAt - SessionGrouper.PRE_START_SECONDS && timestamp <= endDate(it) + 3600 }
         // No session yet and no start sent: keep the entry at its own time rather than lose it.
         val sessionStart = summary?.startedAt ?: explicitStart ?: timestamp
         val duplicate = _interventions.value.any {

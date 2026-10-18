@@ -157,7 +157,7 @@ private struct DashboardView: View {
                         pumpInRange: model.careLinkMetrics?.medicalDeviceInRange,
                         isOnline: model.connectivity.isOnline,
                         careLinkStatus: model.careLinkSession.status,
-                        lastSyncFailed: model.syncLog.events.last.map {
+                        lastSyncFailed: model.syncLog.events.last(where: { $0.outcome != .note }).map {
                             $0.outcome == .failed || $0.outcome == .offline
                         } ?? false,
                         garminStatus: model.garminBridge.status,
@@ -216,7 +216,8 @@ private struct DashboardView: View {
     private var actions: some View {
         HStack(spacing: 12) {
             Button {
-                Task { await model.refreshFromCareLink() }
+                // The full update: a new reading also reaches the watch, and it is logged.
+                Task { _ = await model.performSync(trigger: .manual) }
             } label: {
                 Group {
                     if model.careLinkIsLoading {
@@ -2221,7 +2222,7 @@ private struct SyncLogView: View {
 }
 
 private extension SyncOutcome {
-    var isSuccess: Bool { self == .newReading || self == .unchanged }
+    var isSuccess: Bool { self == .newReading || self == .unchanged || self == .note }
 
     var label: String {
         switch self {
@@ -2231,6 +2232,7 @@ private extension SyncOutcome {
         case .authenticationRequired: L10n.t("Cal iniciar sessió", "Hay que iniciar sesión", "Sign-in needed")
         case .failed: L10n.t("Error", "Error", "Error")
         case .skipped: L10n.t("Omès", "Omitido", "Skipped")
+        case .note: L10n.t("Nota", "Nota", "Note")
         }
     }
 }

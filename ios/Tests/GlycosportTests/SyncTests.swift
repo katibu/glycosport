@@ -51,6 +51,20 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(summary.medianReadingAgeSeconds, 120)
     }
 
+    func testNotesAreNeitherSuccessesNorGapBreakers() {
+        func event(_ minutes: Double, _ outcome: SyncOutcome) -> SyncEvent {
+            SyncEvent(
+                date: now.addingTimeInterval(minutes * 60), trigger: .garminRequest,
+                inBackground: true, outcome: outcome, readingAgeSeconds: nil,
+                latencyMilliseconds: nil, sentToGarmin: false
+            )
+        }
+        // A Garmin answer logged 10 min after a reading must not shorten the 25 min gap.
+        let summary = SyncSummary(events: [event(0, .newReading), event(10, .note), event(25, .newReading)])
+        XCTAssertEqual(summary.backgroundSucceeded, 2)
+        XCTAssertEqual(summary.longestGapSeconds, 25 * 60)
+    }
+
     @MainActor
     func testLogIsBoundedAndPersisted() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("sync-\(UUID().uuidString).json")
