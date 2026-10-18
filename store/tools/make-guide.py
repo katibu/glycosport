@@ -234,13 +234,7 @@ HERO_WATCH = f"""<div class="watch-stage">
             <div class="age" id="w-age"></div>
           </div>
         </div>
-        <ul class="legend">
-          <li><i style="--dot:#FFFFFF"></i>{t("En rang", "En rango", "In range")}</li>
-          <li><i style="--dot:#FF5500"></i>{t("Per sobre", "Por encima", "Above")}</li>
-          <li><i style="--dot:#FF0055"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
-          <li><span class="chip warn-chip">12 min</span>{t("lectura antiga", "lectura antigua", "old reading")}</li>
-          <li><span class="chip">--</span>{t("cap lectura recent", "ninguna lectura reciente", "no recent reading")}</li>
-        </ul>
+
       </div>"""
 HERO_SESSION = f"""<figure class="session">
         <div class="session-head">
@@ -267,6 +261,13 @@ HERO_SESSION = f"""<figure class="session">
           <div class="dot" id="s-dot"></div>
           <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
+        <ul class="legend">
+          <li><i style="--dot:#FFFFFF"></i>{t("En rang", "En rango", "In range")}</li>
+          <li><i style="--dot:#FF5500"></i>{t("Per sobre", "Por encima", "Above")}</li>
+          <li><i style="--dot:#FF0055"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
+          <li><span class="chip warn-chip">12 min</span>{t("lectura antiga", "lectura antigua", "old reading")}</li>
+          <li><span class="chip">--</span>{t("cap lectura recent", "ninguna lectura reciente", "no recent reading")}</li>
+        </ul>
         <button type="button" class="replay" id="replay" data-playing="true"><span class="if-play">{t("Atura", "Detén", "Pause")}</span><span class="if-stop">{t("Torna-la a reproduir", "Vuelve a reproducirla", "Play it again")}</span></button>
         <figcaption class="session-foot">
           <span class="keys">
@@ -454,18 +455,12 @@ a.store:hover::after { transform: translateX(4px); }
   align-self: end;
   justify-self: end;
   z-index: 2;
-  margin: 0 22px 44px 0;
-  padding: 18px 18px 14px;
-  background: var(--sheet);
-  border: 1px solid var(--ink);
-  box-shadow: 0 0 0 4px var(--sheet), 0 0 0 5px var(--ink);
-  max-width: 270px;
+  margin: 0 36px 48px 0;
 }
 .sheet > .watch-stage .watch { width: 200px; }
 .sheet > .watch-stage .glance .value { font-size: 58px; }
 .sheet > .watch-stage .glance .arrow { width: 36px; height: 36px; }
 .sheet > .watch-stage .glance .age { font-size: 14px; }
-.sheet > .watch-stage .legend { font-size: .75rem; gap: 4px 10px; }
 .sheet.has-video { grid-template-areas: "field legend" "watch watch" "profile profile"; }
 .sheet.has-video > .watch-stage { grid-area: watch; justify-self: center; margin: 24px 0 0; max-width: none; }
 .route .pin { fill: var(--pinc, var(--clay)); stroke: #FFFFFF; stroke-width: 5; }
@@ -527,7 +522,7 @@ a.store:hover::after { transform: translateX(4px); }
 .glance .arrow { width: 46px; height: 46px; color: var(--v, #fff); transition: transform .3s; }
 .glance .age { grid-column: 1 / -1; font: 600 16px var(--font-label); color: var(--a, #fff); min-height: 2.6em; }
 .glance .saved { display: block; color: #FF8A5C; }
-.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--muted); }
 .legend li { display: inline-flex; gap: 6px; align-items: center; }
 .legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--face); }
 .chip { display: inline-block; font: 500 .75rem/1.4 var(--font-num); color: #FFFFFF; background: var(--face); padding: 1px 6px; }
@@ -852,7 +847,7 @@ html:has(dialog.policy[open]) { overflow: hidden; }
 /* Narrower sheets */
 @media (max-width: 1023px) {
   .sheet, .sheet.has-video { grid-template-columns: minmax(0, 1fr); grid-template-areas: "field" "legend" "watch" "profile"; }
-  .sheet > .watch-stage { grid-area: watch; justify-self: stretch; margin: 0; padding: 28px 20px 8px; border: 0; border-top: 1px solid var(--ink); box-shadow: none; max-width: none; }
+  .sheet > .watch-stage { grid-area: watch; justify-self: stretch; margin: 0; padding: 28px 20px 4px; border-top: 1px solid var(--ink); }
   .sheet > .watch-stage .watch { width: min(70vw, 260px); }
   .sheet-field { min-height: clamp(260px, 56vw, 420px); border-right: 0; border-bottom: 1px solid var(--ink); }
   main > section { grid-template-columns: minmax(0, 1fr); }
@@ -1537,7 +1532,6 @@ PRESENT_HERO = f"""    <div class="sheet{' has-video' if VIDEO else ''}">
         {TOPO}
         {ROUTE}
         {video_block}
-        <span class="grat tl" aria-hidden="true">PUMORI · KHUMBU · NEPAL</span>
         <span class="grat br" aria-hidden="true">FULL 1 · CORBES CADA 100 M</span>
       </div>
       <div class="sheet-legend">

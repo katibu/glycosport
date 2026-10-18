@@ -174,18 +174,12 @@ a.store:hover::after { transform: translateX(4px); }
   align-self: end;
   justify-self: end;
   z-index: 2;
-  margin: 0 22px 44px 0;
-  padding: 18px 18px 14px;
-  background: var(--sheet);
-  border: 1px solid var(--ink);
-  box-shadow: 0 0 0 4px var(--sheet), 0 0 0 5px var(--ink);
-  max-width: 270px;
+  margin: 0 36px 48px 0;
 }
 .sheet > .watch-stage .watch { width: 200px; }
 .sheet > .watch-stage .glance .value { font-size: 58px; }
 .sheet > .watch-stage .glance .arrow { width: 36px; height: 36px; }
 .sheet > .watch-stage .glance .age { font-size: 14px; }
-.sheet > .watch-stage .legend { font-size: .75rem; gap: 4px 10px; }
 .sheet.has-video { grid-template-areas: "field legend" "watch watch" "profile profile"; }
 .sheet.has-video > .watch-stage { grid-area: watch; justify-self: center; margin: 24px 0 0; max-width: none; }
 .route .pin { fill: var(--pinc, var(--clay)); stroke: #FFFFFF; stroke-width: 5; }
@@ -247,7 +241,7 @@ a.store:hover::after { transform: translateX(4px); }
 .glance .arrow { width: 46px; height: 46px; color: var(--v, #fff); transition: transform .3s; }
 .glance .age { grid-column: 1 / -1; font: 600 16px var(--font-label); color: var(--a, #fff); min-height: 2.6em; }
 .glance .saved { display: block; color: #FF8A5C; }
-.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--muted); }
 .legend li { display: inline-flex; gap: 6px; align-items: center; }
 .legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--face); }
 .chip { display: inline-block; font: 500 .75rem/1.4 var(--font-num); color: #FFFFFF; background: var(--face); padding: 1px 6px; }
@@ -572,7 +566,7 @@ html:has(dialog.policy[open]) { overflow: hidden; }
 /* Narrower sheets */
 @media (max-width: 1023px) {
   .sheet, .sheet.has-video { grid-template-columns: minmax(0, 1fr); grid-template-areas: "field" "legend" "watch" "profile"; }
-  .sheet > .watch-stage { grid-area: watch; justify-self: stretch; margin: 0; padding: 28px 20px 8px; border: 0; border-top: 1px solid var(--ink); box-shadow: none; max-width: none; }
+  .sheet > .watch-stage { grid-area: watch; justify-self: stretch; margin: 0; padding: 28px 20px 4px; border-top: 1px solid var(--ink); }
   .sheet > .watch-stage .watch { width: min(70vw, 260px); }
   .sheet-field { min-height: clamp(260px, 56vw, 420px); border-right: 0; border-bottom: 1px solid var(--ink); }
   main > section { grid-template-columns: minmax(0, 1fr); }
@@ -651,7 +645,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
   <path class="peak" d="M708 440 l14 -24 l14 24 z"/>
 </svg>
         
-        <span class="grat tl" aria-hidden="true">PUMORI · KHUMBU · NEPAL</span>
         <span class="grat br" aria-hidden="true">FULL 1 · CORBES CADA 100 M</span>
       </div>
       <div class="sheet-legend">
@@ -679,13 +672,7 @@ html:has(dialog.policy[open]) { overflow: hidden; }
             <div class="age" id="w-age"></div>
           </div>
         </div>
-        <ul class="legend">
-          <li><i style="--dot:#FFFFFF"></i><span class="l l-ca" lang="ca">En rang</span><span class="l l-es" lang="es">En rango</span><span class="l l-en" lang="en">In range</span></li>
-          <li><i style="--dot:#FF5500"></i><span class="l l-ca" lang="ca">Per sobre</span><span class="l l-es" lang="es">Por encima</span><span class="l l-en" lang="en">Above</span></li>
-          <li><i style="--dot:#FF0055"></i><span class="l l-ca" lang="ca">Per sota o &gt;250</span><span class="l l-es" lang="es">Por debajo o &gt;250</span><span class="l l-en" lang="en">Below or &gt;250</span></li>
-          <li><span class="chip warn-chip">12 min</span><span class="l l-ca" lang="ca">lectura antiga</span><span class="l l-es" lang="es">lectura antigua</span><span class="l l-en" lang="en">old reading</span></li>
-          <li><span class="chip">--</span><span class="l l-ca" lang="ca">cap lectura recent</span><span class="l l-es" lang="es">ninguna lectura reciente</span><span class="l l-en" lang="en">no recent reading</span></li>
-        </ul>
+
       </div>
       <div class="sheet-profile">
         <figure class="session">
@@ -713,6 +700,13 @@ html:has(dialog.policy[open]) { overflow: hidden; }
           <div class="dot" id="s-dot"></div>
           <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
+        <ul class="legend">
+          <li><i style="--dot:#FFFFFF"></i><span class="l l-ca" lang="ca">En rang</span><span class="l l-es" lang="es">En rango</span><span class="l l-en" lang="en">In range</span></li>
+          <li><i style="--dot:#FF5500"></i><span class="l l-ca" lang="ca">Per sobre</span><span class="l l-es" lang="es">Por encima</span><span class="l l-en" lang="en">Above</span></li>
+          <li><i style="--dot:#FF0055"></i><span class="l l-ca" lang="ca">Per sota o &gt;250</span><span class="l l-es" lang="es">Por debajo o &gt;250</span><span class="l l-en" lang="en">Below or &gt;250</span></li>
+          <li><span class="chip warn-chip">12 min</span><span class="l l-ca" lang="ca">lectura antiga</span><span class="l l-es" lang="es">lectura antigua</span><span class="l l-en" lang="en">old reading</span></li>
+          <li><span class="chip">--</span><span class="l l-ca" lang="ca">cap lectura recent</span><span class="l l-es" lang="es">ninguna lectura reciente</span><span class="l l-en" lang="en">no recent reading</span></li>
+        </ul>
         <button type="button" class="replay" id="replay" data-playing="true"><span class="if-play"><span class="l l-ca" lang="ca">Atura</span><span class="l l-es" lang="es">Detén</span><span class="l l-en" lang="en">Pause</span></span><span class="if-stop"><span class="l l-ca" lang="ca">Torna-la a reproduir</span><span class="l l-es" lang="es">Vuelve a reproducirla</span><span class="l l-en" lang="en">Play it again</span></span></button>
         <figcaption class="session-foot">
           <span class="keys">
