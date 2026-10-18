@@ -403,16 +403,20 @@ enum CareLinkConnectHTTP {
         // share cookies with the patient web session.
         let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
         guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
-        if http.statusCode == 401 || http.statusCode == 403 {
-            CareLinkAuthTrace.shared.record("Connect \(isTokenEndpoint ? "renovació" : "dades") \(CareLinkAuthTrace.endpoint(request.url!)) HTTP \(http.statusCode)")
-            throw CareLinkAPIError.authenticationRequired
-        }
-        if isTokenEndpoint, http.statusCode == 400, isInvalidGrant(data) {
-            CareLinkAuthTrace.shared.record("Connect renovació rebutjada (refresh token no vàlid)")
+        if expiresSession(status: http.statusCode, body: data, isTokenEndpoint: isTokenEndpoint) {
+            CareLinkAuthTrace.shared.record("Connect \(isTokenEndpoint ? "renovació rebutjada" : "dades") \(CareLinkAuthTrace.endpoint(request.url!)) HTTP \(http.statusCode)")
             throw CareLinkAPIError.authenticationRequired
         }
         guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
         return data
+    }
+
+    /// Whether an answer ends the session (a token refusal deletes the stored credential).
+    /// The token endpoint only ends it when Medtronic says the grant is invalid: a firewall
+    /// or CDN 401/403 there is a passing error, not a revoked sign-in.
+    static func expiresSession(status: Int, body: Data, isTokenEndpoint: Bool) -> Bool {
+        if isTokenEndpoint { return [400, 401, 403].contains(status) && isInvalidGrant(body) }
+        return status == 401 || status == 403
     }
 
     static func isInvalidGrant(_ data: Data) -> Bool {

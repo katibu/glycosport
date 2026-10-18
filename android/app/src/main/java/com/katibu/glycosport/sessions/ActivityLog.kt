@@ -104,7 +104,8 @@ class ActivityLog private constructor(context: Context) {
         val explicitStart = long(payload["start"])
         val summary = explicitStart?.let { start -> _summaries.value.firstOrNull { abs(it.startedAt - start) < 120 } }
             ?: _summaries.value.firstOrNull { timestamp >= it.startedAt && timestamp <= endDate(it) + 3600 }
-        val sessionStart = summary?.startedAt ?: explicitStart ?: return
+        // No session yet and no start sent: keep the entry at its own time rather than lose it.
+        val sessionStart = summary?.startedAt ?: explicitStart ?: timestamp
         val duplicate = _interventions.value.any {
             it.source == Intervention.Source.GARMIN && it.kind == kind && abs(it.timestamp - timestamp) < 2
         }

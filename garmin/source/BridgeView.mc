@@ -29,6 +29,8 @@ class BridgeView extends WatchUi.DataField {
     private var feedbackText = null;
     private var feedbackUntil = 0;
     private var interventionSending = false;
+    private var sendingTs = null;
+    private var sendingKind = null;
 
     function initialize() {
         DataField.initialize();
@@ -316,36 +318,39 @@ class BridgeView extends WatchUi.DataField {
 
     // The phone saves an entry but the watch does not always get the
     // confirmation, so one entry could block the queue forever (a 5 September
-    // insulin entry did). Each entry gets at most 5 attempts, 15 s apart, and a
-    // failed one moves to the back; the phone ignores duplicates. Attempts only
-    // count while a phone is connected: entries logged away from the phone wait.
+    // insulin entry did). Sends are 15 s apart, a failed entry moves to the back
+    // and the phone ignores duplicates, so nothing blocks the queue and nothing is
+    // dropped: an entry stays until the phone confirms it (insulin must not vanish
+    // because Garmin Connect was closed). Sends only happen while a phone is connected.
     private function flushPendingInterventions() as Void {
         var now = Time.now().value();
         if (!System.getDeviceSettings().phoneConnected) { return; }
-        // A send whose callback never came frees the queue after 60 s.
-        if ((interventionSending && now - lastInterventionAttempt < 60) || now - lastInterventionAttempt < 15) { return; }
+        if (now - lastInterventionAttempt < 15) { return; }
         var pending = Storage.getValue("pendingInterventions");
         if (pending == null || !(pending instanceof Array) || pending.size() == 0) { return; }
+        if (interventionSending) {
+            if (now - lastInterventionAttempt < 60) { return; }
+            // The callback never came: that entry goes to the back so the next one gets a turn.
+            pending = InterventionQueue.settle(pending, sendingTs, sendingKind, false);
+            Storage.setValue("pendingInterventions", pending);
+            interventionSending = false;
+            if (pending.size() == 0) { return; }
+        }
         if (!(pending[0] instanceof Lang.Dictionary)) {
             pending.remove(pending[0]);
             Storage.setValue("pendingInterventions", pending);
             return;
         }
         var head = pending[0] as Lang.Dictionary;
-        var attempts = head["n"] instanceof Lang.Number ? head["n"] as Lang.Number : 0;
-        if (attempts >= 5) {
-            pending.remove(head);
-            Storage.setValue("pendingInterventions", pending);
-            return;
-        }
-        head["n"] = attempts + 1;
-        Storage.setValue("pendingInterventions", pending);
         lastInterventionAttempt = now;
+        sendingTs = head["ts"];
+        sendingKind = head["kind"];
         try {
             interventionSending = true;
-            Communications.transmit(head, null, new InterventionConnectionListener(self, head["ts"], head["kind"]));
+            Communications.transmit(head, null, new InterventionConnectionListener(self, sendingTs, sendingKind));
         } catch (error) {
             interventionSending = false;
+            Storage.setValue("pendingInterventions", InterventionQueue.settle(pending, sendingTs, sendingKind, false));
         }
     }
 

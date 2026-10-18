@@ -70,6 +70,11 @@ class MiniMedNotificationParserTest {
         assertTrue(MiniMedNotificationParser.parse(snapshot(null, title = null), now) is ParseResult.NotAReading)
     }
 
+    @Test fun alertNumbersFollowedByAWordAreNotGlucose() {
+        for (alert in listOf("Sensor signal lost 20 min", "Calibrate in 45 min", "Sensor expires in 6 hours", "Reservoir 50 units"))
+            assertTrue(alert, MiniMedNotificationParser.parse(snapshot(alert), now) is ParseResult.NotAReading)
+    }
+
     @Test fun plausibleWhenIsTheReadingTimeOtherwisePostTime() {
         val post = now * 1000
         assertEquals(post - 300_000, MiniMedNotificationParser.sourceTime(snapshot("x", postTime = post, whenTime = post - 300_000)))

@@ -870,6 +870,8 @@ private struct SessionDetailView: View {
             Button(L10n.t("Eliminar", "Eliminar", "Delete"), role: .destructive) {
                 if let pendingInterventionDeletion {
                     model.activityLog.deleteIntervention(pendingInterventionDeletion)
+                    let deleted = pendingInterventionDeletion
+                    Task { await model.health.remove(deleted) }
                 }
                 pendingInterventionDeletion = nil
             }

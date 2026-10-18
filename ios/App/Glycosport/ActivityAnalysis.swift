@@ -591,7 +591,8 @@ final class ActivityLog: ObservableObject {
             let end = endDate(for: candidate).addingTimeInterval(60 * 60)
             return timestamp >= candidate.startedAt && timestamp <= end
         }
-        guard let sessionStart = summary?.startedAt ?? explicitStart else { return }
+        // No session yet and no start sent: keep the entry at its own time rather than lose it.
+        let sessionStart = summary?.startedAt ?? explicitStart ?? timestamp
         let isDuplicate = interventions.contains {
             $0.source == .garmin && $0.kind == kind &&
             abs($0.timestamp.timeIntervalSince(timestamp)) < 2

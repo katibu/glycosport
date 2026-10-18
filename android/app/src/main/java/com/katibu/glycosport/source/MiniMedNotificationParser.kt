@@ -42,7 +42,8 @@ object MiniMedNotificationParser {
     private const val MAX_WHEN_AHEAD_MS = 2 * 60 * 1000L
 
     private val withUnit = Regex("""(\d{1,3}(?:[.,]\d)?)\s*(mg\s*/\s*dl|mmol\s*/\s*l)""", RegexOption.IGNORE_CASE)
-    private val bareNumber = Regex("""(?<![\d.,:/])(\d{1,3}(?:[.,]\d)?)(?![\d:/]|[.,]\d|\s*%|\s*[uUh]\b)""")
+    // A number followed by any word ("45 min", "50 units", "6 hours") is an alert, not glucose.
+    private val bareNumber = Regex("""(?<![\d.,:/])(\d{1,3}(?:[.,]\d)?)(?![\d:/]|[.,]\d|\s*%|\s*\p{L})""")
 
     fun parse(
         snapshot: NotificationSnapshot,

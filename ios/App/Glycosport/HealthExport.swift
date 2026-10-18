@@ -129,32 +129,42 @@ final class HealthExport: ObservableObject {
         }
     }
 
-    /// Mirrors session entries: new ones are written, deleted ones are removed
-    /// from Health using their sync identifier.
+    /// Writes session entries Health does not have yet. It never deletes: an entry
+    /// that leaves the app (old-session cleanup, an unreadable file) stays in Health.
+    /// Only an entry the user deletes by hand is removed, through `remove(_:)`.
     func sync(interventions: [SessionIntervention]) async {
         guard isEnabled else { return }
         var exported = Set(defaults.stringArray(forKey: exportedInterventionsKey) ?? [])
         let current = Dictionary(interventions.map { (HealthSamples.interventionSyncID($0.id), $0) }, uniquingKeysWith: { first, _ in first })
         let toSave = current.filter { !exported.contains($0.key) }.map(\.value).filter { isAuthorized(for: $0.kind) }
-        let toDelete = exported.subtracting(current.keys)
         do {
             if !toSave.isEmpty {
                 try await store.save(toSave.map(HealthSamples.intervention))
                 exported.formUnion(toSave.map { HealthSamples.interventionSyncID($0.id) })
             }
-            if !toDelete.isEmpty {
-                let predicate = HKQuery.predicateForObjects(
-                    withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: Array(toDelete)
-                )
-                for type in [HealthSamples.carbohydratesType, HealthSamples.insulinType] {
-                    _ = try await store.deleteObjects(of: type, predicate: predicate)
-                }
-                exported.subtract(toDelete)
-            }
             defaults.set(Array(exported), forKey: exportedInterventionsKey)
             lastError = nil
         } catch {
             lastError = L10n.t("Apple Salut no ha acceptat el CH o la insulina; es tornarà a provar.", "Apple Salud no ha aceptado los CH o la insulina; se volverá a intentar.", "Apple Health did not accept the carbohydrates or insulin; it will retry.")
+        }
+    }
+
+    /// Removes from Health one entry the user deleted in the app.
+    func remove(_ intervention: SessionIntervention) async {
+        guard isEnabled else { return }
+        let id = HealthSamples.interventionSyncID(intervention.id)
+        var exported = Set(defaults.stringArray(forKey: exportedInterventionsKey) ?? [])
+        guard exported.contains(id) else { return }
+        do {
+            let predicate = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: [id])
+            for type in [HealthSamples.carbohydratesType, HealthSamples.insulinType] {
+                _ = try await store.deleteObjects(of: type, predicate: predicate)
+            }
+            exported.remove(id)
+            defaults.set(Array(exported), forKey: exportedInterventionsKey)
+            lastError = nil
+        } catch {
+            lastError = L10n.t("Apple Salut no ha deixat esborrar l'anotació.", "Apple Salud no ha dejado borrar la anotación.", "Apple Health did not let the entry be deleted.")
         }
     }
 

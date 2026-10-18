@@ -128,6 +128,16 @@ final class CareLinkConnectTests: XCTestCase {
         XCTAssertFalse(CareLinkConnectHTTP.isInvalidGrant(Data(#"{"error":"temporarily_unavailable"}"#.utf8)))
     }
 
+    func testOnlyAnInvalidGrantFromTheTokenEndpointEndsTheSession() {
+        let revoked = Data(#"{"error":"invalid_grant"}"#.utf8), page = Data("<html>Access denied</html>".utf8)
+        XCTAssertTrue(CareLinkConnectHTTP.expiresSession(status: 400, body: revoked, isTokenEndpoint: true))
+        XCTAssertTrue(CareLinkConnectHTTP.expiresSession(status: 401, body: revoked, isTokenEndpoint: true))
+        XCTAssertFalse(CareLinkConnectHTTP.expiresSession(status: 403, body: page, isTokenEndpoint: true))   // a CDN or firewall page
+        XCTAssertFalse(CareLinkConnectHTTP.expiresSession(status: 401, body: Data(), isTokenEndpoint: true))
+        XCTAssertTrue(CareLinkConnectHTTP.expiresSession(status: 401, body: Data(), isTokenEndpoint: false))
+        XCTAssertFalse(CareLinkConnectHTTP.expiresSession(status: 500, body: Data(), isTokenEndpoint: false))
+    }
+
     func testUsernameComesFromTokenDetails() throws {
         let token = try jwt(["token_details": ["preferred_username": "test-user"]])
         XCTAssertEqual(CareLinkConnectToken.username(token), "test-user")
