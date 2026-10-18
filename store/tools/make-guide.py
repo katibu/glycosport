@@ -202,9 +202,9 @@ MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>" 
 HERO_H1 = f"""<h1>{t("No t'aturis:<br> la glucosa, al canell.<br> La suor, cosa teva.",
                "No pares:<br> glucosa en la muñeca.<br> El sudor, cosa tuya.",
                "Don't stop:<br> glucose on your wrist.<br> The sweat's on you.")}</h1>"""
-HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la mostra al Garmin, la visualitzes durant l'activitat i la desa amb l'entrenament. Després veus la relació entre glucosa i esforç i, amb les mètriques, coneixes el teu rendiment.",
-           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la muestra en el Garmin, la ves durante la actividad y la guarda con el entrenamiento. Luego ves la relación entre glucosa y esfuerzo y, con las métricas, conoces tu rendimiento.",
-           "Your Medtronic pump already knows your glucose. Glycosport shows it on your Garmin, you see it during the activity, and it saves it with the workout. Afterwards you see how glucose and effort relate and, with the metrics, how you performed.", "p")}"""
+HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la porta al Garmin: la mires mentre entrenes i queda desada amb l'activitat. Després hi veus la relació entre glucosa, esforç i temps, i pots analitzar i comparar el teu rendiment.",
+           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la lleva al Garmin: la miras mientras entrenas y queda guardada con la actividad. Luego ves la relación entre glucosa, esfuerzo y tiempo, y puedes analizar y comparar tu rendimiento.",
+           "Your Medtronic pump already knows your glucose. Glycosport puts it on your Garmin: you check it while you train and it's saved with the activity. Afterwards you see how glucose, effort and time relate, and you can analyse and compare your performance.", "p")}"""
 HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, sigui quin sigui l'esport.",
            "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, sea cual sea el deporte.",
            "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, whatever the sport.", "p")}"""
