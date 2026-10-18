@@ -199,9 +199,9 @@ P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # all
 MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>"   # kept outside f-string expressions (no backslashes there)
 
 # Hero pieces, shared by the guide and the presentation page.
-HERO_H1 = f"""<h1>{t("La teva glucosa al canell mentre fas esport.",
-               "Tu glucosa en la muñeca mientras haces deporte.",
-               "Your glucose on your wrist while you train.")}</h1>"""
+HERO_H1 = f"""<h1>{t("Glucosa al canell, sense aturar-te. La suor, cosa teva.",
+               "Glucosa en la muñeca, sin parar. El sudor, cosa tuya.",
+               "Glucose on your wrist, no stopping. The sweat's on you.")}</h1>"""
 HERO_INTRO = f"""{t("Glycosport porta la glucosa de la teva bomba Medtronic al rellotge Garmin i la desa al costat de l'activitat, perquè vegis com respon a cada entrenament.",
            "Glycosport lleva la glucosa de tu bomba Medtronic al reloj Garmin y la guarda junto a la actividad, para que veas cómo responde en cada entrenamiento.",
            "Glycosport brings the glucose from your Medtronic pump to your Garmin watch and stores it next to your activity, so you can see how it responds to each workout.", "p")}"""
