@@ -1143,9 +1143,9 @@ HTML = f"""<meta charset="utf-8">
     </div>
     <span>{t("Contacte", "Contacto", "Contact")}: <a class="mail" href="mailto:glycosport@yogaiabcn.org">glycosport@yogaiabcn.org</a>
       <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button></span>
-    <span>{t("Relleu: Pumori i el Khumbu, de les dades d'altitud AWS Terrain Tiles (SRTM, NASA).",
-             "Relieve: el Pumori y el Khumbu, de los datos de altitud AWS Terrain Tiles (SRTM, NASA).",
-             "Relief: Pumori and the Khumbu, from the AWS Terrain Tiles elevation data (SRTM, NASA).")}</span>
+    <span>{t("Dades d'altitud AWS Terrain Tiles (SRTM, NASA).",
+             "Datos de altitud AWS Terrain Tiles (SRTM, NASA).",
+             "Elevation data AWS Terrain Tiles (SRTM, NASA).")}</span>
     <a href="privacy-policy.html">{t("Política de privadesa", "Política de privacidad", "Privacy policy")}</a>
     <a href="cookies.html">{t("Política de cookies", "Política de cookies", "Cookie policy")}</a>
     <span>{t("MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.",
