@@ -205,9 +205,9 @@ HERO_H1 = f"""<h1>{t("No t'aturis:<br> la glucosa, al canell.<br> La suor, cosa 
 HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la passa al Garmin i la desa amb l'entrenament: després veus què has fet i ho pots comparar i analitzar.",
            "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la pasa al Garmin y la guarda con el entrenamiento: luego ves lo que has hecho y puedes compararlo y analizarlo.",
            "Your Medtronic pump already knows your glucose. Glycosport hands it to your Garmin and saves it with the workout, so afterwards you see what you did and can compare and analyse it.", "p")}"""
-HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, entre el ritme i el desnivell.",
-           "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, entre el ritmo y el desnivel.",
-           "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, next to pace and elevation.", "p")}"""
+HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, sigui quin sigui l'esport.",
+           "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, sea cual sea el deporte.",
+           "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, whatever the sport.", "p")}"""
 HERO_TRUST = f"""<p class="trust">{msym(MS_EYE)}
           <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el faig servir quan entreno, amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.",
              "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo uso cuando entreno, con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.",
