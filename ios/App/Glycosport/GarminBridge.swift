@@ -144,10 +144,6 @@ final class GarminBridge: NSObject, ObservableObject {
         sendAutoSyncConfiguration()
     }
 
-    func resendAutoSyncConfiguration() {
-        sendAutoSyncConfiguration()
-    }
-
     private func startSend(_ reading: GlucoseReading, history: [GlucoseSample], metrics: CareLinkMetrics?) {
         status = .sending
         lastError = nil

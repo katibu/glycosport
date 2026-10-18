@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.katibu.glycosport.core.Preferences
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.sessions.ActivityLog
@@ -94,7 +97,9 @@ private fun SessionList(onOpen: (Long) -> Unit, onCompare: () -> Unit) {
     var visible by rememberSaveable { mutableIntStateOf(10) }
     var pendingDeletion by remember { mutableStateOf<ActivitySummary?>(null) }
     var showsCleanup by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { showsCleanup = log.sessionsOlderThanThreeMonths().isNotEmpty() }
+    val preferences = Preferences.get(context)
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { showsCleanup = log.sessionsOlderThanThreeMonths().size > preferences.cleanupKeptCount }
     Column(Modifier.fillMaxSize()) {
         ScreenTitle(t("Sessions", "Sesiones", "Sessions"))
         if (summaries.isEmpty()) {
@@ -166,8 +171,12 @@ private fun SessionList(onOpen: (Long) -> Unit, onCompare: () -> Unit) {
             text = { Text(t("Hi ha $count sessions de més de tres mesos. Si vols conservar-ne la informació, exporta-la abans des d’Ajustos. Només s’eliminaran si ho confirmes; les activitats originals de Garmin no es modificaran.",
                 "Hay $count sesiones de más de tres meses. Si quieres conservar su información, expórtala antes desde Ajustes. Solo se eliminarán si lo confirmas; las actividades originales de Garmin no se modificarán.",
                 "There are $count sessions older than three months. Export them from Settings first if you want to keep the information. They will be deleted only if you confirm; the original Garmin activities are unchanged.")) },
-            confirmButton = { TextButton(onClick = { log.deleteSessionsOlderThanThreeMonths(); showsCleanup = false }) { Text(t("Eliminar definitivament", "Eliminar definitivamente", "Delete permanently"), color = Tokens.warning) } },
-            dismissButton = { TextButton(onClick = { showsCleanup = false }) { Text(t("Conservar", "Conservar", "Keep")) } },
+            confirmButton = { TextButton(onClick = {
+                showsCleanup = false
+                preferences.cleanupKeptCount = 0
+                scope.launch(Dispatchers.IO) { log.deleteSessionsOlderThanThreeMonths() }
+            }) { Text(t("Eliminar definitivament", "Eliminar definitivamente", "Delete permanently"), color = Tokens.warning) } },
+            dismissButton = { TextButton(onClick = { preferences.cleanupKeptCount = count; showsCleanup = false }) { Text(t("Conservar", "Conservar", "Keep")) } },
             containerColor = Tokens.card,
         )
     }

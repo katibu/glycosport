@@ -682,33 +682,6 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertEqual(response.change(after: 60), 18)
     }
 
-    func testSessionHRVCalculatorBuildsNightStartEndAndAverage() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        let start = try XCTUnwrap(calendar.date(from: DateComponents(
-            year: 2030, month: 1, day: 2, hour: 10
-        )))
-        let end = start.addingTimeInterval(60 * 60)
-        let values: [(date: Date, milliseconds: Double)] = [
-            (start.addingTimeInterval(-10 * 60 * 60), 40),
-            (start.addingTimeInterval(-5 * 60), 50),
-            (start.addingTimeInterval(20 * 60), 60),
-            (end.addingTimeInterval(-5 * 60), 70)
-        ]
-
-        let result = SessionHRVCalculator.values(
-            samples: values,
-            start: start,
-            end: end,
-            calendar: calendar
-        )
-
-        XCTAssertEqual(result.previousNight, 45)
-        XCTAssertEqual(result.initial, 50)
-        XCTAssertEqual(result.final, 70)
-        XCTAssertEqual(result.average, 65)
-    }
-
     func testActivityAnalyzerSummarizesGarminRMSSD() throws {
         let start = Date(timeIntervalSince1970: 1_900_000_000)
         let samples = [

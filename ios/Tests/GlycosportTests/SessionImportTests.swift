@@ -21,6 +21,26 @@ final class SessionImportTests: XCTestCase {
         XCTAssertNil(ActivityLog.loadStored([SessionIntervention].self, from: file))
     }
 
+    /// A store file that exists but cannot be read now (locked before the first unlock, no
+    /// permission) stays in place and is never written over.
+    func testLockedStoreFileIsLeftInPlaceAndNotOverwritten() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: folder.appendingPathComponent("s.json").path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let file = folder.appendingPathComponent("s.json")
+        try Data("[]".utf8).write(to: file)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+
+        XCTAssertNil(ActivityLog.loadStored([SessionIntervention].self, from: file))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["s.json"])
+        ActivityLog.save([SessionIntervention](), to: file)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        XCTAssertEqual(try Data(contentsOf: file), Data("[]".utf8))
+    }
+
     /// A file with the same entry twice, or an entry without a real amount, adds one clean entry.
     func testImportKeepsEachEntryOnceAndOnlyRealAmounts() throws {
         let log = ActivityLog()

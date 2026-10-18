@@ -253,42 +253,6 @@ struct ActivitySummary: Equatable, Identifiable {
     }
 }
 
-enum SessionHRVCalculator {
-    static func values(
-        samples: [(date: Date, milliseconds: Double)],
-        start: Date,
-        end: Date,
-        calendar: Calendar = .current
-    ) -> SessionHRVArchive {
-        let startOfDay = calendar.startOfDay(for: start)
-        let previousEvening = calendar.date(byAdding: .hour, value: -6, to: startOfDay)!
-        let night = samples.filter { $0.date >= previousEvening && $0.date < start }
-        let during = samples.filter { $0.date >= start && $0.date <= end }
-        return SessionHRVArchive(
-            sessionStart: start,
-            previousNight: average(night.map(\.milliseconds)),
-            initial: nearest(samples, to: start, maximumDistance: 30 * 60)?.milliseconds,
-            final: nearest(samples, to: end, maximumDistance: 30 * 60)?.milliseconds,
-            average: average(during.map(\.milliseconds)),
-            updatedAt: Date()
-        )
-    }
-
-    private static func nearest(
-        _ samples: [(date: Date, milliseconds: Double)],
-        to date: Date,
-        maximumDistance: TimeInterval
-    ) -> (date: Date, milliseconds: Double)? {
-        samples.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
-            .flatMap { abs($0.date.timeIntervalSince(date)) <= maximumDistance ? $0 : nil }
-    }
-
-    private static func average(_ values: [Double]) -> Double? {
-        guard !values.isEmpty else { return nil }
-        return values.reduce(0, +) / Double(values.count)
-    }
-}
-
 enum ActivityAnalyzer {
     static func summary(
         for samples: [GarminActivitySample],
@@ -451,9 +415,6 @@ final class ActivityLog: ObservableObject {
     private var groupsByStart: [Int64: [GarminActivitySample]] = [:]
     private var cachedFiveMinuteGlucose: [StoredGlucoseSample] = []
     private var sessionFiveMinuteGlucose: [Int64: [StoredGlucoseSample]] = [:]
-    var currentSummary: ActivitySummary? {
-        ActivityAnalyzer.summary(for: currentActivitySamples, glucoseSamples: cachedFiveMinuteGlucose)
-    }
     func recentSummaries(now: Date = Date()) -> [ActivitySummary] {
         summaries.filter { $0.startedAt >= now.addingTimeInterval(-48 * 60 * 60) }
     }
@@ -851,13 +812,6 @@ final class ActivityLog: ObservableObject {
         (try? JSONEncoder.export.encode(export)) ?? Data("{}".utf8)
     }
 
-    private var currentActivitySamples: [GarminActivitySample] {
-        guard let last = samples.last else { return [] }
-        return groupedSamples.first { group in
-            group.contains { $0.id == last.id }
-        } ?? []
-    }
-
     private func integer(_ value: Any?) -> Int? {
         if let value = value as? Int { return value }
         return (value as? NSNumber)?.intValue
@@ -868,21 +822,13 @@ final class ActivityLog: ObservableObject {
         return (value as? NSNumber)?.doubleValue
     }
 
-    private func persist() {
-        guard let data = try? JSONEncoder.export.encode(samples) else { return }
-        try? FileManager.default.createDirectory(at: Self.storageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: Self.storageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
+    private func persist() { Self.save(samples, to: Self.storageURL) }
 
     private func hrvArchive(for start: Date) -> SessionHRVArchive? {
         sessionHRVArchives.first { abs($0.sessionStart.timeIntervalSince(start)) < 1 }
     }
 
-    private func persistSessionHRV() {
-        guard let data = try? JSONEncoder.export.encode(sessionHRVArchives) else { return }
-        try? FileManager.default.createDirectory(at: Self.sessionHRVStorageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: Self.sessionHRVStorageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
+    private func persistSessionHRV() { Self.save(sessionHRVArchives, to: Self.sessionHRVStorageURL) }
 
     private static var sessionHRVStorageURL: URL {
         storageURL.deletingLastPathComponent().appendingPathComponent(sessionHRVFilename)
@@ -892,31 +838,41 @@ final class ActivityLog: ObservableObject {
         storageURL.deletingLastPathComponent().appendingPathComponent(interventionsFilename)
     }
 
-    private func persistInterventions() {
-        guard let data = try? JSONEncoder.export.encode(interventions) else { return }
-        try? FileManager.default.createDirectory(
-            at: Self.interventionsStorageURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        try? data.write(
-            to: Self.interventionsStorageURL,
-            options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
-        )
-    }
+    private func persistInterventions() { Self.save(interventions, to: Self.interventionsStorageURL) }
 
     /// Reads one store file. A file that exists but cannot be read or decoded is moved aside to
     /// `<name>.unreadable-<time>.json` first: the next write would otherwise replace months of data
     /// (sessions, archived glucose, entries) with an empty list.
     static func loadStored<T: Decodable>(_ type: T.Type, from url: URL) -> T? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        let data: Data
         do {
-            return try JSONDecoder.export.decode(T.self, from: Data(contentsOf: url))
+            data = try Data(contentsOf: url)
+        } catch {
+            // Present but not readable now (before the first unlock, for example): leave it
+            // where it is and never write over it until the app is started again.
+            unreadableStores.insert(url.path)
+            return nil
+        }
+        do {
+            return try JSONDecoder.export.decode(T.self, from: data)
         } catch {
             let stamp = Int(Date().timeIntervalSince1970)
             let aside = url.deletingPathExtension().appendingPathExtension("unreadable-\(stamp).json")
             try? FileManager.default.moveItem(at: url, to: aside)
             return nil
         }
+    }
+
+    /// Store files that exist but could not be read at launch; they are never overwritten.
+    static var unreadableStores: Set<String> = []
+
+    /// Writes one store file: compact JSON (not the pretty export format), atomically and
+    /// protected, unless the file was present but unreadable when the app started.
+    static func save<T: Encodable>(_ value: T, to url: URL) {
+        guard !unreadableStores.contains(url.path), let data = try? JSONEncoder.store.encode(value) else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     private static var storageURL: URL {
@@ -936,23 +892,9 @@ final class ActivityLog: ObservableObject {
         storageURL.deletingLastPathComponent().appendingPathComponent(sessionGlucoseFilename)
     }
 
-    private func persistGlucose() {
-        guard let data = try? JSONEncoder.export.encode(glucoseSamples) else { return }
-        try? FileManager.default.createDirectory(at: Self.glucoseStorageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: Self.glucoseStorageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
+    private func persistGlucose() { Self.save(glucoseSamples, to: Self.glucoseStorageURL) }
 
-    private func persistSessionGlucose() {
-        guard let data = try? JSONEncoder.export.encode(sessionGlucoseArchives) else { return }
-        try? FileManager.default.createDirectory(
-            at: Self.sessionGlucoseStorageURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        try? data.write(
-            to: Self.sessionGlucoseStorageURL,
-            options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
-        )
-    }
+    private func persistSessionGlucose() { Self.save(sessionGlucoseArchives, to: Self.sessionGlucoseStorageURL) }
 
     private func fiveMinuteGlucose(for summary: ActivitySummary) -> [StoredGlucoseSample] {
         let key = sessionKey(summary.startedAt)
@@ -1017,10 +959,14 @@ final class ActivityLog: ObservableObject {
     }
 
     private func archiveGlucoseForKnownSessions(from candidates: [StoredGlucoseSample]) {
+        guard let first = candidates.map(\.timestamp).min(), let latest = candidates.map(\.timestamp).max() else { return }
         var changed = false
         for group in groupedSamples {
-            guard let summary = ActivityAnalyzer.summary(for: group),
-                  let last = group.last else { continue }
+            // No reading falls in this session's window: skip it before computing its summary.
+            guard let firstSample = group.first, let last = group.last,
+                  last.timestamp.addingTimeInterval(60 * 60) >= first,
+                  firstSample.timestamp.addingTimeInterval(-15 * 60) <= latest,
+                  let summary = ActivityAnalyzer.summary(for: group) else { continue }
             let end = last.timestamp.addingTimeInterval(60 * 60)
             let matching = candidates.filter {
                 $0.timestamp >= summary.startedAt && $0.timestamp <= end
@@ -1063,11 +1009,7 @@ final class ActivityLog: ObservableObject {
         sessionMetadata.first { abs($0.sessionStart.timeIntervalSince(start)) < 1 }?.customName
     }
 
-    private func persistMetadata() {
-        guard let data = try? JSONEncoder.export.encode(sessionMetadata) else { return }
-        try? FileManager.default.createDirectory(at: Self.metadataStorageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: Self.metadataStorageURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
+    private func persistMetadata() { Self.save(sessionMetadata, to: Self.metadataStorageURL) }
 
     private func iso(_ date: Date) -> String { date.formatted(.iso8601) }
     private func optional<T>(_ value: T?) -> String { value.map { String(describing: $0) } ?? "" }
@@ -1081,6 +1023,13 @@ private extension JSONEncoder {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return encoder
+    }
+
+    /// The app's own store files: same dates, no indentation (they are rewritten every minute).
+    static var store: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
         return encoder
     }
 }

@@ -32,8 +32,13 @@ class GarminBridge private constructor(private val context: Context) {
     private val apps = listOf(IQApp(DATA_FIELD_ID), IQApp(GLANCE_ID))
     private var ready = false
     private var pending: GlucoseReading? = null
+    private val registered = mutableSetOf<Long>()
 
-    init {
+    init { start() }
+
+    /** Also called again after a failed start (Garmin Connect updating at boot, for example). */
+    private fun start() {
+        _state.value = State.STARTING
         connectIQ.initialize(context, false, object : ConnectIQ.ConnectIQListener {
             override fun onSdkReady() {
                 ready = true
@@ -49,6 +54,7 @@ class GarminBridge private constructor(private val context: Context) {
 
             override fun onSdkShutDown() {
                 ready = false
+                registered.clear()
             }
         })
     }
@@ -59,10 +65,12 @@ class GarminBridge private constructor(private val context: Context) {
             emptyList()
         }
 
+    /** Registers watches not seen yet: a watch paired later is picked up on the next send. */
     private fun registerDevices() {
         val known = devices()
         _state.value = if (known.isEmpty()) State.NO_WATCH else State.READY
         for (device in known) {
+            if (!registered.add(device.deviceIdentifier)) continue
             runCatching {
                 connectIQ.registerForDeviceEvents(device) { _, status ->
                     _detail.value = "${device.friendlyName}: $status"
@@ -95,8 +103,10 @@ class GarminBridge private constructor(private val context: Context) {
     fun send(reading: GlucoseReading) {
         if (!ready) {
             pending = reading
+            if (_state.value == State.ERROR) runCatching { connectIQ.shutdown(context) }.also { start() }
             return
         }
+        registerDevices()
         val now = System.currentTimeMillis() / 1000
         // Same rule as the iPhone: a stale reading is not sent as current.
         if (!FreshnessPolicy.isDisplayable(reading.sourceTimestamp, now)) return

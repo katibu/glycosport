@@ -205,7 +205,20 @@ class ActivityLog private constructor(context: Context) {
         return _summaries.value.filter { it.startedAt < cutoff }
     }
 
-    fun deleteSessionsOlderThanThreeMonths() = sessionsOlderThanThreeMonths().forEach(::delete)
+    /** All old sessions in one pass: one write per file and one rebuild, not one per session. */
+    @Synchronized
+    fun deleteSessionsOlderThanThreeMonths() {
+        val old = sessionsOlderThanThreeMonths()
+        if (old.isEmpty()) return
+        val starts = old.map { it.startedAt }
+        val ids = old.flatMap { samplesFor(it) }.map { it.id }.toSet()
+        _samples.value = _samples.value.filterNot { it.id in ids }
+        save("samples.json", _samples.value, ::encodeSample)
+        starts.forEach { names.remove(it); archives.remove(it); hrvArchives.remove(it) }
+        saveNames(); saveArchives(); saveHrv()
+        setInterventions(_interventions.value.filterNot { entry -> starts.any { abs(entry.sessionStart - it) < 120 } })
+        rebuild()
+    }
 
     @Synchronized
     fun csv(): String {
@@ -269,26 +282,29 @@ class ActivityLog private constructor(context: Context) {
     private fun rebuild() {
         val groups = SessionGrouper.groups(_samples.value)
         fiveMinuteGlucose = GlucoseBuckets.fiveMinute(_glucose.value)
-        groupsByStart = groups.mapNotNull { group -> ActivityAnalyzer.summary(group)?.let { it.startedAt to group } }
-            .distinctBy { it.first }.toMap()
-        _summaries.value = groups.mapNotNull { group ->
-            ActivityAnalyzer.summary(group, fiveMinuteGlucose)?.let { summary ->
-                val hrv = hrvArchives[summary.startedAt]
-                summary.copy(
-                    customName = names[summary.startedAt],
-                    initialHRV = hrv?.initial ?: summary.initialHRV,
-                    finalHRV = hrv?.final ?: summary.finalHRV,
-                    averageHRV = hrv?.average ?: summary.averageHRV,
-                )
-            }
+        // One summary per group: the session start keys the group, the summary is the list row.
+        val analysed = groups.mapNotNull { group -> ActivityAnalyzer.summary(group, fiveMinuteGlucose)?.let { it to group } }
+        groupsByStart = analysed.map { (summary, group) -> summary.startedAt to group }.distinctBy { it.first }.toMap()
+        _summaries.value = analysed.map { (summary, _) ->
+            val hrv = hrvArchives[summary.startedAt]
+            summary.copy(
+                customName = names[summary.startedAt],
+                initialHRV = hrv?.initial ?: summary.initialHRV,
+                finalHRV = hrv?.final ?: summary.finalHRV,
+                averageHRV = hrv?.average ?: summary.averageHRV,
+            )
         }.sortedByDescending { it.startedAt }
     }
 
     /** Session glucose (with its following hour) is kept beyond the 30-day cache. */
     private fun archiveGlucose(candidates: List<StoredGlucose>) {
+        if (candidates.isEmpty()) return
+        val first = candidates.minOf { it.timestamp }
+        val last = candidates.maxOf { it.timestamp }
         var changed = false
         for ((start, group) in groupsByStart) {
             val end = (group.lastOrNull()?.timestamp ?: continue) + 3600
+            if (end < first || start > last) continue   // no reading falls in this session's window
             val matching = candidates.filter { it.timestamp in start..end }
             if (matching.isEmpty()) continue
             val merged = GlucoseBuckets.deduplicated(archives[start].orEmpty() + matching)

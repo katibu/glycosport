@@ -205,7 +205,10 @@ final class CareLinkSession: ObservableObject {
                 // Connect renews itself: one refused request (a server glitch) must not stop every
                 // later refresh. Three in a row mean the access is gone, so ask to sign in again.
                 connectRefusals += 1
-                status = connect.hasCredential && connectRefusals < 3 ? .connected : .sessionExpired
+                // With Connect gone, a stored patient web session still works: the next refresh uses it.
+                status = connect.hasCredential
+                    ? (connectRefusals < 3 ? .connected : .sessionExpired)
+                    : (authentication.hasStoredToken ? .connected : .sessionExpired)
                 throw CareLinkAPIError.authenticationRequired
             }
         }

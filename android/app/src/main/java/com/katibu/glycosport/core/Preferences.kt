@@ -41,6 +41,11 @@ class Preferences private constructor(context: Context) {
 
     private fun save(key: String, value: String) = store.edit().putString(key, value).apply()
 
+    /** How many old sessions there were when the user chose to keep them: ask again only when more appear. */
+    var cleanupKeptCount: Int
+        get() = store.getInt(CLEANUP_KEPT, 0)
+        set(value) = store.edit().putInt(CLEANUP_KEPT, value).apply()
+
     companion object {
         private const val LANGUAGE = "app.language"
         private const val UNIT = "display.unit"
@@ -48,6 +53,7 @@ class Preferences private constructor(context: Context) {
         private const val HIGH = "chart.targetHigh"
         private const val AUTO_SEND = "garmin.autoSend"
         private const val ALIAS = "profile.alias"
+        private const val CLEANUP_KEPT = "sessions.cleanupKeptCount"
         const val DEFAULT_LOW = 70
         const val DEFAULT_HIGH = 180
 

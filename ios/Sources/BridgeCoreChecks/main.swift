@@ -13,7 +13,7 @@ do {
     try require(policy.classify(sourceTimestamp: now.addingTimeInterval(-420), now: now) == .recent, "límit recent")
     try require(policy.classify(sourceTimestamp: now.addingTimeInterval(-421), now: now) == .delayed, "límit retardat")
     try require(policy.classify(sourceTimestamp: now.addingTimeInterval(-901), now: now) == .stale, "límit obsolet")
-    try require(policy.classify(sourceTimestamp: now.addingTimeInterval(1), now: now) == .invalid, "timestamp futur")
+    try require(policy.classify(sourceTimestamp: now.addingTimeInterval(FreshnessPolicy.clockSkewTolerance + 1), now: now) == .invalid, "timestamp futur")
 
     do {
         _ = try GlucoseReading(
