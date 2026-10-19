@@ -1048,7 +1048,8 @@ html:has(dialog.policy[open]) { overflow: hidden; }
   const stored = (() => { try { return localStorage.getItem("glycosport-lang"); } catch (e) { return null; } })();
   const fromHash = codes.find(c => location.hash === "#" + c);
   const fromBrowser = (navigator.language || "").slice(0, 2);
-  let lang = fromHash || stored || (codes.includes(fromBrowser) ? fromBrowser : "ca");
+  const fixed = document.documentElement.dataset.fixedLang;   // set on the one-language pages
+  let lang = fixed || fromHash || stored || (codes.includes(fromBrowser) ? fromBrowser : "ca");
 
   // Example ride: glucose every 5 min (mg/dL), elevation (m), a 20 g carb entry at minute 37.
   const G = [196, 188, 175, 160, 141, 120, 99, 81, 70, 66, 77, 95, 112];
@@ -1196,13 +1197,13 @@ html:has(dialog.policy[open]) { overflow: hidden; }
     document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === lang)));
     document.querySelector(".langs").setAttribute("aria-label", SAY[lang].group);
     try { localStorage.setItem("glycosport-lang", lang); } catch (e) {}
-    if (!location.hash || codes.some(c => location.hash === "#" + c)) {
+    if (!fixed && (!location.hash || codes.some(c => location.hash === "#" + c))) {
       try { history.replaceState(null, "", "#" + lang); } catch (e) {}
     }
     paint();
   }
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
-  addEventListener("hashchange", () => { const code = codes.find(c => location.hash === "#" + c); if (code) setLang(code); });
+  if (!fixed) addEventListener("hashchange", () => { const code = codes.find(c => location.hash === "#" + c); if (code) setLang(code); });
   // Copy the address: mail links may not open everywhere, so the address is always copyable.
   const COPIED = { ca: "Copiat", es: "Copiado", en: "Copied" };
   const KEYS = { ca: "Ctrl+C o ⌘C", es: "Ctrl+C o ⌘C", en: "Ctrl+C or ⌘C" };

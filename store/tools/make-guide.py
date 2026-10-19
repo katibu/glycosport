@@ -5,6 +5,7 @@ One layout, three texts. Every translatable piece is written once as (ca, es, en
 and rendered as three sibling elements; the page shows the chosen language.
 Run from the repository root: python3 store/tools/make-guide.py
 """
+import json
 import pathlib
 import re
 
@@ -1141,7 +1142,8 @@ HTML = f"""<meta charset="utf-8">
   const stored = (() => {{ try {{ return localStorage.getItem("glycosport-lang"); }} catch (e) {{ return null; }} }})();
   const fromHash = codes.find(c => location.hash === "#" + c);
   const fromBrowser = (navigator.language || "").slice(0, 2);
-  let lang = fromHash || stored || (codes.includes(fromBrowser) ? fromBrowser : "ca");
+  const fixed = document.documentElement.dataset.fixedLang;   // set on the one-language pages
+  let lang = fixed || fromHash || stored || (codes.includes(fromBrowser) ? fromBrowser : "ca");
 
   // Example ride: glucose every 5 min (mg/dL), elevation (m), a 20 g carb entry at minute 37.
   const G = [196, 188, 175, 160, 141, 120, 99, 81, 70, 66, 77, 95, 112];
@@ -1289,13 +1291,13 @@ HTML = f"""<meta charset="utf-8">
     document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === lang)));
     document.querySelector(".langs").setAttribute("aria-label", SAY[lang].group);
     try {{ localStorage.setItem("glycosport-lang", lang); }} catch (e) {{}}
-    if (!location.hash || codes.some(c => location.hash === "#" + c)) {{
+    if (!fixed && (!location.hash || codes.some(c => location.hash === "#" + c))) {{
       try {{ history.replaceState(null, "", "#" + lang); }} catch (e) {{}}
     }}
     paint();
   }}
   document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
-  addEventListener("hashchange", () => {{ const code = codes.find(c => location.hash === "#" + c); if (code) setLang(code); }});
+  if (!fixed) addEventListener("hashchange", () => {{ const code = codes.find(c => location.hash === "#" + c); if (code) setLang(code); }});
   // Copy the address: mail links may not open everywhere, so the address is always copyable.
   const COPIED = {{ ca: "Copiat", es: "Copiado", en: "Copied" }};
   const KEYS = {{ ca: "Ctrl+C o ⌘C", es: "Ctrl+C o ⌘C", en: "Ctrl+C or ⌘C" }};
@@ -1539,3 +1541,132 @@ present = typographic(present)
 out = ROOT / "docs/guia.html"
 out.write_text(present)
 print(out, len(present))
+
+
+# --- One page per language, for search engines (docs/ca/, docs/es/, docs/en/) ---------------
+# docs/guia.html above stays trilingual for the Artifact preview. A search engine needs one
+# language per address: these pages keep only their language's text and carry a full head.
+# Set SITE_URL to the address the docs folder is served from (e.g. "https://glycosport.cat")
+# to add canonical, hreflang, og:url and the sitemap; without it they are left out (a warning).
+SITE_URL = None
+LANGS = ("ca", "es", "en")
+LANG_NAMES = {"ca": "Català", "es": "Español", "en": "English"}
+SEO = {
+    "ca": ("Glycosport · La glucosa de la bomba Medtronic al rellotge Garmin",
+           "Glycosport mostra al rellotge Garmin la glucosa de la teva bomba Medtronic MiniMed 780G (CareLink a l'iPhone, MiniMed Mobile a Android) mentre entrenes i la desa amb cada activitat."),
+    "es": ("Glycosport · La glucosa de la bomba Medtronic en el reloj Garmin",
+           "Glycosport muestra en el reloj Garmin la glucosa de tu bomba Medtronic MiniMed 780G (CareLink en iPhone, MiniMed Mobile en Android) mientras entrenas y la guarda con cada actividad."),
+    "en": ("Glycosport · Your Medtronic pump glucose on your Garmin watch",
+           "Glycosport shows the glucose from your Medtronic MiniMed 780G pump on your Garmin watch while you train (CareLink on iPhone, MiniMed Mobile on Android) and saves it with every activity."),
+}
+LOCALES = {"ca": "ca_ES", "es": "es_ES", "en": "en_GB"}
+VOID = {"img", "br", "hr", "input", "meta", "link", "source"}
+
+
+def keep_language(html, lang):
+    """Removes every element marked for another language (class "l l-xx", built by t() and the
+    screen helpers), nested ones included, without touching scripts and styles."""
+    skip = [m.span() for m in re.finditer(r'<(script|style)\b.*?</\1>', html, re.S)]
+    opener = re.compile(r'<(\w+)\b[^>]*\bclass="l l-(ca|es|en)\b[^"]*"[^>]*>')
+    out, pos = [], 0
+    for m in opener.finditer(html):
+        if m.start() < pos or any(a <= m.start() < b for a, b in skip) or m.group(2) == lang:
+            continue
+        tag, end = m.group(1), m.end()
+        if tag not in VOID:
+            depth = 1
+            for t2 in re.compile(r'<(/?)%s\b[^>]*>' % tag).finditer(html, m.end()):
+                depth += -1 if t2.group(1) else 1
+                if depth == 0:
+                    end = t2.end()
+                    break
+        out.append(html[pos:m.start()])
+        pos = end
+    out.append(html[pos:])
+    return "".join(out)
+
+
+def language_page(lang):
+    page = keep_language(present, lang)
+    # The language switch links the three pages instead of hiding text.
+    switch = "".join(
+        f'<a href="../{code}/" lang="{code}" hreflang="{code}" aria-label="{LANG_NAMES[code]}"'
+        + (' aria-current="page"' if code == lang else "") + f'>{code.upper()}</a>'
+        for code in LANGS)
+    page = re.sub(r'(<div class="langs" role="group" aria-label="Idioma">).*?(</div>)',
+                  lambda m: m.group(1) + switch + m.group(2), page, count=1, flags=re.S)
+    # The pages live one folder down.
+    page = re.sub(r'((?:src|href)=")(img/|privacy-policy\.html|cookies\.html)', r'\1../\2', page)
+    title, description = SEO[lang]
+    head = [f'<meta name="description" content="{description}">',
+            '<link rel="icon" href="../img/icon-32.png" sizes="32x32">',
+            '<link rel="apple-touch-icon" href="../img/icon-180.png">',
+            '<meta property="og:type" content="website">',
+            f'<meta property="og:title" content="{title}">',
+            f'<meta property="og:description" content="{description}">',
+            f'<meta property="og:locale" content="{LOCALES[lang]}">',
+            '<meta name="twitter:card" content="summary_large_image">']
+    app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Glycosport",
+           "applicationCategory": "HealthApplication", "operatingSystem": "iOS, Android, Garmin Connect IQ",
+           "description": description, "inLanguage": lang, "isAccessibleForFree": True,
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+           "author": {"@type": "Person", "email": "glycosport@yogaiabcn.org"}}
+    if SITE_URL:
+        base = SITE_URL.rstrip("/")
+        head.append(f'<link rel="canonical" href="{base}/{lang}/">')
+        head += [f'<link rel="alternate" hreflang="{code}" href="{base}/{code}/">' for code in LANGS]
+        head += [f'<link rel="alternate" hreflang="x-default" href="{base}/">',
+                 f'<meta property="og:url" content="{base}/{lang}/">',
+                 f'<meta property="og:image" content="{base}/img/og-{lang}.jpg">']
+        app["url"] = f"{base}/{lang}/"
+    else:
+        head.append(f'<meta property="og:image" content="../img/og-{lang}.jpg">')
+    head.append('<script type="application/ld+json">' + json.dumps(app, ensure_ascii=False) + '</script>')
+    page = page.replace('<title>Glycosport</title>', f'<title>{title}</title>\n' + "\n".join(head), 1)
+    split = page.index("</style>") + len("</style>")
+    return (f'<!doctype html>\n<html lang="{lang}" data-fixed-lang="{lang}">\n<head>\n{page[:split]}\n</head>\n'
+            f'<body data-lang="{lang}">\n{page[split:]}\n</body>\n</html>\n')
+
+
+for lang in LANGS:
+    folder = ROOT / "docs" / lang
+    folder.mkdir(exist_ok=True)
+    built = language_page(lang)
+    # Self-check: one language and one main heading per page, or the split is broken.
+    assert not re.search(r'class="l l-(?!%s\b)' % lang, built), f"{lang}: text of another language left"
+    assert len(re.findall(r'<h1\b', built)) == 1, f"{lang}: not exactly one h1"
+    (folder / "index.html").write_text(built)
+
+# The root address picks the visitor's language, and lists the three for crawlers and no-JS.
+root_links = "".join(f'<li><a href="{c}/" hreflang="{c}" lang="{c}">{LANG_NAMES[c]}</a></li>' for c in LANGS)
+root_alternates = "".join(f'<link rel="alternate" hreflang="{c}" href="{SITE_URL.rstrip("/")}/{c}/">' for c in LANGS) if SITE_URL else ""
+(ROOT / "docs/index.html").write_text(f"""<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glycosport</title>
+<meta name="description" content="{SEO['ca'][1]}">
+<link rel="icon" href="img/icon-32.png" sizes="32x32">
+{root_alternates}
+<script>
+(() => {{ const codes = ["ca", "es", "en"]; let pick = null;
+  try {{ pick = localStorage.getItem("glycosport-lang"); }} catch (e) {{}}
+  const browser = (navigator.language || "").slice(0, 2);
+  if (!codes.includes(pick)) pick = codes.includes(browser) ? browser : "ca";
+  location.replace(pick + "/"); }})();
+</script>
+</head>
+<body><ul>{root_links}</ul></body>
+</html>
+""")
+(ROOT / "docs/robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: {SITE_URL.rstrip('/')}/sitemap.xml\n" if SITE_URL else ""))
+if SITE_URL:
+    base = SITE_URL.rstrip("/")
+    urls = "".join(
+        f"<url><loc>{base}/{c}/</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{o}" href="{base}/{o}/"/>' for o in LANGS) + "</url>"
+        for c in LANGS) + f"<url><loc>{base}/privacy-policy.html</loc></url><url><loc>{base}/cookies.html</loc></url>"
+    (ROOT / "docs/sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + urls + "</urlset>\n")
+else:
+    print("SEO: SITE_URL is not set: canonical, hreflang, og:url and sitemap.xml are left out.")
+print("SEO pages:", ", ".join(f"docs/{c}/index.html" for c in LANGS))

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glycosport</title>
+<meta name="description" content="Glycosport mostra al rellotge Garmin la glucosa de la teva bomba Medtronic MiniMed 780G (CareLink a l'iPhone, MiniMed Mobile a Android) mentre entrenes i la desa amb cada activitat.">
+<link rel="icon" href="img/icon-32.png" sizes="32x32">
+
+<script>
+(() => { const codes = ["ca", "es", "en"]; let pick = null;
+  try { pick = localStorage.getItem("glycosport-lang"); } catch (e) {}
+  const browser = (navigator.language || "").slice(0, 2);
+  if (!codes.includes(pick)) pick = codes.includes(browser) ? browser : "ca";
+  location.replace(pick + "/"); })();
+</script>
+</head>
+<body><ul><li><a href="ca/" hreflang="ca" lang="ca">Català</a></li><li><a href="es/" hreflang="es" lang="es">Español</a></li><li><a href="en/" hreflang="en" lang="en">English</a></li></ul></body>
+</html>
