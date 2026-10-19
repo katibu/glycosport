@@ -23,7 +23,6 @@
   --face: #0E1311;  /* watch face, as in the app */
   --face-ink: #FFFFFF;
   --carbs: #C2410C;
-  --insulin: #6D28D9;
   --glucose: #2B8AC0;
   --high-ink: #D9480F;
   --low-ink: #D1004A;
@@ -57,7 +56,6 @@ strong { font-weight: 600; }
 
 /* Top edge of the sheet: logo and languages */
 .bar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding-block: 20px 16px; }
-.brand { display: flex; align-items: center; }
 .logo {
   width: 64px;
   flex: none;
@@ -136,7 +134,6 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
   .route .trail { stroke-width: 9; }
 }
 .grat { position: absolute; font: 500 .6875rem/1 var(--font-num); color: var(--ink); background: var(--paper); padding: 3px 5px; letter-spacing: .02em; }
-.grat.tl { top: 0; left: 0; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 .grat.br { bottom: 0; right: 0; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
 .video-hero { position: absolute; inset: 0; }
 .video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -165,9 +162,8 @@ a.store::after { content: ""; width: 16px; height: 16px; background: var(--clay)
 a.store:hover::after { transform: translateX(4px); }
 .soon-tag { font: 500 .75rem var(--font-num); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .trust { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
-.trust strong { color: var(--ink); }
 .trust svg { width: 20px; height: 20px; color: var(--go); margin-top: 2px; }
-.trust strong { display: block; font-size: 1rem; }
+.trust strong { display: block; font-size: 1rem; color: var(--ink); }
 .sheet-profile { grid-area: profile; padding: 28px 32px 32px; border-top: 1px solid var(--ink); }
 .sheet > .watch-stage {
   grid-area: field;
@@ -219,7 +215,6 @@ a.store:hover::after { transform: translateX(4px); }
   box-shadow: 0 2px 10px rgba(28, 49, 40, .08);
   overflow-x: auto;
 }
-#rellotges, #guia, #problemes { scroll-margin-top: 64px; }
 @media print { .jump.stuck { position: static; } }
 
 /* The watch inset: a round detail circle, as on a map */
@@ -378,7 +373,7 @@ main > section:first-of-type { margin-top: 56px; }
 .need li::before { content: ""; position: absolute; left: 2px; top: 1.3em; width: 9px; height: 9px; background: var(--clay); border: 1px solid var(--ink); }
 .need strong { display: block; }
 .need span.sub { color: var(--muted); font-size: .9375rem; }
-.watches { scroll-margin-top: 64px; border: 1px solid var(--ink); background: var(--sheet); padding: 24px 28px; }
+.watches { border: 1px solid var(--ink); background: var(--sheet); padding: 24px 28px; }
 .watches > h3 { margin-bottom: 4px; }
 .watches > p { color: var(--muted); margin: 0 0 12px; font-size: .9375rem; }
 .models summary { cursor: pointer; list-style: none; padding-block: 12px; font-weight: 600; }
@@ -552,7 +547,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
 .policy-body a { color: var(--link); }
 
 /* The one authored moment: the route draws itself across the map; everything else stays still */
-.rv { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .route .trail { animation: draw 2.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
   .route .stop.end, .route .peak, .route text { animation: appear .5s ease-out 2.2s both; }
@@ -594,8 +588,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
   .trouble-row { grid-template-columns: minmax(0, 1fr); }
   .watch { width: min(70vw, 250px); }
   footer { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 760px) {
 }
 @media (max-width: 640px) {
   .jump .full { display: none; }
@@ -937,7 +929,7 @@ html:has(dialog.policy[open]) { overflow: hidden; }
       <h2 id="dlg-privacy-title"><span class="l l-ca" lang="ca">Política de privadesa</span><span class="l l-es" lang="es">Política de privacidad</span><span class="l l-en" lang="en">Privacy policy</span></h2>
       <button type="button" class="policy-close" data-close><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg><span class="sr-only"><span class="l l-ca" lang="ca">Tanca</span><span class="l l-es" lang="es">Cierra</span><span class="l l-en" lang="en">Close</span></span></button>
     </div>
-    <p class="policy-updated"><span class="l l-ca" lang="ca">Darrera actualització: 29 de setembre de 2026</span><span class="l l-es" lang="es">Última actualización: 29 de septiembre de 2026</span><span class="l l-en" lang="en">Last updated: 29 September 2026</span></p>
+    <p class="policy-updated"><span class="l l-ca" lang="ca">Darrera actualització: 19 d’octubre de 2026</span><span class="l l-es" lang="es">Última actualización: 19 de octubre de 2026</span><span class="l l-en" lang="en">Last updated: 19 October 2026</span></p>
     <div class="policy-body"><div class="l l-ca" lang="ca">
     <p class="lead">Glycosport és una app informativa que mostra la glucosa del sensor al telèfon i a un rellotge Garmin. No té cap servidor propi: el desenvolupador no rep, no desa i no ven cap dada.</p>
     <h3>Quines dades fa servir i on queden</h3>
@@ -945,7 +937,7 @@ html:has(dialog.policy[open]) { overflow: hidden; }
       <div class="row"><dt>Glucosa, tendència, insulina activa i estat de la bomba (iPhone)</dt><dd>Del teu compte de Medtronic CareLink. Queden al telèfon i s’envien al teu rellotge Garmin.</dd></div>
       <div class="row"><dt>Glucosa i tendència (Android)</dt><dd>De la notificació de MiniMed Mobile al mateix telèfon. Queden al telèfon i s’envien al teu rellotge Garmin.</dd></div>
       <div class="row"><dt>Credencials i sessió de CareLink (iPhone)</dt><dd>Al clauer del telèfon. Només s’envien a Medtronic per iniciar sessió.</dd></div>
-      <div class="row"><dt>Sessions, CH, insulina i HRV</dt><dd>Del Data Field de Garmin, del que anotes i dels fitxers FIT o JSON que importes. Només al telèfon.</dd></div>
+      <div class="row"><dt>Sessions, CH, insulina i HRV</dt><dd>Del Data Field de Garmin, del que anotes i de les còpies JSON que importes. Només al telèfon.</dd></div>
       <div class="row"><dt>Registre de sincronització</dt><dd>Hores i temps d’espera, sense valors de glucosa. Només al telèfon, fins que tu l’exportes.</dd></div>
     </dl>
     <ul>
@@ -961,15 +953,45 @@ html:has(dialog.policy[open]) { overflow: hidden; }
     <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copia</button></div>
   </div><div class="l l-es" lang="es">
     <p class="lead">Glycosport es una app informativa que muestra la glucosa del sensor en el teléfono y en un reloj Garmin. No tiene servidor propio: el desarrollador no recibe, no guarda y no vende ningún dato.</p>
-    <p>Las lecturas vienen de tu propia cuenta de Medtronic CareLink (iPhone) o de la notificación de MiniMed Mobile en el mismo teléfono (Android). Se guardan solo en el teléfono y se envían solo a tu reloj Garmin, a través de la app Garmin Connect, y a Apple Salud si lo activas; de Salud no se lee nada. Las credenciales de CareLink quedan en el llavero del teléfono y solo se envían a Medtronic para iniciar sesión. Las sesiones, el CH, la insulina y la HRV se guardan solo en el teléfono. No hay publicidad, analítica ni seguimiento.</p>
-    <p>Puedes borrar las sesiones desde la app, desconectar CareLink en Ajustes y retirar los permisos de Salud o de notificaciones desde los ajustes del sistema. Al borrar la app se borran todos sus datos.</p>
-    <p class="notice">Glycosport no es un dispositivo médico. La bomba, el sensor y sus alarmas son siempre la referencia. No debe usarse para decisiones de tratamiento ni de dosis de insulina.</p>
+    <h3>Qué datos usa y dónde quedan</h3>
+    <dl class="data">
+      <div class="row"><dt>Glucosa, tendencia, insulina activa y estado de la bomba (iPhone)</dt><dd>De tu cuenta de Medtronic CareLink. Quedan en el teléfono y se envían a tu reloj Garmin.</dd></div>
+      <div class="row"><dt>Glucosa y tendencia (Android)</dt><dd>De la notificación de MiniMed Mobile en el mismo teléfono. Quedan en el teléfono y se envían a tu reloj Garmin.</dd></div>
+      <div class="row"><dt>Credenciales y sesión de CareLink (iPhone)</dt><dd>En el llavero del teléfono. Solo se envían a Medtronic para iniciar sesión.</dd></div>
+      <div class="row"><dt>Sesiones, HC, insulina y HRV</dt><dd>Del Data Field de Garmin, de lo que anotas y de las copias JSON que importas. Solo en el teléfono.</dd></div>
+      <div class="row"><dt>Registro de sincronización</dt><dd>Horas y tiempos de espera, sin valores de glucosa. Solo en el teléfono, hasta que tú lo exportas.</dd></div>
+    </dl>
+    <ul>
+      <li><strong>Apple Salud (opcional):</strong> si lo activas, Glycosport escribe en ella la glucosa y los HC y la insulina de las sesiones. No lee nada.</li>
+      <li><strong>Garmin:</strong> las lecturas llegan al reloj a través de la app Garmin Connect del teléfono.</li>
+      <li><strong>Sin publicidad, analítica ni seguimiento.</strong> No se usa ningún SDK de publicidad ni de estadísticas.</li>
+    </ul>
+    <h3>Tus derechos</h3>
+    <p>Puedes borrar las sesiones desde la app, desconectar CareLink en Ajustes y retirar el permiso de Apple Salud o de acceso a las notificaciones desde los ajustes del sistema. Si borras la app, se borran todos los datos que guarda.</p>
+    <h3>Aviso médico</h3>
+    <p class="notice">Glycosport no es un dispositivo médico. La bomba, el sensor y sus alarmas son siempre la referencia. No debe usarse para tomar decisiones de tratamiento ni de dosis de insulina.</p>
+    <h3>Contacto</h3>
     <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copiar</button></div>
   </div><div class="l l-en" lang="en">
     <p class="lead">Glycosport is an informational app that shows sensor glucose on the phone and on a Garmin watch. It has no server of its own: the developer receives, stores and sells no data.</p>
-    <p>Readings come from your own Medtronic CareLink account (iPhone) or from the MiniMed Mobile notification on the same phone (Android). They are kept only on the phone and sent only to your Garmin watch, through the Garmin Connect app, and to Apple Health if you turn that on; nothing is read from Health. CareLink credentials stay in the phone’s Keychain and are sent only to Medtronic to sign in. Sessions, carbohydrates, insulin and HRV are kept only on the phone. There is no advertising, analytics or tracking.</p>
-    <p>You can delete sessions in the app, disconnect CareLink in Settings, and remove Health or notification access in the system settings. Deleting the app deletes all its data.</p>
+    <h3>What data it uses and where it stays</h3>
+    <dl class="data">
+      <div class="row"><dt>Glucose, trend, active insulin and pump status (iPhone)</dt><dd>From your Medtronic CareLink account. Kept on the phone and sent to your Garmin watch.</dd></div>
+      <div class="row"><dt>Glucose and trend (Android)</dt><dd>From the MiniMed Mobile notification on the same phone. Kept on the phone and sent to your Garmin watch.</dd></div>
+      <div class="row"><dt>CareLink credentials and session (iPhone)</dt><dd>In the phone’s Keychain. Sent only to Medtronic to sign in.</dd></div>
+      <div class="row"><dt>Sessions, carbs, insulin and HRV</dt><dd>From the Garmin Data Field, from what you log and from the JSON backups you import. Only on the phone.</dd></div>
+      <div class="row"><dt>Sync log</dt><dd>Times and waiting times, no glucose values. Only on the phone, until you export it.</dd></div>
+    </dl>
+    <ul>
+      <li><strong>Apple Health (optional):</strong> if you turn it on, Glycosport writes glucose and the session carbs and insulin there. It reads nothing.</li>
+      <li><strong>Garmin:</strong> readings reach the watch through the Garmin Connect app on the phone.</li>
+      <li><strong>No advertising, analytics or tracking.</strong> No advertising or statistics SDK is used.</li>
+    </ul>
+    <h3>Your rights</h3>
+    <p>You can delete sessions in the app, disconnect CareLink in Settings, and remove Apple Health or notification access in the system settings. Deleting the app deletes all the data it keeps.</p>
+    <h3>Medical notice</h3>
     <p class="notice">Glycosport is not a medical device. The pump, the sensor and their alarms are always the reference. It must not be used for treatment or insulin-dosing decisions.</p>
+    <h3>Contact</h3>
     <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">Copy</button></div>
   </div></div>
   </dialog>
@@ -1217,21 +1239,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
 </script>
 <script>
 (() => {
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const io = new IntersectionObserver(entries => entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0, rootMargin: "0px 0px -4% 0px" });
-  document.querySelectorAll("section > h2, section > .lead, .feature, .path, .compat, .steps, .warn, .guide-grid > details, .disclaimer")
-    .forEach((el, i, all) => {
-      if (el.getBoundingClientRect().top < innerHeight) return;
-      if (el.classList.contains("feature")) el.style.setProperty("--i", [...el.parentNode.children].indexOf(el));
-      el.classList.add("rv");
-      io.observe(el);
-    });
-})();
-</script>
-<script>
-(() => {
   const pick = document.getElementById("os-pick");
   if (pick) {
     let os = null;
@@ -1251,11 +1258,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
       document.dispatchEvent(new CustomEvent("glycosport:os", { detail: b.dataset.os }));
     });
   }
-  // Jumping to a section or printing must not land on blocks still waiting to fade in.
-  const showAll = () => document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
-  document.addEventListener("click", e => { if (e.target.closest('a[href^="#"]')) showAll(); });
-  addEventListener("hashchange", showAll);
-  addEventListener("beforeprint", showAll);
   // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
   const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
   if (jump) {

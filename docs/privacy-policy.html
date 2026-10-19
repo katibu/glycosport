@@ -66,7 +66,7 @@ footer { font-size: 14px; color: var(--muted); }
   <header>
     <div class="logo" role="img" aria-label="Glycosport"></div>
     <h1>Política de privacitat</h1>
-    <p class="updated">Darrera actualització · 29 de setembre de 2026</p>
+    <p class="updated">Darrera actualització · 19 d'octubre de 2026</p>
     <nav aria-label="Idioma">
       <a href="#ca">Català</a><a href="#es">Castellano</a><a href="#en">English</a>
     </nav>
@@ -80,7 +80,7 @@ footer { font-size: 14px; color: var(--muted); }
       <div class="row"><dt>Glucosa, tendència, insulina activa i estat de la bomba (iPhone)</dt><dd>Del teu compte de Medtronic CareLink. Queden al telèfon i s'envien al teu rellotge Garmin.</dd></div>
       <div class="row"><dt>Glucosa i tendència (Android)</dt><dd>De la notificació de MiniMed Mobile al mateix telèfon. Queden al telèfon i s'envien al teu rellotge Garmin.</dd></div>
       <div class="row"><dt>Credencials i sessió de CareLink (iPhone)</dt><dd>Al clauer del telèfon. Només s'envien a Medtronic per iniciar sessió.</dd></div>
-      <div class="row"><dt>Sessions, CH, insulina i HRV</dt><dd>Del Data Field de Garmin, del que anotes i dels fitxers FIT o JSON que importes. Només al telèfon.</dd></div>
+      <div class="row"><dt>Sessions, CH, insulina i HRV</dt><dd>Del Data Field de Garmin, del que anotes i de les còpies JSON que importes. Només al telèfon.</dd></div>
       <div class="row"><dt>Registre de sincronització</dt><dd>Hores i temps d'espera, sense valors de glucosa. Només al telèfon, fins que tu l'exportes.</dd></div>
     </dl>
     <ul>
@@ -101,9 +101,24 @@ footer { font-size: 14px; color: var(--muted); }
   <section id="es" lang="es">
     <h2>Castellano</h2>
     <p class="lead">Glycosport es una app informativa que muestra la glucosa del sensor en el teléfono y en un reloj Garmin. No tiene servidor propio: el desarrollador no recibe, no guarda y no vende ningún dato.</p>
-    <p>Las lecturas vienen de tu propia cuenta de Medtronic CareLink (iPhone) o de la notificación de MiniMed Mobile en el mismo teléfono (Android). Se guardan solo en el teléfono y se envían solo a tu reloj Garmin, a través de la app Garmin Connect, y a Apple Salud si lo activas; de Salud no se lee nada. Las credenciales de CareLink quedan en el llavero del teléfono y solo se envían a Medtronic para iniciar sesión. Las sesiones, el CH, la insulina y la HRV se guardan solo en el teléfono. No hay publicidad, analítica ni seguimiento.</p>
-    <p>Puedes borrar las sesiones desde la app, desconectar CareLink en Ajustes y retirar los permisos de Salud o de notificaciones desde los ajustes del sistema. Al borrar la app se borran todos sus datos.</p>
-    <p class="notice">Glycosport no es un dispositivo médico. La bomba, el sensor y sus alarmas son siempre la referencia. No debe usarse para decisiones de tratamiento ni de dosis de insulina.</p>
+    <h3>Qué datos usa y dónde quedan</h3>
+    <dl class="data">
+      <div class="row"><dt>Glucosa, tendencia, insulina activa y estado de la bomba (iPhone)</dt><dd>De tu cuenta de Medtronic CareLink. Quedan en el teléfono y se envían a tu reloj Garmin.</dd></div>
+      <div class="row"><dt>Glucosa y tendencia (Android)</dt><dd>De la notificación de MiniMed Mobile en el mismo teléfono. Quedan en el teléfono y se envían a tu reloj Garmin.</dd></div>
+      <div class="row"><dt>Credenciales y sesión de CareLink (iPhone)</dt><dd>En el llavero del teléfono. Solo se envían a Medtronic para iniciar sesión.</dd></div>
+      <div class="row"><dt>Sesiones, HC, insulina y HRV</dt><dd>Del Data Field de Garmin, de lo que anotas y de las copias JSON que importas. Solo en el teléfono.</dd></div>
+      <div class="row"><dt>Registro de sincronización</dt><dd>Horas y tiempos de espera, sin valores de glucosa. Solo en el teléfono, hasta que tú lo exportas.</dd></div>
+    </dl>
+    <ul>
+      <li><strong>Apple Salud (opcional):</strong> si lo activas, Glycosport escribe en ella la glucosa y los HC y la insulina de las sesiones. No lee nada.</li>
+      <li><strong>Garmin:</strong> las lecturas llegan al reloj a través de la app Garmin Connect del teléfono.</li>
+      <li><strong>Sin publicidad, analítica ni seguimiento.</strong> No se usa ningún SDK de publicidad ni de estadísticas.</li>
+    </ul>
+    <h3>Tus derechos</h3>
+    <p>Puedes borrar las sesiones desde la app, desconectar CareLink en Ajustes y retirar el permiso de Apple Salud o de acceso a las notificaciones desde los ajustes del sistema. Si borras la app, se borran todos los datos que guarda.</p>
+    <h3>Aviso médico</h3>
+    <p class="notice">Glycosport no es un dispositivo médico. La bomba, el sensor y sus alarmas son siempre la referencia. No debe usarse para tomar decisiones de tratamiento ni de dosis de insulina.</p>
+    <h3>Contacto</h3>
     <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" data-copy="glycosport@yogaiabcn.org">Copiar</button></div>
   </section>
 
@@ -112,9 +127,24 @@ footer { font-size: 14px; color: var(--muted); }
   <section id="en" lang="en">
     <h2>English</h2>
     <p class="lead">Glycosport is an informational app that shows sensor glucose on the phone and on a Garmin watch. It has no server of its own: the developer receives, stores and sells no data.</p>
-    <p>Readings come from your own Medtronic CareLink account (iPhone) or from the MiniMed Mobile notification on the same phone (Android). They are kept only on the phone and sent only to your Garmin watch, through the Garmin Connect app, and to Apple Health if you turn that on; nothing is read from Health. CareLink credentials stay in the phone's Keychain and are sent only to Medtronic to sign in. Sessions, carbohydrates, insulin and HRV are kept only on the phone. There is no advertising, analytics or tracking.</p>
-    <p>You can delete sessions in the app, disconnect CareLink in Settings, and remove Health or notification access in the system settings. Deleting the app deletes all its data.</p>
+    <h3>What data it uses and where it stays</h3>
+    <dl class="data">
+      <div class="row"><dt>Glucose, trend, active insulin and pump status (iPhone)</dt><dd>From your Medtronic CareLink account. Kept on the phone and sent to your Garmin watch.</dd></div>
+      <div class="row"><dt>Glucose and trend (Android)</dt><dd>From the MiniMed Mobile notification on the same phone. Kept on the phone and sent to your Garmin watch.</dd></div>
+      <div class="row"><dt>CareLink credentials and session (iPhone)</dt><dd>In the phone's Keychain. Sent only to Medtronic to sign in.</dd></div>
+      <div class="row"><dt>Sessions, carbs, insulin and HRV</dt><dd>From the Garmin Data Field, from what you log and from the JSON backups you import. Only on the phone.</dd></div>
+      <div class="row"><dt>Sync log</dt><dd>Times and waiting times, no glucose values. Only on the phone, until you export it.</dd></div>
+    </dl>
+    <ul>
+      <li><strong>Apple Health (optional):</strong> if you turn it on, Glycosport writes glucose and the session carbs and insulin there. It reads nothing.</li>
+      <li><strong>Garmin:</strong> readings reach the watch through the Garmin Connect app on the phone.</li>
+      <li><strong>No advertising, analytics or tracking.</strong> No advertising or statistics SDK is used.</li>
+    </ul>
+    <h3>Your rights</h3>
+    <p>You can delete sessions in the app, disconnect CareLink in Settings, and remove Apple Health or notification access in the system settings. Deleting the app deletes all the data it keeps.</p>
+    <h3>Medical notice</h3>
     <p class="notice">Glycosport is not a medical device. The pump, the sensor and their alarms are always the reference. It must not be used for treatment or insulin-dosing decisions.</p>
+    <h3>Contact</h3>
     <div class="contact"><span class="email">glycosport@yogaiabcn.org</span><button type="button" data-copy="glycosport@yogaiabcn.org">Copy</button></div>
   </section>
 

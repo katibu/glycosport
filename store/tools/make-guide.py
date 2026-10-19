@@ -5,7 +5,6 @@ One layout, three texts. Every translatable piece is written once as (ca, es, en
 and rendered as three sibling elements; the page shows the chosen language.
 Run from the repository root: python3 store/tools/make-guide.py
 """
-import math
 import pathlib
 import re
 
@@ -63,15 +62,9 @@ def store_button(key, label, hint, glyph):
 
 
 # Icons: Phosphor, regular weight (MIT, @phosphor-icons/core 2.1.1), 256-unit viewBox, filled with currentColor.
-PHONE = '<path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/>'
-WATCH = '<path d="M208,128a79.94,79.94,0,0,0-32.7-64.47l-6.24-34.38A16,16,0,0,0,153.32,16H102.68A16,16,0,0,0,86.94,29.15L80.7,63.53a79.9,79.9,0,0,0,0,128.94l6.24,34.38A16,16,0,0,0,102.68,240h50.64a16,16,0,0,0,15.74-13.15l6.24-34.38A79.94,79.94,0,0,0,208,128ZM102.68,32h50.64l3.91,21.55a79.75,79.75,0,0,0-58.46,0ZM64,128a64,64,0,1,1,64,64A64.07,64.07,0,0,1,64,128Zm89.32,96H102.68l-3.91-21.55a79.75,79.75,0,0,0,58.46,0ZM120,128V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16H128A8,8,0,0,1,120,128Z"/>'
-SHIELD = '<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/>'
 NO_CLOSE = '<path d="M213.92,210.62l-160-176A8,8,0,1,0,42.08,45.38L56,60.69V216a24,24,0,0,0,24,24h96a24,24,0,0,0,23.82-21.11l2.26,2.49a8,8,0,1,0,11.84-10.76ZM184,216a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V78.29l112,123.2ZM68.7,24a8,8,0,0,1,8-8H176a24,24,0,0,1,24,24V150.83a8,8,0,1,1-16,0V40a8,8,0,0,0-8-8H76.7A8,8,0,0,1,68.7,24Z"/>'
-RUN = '<path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/>'
-CHART = '<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/>'
 BACK = '<path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/>'   # Phosphor caret-left, bold
 CLOSE = '<path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/>'   # Phosphor x, bold
-LOCK = '<path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/>'
 
 
 # Map symbols, drawn for this page in one stroke weight (24-unit grid), as a map legend keys them.
@@ -304,7 +297,6 @@ CSS = """/* The page is one excursion-map sheet: a neatline around the first vie
   --face: #0E1311;  /* watch face, as in the app */
   --face-ink: #FFFFFF;
   --carbs: #C2410C;
-  --insulin: #6D28D9;
   --glucose: #2B8AC0;
   --high-ink: #D9480F;
   --low-ink: #D1004A;
@@ -338,7 +330,6 @@ strong { font-weight: 600; }
 
 /* Top edge of the sheet: logo and languages */
 .bar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding-block: 20px 16px; }
-.brand { display: flex; align-items: center; }
 .logo {
   width: 64px;
   flex: none;
@@ -417,7 +408,6 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
   .route .trail { stroke-width: 9; }
 }
 .grat { position: absolute; font: 500 .6875rem/1 var(--font-num); color: var(--ink); background: var(--paper); padding: 3px 5px; letter-spacing: .02em; }
-.grat.tl { top: 0; left: 0; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 .grat.br { bottom: 0; right: 0; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
 .video-hero { position: absolute; inset: 0; }
 .video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -446,9 +436,8 @@ a.store::after { content: ""; width: 16px; height: 16px; background: var(--clay)
 a.store:hover::after { transform: translateX(4px); }
 .soon-tag { font: 500 .75rem var(--font-num); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .trust { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
-.trust strong { color: var(--ink); }
 .trust svg { width: 20px; height: 20px; color: var(--go); margin-top: 2px; }
-.trust strong { display: block; font-size: 1rem; }
+.trust strong { display: block; font-size: 1rem; color: var(--ink); }
 .sheet-profile { grid-area: profile; padding: 28px 32px 32px; border-top: 1px solid var(--ink); }
 .sheet > .watch-stage {
   grid-area: field;
@@ -500,7 +489,6 @@ a.store:hover::after { transform: translateX(4px); }
   box-shadow: 0 2px 10px rgba(28, 49, 40, .08);
   overflow-x: auto;
 }
-#rellotges, #guia, #problemes { scroll-margin-top: 64px; }
 @media print { .jump.stuck { position: static; } }
 
 /* The watch inset: a round detail circle, as on a map */
@@ -659,7 +647,7 @@ main > section:first-of-type { margin-top: 56px; }
 .need li::before { content: ""; position: absolute; left: 2px; top: 1.3em; width: 9px; height: 9px; background: var(--clay); border: 1px solid var(--ink); }
 .need strong { display: block; }
 .need span.sub { color: var(--muted); font-size: .9375rem; }
-.watches { scroll-margin-top: 64px; border: 1px solid var(--ink); background: var(--sheet); padding: 24px 28px; }
+.watches { border: 1px solid var(--ink); background: var(--sheet); padding: 24px 28px; }
 .watches > h3 { margin-bottom: 4px; }
 .watches > p { color: var(--muted); margin: 0 0 12px; font-size: .9375rem; }
 .models summary { cursor: pointer; list-style: none; padding-block: 12px; font-weight: 600; }
@@ -833,7 +821,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
 .policy-body a { color: var(--link); }
 
 /* The one authored moment: the route draws itself across the map; everything else stays still */
-.rv { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .route .trail { animation: draw 2.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
   .route .stop.end, .route .peak, .route text { animation: appear .5s ease-out 2.2s both; }
@@ -875,8 +862,6 @@ html:has(dialog.policy[open]) { overflow: hidden; }
   .trouble-row { grid-template-columns: minmax(0, 1fr); }
   .watch { width: min(70vw, 250px); }
   footer { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 760px) {
 }
 @media (max-width: 640px) {
   .jump .full { display: none; }
@@ -1145,7 +1130,7 @@ HTML = f"""<meta charset="utf-8">
              "MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
   </footer>
   <span class="sr-only" id="copy-status" aria-live="polite"></span>
-  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 29 de setembre de 2026", "Última actualización: 29 de septiembre de 2026", "Last updated: 29 September 2026"))}
+  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 19 d'octubre de 2026", "Última actualización: 19 de octubre de 2026", "Last updated: 19 October 2026"))}
   {policy_dialog("cookies", "cookies.html", t("Política de cookies", "Política de cookies", "Cookie policy"), t("Darrera actualització: 9 d'octubre de 2026", "Última actualización: 9 de octubre de 2026", "Last updated: 9 October 2026"))}
   <noscript><style>.watch-stage, .session {{ display: none !important; }}</style></noscript>
 </div>
@@ -1347,24 +1332,6 @@ HTML = f"""<meta charset="utf-8">
 </script>
 """
 
-# Gentle entrance for blocks that start below the fold; anything already on screen stays put.
-MINIMAL_JS = """<script>
-(() => {
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const io = new IntersectionObserver(entries => entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0, rootMargin: "0px 0px -4% 0px" });
-  document.querySelectorAll("section > h2, section > .lead, .feature, .path, .compat, .steps, .warn, .guide-grid > details, .disclaimer")
-    .forEach((el, i, all) => {
-      if (el.getBoundingClientRect().top < innerHeight) return;
-      if (el.classList.contains("feature")) el.style.setProperty("--i", [...el.parentNode.children].indexOf(el));
-      el.classList.add("rv");
-      io.observe(el);
-    });
-})();
-</script>
-"""
-
 PAGE_JS = """<script>
 (() => {
   const pick = document.getElementById("os-pick");
@@ -1386,11 +1353,6 @@ PAGE_JS = """<script>
       document.dispatchEvent(new CustomEvent("glycosport:os", { detail: b.dataset.os }));
     });
   }
-  // Jumping to a section or printing must not land on blocks still waiting to fade in.
-  const showAll = () => document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
-  document.addEventListener("click", e => { if (e.target.closest('a[href^="#"]')) showAll(); });
-  addEventListener("hashchange", showAll);
-  addEventListener("beforeprint", showAll);
   // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
   const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
   if (jump) {
@@ -1492,7 +1454,7 @@ PAGE_JS = """<script>
 </script>
 """
 
-minimal = HTML + MINIMAL_JS + PAGE_JS
+minimal = HTML + PAGE_JS
 
 # --- The map field: contour lines and shaded relief from one synthetic terrain (store/tools/topo.py) ---
 import importlib.util

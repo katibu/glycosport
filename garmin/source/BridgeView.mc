@@ -236,7 +236,7 @@ class BridgeView extends WatchUi.DataField {
     private function updateArmedFeedback() as Void {
         feedbackText = armedKind.equals("carbohydrates")
             ? Lang.format(localized(Rez.Strings.ConfirmCarbs), [armedAmount])
-            : Lang.format(localized(Rez.Strings.ConfirmInsulin), [armedAmount]);
+            : Lang.format(localized(Rez.Strings.ConfirmInsulin), [armedAmount.toFloat().format("%.1f")]);   // "1.5 U", not "1.500000 U"
     }
 
     private function configuredAmount(kind) {
