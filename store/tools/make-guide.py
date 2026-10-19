@@ -196,16 +196,16 @@ MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>" 
 HERO_H1 = f"""<h1>{t("No t'aturis:<br> la glucosa, al canell.<br> La suor, cosa teva.",
                "No pares:<br> glucosa en la muñeca.<br> El sudor, cosa tuya.",
                "Don't stop:<br> glucose on your wrist.<br> The sweat's on you.")}</h1>"""
-HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la porta al Garmin: la mires mentre entrenes i queda desada amb l'activitat. Després hi veus la relació entre glucosa, esforç i temps, i pots analitzar i comparar el teu rendiment.",
-           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la lleva al Garmin: la miras mientras entrenas y queda guardada con la actividad. Luego ves la relación entre glucosa, esfuerzo y tiempo, y puedes analizar y comparar tu rendimiento.",
-           "Your Medtronic pump already knows your glucose. Glycosport puts it on your Garmin: you check it while you train and it's saved with the activity. Afterwards you see how glucose, effort and time relate, and you can analyse and compare your performance.", "p")}"""
+HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la porta al Garmin: la mires durant l'activitat i hi queda desada. I després tens la glucosa al costat de les mètriques del Garmin: veus què ha passat i prepares millor la propera.",
+           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la lleva al Garmin: la miras durante la actividad y queda guardada en ella. Y después tienes la glucosa junto a las métricas del Garmin: ves qué ha pasado y preparas mejor la próxima.",
+           "Your Medtronic pump already knows your glucose. Glycosport puts it on your Garmin: you check it during the activity and it's saved with it. And afterwards your glucose sits next to your Garmin metrics: you see what happened and prepare better for the next one.", "p")}"""
 HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, sigui quin sigui l'esport.",
            "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, sea cual sea el deporte.",
            "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, whatever the sport.", "p")}"""
 HERO_TRUST = f"""<p class="trust">{msym(MS_EYE)}
-          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el faig servir quan entreno, amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.",
-             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo uso cuando entreno, con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.",
-             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and use it when I train, with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.")}</span></p>"""
+          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el vaig fer per veure la glucosa durant l'activitat sense aturar-me. El faig servir amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.",
+             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo hice para ver la glucosa durante la actividad sin pararme. Lo uso con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.",
+             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.")}</span></p>"""
 HERO_JOIN = f"""<div class="download">
           {t("Descarrega-la", "Descárgala", "Download") if not missing else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores")}
           <div class="stores">
@@ -272,9 +272,9 @@ HERO_SESSION = f"""<figure class="session">
             <span><b class="dash"></b>{t("Anotació de CH", "Anotación de HC", "Carb entry")}</span>
             <span><b class="area" style="--k:var(--gap); box-shadow: inset 0 0 0 1px var(--line)"></b>{t("Sense dades noves", "Sin datos nuevos", "No new data")}</span>
           </span>
-          {t("Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «&#8209;&#8209;». Mentrestant, les alarmes de la bomba i del sensor continuen funcionant: el rellotge és un mirall, no una alarma.",
-             "En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «&#8209;&#8209;». Mientras tanto, las alarmas de la bomba y del sensor siguen funcionando: el reloj es un espejo, no una alarma.",
-             "In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «&#8209;&#8209;». Meanwhile the pump and sensor alarms keep working: the watch is a mirror, not an alarm.")}
+          {t("Al tram gris no arriba cap lectura nova: el rellotge no ho amaga, l'antiguitat es posa groga i després surt «&#8209;&#8209;». Mentrestant, les alarmes de la bomba i del sensor continuen funcionant. El rellotge només ho mostra; qui avisa són la bomba i el sensor.",
+             "En el tramo gris no llega ninguna lectura nueva: el reloj no lo oculta, la antigüedad se pone amarilla y después sale «&#8209;&#8209;». Mientras tanto, las alarmas de la bomba y del sensor siguen funcionando. El reloj solo lo muestra; quien avisa son la bomba y el sensor.",
+             "In the grey stretch no new reading arrives: the watch doesn't hide it, the age turns yellow and then shows «&#8209;&#8209;». Meanwhile the pump and sensor alarms keep working. The watch only shows it; the pump and sensor are what warn you.")}
         </figcaption>
       </figure>"""
 
@@ -950,9 +950,9 @@ HTML = f"""<meta charset="utf-8">
 
     <section id="caracteristiques">
       <h2>{t("Què fa", "Qué hace", "What it does")}</h2>
-      {t("Pensat per mirar-ho d'un cop d'ull durant l'esforç i analitzar-ho amb calma després. En català, castellà i anglès, amb la glucosa en mg/dL o mmol/L.",
-         "Pensado para mirarlo de un vistazo durante el esfuerzo y analizarlo con calma después. En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.",
-         "Built to be read at a glance during effort and studied calmly afterwards. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.", "p", "lead")}
+      {t("Per mirar-la d'un cop d'ull mentre sues i repassar-la amb calma a casa. En català, castellà i anglès, amb la glucosa en mg/dL o mmol/L.",
+         "Para mirarla de un vistazo mientras sudas y repasarla con calma en casa. En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.",
+         "A glance while you sweat, a proper look once you're home. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.", "p", "lead")}
       <div class="features">
         <div class="feature">{msym(MS_TRAIL, "ficon")}<h3>Data Field</h3>{t(
           "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
@@ -967,9 +967,9 @@ HTML = f"""<meta charset="utf-8">
           "Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.",
           "Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.", "p")}</div>
         <div class="feature">{msym(MS_HUT, "ficon")}<h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
-          "Glycosport no té servidor propi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon i, a l'iPhone, desar-ho a Apple Salut.",
-          "Glycosport no tiene servidor propio. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono y, en el iPhone, guardarlo en Apple Salud.",
-          "Glycosport has no server of its own. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone and, on iPhone, save to Apple Health.", "p")}</div>
+          "Glycosport no té cap servidor: les teves dades no passen per mi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon i, a l'iPhone, desar-ho a Apple Salut.",
+          "Glycosport no tiene ningún servidor: tus datos no pasan por mí. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono y, en el iPhone, guardarlo en Apple Salud.",
+          "Glycosport has no server: your data never passes through me. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone and, on iPhone, save to Apple Health.", "p")}</div>
       </div>
     </section>
 
@@ -1004,9 +1004,9 @@ HTML = f"""<meta charset="utf-8">
             <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
             <div class="families">{watch_list()}</div>
           </details>
-          {t("Previst: rellotges Suunto i COROS. Estem estudiant si s'hi pot fer l'equivalent del Glance i del Data Field.",
-             "Previsto: relojes Suunto y COROS. Estamos estudiando si se puede hacer el equivalente del Glance y del Data Field.",
-             "Planned: Suunto and COROS watches. We are looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
+          {t("Previst: rellotges Suunto i COROS. Estic mirant si s'hi pot fer l'equivalent del Glance i del Data Field.",
+             "Previsto: relojes Suunto y COROS. Estoy mirando si se puede hacer el equivalente del Glance y del Data Field.",
+             "Planned: Suunto and COROS watches. I'm looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
         </div>
       </div>
     </section>
@@ -1103,9 +1103,9 @@ HTML = f"""<meta charset="utf-8">
         "Glycosport és informatiu i només de lectura. No controla la bomba, no calcula dosis i no substitueix les alarmes de MiniMed Mobile ni del sensor. La bomba i les seves alarmes són sempre la referència.",
         "Glycosport es informativo y solo de lectura. No controla la bomba, no calcula dosis y no sustituye las alarmas de MiniMed Mobile ni del sensor. La bomba y sus alarmas son siempre la referencia.",
         "Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.", "p")}</div>
-      {t("Si el proves, m'agradarà saber com et va a les teves sortides: " + MAIL + ".",
-         "Si lo pruebas, me gustará saber cómo te va en tus salidas: " + MAIL + ".",
-         "If you try it, I'd love to hear how it goes on your rides and runs: " + MAIL + ".", "p", "closing")}
+      {t("Si el proves, m'agradarà saber com et va en les teves activitats. Escriu-me: " + MAIL + ".",
+         "Si lo pruebas, me gustará saber cómo te va en tus actividades. Escríbeme: " + MAIL + ".",
+         "If you try it, I'd love to hear how it goes in your activities. Write to me: " + MAIL + ".", "p", "closing")}
     </section>
   </main>
 
@@ -1553,11 +1553,11 @@ LANGS = ("ca", "es", "en")
 LANG_NAMES = {"ca": "Català", "es": "Español", "en": "English"}
 SEO = {
     "ca": ("Glycosport · La glucosa de la bomba Medtronic al rellotge Garmin",
-           "Glycosport mostra al rellotge Garmin la glucosa de la teva bomba Medtronic MiniMed 780G (CareLink a l'iPhone, MiniMed Mobile a Android) mentre entrenes i la desa amb cada activitat."),
+           "Glycosport mostra al rellotge Garmin la glucosa de la teva bomba Medtronic MiniMed 780G (CareLink a l'iPhone, MiniMed Mobile a Android) durant l'activitat i la desa amb cadascuna."),
     "es": ("Glycosport · La glucosa de la bomba Medtronic en el reloj Garmin",
-           "Glycosport muestra en el reloj Garmin la glucosa de tu bomba Medtronic MiniMed 780G (CareLink en iPhone, MiniMed Mobile en Android) mientras entrenas y la guarda con cada actividad."),
+           "Glycosport muestra en el reloj Garmin la glucosa de tu bomba Medtronic MiniMed 780G (CareLink en iPhone, MiniMed Mobile en Android) durante la actividad y la guarda con cada una."),
     "en": ("Glycosport · Your Medtronic pump glucose on your Garmin watch",
-           "Glycosport shows the glucose from your Medtronic MiniMed 780G pump on your Garmin watch while you train (CareLink on iPhone, MiniMed Mobile on Android) and saves it with every activity."),
+           "Glycosport shows the glucose from your Medtronic MiniMed 780G pump on your Garmin watch during activity (CareLink on iPhone, MiniMed Mobile on Android) and saves it with every activity."),
 }
 LOCALES = {"ca": "ca_ES", "es": "es_ES", "en": "en_GB"}
 VOID = {"img", "br", "hr", "input", "meta", "link", "source"}
