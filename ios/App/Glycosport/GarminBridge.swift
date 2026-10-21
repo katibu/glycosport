@@ -63,6 +63,11 @@ final class GarminBridge: NSObject, ObservableObject {
     /// Sends in a row where Garmin received nothing; after a long time in the background
     /// the SDK can stop delivering phone → watch while watch → phone keeps working.
     private var sendsWithoutDelivery = 0
+    /// The Data Field only runs during an activity; a message to it outside one waits on the watch,
+    /// and once that store is full the watch accepts nothing more from the phone. So it only gets
+    /// messages while it is asking (every 2 min during an activity).
+    private var dataFieldAskedAt: Date?
+    private var dataFieldListening: Bool { dataFieldAskedAt.map { Date().timeIntervalSince($0) < 180 } ?? false }
 
     override init() {
         autoSyncEnabled = UserDefaults.standard.bool(forKey: "garmin.autoSync.enabled")
@@ -149,14 +154,15 @@ final class GarminBridge: NSObject, ObservableObject {
         lastError = nil
         let attemptID = UUID()
         sendAttemptID = attemptID
-        pendingSendCompletions = apps.count
+        let targets = apps.filter { $0.uuid == glanceUUID || dataFieldListening }
+        pendingSendCompletions = targets.count
         successfulSendCompletions = 0
         failedSendResultCode = nil
         lastAttemptID = attemptID
-        unanswered = Set(apps.map(appName))
+        unanswered = Set(targets.map(appName))
         attemptAnswered = false
 
-        for app in apps {
+        for app in targets {
             let name = appName(app)
             sdk?.sendMessage(
                 reading.garminPayload(history: history, metrics: metrics),
@@ -395,10 +401,12 @@ extension GarminBridge: IQAppMessageDelegate {
               (payload["v"] as? NSNumber)?.intValue == 1 || payload["v"] as? Int == 1,
               let command = payload["cmd"] as? String else { return }
         let source = payload["source"] as? String
+        let fromDataField = app?.uuid == dataFieldUUID || source == "datafield"
         let safeData = ["activity", "intervention"].contains(command)
             ? try? JSONSerialization.data(withJSONObject: payload)
             : nil
         Task { @MainActor in
+            if fromDataField { self.dataFieldAskedAt = Date() }
             if command == "refresh" {
                 // A refresh is an explicit request from the watch. Do not let a
                 // previous queued delivery suppress the response.

@@ -33,6 +33,9 @@ class GarminBridge private constructor(private val context: Context) {
     private var ready = false
     private var pending: GlucoseReading? = null
     private val registered = mutableSetOf<Long>()
+    // The Data Field only runs during an activity; a message to it outside one waits on the watch,
+    // and once that store is full the watch accepts nothing more from the phone. Same rule as iOS.
+    @Volatile private var dataFieldAskedAt = 0L
 
     init { start() }
 
@@ -76,7 +79,8 @@ class GarminBridge private constructor(private val context: Context) {
                     _detail.value = "${device.friendlyName}: $status"
                 }
                 for (app in apps) {
-                    connectIQ.registerForAppEvents(device, app) { _, _, messages, _ ->
+                    connectIQ.registerForAppEvents(device, app) { _, from, messages, _ ->
+                        if (from.applicationId.equals(DATA_FIELD_ID, ignoreCase = true)) dataFieldAskedAt = System.currentTimeMillis()
                         messages.forEach(::handleMessage)
                     }
                 }
@@ -122,8 +126,9 @@ class GarminBridge private constructor(private val context: Context) {
             _state.value = State.NO_WATCH
             return
         }
+        val dataFieldListening = System.currentTimeMillis() - dataFieldAskedAt < 180_000
         for (device in connected) {
-            for (app in apps) {
+            for (app in apps.filter { it.applicationId == GLANCE_ID || dataFieldListening }) {
                 runCatching {
                     connectIQ.sendMessage(device, app, payload) { _, _, status ->
                         if (status == ConnectIQ.IQMessageStatus.SUCCESS) {
