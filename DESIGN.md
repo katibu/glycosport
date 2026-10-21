@@ -202,9 +202,9 @@ A pale, cool paper with pine ink, warm earth contours and one clay accent; data 
 
 ## Layout
 
-The first viewport is the map sheet: a two-column grid (field 1.5fr, legend 1fr) inside the neatline, with the example ride as a full-width profile strip below; under 1024px the field, legend and profile stack. The jump menu sits under the sheet as the index strip, a ruled row of equal cells, and becomes a fixed strip at the top once scrolled past.
+The CSS is mobile first: the base is the phone at 375px and `min-width` queries at 561, 641, 761, 861 and 1024px add columns. On a phone the sheet stacks legend, map field and profile, so the headline, intro and store rows fill the first viewport; the watch inset (148px) sits in the lower right corner of the map, as on desktop, so map pin, watch and profile read together on one screen; from 1024px it is the two-column map sheet (field 1.5fr, legend 1fr) with the example ride as a full-width profile strip below. In the legend the store rows come right after the intro. A store row with a link is a filled pine button, 60px tall, with a clay arrow; without a link it is a ruled row tagged «aviat». The jump menu sits under the sheet as the index strip, a ruled row of equal cells, and becomes a fixed strip at the top once scrolled past.
 
-Content sections use a two-column grid on desktop: a 15rem margin column with the sticky section heading, 48px gap, content on the right; each section is separated by a pine rule and has 64px vertical padding (44px under 760px). Under 1024px headings move above content. Container max width is 78rem with 20px inline padding. Inner boxes pad 22-28px; rows in ruled tables pad 12-18px.
+Content sections use a two-column grid on desktop: a 15rem margin column with the sticky section heading, 48px gap, content on the right; each section is separated by a pine rule and has 64px vertical padding (44px under 760px). Under 1024px headings move above content. Container max width is 78rem with 16px inline padding on phones and 20px from 561px. Inner boxes pad 22-28px; rows in ruled tables pad 12-18px.
 
 ### Named Rules
 **The Waypoint Rule.** From 1024px up, a 3px dashed clay trail (9px dash, 7px gap) runs down the left margin of every section, and each section heading is a waypoint: a 15px hollow pine ring on paper.

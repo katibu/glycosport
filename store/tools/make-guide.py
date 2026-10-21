@@ -230,9 +230,16 @@ HERO_WATCH = f"""<div class="watch-stage">
         </div>
 
       </div>"""
+# The example outing: 6 hours up to Kala Patthar and back. Carb entries (minute, grams) are
+# drawn on the plot and read back by the page script from data-at.
+RIDE_MIN = 360
+CARBS = [(75, 20), (165, 30), (284, 20)]
+CARB_LINES = "".join(f'<line class="p-carbs" data-at="{at}" y1="0" y2="240" stroke="var(--carbs)" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"></line>' for at, _ in CARBS)
+CARB_LABELS = "".join(f'<span class="mark-label" data-at="{at}">{t(f"CH {g} g", f"HC {g} g", f"Carbs {g} g")}</span>' for at, g in CARBS)
+TICKS = "".join(f'<span class="tick" style="left:{(24 + m / RIDE_MIN * 952) / 10:.2f}%">{m // 60 if m else 0}{" h" if m else ""}</span>' for m in range(0, RIDE_MIN, 60)) + '<span class="tick end" style="right:1.4%">6 h</span>'
 HERO_SESSION = f"""<figure class="session">
         <div class="session-head">
-          {t("Exemple: una sortida de 60 minuts", "Ejemplo: una salida de 60 minutos", "Example: a 60-minute ride", "span", "title")}
+          {t("Exemple: una sortida de 6 hores", "Ejemplo: una salida de 6 horas", "Example: a 6-hour outing", "span", "title")}
           <span class="mini" id="s-mini" aria-hidden="true"></span>
           <span class="clock" id="s-clock">0 min</span>
         </div>
@@ -242,18 +249,18 @@ HERO_SESSION = f"""<figure class="session">
                         <rect id="p-band" x="0" width="1000" fill="var(--band)"></rect>
             <path id="p-terrain" fill="var(--terrain)"></path>
             <rect id="p-gap" y="0" height="240" fill="var(--gap)"></rect>
-            <line id="p-carbs" y1="0" y2="240" stroke="var(--carbs)" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"></line>
+            {CARB_LINES}
             <path id="p-glucose" fill="none" stroke="var(--glucose)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
           </svg>
           <span class="thr" id="thr-high">180</span>
           <span class="thr" id="thr-low">70</span>
           <span class="gap-label" id="gap-label">{t("Sense dades noves", "Sin datos nuevos", "No new data")}</span>
-          <span class="mark-label" id="carbs-label">{t("CH 20 g", "HC 20 g", "Carbs 20 g")}</span>
-          <span class="tick" style="left:2.4%">0</span><span class="tick" style="left:26.2%">15</span><span class="tick" style="left:50%">30</span><span class="tick" style="left:73.8%">45</span><span class="tick end" style="right:1.4%">60 min</span>
+          {CARB_LABELS}
+          {TICKS}
           <div class="cursor" id="s-cursor"></div>
           <div class="read" id="s-read"></div>
           <div class="dot" id="s-dot"></div>
-          <input type="range" id="scrub" min="0" max="60" step="1" value="0" aria-label="Minut de la sortida d'exemple">
+          <input type="range" id="scrub" min="0" max="{RIDE_MIN}" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
         <ul class="legend">
           <li><i style="--dot:#FFFFFF"></i>{t("En rang", "En rango", "In range")}</li>
@@ -327,7 +334,8 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
 strong { font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.wrap { margin: 0 auto; padding-inline: 20px; max-width: 78rem; }
+button { font-family: inherit; }
+.wrap { margin: 0 auto; padding-inline: 16px; max-width: 78rem; }
 
 /* Top edge of the sheet: logo and languages */
 .bar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding-block: 20px 16px; }
@@ -340,19 +348,23 @@ strong { font-weight: 600; }
   mask: __LOGO__ center / contain no-repeat;
 }
 .langs { display: flex; border: 1px solid var(--ink); }
-.langs button {
+.langs button, .langs a {
   position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
   font: 500 .875rem/1 var(--font-num);
   letter-spacing: .04em;
   color: var(--ink);
   background: transparent;
   border: 0;
-  padding: 10px 14px;
+  padding: 0 12px;
   cursor: pointer;
 }
-.langs button + button { border-left: 1px solid var(--ink); }
-.langs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.langs button::after { content: ""; position: absolute; inset: -6px 0; }
+.langs > * + * { border-left: 1px solid var(--ink); }
+.langs button[aria-pressed="true"], .langs a[aria-current] { background: var(--ink); color: var(--paper); }
 
 /* Type: sheet title, place-name headings, legend terms */
 h1, h2, h3 { font-family: var(--font-head); color: var(--ink); text-wrap: balance; }
@@ -371,8 +383,8 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 /* The sheet: neatline, map field, legend, route profile */
 .sheet {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  grid-template-areas: "field legend" "profile profile";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "legend" "field" "profile";
   border: 1px solid var(--ink);
   box-shadow: 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
   margin: 6px;
@@ -381,8 +393,8 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 .sheet-field {
   grid-area: field;
   position: relative;
-  min-height: clamp(340px, 50vh, 600px);
-  border-right: 1px solid var(--ink);
+  min-height: clamp(300px, 80vw, 440px);
+  border-top: 1px solid var(--ink);
   overflow: hidden;
 }
 .topo, .route { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -403,7 +415,7 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 @media (max-width: 760px) {
   .route text { stroke-width: 10px; }
   .route .graticule text, .route .scale { display: none; }
-  .route .north { transform: translate(1290px, 430px); }
+  .route .north { transform: translate(1235px, 190px); }
   .route .north text { font-size: 52px; }
   .route .stop { r: 22px; }
   .route .trail { stroke-width: 9; }
@@ -412,7 +424,8 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 .grat.br { bottom: 0; right: 0; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
 .video-hero { position: absolute; inset: 0; }
 .video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.sheet-legend { grid-area: legend; display: flex; flex-direction: column; gap: 16px; padding: 28px 28px 24px; background: var(--sheet); }
+.sheet-legend { grid-area: legend; display: flex; flex-direction: column; gap: 16px; padding: 24px 18px; background: var(--sheet); }
+.sheet-legend .logo { width: 52px; }
 .sheet-legend > p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); max-width: 34rem; }
 .sheet-legend > p + p { color: var(--muted); }
 .download { display: grid; gap: 0; margin-top: 4px; font: 600 .8125rem/1.2 var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
@@ -422,8 +435,8 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
   grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 6px 0;
+  min-height: 60px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
@@ -434,25 +447,23 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 .store svg { width: 36px; height: 36px; padding: 6px; border: 1px solid var(--ink); background: var(--paper); color: var(--clay); }
 .store small { display: block; font: 400 .8125rem/1.3 var(--font-body); color: var(--muted); }
 a.store::after { content: ""; width: 16px; height: 16px; background: var(--clay); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+a.store { margin-top: 8px; padding: 8px 16px 8px 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+a.store small { color: #C9D2CB; }
+a.store svg { border-color: var(--paper); }
 a.store:hover::after { transform: translateX(4px); }
+a.store:active { transform: translateY(1px); }
 .soon-tag { font: 500 .75rem var(--font-num); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .trust { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .trust svg { width: 20px; height: 20px; color: var(--go); margin-top: 2px; }
 .trust strong { display: block; font-size: 1rem; color: var(--ink); }
-.sheet-profile { grid-area: profile; padding: 28px 32px 32px; border-top: 1px solid var(--ink); }
-.sheet > .watch-stage {
-  grid-area: field;
-  align-self: end;
-  justify-self: end;
-  z-index: 2;
-  margin: 0 36px 48px 0;
-}
-.sheet > .watch-stage .watch { width: 200px; }
-.sheet > .watch-stage .glance .value { font-size: 58px; }
-.sheet > .watch-stage .glance .arrow { width: 36px; height: 36px; }
-.sheet > .watch-stage .glance .age { font-size: 14px; }
-.sheet.has-video { grid-template-areas: "field legend" "watch watch" "profile profile"; }
-.sheet.has-video > .watch-stage { grid-area: watch; justify-self: center; margin: 24px 0 0; max-width: none; }
+.sheet-profile { grid-area: profile; padding: 24px 18px; border-top: 1px solid var(--ink); }
+.sheet > .watch-stage { grid-area: field; align-self: end; justify-self: end; z-index: 2; margin: 0 14px 34px 0; }
+.sheet > .watch-stage .watch { width: 148px; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--ink), 0 8px 18px -8px rgba(28, 49, 40, .35); }
+.sheet > .watch-stage .glance { row-gap: 2px; }
+.sheet > .watch-stage .glance .name { font-size: 10px; }
+.sheet > .watch-stage .glance .value { font-size: 42px; }
+.sheet > .watch-stage .glance .arrow { width: 24px; height: 24px; }
+.sheet > .watch-stage .glance .age { font-size: 11px; }
 .route .pin { fill: var(--pinc, var(--clay)); stroke: #FFFFFF; stroke-width: 5; }
 
 /* Index strip under the sheet: the jump links */
@@ -463,14 +474,14 @@ a.store:hover::after { transform: translateX(4px); }
   justify-content: center;
   border-block: 1px solid var(--ink);
   font: 700 clamp(1rem, .9rem + .5vw, 1.375rem)/1.2 var(--font-head);
-  letter-spacing: .1em;
+  letter-spacing: .08em;
   text-transform: uppercase;
 }
 .jump a {
   flex: 1 1 0;
   text-align: center;
   white-space: nowrap;
-  padding: 14px 12px;
+  padding: 14px 6px;
   color: var(--ink);
   text-decoration: none;
   transition: background-color .2s ease;
@@ -478,7 +489,7 @@ a.store:hover::after { transform: translateX(4px); }
 .jump a + a { border-left: 1px solid var(--ink); }
 .jump a:hover { background: var(--sheet); }
 .jump a[aria-current] { background: var(--ink); color: var(--paper); }
-.jump .short { display: none; }
+.jump .full { display: none; }
 .jump.stuck {
   position: fixed;
   top: 0;
@@ -496,7 +507,7 @@ a.store:hover::after { transform: translateX(4px); }
 .watch-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .watch {
   position: relative;
-  width: min(100%, 270px);
+  width: min(70vw, 250px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--face);
@@ -511,7 +522,7 @@ a.store:hover::after { transform: translateX(4px); }
 .glance .arrow { width: 46px; height: 46px; color: var(--v, #fff); transition: transform .3s; }
 .glance .age { grid-column: 1 / -1; font: 600 16px var(--font-label); color: var(--a, #fff); min-height: 2.6em; }
 .glance .saved { display: block; color: #FF8A5C; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .875rem; color: var(--muted); }
 .legend li { display: inline-flex; gap: 6px; align-items: center; }
 .legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--face); }
 .chip { display: inline-block; font: 500 .75rem/1.4 var(--font-num); color: #FFFFFF; background: var(--face); padding: 1px 6px; }
@@ -519,9 +530,9 @@ a.store:hover::after { transform: translateX(4px); }
 
 /* The example ride: an elevation profile with glucose drawn on it */
 .session { margin: 0; }
-.session-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-.session-head .title { font: 600 1rem var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
-.session-head .clock { font: 500 1.375rem/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.session-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.session-head .title { flex-basis: 100%; font: 600 1rem var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
+.session-head .clock { order: 2; font: 500 1.125rem/1 var(--font-num); font-variant-numeric: tabular-nums; }
 .hint { margin: 0 0 12px; font-size: .875rem; color: var(--muted); }
 .plot {
   position: relative;
@@ -539,13 +550,14 @@ a.store:hover::after { transform: translateX(4px); }
 .plot .tick.end { transform: none; }
 .plot .thr { right: 10px; transform: translateY(-50%); }
 .plot .mark-label { top: 8px; transform: translateX(6px); color: var(--carbs); font-weight: 600; }
-.plot .gap-label { position: absolute; top: 8px; transform: translateX(-50%); font: 500 .75rem var(--font-num); color: var(--muted); pointer-events: none; white-space: nowrap; }
+.plot .gap-label { display: none; position: absolute; top: 8px; transform: translateX(-50%); font: 500 .75rem var(--font-num); color: var(--muted); pointer-events: none; white-space: nowrap; }
 .cursor { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -1px; background: var(--ink); opacity: .35; pointer-events: none; }
 .dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 3px var(--sheet), 0 0 0 4px var(--ink); pointer-events: none; }
 .read { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sheet); pointer-events: none; }
 .read[hidden] { display: none; }
 .replay {
   position: relative;
+  min-height: 44px;
   margin-top: 12px;
   font: 500 .8125rem var(--font-num);
   letter-spacing: .04em;
@@ -559,11 +571,11 @@ a.store:hover::after { transform: translateX(4px); }
 .replay:hover { background: var(--sheet); }
 .replay::after { content: ""; position: absolute; inset: -6px -2px; }
 .replay[data-playing="true"] .if-stop, .replay[data-playing="false"] .if-play { display: none; }
-.mini { display: none; font: 500 .9375rem var(--font-num); font-variant-numeric: tabular-nums; }
+.mini { display: inline; margin-right: auto; order: 1; font: 500 .9375rem var(--font-num); font-variant-numeric: tabular-nums; }
 .mini b { font: 600 1.25rem/1 var(--font-num); }
 .mini .tr { width: .9em; height: .9em; vertical-align: -.08em; margin-left: 4px; }
 body.watch-on .mini { visibility: hidden; }
-.session-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 12px; font-size: .8125rem; color: var(--muted); }
+.session-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 12px; font-size: .875rem; color: var(--muted); }
 .keys { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .keys span { display: inline-flex; align-items: center; gap: 6px; }
 .keys b { display: inline-block; width: 18px; height: 3px; background: var(--k); }
@@ -574,14 +586,14 @@ body.watch-on .mini { visibility: hidden; }
 /* Sections: place name in the margin column, content on the sheet */
 main > section {
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   column-gap: 48px;
-  padding-block: 64px;
+  padding-block: 44px;
   border-top: 1px solid var(--ink);
   scroll-margin-top: 24px;
 }
-main > section > * { grid-column: 2; min-width: 0; }
-main > section > h2 { grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; z-index: 1; }
+main > section > * { min-width: 0; }
+main > section > h2 { margin-bottom: 24px; }
 main > section:first-of-type { margin-top: 56px; }
 @media (min-width: 1024px) {
   main > section { position: relative; }
@@ -613,14 +625,14 @@ main > section:first-of-type { margin-top: 56px; }
 .paths { display: grid; gap: 40px; }
 .path h3 { margin-bottom: 18px; }
 .path p { color: var(--muted); max-width: 36rem; margin: 16px 0 0; }
-.chain { list-style: none; margin: 0; padding: 0; display: flex; }
-.chain li { flex: 1 1 0; min-width: 0; position: relative; padding: 30px 14px 0 0; font: 600 1rem/1.3 var(--font-label); }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.chain li { flex: 1 1 0; min-width: 0; position: relative; padding: 0 0 20px 32px; font: 600 1rem/1.3 var(--font-label); }
 .chain li small { display: block; font: 400 .8125rem/1.35 var(--font-body); color: var(--muted); margin-top: 3px; }
 .chain li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 6px;
+  top: 2px;
   z-index: 1;
   width: 13px;
   height: 13px;
@@ -628,27 +640,27 @@ main > section:first-of-type { margin-top: 56px; }
   border: 2px solid var(--ink);
   background: var(--paper);
 }
-.chain li:not(:last-child)::after { content: ""; position: absolute; top: 11.5px; left: 13px; right: 0; height: 3px; background: var(--ink); }
-.chain li.slow:not(:last-child)::after { height: 2px; top: 12px; background: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 12px); }
-.chain li.app::before { width: 17px; height: 17px; top: 4px; left: -2px; border-radius: 0; background: var(--clay); border-color: var(--ink); }
+.chain li:not(:last-child)::after { content: ""; position: absolute; top: 15px; bottom: -2px; left: 5.5px; width: 3px; background: var(--ink); }
+.chain li.slow:not(:last-child)::after { width: 2px; left: 6px; background: repeating-linear-gradient(180deg, var(--ink) 0 7px, transparent 7px 12px); }
+.chain li.app::before { width: 17px; height: 17px; top: 0; left: -2px; border-radius: 0; background: var(--clay); border-color: var(--ink); }
 .chain li:last-child::before { background: var(--ink); }
 
 /* What it does: a map legend, symbol and term */
 .features { display: grid; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.feature { display: grid; grid-template-columns: 44px minmax(0, 13rem) minmax(0, 1fr); column-gap: 20px; align-items: start; padding-block: 18px; }
+.feature { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: center; padding-block: 18px; }
 .feature + .feature { border-top: 1px solid var(--line); }
 .feature .ficon { width: 44px; height: 44px; padding: 8px; border: 1px solid var(--ink); background: var(--sheet); color: var(--clay); }
-.feature h3 { margin: 6px 0 0; font-size: 1.625rem; line-height: 1.05; }
-.feature p { margin: 8px 0 0; color: var(--muted); max-width: 40rem; }
+.feature h3 { margin: 0; font-size: 1.625rem; line-height: 1.05; }
+.feature p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--muted); max-width: 40rem; }
 
 /* What you need, and the sheet index of compatible watches */
-.compat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; }
+.compat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
 .need { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; align-content: start; border-top: 1px solid var(--ink); }
 .need li { padding: 14px 0 14px 26px; position: relative; border-bottom: 1px solid var(--line); }
 .need li::before { content: ""; position: absolute; left: 2px; top: 1.3em; width: 9px; height: 9px; background: var(--clay); border: 1px solid var(--ink); }
 .need strong { display: block; }
 .need span.sub { color: var(--muted); font-size: .9375rem; }
-.watches { border: 1px solid var(--ink); background: var(--sheet); padding: 24px 28px; }
+.watches { border: 1px solid var(--ink); background: var(--sheet); padding: 20px 18px; }
 .watches > h3 { margin-bottom: 4px; }
 .watches > p { color: var(--muted); margin: 0 0 12px; font-size: .9375rem; }
 .models summary { cursor: pointer; list-style: none; padding-block: 12px; font-weight: 600; }
@@ -659,12 +671,14 @@ main > section:first-of-type { margin-top: 56px; }
 .models[open] summary { margin-bottom: 8px; }
 .families { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
 .family { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.family h4 { margin: 0 0 4px; font: 600 .75rem/1.3 var(--font-label); letter-spacing: .12em; text-transform: uppercase; color: var(--link); }
+.family h4 { margin: 0 0 4px; font: 600 .8125rem/1.3 var(--font-label); letter-spacing: .12em; text-transform: uppercase; color: var(--link); }
 .family ul { list-style: none; margin: 0; padding: 0; font-size: .875rem; line-height: 1.5; }
 .watches .planned { margin: 16px 0 0; color: var(--muted); font-size: .875rem; }
 
 /* The guide: stages along a route */
 .os-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0 0 32px; }
+#os-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#os-pick > span { grid-column: 1 / -1; margin: 0 0 10px; }
 .os-pick > span { font: 600 .8125rem var(--font-label); letter-spacing: .12em; text-transform: uppercase; margin-right: 14px; }
 .os-pick button {
   min-height: 44px;
@@ -701,15 +715,15 @@ body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none
 .steps strong { display: block; }
 .warn {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px 16px;
   max-width: 44rem;
   margin: 0 0 40px;
-  padding: 22px 24px;
+  padding: 20px 18px;
   border: 1px solid var(--ink);
   background: var(--sheet);
 }
-.warn svg { grid-row: 1 / span 3; width: 36px; height: 36px; color: var(--clay); }
+.warn svg { width: 36px; height: 36px; color: var(--clay); }
 .warn h3 { margin-bottom: 6px; }
 .warn p { margin: 0 0 8px; }
 .guide-grid { max-width: 48rem; border-top: 1px solid var(--ink); }
@@ -735,13 +749,13 @@ body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none
 /* If something is not working: notes in a ruled table */
 .trouble-lead { color: var(--muted); margin: 0 0 24px; max-width: 40rem; }
 .trouble dl { margin: 0; border-top: 1px solid var(--ink); }
-.trouble-row { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 8px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.trouble-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); }
 .trouble dt { font-weight: 600; }
 .trouble dd { margin: 0; color: var(--muted); max-width: 38rem; }
 .trouble-foot { margin: 24px 0 0; max-width: 40rem; }
 .trouble-foot a, .closing a { overflow-wrap: anywhere; }
 section#avis { border-top: 0; padding-block: 0 64px; }
-.disclaimer { max-width: 44rem; padding: 22px 28px; border: 1px solid var(--ink); background: var(--sheet); }
+.disclaimer { max-width: 44rem; padding: 20px 18px; border: 1px solid var(--ink); background: var(--sheet); }
 .disclaimer p { margin: 0; max-width: 40rem; }
 .closing { margin: 40px 0 0; max-width: 34rem; font: 600 2rem/1.2 var(--font-head); text-wrap: balance; }
 
@@ -780,7 +794,7 @@ section#avis { border-top: 0; padding-block: 0 64px; }
 .app-note { margin: 16px auto 0; font-size: .875rem; color: var(--muted); text-align: center; }
 
 /* Colophon: contact, policies, and the freshness scale the watch uses */
-footer { border-top: 1px solid var(--ink); box-shadow: 0 -5px 0 var(--paper), 0 -6px 0 var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; padding-block: 32px 64px; margin-top: 6px; font-size: .875rem; color: var(--muted); }
+footer { border-top: 1px solid var(--ink); box-shadow: 0 -5px 0 var(--paper), 0 -6px 0 var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 40px; padding-block: 32px 64px; margin-top: 6px; font-size: .875rem; color: var(--muted); }
 footer a { color: var(--ink); position: relative; }
 footer a::after { content: ""; position: absolute; inset: -12px -4px; }
 .mail { color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); overflow-wrap: anywhere; }
@@ -792,29 +806,29 @@ footer a::after { content: ""; position: absolute; inset: -12px -4px; }
 .scale-bar { display: grid; grid-template-columns: 10fr 5fr 5fr; height: 10px; border: 1px solid var(--ink); }
 .scale-bar span:nth-child(1) { background: var(--ink); }
 .scale-bar span:nth-child(2) { background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 6px); }
-.scale-marks { display: grid; grid-template-columns: 10fr 5fr 5fr; font: 500 .75rem var(--font-num); color: var(--ink); }
+.scale-marks { display: grid; grid-template-columns: 10fr 5fr 5fr; font: 500 .8125rem var(--font-num); color: var(--ink); }
 .scale-marks span { display: grid; gap: 2px; }
-.scale-marks small { font: 400 .75rem var(--font-body); color: var(--muted); }
+.scale-marks small { font: 400 .8125rem/1.35 var(--font-body); color: var(--muted); }
 
 /* Policies in dialogs; the links still go to the pages without JavaScript */
 dialog.policy { width: min(44rem, calc(100vw - 32px)); max-height: min(86vh, 900px); padding: 0; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 5px var(--sheet), 0 0 0 6px var(--ink), 0 16px 32px -12px rgba(28, 49, 40, .4); overflow: hidden; }
 dialog.policy[open] { display: flex; flex-direction: column; }
 dialog.policy::backdrop { background: rgba(14, 19, 17, .55); }
 html:has(dialog.policy[open]) { overflow: hidden; }
-.policy-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 0 28px; }
+.policy-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 0; }
 .policy-head h2 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.625rem); }
 .policy-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
 .policy-close:hover { background: var(--paper); }
 .policy-close svg { width: 18px; height: 18px; }
-.policy-updated { margin: 4px 28px 0; font: 500 .8125rem var(--font-num); color: var(--muted); }
-.policy-body { overflow-y: auto; padding: 16px 28px 28px; overscroll-behavior: contain; }
+.policy-updated { margin: 4px 20px 0; font: 500 .8125rem var(--font-num); color: var(--muted); }
+.policy-body { overflow-y: auto; padding: 16px 20px 28px; overscroll-behavior: contain; }
 .policy-body > div { display: flex; flex-direction: column; gap: 14px; }
 .policy-body h3 { font-size: 1.25rem; margin: 12px 0 0; }
 .policy-body p, .policy-body ul { margin: 0; max-width: 38rem; }
 .policy-body ul { padding-left: 1.2em; display: grid; gap: 6px; }
 .policy-body .lead { font-size: 1.0625rem; margin: 0; }
 .policy-body .data { margin: 0; border-top: 1px solid var(--ink); }
-.policy-body .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.policy-body .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .policy-body .row dd { margin: 0; color: var(--muted); }
 .policy-body .notice { padding: 12px 14px; border: 1px solid var(--ink); background: var(--paper); }
 .policy-body .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -832,52 +846,67 @@ html:has(dialog.policy[open]) { overflow: hidden; }
   * { transition: none !important; }
 }
 
-/* Narrower sheets */
-@media (max-width: 1023px) {
-  .sheet, .sheet.has-video { grid-template-columns: minmax(0, 1fr); grid-template-areas: "field" "legend" "watch" "profile"; }
-  .sheet > .watch-stage { grid-area: watch; justify-self: stretch; margin: 0; padding: 28px 20px 4px; border-top: 1px solid var(--ink); }
-  .sheet > .watch-stage .watch { width: min(70vw, 260px); }
-  .sheet-field { min-height: clamp(260px, 56vw, 420px); border-right: 0; border-bottom: 1px solid var(--ink); }
-  main > section { grid-template-columns: minmax(0, 1fr); }
-  main > section > *, main > section > h2 { grid-column: 1; }
-  main > section > h2 { position: static; grid-row: auto; margin-bottom: 24px; }
-  .compat { grid-template-columns: minmax(0, 1fr); }
+/* Wider screens add columns; the base above is the phone */
+@media (min-width: 561px) {
+  .wrap { padding-inline: 20px; }
+  .sheet-legend { padding: 28px 28px 24px; }
+  .sheet-profile { padding: 28px 32px 32px; }
+  .watches { padding: 24px 28px; }
+  .warn { grid-template-columns: 36px minmax(0, 1fr); padding: 22px 24px; }
+  .warn svg { grid-row: 1 / span 3; }
+  .disclaimer { padding: 22px 28px; }
+  #os-pick { display: flex; }
+  #os-pick > span { margin: 0 14px 0 0; }
+  .policy-body .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .policy-head { padding-left: 28px; }
+  .policy-body { padding-inline: 28px; }
+  .policy-updated { margin-inline: 28px; }
 }
-@media (max-width: 860px) {
-  .mini { display: inline; margin-right: auto; order: 1; }
-  .session-head { flex-wrap: wrap; row-gap: 8px; align-items: center; }
-  .session-head .title { flex-basis: 100%; }
-  .session-head .clock { order: 2; font-size: 1.125rem; }
+@media (min-width: 641px) {
+  .jump .full { display: inline; }
+  .jump .short { display: none; }
+  .jump { letter-spacing: .1em; }
+  .jump a { padding-inline: 12px; }
 }
-@media (max-width: 760px) {
-  main > section { padding-block: 44px; }
-  .feature { grid-template-columns: 44px minmax(0, 1fr); }
-  .feature p { grid-column: 2; margin-top: 4px; }
-  .chain { flex-direction: column; }
-  .chain li { padding: 0 0 20px 32px; }
-  .chain li::before { top: 2px; }
-  .chain li.app::before { top: 0; left: -2px; }
-  .chain li:not(:last-child)::after { top: 15px; bottom: -2px; left: 5.5px; right: auto; width: 3px; height: auto; }
-  .chain li.slow:not(:last-child)::after { width: 2px; left: 6px; background: repeating-linear-gradient(180deg, var(--ink) 0 7px, transparent 7px 12px); }
-  .plot .gap-label { display: none; }
-  .trouble-row { grid-template-columns: minmax(0, 1fr); }
-  .watch { width: min(70vw, 250px); }
-  footer { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) {
+  main > section { padding-block: 64px; }
+  .feature { grid-template-columns: 44px minmax(0, 13rem) minmax(0, 1fr); column-gap: 20px; align-items: start; }
+  .feature h3 { margin-top: 6px; }
+  .feature p { grid-column: auto; margin-top: 8px; }
+  .chain { flex-direction: row; }
+  .chain li { padding: 30px 14px 0 0; }
+  .chain li::before { top: 6px; }
+  .chain li.app::before { top: 4px; }
+  .chain li:not(:last-child)::after { top: 11.5px; bottom: auto; left: 13px; right: 0; width: auto; height: 3px; }
+  .chain li.slow:not(:last-child)::after { height: 2px; top: 12px; left: 13px; width: auto; background: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 12px); }
+  .plot .gap-label { display: block; }
+  .trouble-row { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 8px 32px; }
+  .watch { width: min(100%, 270px); }
+  footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
-@media (max-width: 640px) {
-  .jump .full { display: none; }
-  .jump .short { display: inline; }
-  .jump { letter-spacing: .08em; }
-  .jump a { padding-inline: 6px; }
+@media (min-width: 861px) {
+  .mini { display: none; }
+  .session-head { flex-wrap: nowrap; align-items: baseline; }
+  .session-head .title { flex-basis: auto; }
+  .session-head .clock { order: 0; font-size: 1.375rem; }
 }
-@media (max-width: 560px) {
-  .sheet-legend { padding: 24px 20px; }
-  .sheet-profile { padding: 24px 20px; }
-  .warn { grid-template-columns: minmax(0, 1fr); }
-  .warn svg { grid-row: auto; }
-  .policy-body .row { grid-template-columns: minmax(0, 1fr); }
-  .policy-head { padding-left: 20px; }
-  .policy-body, .policy-updated { padding-inline: 20px; margin-inline: 0; }
+@media (min-width: 1024px) {
+  .sheet { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "field legend" "profile profile"; }
+  .sheet.has-video { grid-template-areas: "field legend" "watch watch" "profile profile"; }
+  .sheet-field { min-height: clamp(340px, 50vh, 600px); border-top: 0; border-right: 1px solid var(--ink); }
+  .sheet-legend .logo { width: 64px; }
+  .sheet > .watch-stage { margin: 0 36px 48px 0; }
+  .sheet > .watch-stage .watch { width: 200px; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px rgba(28, 49, 40, .35); }
+  .sheet > .watch-stage .glance { row-gap: 6px; }
+  .sheet > .watch-stage .glance .name { font-size: 14px; }
+  .sheet > .watch-stage .glance .value { font-size: 58px; }
+  .sheet > .watch-stage .glance .arrow { width: 36px; height: 36px; }
+  .sheet > .watch-stage .glance .age { font-size: 14px; }
+  .sheet.has-video > .watch-stage { grid-area: watch; justify-self: center; margin: 24px 0 0; }
+  main > section { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
+  main > section > * { grid-column: 2; }
+  main > section > h2 { grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; z-index: 1; margin-bottom: 12px; }
+  .compat { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
 }
 """.replace("__LOGO__", LOGO)
 
@@ -1145,17 +1174,19 @@ HTML = f"""<meta charset="utf-8">
   const fixed = document.documentElement.dataset.fixedLang;   // set on the one-language pages
   let lang = fixed || fromHash || stored || (codes.includes(fromBrowser) ? fromBrowser : "ca");
 
-  // Example ride: glucose every 5 min (mg/dL), elevation (m), a 20 g carb entry at minute 37.
-  const G = [196, 188, 175, 160, 141, 120, 99, 81, 70, 66, 77, 95, 112];
-  const E = [120, 135, 160, 190, 230, 265, 290, 300, 285, 250, 210, 170, 130];
-  const CARBS_AT = 37;
+  // Example outing, 6 hours: glucose every 30 min (mg/dL), elevation (m) up to the summit at
+  // minute 210 and back down; the carb entries come from the plot (data-at).
+  const DUR = {RIDE_MIN}, STEP = 30, PEAK = 210;
+  const G = [196, 178, 150, 128, 140, 152, 138, 120, 104, 84, 68, 86, 112];
+  const E = [120, 150, 185, 215, 240, 262, 285, 300, 290, 255, 210, 165, 130];
+  const CARBS = [...document.querySelectorAll(".mark-label")].map(e => Number(e.dataset.at));
   const $ = id => document.getElementById(id);
   const spline = (arr, m) => {{
-    const i = Math.min(Math.floor(m / 5), arr.length - 2), u = m / 5 - i;
+    const i = Math.min(Math.floor(m / STEP), arr.length - 2), u = m / STEP - i;
     const p0 = arr[Math.max(i - 1, 0)], p1 = arr[i], p2 = arr[i + 1], p3 = arr[Math.min(i + 2, arr.length - 1)];
     return 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
   }};
-  const X = m => 24 + m / 60 * 952;                   // 24-unit inset so the end dot is not clipped
+  const X = m => 24 + m / DUR * 952;                  // 24-unit inset so the end dot is not clipped
   const Y = g => 18 + (230 - g) / 190 * 196;          // 40–230 mg/dL
   const YE = e => 240 - (e - 60) / 260 * 110;          // terrain in the lower band
   const pct = (v, total) => (v / total * 100) + "%";
@@ -1166,7 +1197,7 @@ HTML = f"""<meta charset="utf-8">
 
   function drawPlot() {{
     let d = "", t = "M0 240";
-    for (let m = 0; m <= 60; m += 0.5) {{
+    for (let m = 0; m <= DUR; m += 2) {{
       const g = spline(G, m), x = X(m);
       d += (m ? " L" : "M") + x.toFixed(1) + " " + Y(g).toFixed(1);
       t += " L" + x.toFixed(1) + " " + YE(spline(E, m)).toFixed(1);
@@ -1174,24 +1205,24 @@ HTML = f"""<meta charset="utf-8">
     $("p-glucose").setAttribute("d", d);
     $("p-terrain").setAttribute("d", t + " L1000 240 Z");
     $("p-band").setAttribute("y", Y(180)); $("p-band").setAttribute("height", Y(70) - Y(180));
-    $("p-carbs").setAttribute("x1", X(CARBS_AT)); $("p-carbs").setAttribute("x2", X(CARBS_AT));
+    document.querySelectorAll(".p-carbs").forEach(l => {{ l.setAttribute("x1", X(l.dataset.at)); l.setAttribute("x2", X(l.dataset.at)); }});
     $("thr-high").style.top = pct(Y(180), 240); $("thr-low").style.top = pct(Y(70), 240);
-    $("carbs-label").style.left = pct(X(CARBS_AT), 1000);
+    document.querySelectorAll(".mark-label").forEach(e => {{ e.style.left = pct(X(Number(e.dataset.at)), 1000); }});
     $("p-gap").setAttribute("x", X(GAP[0])); $("p-gap").setAttribute("width", X(GAP[1]) - X(GAP[0]));
     $("gap-label").style.left = pct(X((GAP[0] + GAP[1]) / 2), 1000);
   }}
 
   const ARROWS = [[2, -45], [1, 0], [-1, 45], [-2, 90]];   // slope per minute → rotation of the ↗ glyph
   function arrowFor(m) {{
-    const lo = Math.max(m - 2, 0), hi = Math.min(m + 2, 60);
+    const lo = Math.max(m - 6, 0), hi = Math.min(m + 6, DUR);
     const slope = (spline(G, hi) - spline(G, lo)) / (hi - lo);
     for (const [min, rot] of ARROWS) if (slope >= min) return rot;
     return 135;
   }}
-  // Reading age as on iPhone: CareLink delivers each reading 6–10 min old. From minute 42
-  // no new reading arrives (no signal): the watch keeps the last value and its age grows,
-  // turning yellow after 10 min and "--" after 15 min, exactly like the Glance.
-  const GAP = [42, 59];
+  // Reading age as on iPhone: CareLink delivers each reading about 6 min old. From minute 235
+  // no new reading arrives (no signal on the descent): the watch keeps the last value and its
+  // age grows, turning yellow after 10 min and "--" after 15 min, exactly like the Glance.
+  const GAP = [235, 280];
   const AGE = {{ ca: n => "actualitzat fa " + n + " min", es: n => "actualizado hace " + n + " min", en: n => "updated " + n + " min ago" }};
   const SAVED = {{ ca: "CH DESATS", es: "CH GUARDADOS", en: "CH SAVED" }};
   const inGap = m => m >= GAP[0] && m < GAP[1];
@@ -1200,13 +1231,14 @@ HTML = f"""<meta charset="utf-8">
                    es: {{"-45": "subiendo rápido", "0": "subiendo", "45": "estable", "90": "bajando", "135": "bajando rápido"}},
                    en: {{"-45": "rising fast", "0": "rising", "45": "steady", "90": "falling", "135": "falling fast"}} }};
   const SAY = {{
-    ca: {{ minute: m => "minut " + m, none: n => "sense lectura recent, l'última és de fa " + n + " min", label: "Minut de la sortida d'exemple",
+    ca: {{ none: n => "sense lectura recent, l'última és de fa " + n + " min", label: "Minut de la sortida d'exemple",
           watch: "Rellotge d'exemple", group: "Idioma", saved: "CH desats" }},
-    es: {{ minute: m => "minuto " + m, none: n => "sin lectura reciente, la última es de hace " + n + " min", label: "Minuto de la salida de ejemplo",
+    es: {{ none: n => "sin lectura reciente, la última es de hace " + n + " min", label: "Minuto de la salida de ejemplo",
           watch: "Reloj de ejemplo", group: "Idioma", saved: "HC guardados" }},
-    en: {{ minute: m => "minute " + m, none: n => "no recent reading, the last one is " + n + " min old", label: "Minute of the example ride",
+    en: {{ none: n => "no recent reading, the last one is " + n + " min old", label: "Minute of the example ride",
           watch: "Example watch", group: "Language", saved: "carbs saved" }} }};
-  const ageAt = m => inGap(m) ? 6 + Math.floor(m - GAP[0]) : 6 + (Math.floor(m) % 5);   // 6–10 min, as CareLink on iPhone
+  const ageAt = m => inGap(m) ? 6 + Math.floor(m - GAP[0]) : 6;   // about 6 min, as CareLink on iPhone
+  const clock = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min";
   let minute = 0;
 
   function paint() {{
@@ -1220,9 +1252,9 @@ HTML = f"""<meta charset="utf-8">
     $("w-value").textContent = stale ? "--" : g;
     $("w-arrow").style.visibility = stale ? "hidden" : "visible";
     $("w-arrow").style.transform = "rotate(" + arrowFor(shown) + "deg)";
-    const saved = minute >= CARBS_AT && minute < CARBS_AT + 4;
+    const saved = CARBS.some(c => minute >= c && minute < c + 10);
     $("w-age").innerHTML = AGE[lang](age) + (saved ? '<span class="saved">' + SAVED[lang] + '</span>' : "");
-    $("s-clock").textContent = Math.round(minute) + " min";
+    $("s-clock").textContent = clock(Math.round(minute));
     const left = pct(X(minute), 1000);
     $("s-cursor").style.left = left;
     $("s-dot").style.left = left;
@@ -1230,7 +1262,8 @@ HTML = f"""<meta charset="utf-8">
     $("s-dot").style.setProperty("--dotc", paper[level(spline(G, minute))]);   // the real glucose now
     const way = $("m-way"), pin = $("m-pin");                   // the same minute on the map's trail
     if (way && pin) {{
-      const at = way.getPointAtLength(way.getTotalLength() * Math.min(minute, 60) / 60);
+      const up = minute <= PEAK ? minute / PEAK : 1 - (minute - PEAK) / (DUR - PEAK);   // up to the summit and back
+      const at = way.getPointAtLength(way.getTotalLength() * Math.min(Math.max(up, 0), 1));
       pin.setAttribute("cx", at.x.toFixed(1)); pin.setAttribute("cy", at.y.toFixed(1));
       pin.style.setProperty("--pinc", level(spline(G, minute)) === "range" ? "var(--clay)" : face[level(spline(G, minute))]);
     }}
@@ -1245,7 +1278,7 @@ HTML = f"""<meta charset="utf-8">
     // Spoken form of the same state, without a live region so autoplay never floods a screen reader.
     const say = SAY[lang];
     const reading = stale ? say.none(age) : g + " mg/dL, " + TREND[lang][String(arrowFor(shown))] + ", " + AGE[lang](age);
-    const spoken = say.minute(Math.round(minute)) + ": " + reading + (saved ? ", " + say.saved : "");
+    const spoken = clock(Math.round(minute)) + ": " + reading + (saved ? ", " + say.saved : "");
     $("scrub").setAttribute("aria-valuetext", spoken);
     $("scrub").setAttribute("aria-label", say.label);
     watch.setAttribute("aria-label", say.watch + ", " + spoken);
@@ -1254,9 +1287,10 @@ HTML = f"""<meta charset="utf-8">
   // One authored moment: the ride plays once through, then waits for the reader.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let playing = !still, started = null;
-  // Normal minutes take 1 unit of time, minutes in the grey stretch 2.5: the stale part is seen.
-  const SLOW = 2.5, UNITS = 60 + (GAP[1] - GAP[0]) * (SLOW - 1);
-  const RIDE_MS = Math.round(21000 * UNITS / 60);
+  // Six hours in about 21 s, as fast as the old 60-minute example; the grey stretch plays 3 times
+  // slower so the stale reading is seen.
+  const SLOW = 3, UNITS = DUR + (GAP[1] - GAP[0]) * (SLOW - 1);
+  const RIDE_MS = Math.round(21000 * UNITS / DUR);
   function minuteAt(p) {{
     let t = p * UNITS;
     if (t <= GAP[0]) return t;
@@ -1281,7 +1315,7 @@ HTML = f"""<meta charset="utf-8">
   const scrub = $("scrub");
   scrub.addEventListener("input", () => {{ stop(); minute = Number(scrub.value); paint(); }});
   ["pointerdown", "focus", "keydown"].forEach(e => scrub.addEventListener(e, stop));
-  if (still) {{ minute = CARBS_AT; $("replay").dataset.playing = "false"; }}
+  if (still) {{ minute = CARBS[0]; $("replay").dataset.playing = "false"; }}
   drawPlot();
 
   function setLang(next) {{
@@ -1502,8 +1536,8 @@ PRESENT_HERO = f"""    <div class="sheet{' has-video' if VIDEO else ''}">
         <span class="logo" role="img" aria-label="Glycosport"></span>
         {HERO_H1}
         {HERO_INTRO}
-        {HERO_SUB}
         {HERO_JOIN}
+        {HERO_SUB}
         {HERO_TRUST}
       </div>
       {HERO_WATCH}
