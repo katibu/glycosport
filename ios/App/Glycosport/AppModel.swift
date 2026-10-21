@@ -123,13 +123,16 @@ final class AppModel: ObservableObject {
         #endif
     }
 
-    func sendToGarmin() {
-        if let reading { lastGarminDelivery = (reading.sourceTimestamp, Date()) }
+    /// True when a watch app that is open got the reading.
+    @discardableResult
+    func sendToGarmin() -> Bool {
         guard let reading else {
             lastError = L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet.")
-            return
+            return false
         }
-        garminBridge.send(reading, history: readingHistory, metrics: careLinkMetrics)
+        let sent = garminBridge.send(reading, history: readingHistory, metrics: careLinkMetrics)
+        if sent { lastGarminDelivery = (reading.sourceTimestamp, Date()) }
+        return sent
     }
 
     #if DEBUG
@@ -225,8 +228,7 @@ final class AppModel: ObservableObject {
             let alreadyDelivered = lastGarminDelivery.map {
                 $0.reading == reading.sourceTimestamp && now.timeIntervalSince($0.at) < 30
             } ?? false
-            let answersWatch = trigger.isWatchRequest && garminBridge.canSend && !alreadyDelivered
-            if answersWatch { sendToGarmin() }
+            let answersWatch = trigger.isWatchRequest && garminBridge.canSend && !alreadyDelivered && sendToGarmin()
             if trigger != .foreground {
                 log(trigger, inBackground, .unchanged,
                     readingAge: Int(now.timeIntervalSince(reading.sourceTimestamp)),
@@ -268,12 +270,12 @@ final class AppModel: ObservableObject {
         let shouldSend = garminBridge.canSend &&
             ((isNew && autoSend) || trigger.isWatchRequest || trigger == .manual || watchReplyPending)
         watchReplyPending = false
-        if shouldSend { sendToGarmin() }
+        let sent = shouldSend && sendToGarmin()
         let outcome: SyncOutcome = isNew ? .newReading : .unchanged
         log(
             trigger, inBackground, outcome,
             readingAge: Int(Date().timeIntervalSince(reading.sourceTimestamp)),
-            latency: latency, sent: shouldSend, detail: uploadDetail, now: now
+            latency: latency, sent: sent, detail: uploadDetail, now: now
         )
         return outcome
     }

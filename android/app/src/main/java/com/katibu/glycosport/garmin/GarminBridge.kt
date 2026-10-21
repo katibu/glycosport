@@ -33,9 +33,16 @@ class GarminBridge private constructor(private val context: Context) {
     private var ready = false
     private var pending: GlucoseReading? = null
     private val registered = mutableSetOf<Long>()
-    // The Data Field only runs during an activity; a message to it outside one waits on the watch,
-    // and once that store is full the watch accepts nothing more from the phone. Same rule as iOS.
+    // A message to a watch app that is not open waits on the watch, and once that store is full the
+    // watch accepts nothing more from the phone. So an app only gets messages while it is open and
+    // asking: the Data Field during an activity, the glance on screen. Same rule as iOS.
     @Volatile private var dataFieldAskedAt = 0L
+    @Volatile private var glanceAskedAt = 0L
+
+    private fun isListening(app: IQApp): Boolean {
+        val now = System.currentTimeMillis()
+        return if (app.applicationId == GLANCE_ID) now - glanceAskedAt < 60_000 else now - dataFieldAskedAt < 180_000
+    }
 
     init { start() }
 
@@ -80,8 +87,7 @@ class GarminBridge private constructor(private val context: Context) {
                 }
                 for (app in apps) {
                     connectIQ.registerForAppEvents(device, app) { _, from, messages, _ ->
-                        if (from.applicationId.equals(DATA_FIELD_ID, ignoreCase = true)) dataFieldAskedAt = System.currentTimeMillis()
-                        messages.forEach(::handleMessage)
+                        messages.forEach { handleMessage(from, it) }
                     }
                 }
             }
@@ -89,9 +95,16 @@ class GarminBridge private constructor(private val context: Context) {
     }
 
     /** Same commands as on iOS: refresh, activity telemetry and quick entries. */
-    private fun handleMessage(message: Any?) {
+    private fun handleMessage(from: IQApp, message: Any?) {
         val payload = message as? Map<*, *> ?: return
         if ((payload["v"] as? Number)?.toInt() != 1) return
+        val now = System.currentTimeMillis()
+        if (from.applicationId.equals(DATA_FIELD_ID, ignoreCase = true) || payload["source"] == "datafield") {
+            dataFieldAskedAt = now
+        } else if (payload["cmd"] == "refresh" && payload["source"] != "background") {
+            // The glance's background refresh only wakes this app; it is not answered.
+            glanceAskedAt = now
+        }
         when (payload["cmd"]) {
             "refresh" -> answerRefresh()
             "activity" -> ActivityLog.get(context).append(payload, ReadingRepository.get(context).latest.value)
@@ -126,9 +139,10 @@ class GarminBridge private constructor(private val context: Context) {
             _state.value = State.NO_WATCH
             return
         }
-        val dataFieldListening = System.currentTimeMillis() - dataFieldAskedAt < 180_000
+        val listening = apps.filter(::isListening)
+        if (listening.isEmpty()) return
         for (device in connected) {
-            for (app in apps.filter { it.applicationId == GLANCE_ID || dataFieldListening }) {
+            for (app in listening) {
                 runCatching {
                     connectIQ.sendMessage(device, app, payload) { _, _, status ->
                         if (status == ConnectIQ.IQMessageStatus.SUCCESS) {

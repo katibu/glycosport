@@ -63,11 +63,16 @@ final class GarminBridge: NSObject, ObservableObject {
     /// Sends in a row where Garmin received nothing; after a long time in the background
     /// the SDK can stop delivering phone → watch while watch → phone keeps working.
     private var sendsWithoutDelivery = 0
-    /// The Data Field only runs during an activity; a message to it outside one waits on the watch,
-    /// and once that store is full the watch accepts nothing more from the phone. So it only gets
-    /// messages while it is asking (every 2 min during an activity).
+    /// A message to a watch app that is not open waits on the watch, and once that store is full the
+    /// watch accepts nothing more from the phone (seen 20 and 21 Oct). So an app only gets messages
+    /// while it is open and asking: the Data Field during an activity (every 2 min), the glance or
+    /// the app on screen. The glance's background refresh only wakes this app; it is not answered.
     private var dataFieldAskedAt: Date?
-    private var dataFieldListening: Bool { dataFieldAskedAt.map { Date().timeIntervalSince($0) < 180 } ?? false }
+    private var glanceAskedAt: Date?
+    private func isListening(_ app: IQApp) -> Bool {
+        let (askedAt, window): (Date?, TimeInterval) = app.uuid == glanceUUID ? (glanceAskedAt, 60) : (dataFieldAskedAt, 180)
+        return askedAt.map { Date().timeIntervalSince($0) < window } ?? false
+    }
 
     override init() {
         autoSyncEnabled = UserDefaults.standard.bool(forKey: "garmin.autoSync.enabled")
@@ -94,20 +99,22 @@ final class GarminBridge: NSObject, ObservableObject {
         saveDevice(selected)
     }
 
-    func send(_ reading: GlucoseReading, history: [GlucoseSample] = [], metrics: CareLinkMetrics? = nil) {
+    /// Returns whether an open watch app was sent the reading.
+    @discardableResult
+    func send(_ reading: GlucoseReading, history: [GlucoseSample] = [], metrics: CareLinkMetrics? = nil) -> Bool {
         guard device != nil, !apps.isEmpty, canSend else {
             lastError = "El Garmin encara no està preparat per rebre dades."
-            return
+            return false
         }
         guard FreshnessPolicy.standard.isDisplayable(sourceTimestamp: reading.sourceTimestamp, now: Date()) else {
             sendStaleMiniMedStatusToGlance(reading, history: history, metrics: metrics)
-            return
+            return false
         }
         pendingReading = reading
         pendingHistory = history
         pendingMetrics = metrics
         retryCount = 0
-        startSend(reading, history: history, metrics: metrics)
+        return startSend(reading, history: history, metrics: metrics)
     }
 
     private func sendStaleMiniMedStatusToGlance(
@@ -115,7 +122,7 @@ final class GarminBridge: NSObject, ObservableObject {
         history: [GlucoseSample],
         metrics: CareLinkMetrics?
     ) {
-        guard let glanceApp,
+        guard let glanceApp, isListening(glanceApp),
               let updatedAt = metrics?.lastMedicalDeviceUpdate else {
             lastError = "No s’envia al Garmin perquè la lectura té més de 15 minuts."
             return
@@ -149,12 +156,20 @@ final class GarminBridge: NSObject, ObservableObject {
         sendAutoSyncConfiguration()
     }
 
-    private func startSend(_ reading: GlucoseReading, history: [GlucoseSample], metrics: CareLinkMetrics?) {
+    @discardableResult
+    private func startSend(_ reading: GlucoseReading, history: [GlucoseSample], metrics: CareLinkMetrics?) -> Bool {
+        let targets = apps.filter(isListening)
+        guard !targets.isEmpty else {
+            lastError = L10n.t(
+                "El rellotge rep la lectura quan obres el Glance o durant una activitat amb el Data Field.",
+                "El reloj recibe la lectura cuando abres el Glance o durante una actividad con el Data Field.",
+                "The watch gets the reading when you open the Glance or during an activity with the Data Field.")
+            return false
+        }
         status = .sending
         lastError = nil
         let attemptID = UUID()
         sendAttemptID = attemptID
-        let targets = apps.filter { $0.uuid == glanceUUID || dataFieldListening }
         pendingSendCompletions = targets.count
         successfulSendCompletions = 0
         failedSendResultCode = nil
@@ -208,6 +223,7 @@ final class GarminBridge: NSObject, ObservableObject {
             "Mensaje entregado a Garmin Connect; esperando que \(displayDeviceName) lo recoja.",
             "Message delivered to Garmin Connect; waiting for \(displayDeviceName) to collect it."
         )
+        return true
     }
 
     private func appName(_ app: IQApp) -> String { app.uuid == glanceUUID ? "Glance" : "Data Field" }
@@ -402,11 +418,13 @@ extension GarminBridge: IQAppMessageDelegate {
               let command = payload["cmd"] as? String else { return }
         let source = payload["source"] as? String
         let fromDataField = app?.uuid == dataFieldUUID || source == "datafield"
+        let fromOpenGlance = !fromDataField && command == "refresh" && source != "background"
         let safeData = ["activity", "intervention"].contains(command)
             ? try? JSONSerialization.data(withJSONObject: payload)
             : nil
         Task { @MainActor in
             if fromDataField { self.dataFieldAskedAt = Date() }
+            if fromOpenGlance { self.glanceAskedAt = Date() }
             if command == "refresh" {
                 // A refresh is an explicit request from the watch. Do not let a
                 // previous queued delivery suppress the response.

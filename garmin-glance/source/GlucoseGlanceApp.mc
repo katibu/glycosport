@@ -22,7 +22,7 @@ class GlucoseGlanceApp extends Application.AppBase {
     // does not load SampleReading.
     function getInitialView() {
         SampleReading.seed();
-        listenInBackground();
+        stopPhoneMessageEvent();
         if (WatchUi has :ViewLoop) {
             var factory = new GlucosePageFactory();
             var viewLoop = new WatchUi.ViewLoop(factory, {
@@ -38,7 +38,7 @@ class GlucoseGlanceApp extends Application.AppBase {
 
     function getGlanceView() {
         SampleReading.seed();
-        listenInBackground();
+        stopPhoneMessageEvent();
         _glanceView = new GlucoseGlanceView();
         return [ _glanceView ];
     }
@@ -47,24 +47,18 @@ class GlucoseGlanceApp extends Application.AppBase {
         return [ new GlucoseBackgroundDelegate() ];
     }
 
-    // A phone message to an app that is not open waits on the watch, and once that store is full
-    // the watch accepts nothing more from the phone. With this event every message wakes the
-    // background service, which hands it over at once (onBackgroundData) instead of letting it wait.
-    private function listenInBackground() as Void {
-        if (Background has :registerForPhoneAppMessageEvent) {
-            Background.registerForPhoneAppMessageEvent();
+    // 0.1.3 registered this event; it did not keep messages from waiting, so it is removed.
+    private function stopPhoneMessageEvent() as Void {
+        if (Background has :deletePhoneAppMessageEvent) {
+            Background.deletePhoneAppMessageEvent();
         }
     }
 
+    // A phone message to an app that is not open waits on the watch, and once that store is full
+    // the watch accepts nothing more from the phone. So the phone only answers while the glance
+    // or the app is open; the background refresh only wakes the phone app.
     function onPhoneMessage(message as Communications.PhoneAppMessage) as Void {
-        handlePhoneData(message.data);
-    }
-
-    function onBackgroundData(data) as Void {
-        handlePhoneData(data);
-    }
-
-    private function handlePhoneData(data) as Void {
+        var data = message.data;
         if (data == null || !(data instanceof Dictionary)) { return; }
         Storage.setValue("phoneAt", Time.now().value());
         Storage.deleteValue("phoneWaitSince");
@@ -138,10 +132,6 @@ class GlucoseViewLoopDelegate extends WatchUi.ViewLoopDelegate {
 (:background)
 class GlucoseBackgroundDelegate extends System.ServiceDelegate {
     function initialize() { ServiceDelegate.initialize(); }
-
-    function onPhoneAppMessage(msg as Communications.PhoneAppMessage) as Void {
-        Background.exit(msg.data);
-    }
 
     function onTemporalEvent() as Void {
         if (Storage.getValue("autoEnabled") != 1) {
