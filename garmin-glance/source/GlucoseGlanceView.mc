@@ -3,13 +3,47 @@ using Toybox.Communications;
 using Toybox.Graphics;
 using Toybox.System;
 using Toybox.Time;
+using Toybox.Timer;
 using Toybox.WatchUi;
 
 (:glance)
 class GlucoseGlanceView extends WatchUi.GlanceView {
+    // While the phone has not answered the request made on opening, a runner crosses where the
+    // value goes and the age line stays empty, so the old reading is not read as the answer. Two frames a second, at most 12 s.
+    private const WAIT_SECONDS = 12;
+    private var _timer = null;
+    private var _frame = 0;
+
     function initialize() { GlanceView.initialize(); }
 
     function onReadingReceived() as Void {
+        stopRunner();
+        WatchUi.requestUpdate();
+    }
+
+    function onHide() as Void { stopRunner(); }
+
+    private function isWaiting() {
+        var asked = Storage.getValue("lastGlanceRequest");
+        var phoneAt = Storage.getValue("phoneAt");
+        return asked instanceof Number && Time.now().value() - asked < WAIT_SECONDS
+            && (!(phoneAt instanceof Number) || phoneAt < asked);
+    }
+
+    private function startRunner() as Void {
+        if (_timer != null) { return; }
+        _frame = 0;
+        _timer = new Timer.Timer();
+        _timer.start(method(:onRunnerTick), 500, true);
+    }
+
+    private function stopRunner() as Void {
+        if (_timer != null) { _timer.stop(); _timer = null; }
+    }
+
+    function onRunnerTick() as Void {
+        _frame += 1;
+        if (!isWaiting()) { stopRunner(); }
         WatchUi.requestUpdate();
     }
 
@@ -32,6 +66,7 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
                     null,
                     new GlanceRefreshConnectionListener()
                 );
+                startRunner();
             } catch (error) {
                 Storage.setValue("glanceRequestError", 1);
             }
@@ -59,6 +94,11 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
         var ageY = dc.getHeight() * 0.82;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        if (isWaiting()) {
+            // Nothing of the old reading while the runner is out: value and age come back together.
+            drawRunner(dc, valueY);
+            return;
+        }
         if (age > Freshness.DELAYED_SECONDS) {
             // A stale value is never shown as the current figure.
             dc.drawText(dc.getWidth() * 0.43, valueY, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -88,6 +128,25 @@ class GlucoseGlanceView extends WatchUi.GlanceView {
             }
             dc.drawText(dc.getWidth() * 0.54, ageY, Graphics.FONT_GLANCE, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+    }
+
+    // The Sessions tab's runner, drawn in lines: it moves left to right and swaps its stride.
+    private function drawRunner(dc as Graphics.Dc, y) as Void {
+        var h = dc.getHeight() * 0.34;
+        var steps = 10;
+        var left = dc.getWidth() * 0.12;
+        var x = left + (dc.getWidth() * 0.80 - left) * (_frame % steps) / steps;
+        var stride = _frame % 2 == 0 ? 1 : -1;
+        var u = h / 8.0;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(u > 2 ? u.toNumber() : 2);
+        dc.fillCircle(x + u, y - 3.2 * u, 1.1 * u);
+        dc.drawLine(x, y - 2 * u, x - u, y + 0.6 * u);                                // body
+        dc.drawLine(x - 0.2 * u, y - 1.4 * u, x + 1.6 * u * stride, y - 0.2 * u);      // arms
+        dc.drawLine(x - 0.2 * u, y - 1.4 * u, x - 1.6 * u * stride, y - 1.8 * u);
+        dc.drawLine(x - u, y + 0.6 * u, x + 1.4 * u * stride, y + 2.4 * u);            // legs
+        dc.drawLine(x - u, y + 0.6 * u, x - 2.0 * u * stride, y + 1.6 * u);
+        dc.setPenWidth(1);
     }
 
     // A glance request has gone unanswered for 2 min and the phone has been
