@@ -145,7 +145,8 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 .sheet-legend { grid-area: legend; display: flex; flex-direction: column; gap: 16px; padding: 24px 18px; background: var(--sheet); }
 .sheet-legend .logo { width: 52px; }
 .sheet-legend > p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); max-width: 34rem; }
-.sheet-legend > p + p { color: var(--muted); }
+.sheet-legend > p.trust { color: var(--muted); }
+.sheet-legend > p.note { color: var(--muted); font-size: .875rem; }
 .download { display: grid; gap: 0; margin-top: 4px; font: 600 .8125rem/1.2 var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
 .stores { display: grid; margin-top: 8px; border-top: 1px solid var(--ink); }
 .store {
@@ -663,8 +664,10 @@ html:has(dialog.policy[open]) { overflow: hidden; }
       </div>
       <div class="sheet-legend">
         <span class="logo" role="img" aria-label="Glycosport"></span>
-        <h1><span class="l l-ca" lang="ca">No t’aturis:<br> la glucosa, al canell.<br> La suor, cosa teva.</span><span class="l l-es" lang="es">No pares:<br> glucosa en la muñeca.<br> El sudor, cosa tuya.</span><span class="l l-en" lang="en">Don’t stop:<br> glucose on your wrist.<br> The sweat’s on you.</span></h1>
-        <p class="l l-ca" lang="ca">La teva bomba Medtronic ja sap la glucosa. Glycosport la porta al Garmin: la mires durant l’activitat i hi queda desada. I després tens la glucosa al costat de les mètriques del Garmin: veus què ha passat i prepares millor la propera.</p><p class="l l-es" lang="es">Tu bomba Medtronic ya sabe tu glucosa. Glycosport la lleva al Garmin: la miras durante la actividad y queda guardada en ella. Y después tienes la glucosa junto a las métricas del Garmin: ves qué ha pasado y preparas mejor la próxima.</p><p class="l l-en" lang="en">Your Medtronic pump already knows your glucose. Glycosport puts it on your Garmin: you check it during the activity and it’s saved with it. And afterwards your glucose sits next to your Garmin metrics: you see what happened and prepare better for the next one.</p>
+        <h1><span class="l l-ca" lang="ca">Tu no afluixis.<br> La glucosa, a la vista.<br> La suor, cosa teva.</span><span class="l l-es" lang="es">Tú no aflojes.<br> La glucosa, a la vista.<br> El sudor, cosa tuya.</span><span class="l l-en" lang="en">Don’t ease off.<br> Glucose in sight.<br> The sweat’s on you.</span></h1>
+        <p class="l l-ca" lang="ca">El teu sensor ja fa la lectura. Glycosport te la mostra al rellotge mentre entrenes, d’un cop d’ull i sense perdre el ritme.</p><p class="l l-es" lang="es">Tu sensor ya hace la lectura. Glycosport te la muestra en el reloj mientras entrenas, de un vistazo y sin perder el ritmo.</p><p class="l l-en" lang="en">Your sensor already takes the reading. Glycosport shows it on your watch while you train, at a glance and without breaking stride.</p>
+        <p class="l l-ca" lang="ca">I quan acabes? La glucosa queda registrada al costat de les teves mètriques esportives. Repassa què ha passat, entén millor com respon el teu cos i prepara’t amb més informació per a la propera.</p><p class="l l-es" lang="es">¿Y cuando terminas? La glucosa queda registrada junto a tus métricas deportivas. Repasa qué ha pasado, entiende mejor cómo responde tu cuerpo y prepárate con más información para la próxima.</p><p class="l l-en" lang="en">And when you finish? Your glucose is recorded next to your sports metrics. Look back at what happened, understand better how your body responds and go into the next one better informed.</p>
+        <p class="l l-ca note" lang="ca">Disponible per a Garmin compatibles. Treballem per arribar a més rellotges.</p><p class="l l-es note" lang="es">Disponible para Garmin compatibles. Trabajamos para llegar a más relojes.</p><p class="l l-en note" lang="en">Available on compatible Garmin watches. We’re working to reach more watches.</p>
         <div class="download">
           <span class="l l-ca" lang="ca">Aviat a les botigues</span><span class="l l-es" lang="es">Pronto en las tiendas</span><span class="l l-en" lang="en">Coming soon to the stores</span>
           <div class="stores">

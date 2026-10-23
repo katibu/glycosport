@@ -193,12 +193,18 @@ P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # all
 MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>"   # kept outside f-string expressions (no backslashes there)
 
 # Hero pieces, shared by the guide and the presentation page.
-HERO_H1 = f"""<h1>{t("No t'aturis:<br> la glucosa, al canell.<br> La suor, cosa teva.",
-               "No pares:<br> glucosa en la muñeca.<br> El sudor, cosa tuya.",
-               "Don't stop:<br> glucose on your wrist.<br> The sweat's on you.")}</h1>"""
-HERO_INTRO = f"""{t("La teva bomba Medtronic ja sap la glucosa. Glycosport la porta al Garmin: la mires durant l'activitat i hi queda desada. I després tens la glucosa al costat de les mètriques del Garmin: veus què ha passat i prepares millor la propera.",
-           "Tu bomba Medtronic ya sabe tu glucosa. Glycosport la lleva al Garmin: la miras durante la actividad y queda guardada en ella. Y después tienes la glucosa junto a las métricas del Garmin: ves qué ha pasado y preparas mejor la próxima.",
-           "Your Medtronic pump already knows your glucose. Glycosport puts it on your Garmin: you check it during the activity and it's saved with it. And afterwards your glucose sits next to your Garmin metrics: you see what happened and prepare better for the next one.", "p")}"""
+HERO_H1 = f"""<h1>{t("Tu no afluixis.<br> La glucosa, a la vista.<br> La suor, cosa teva.",
+               "Tú no aflojes.<br> La glucosa, a la vista.<br> El sudor, cosa tuya.",
+               "Don't ease off.<br> Glucose in sight.<br> The sweat's on you.")}</h1>"""
+HERO_INTRO = f"""{t("El teu sensor ja fa la lectura. Glycosport te la mostra al rellotge mentre entrenes, d'un cop d'ull i sense perdre el ritme.",
+           "Tu sensor ya hace la lectura. Glycosport te la muestra en el reloj mientras entrenas, de un vistazo y sin perder el ritmo.",
+           "Your sensor already takes the reading. Glycosport shows it on your watch while you train, at a glance and without breaking stride.", "p")}
+        {t("I quan acabes? La glucosa queda registrada al costat de les teves mètriques esportives. Repassa què ha passat, entén millor com respon el teu cos i prepara't amb més informació per a la propera.",
+           "¿Y cuando terminas? La glucosa queda registrada junto a tus métricas deportivas. Repasa qué ha pasado, entiende mejor cómo responde tu cuerpo y prepárate con más información para la próxima.",
+           "And when you finish? Your glucose is recorded next to your sports metrics. Look back at what happened, understand better how your body responds and go into the next one better informed.", "p")}
+        {t("Disponible per a Garmin compatibles. Treballem per arribar a més rellotges.",
+           "Disponible para Garmin compatibles. Trabajamos para llegar a más relojes.",
+           "Available on compatible Garmin watches. We're working to reach more watches.", "p", "note")}"""
 HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, sigui quin sigui l'esport.",
            "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, sea cual sea el deporte.",
            "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, whatever the sport.", "p")}"""
@@ -427,7 +433,8 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 .sheet-legend { grid-area: legend; display: flex; flex-direction: column; gap: 16px; padding: 24px 18px; background: var(--sheet); }
 .sheet-legend .logo { width: 52px; }
 .sheet-legend > p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); max-width: 34rem; }
-.sheet-legend > p + p { color: var(--muted); }
+.sheet-legend > p.trust { color: var(--muted); }
+.sheet-legend > p.note { color: var(--muted); font-size: .875rem; }
 .download { display: grid; gap: 0; margin-top: 4px; font: 600 .8125rem/1.2 var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
 .stores { display: grid; margin-top: 8px; border-top: 1px solid var(--ink); }
 .store {
