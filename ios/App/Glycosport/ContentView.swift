@@ -306,7 +306,7 @@ private struct GlucoseHistorySection: View {
                             y: .value(L10n.t("Glucosa", "Glucosa", "Glucose"), point.sample.glucose),
                             series: .value("segment", point.segment)
                         )
-                        .foregroundStyle(SessionChartPalette.glucose)
+                        .foregroundStyle(SessionChartPalette.dashboardGlucose)
                         .lineStyle(StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
                         .interpolationMethod(.linear)
                     }
@@ -982,24 +982,29 @@ private struct InterventionEntrySheet: View {
 }
 
 private enum SessionChartPalette {
-    // Hue and lightness both differ on paper: strong blue glucose, mustard intensity, contour-brown
-    // elevation, raspberry heart rate; every line at least 3:1 on paper. Width and dash also
+    // Hue and lightness both differ on paper: red glucose, dark-blue intensity, yellow-green
+    // elevation, light-blue heart rate; every line at least 3:1 on paper. Width and dash also
     // tell them apart, so colour is never the only cue.
-    static let glucose = adaptive(
+    // The Now tab's 24 h chart keeps the blue the watch and the guide use for glucose.
+    static let dashboardGlucose = adaptive(
         light: UIColor(red: 0.00, green: 0.34, blue: 0.72, alpha: 1),   // #0057B8
         dark: UIColor(red: 0.35, green: 0.71, blue: 1.00, alpha: 1)     // #5AB4FF
     )
+    static let glucose = adaptive(
+        light: UIColor(red: 0.78, green: 0.06, blue: 0.18, alpha: 1),   // #C8102E red
+        dark: UIColor(red: 1.00, green: 0.35, blue: 0.37, alpha: 1)     // #FF5A5F
+    )
     static let intensity = adaptive(
-        light: UIColor(red: 0.69, green: 0.49, blue: 0.00, alpha: 1),   // #B07D00
-        dark: UIColor(red: 0.95, green: 0.78, blue: 0.29, alpha: 1)     // #F2C84B
+        light: UIColor(red: 0.12, green: 0.23, blue: 0.54, alpha: 1),   // #1E3A8A dark blue
+        dark: UIColor(red: 0.56, green: 0.66, blue: 1.00, alpha: 1)     // #8FA8FF
     )
     static let elevation = adaptive(
-        light: UIColor(red: 0.48, green: 0.32, blue: 0.19, alpha: 1),   // #7A5230
-        dark: UIColor(red: 0.79, green: 0.64, blue: 0.48, alpha: 1)     // #C9A27A
+        light: UIColor(red: 0.37, green: 0.55, blue: 0.00, alpha: 1),   // #5E8C00 yellow-green
+        dark: UIColor(red: 0.71, green: 0.83, blue: 0.20, alpha: 1)     // #B5D334
     )
     static let heartRate = adaptive(
-        light: UIColor(red: 0.82, green: 0.00, blue: 0.42, alpha: 1),   // #D1006B
-        dark: UIColor(red: 1.00, green: 0.44, blue: 0.71, alpha: 1)     // #FF6FB5
+        light: UIColor(red: 0.16, green: 0.58, blue: 0.84, alpha: 1),   // #2A93D5 light blue
+        dark: UIColor(red: 0.49, green: 0.77, blue: 1.00, alpha: 1)     // #7CC4FF
     )
     // Vermilion and violet: apart from every line and from each other; icon, label and dash
     // also tell them apart.
@@ -1184,9 +1189,10 @@ private struct SessionCurvesSection: View {
             ))
         PointMark(
             x: .value(L10n.t("Esdeveniment", "Evento", "Event"), intervention.timestamp),
-            y: .value("mg/dL", 40 + (glucoseUpperLimit - 40) * 0.06)
+            y: .value("mg/dL", 40 + (glucoseUpperLimit - 40) * 0.17)   // room for the amount below, inside the plot
         )
         .symbol { InterventionBadge(kind: intervention.kind) }
+        .annotation(position: .bottom, spacing: 2) { InterventionAmount(intervention: intervention) }
         .accessibilityLabel(intervention.kind.title)
     }
 
@@ -1257,9 +1263,9 @@ private struct NormalizedActivityChart: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title).font(.plex(.headline))
                 Text(L10n.t(
-                    "L’eix vertical i l’alçada de la línia blava representen la glucosa real en mg/dL. Intensitat, desnivell i pols estan normalitzats només per comparar quan canvien.",
-                    "El eje vertical y la altura de la línea azul representan la glucosa real en mg/dL. Intensidad, desnivel y pulso están normalizados solo para comparar cuándo cambian.",
-                    "The vertical axis and blue-line height show actual glucose in mg/dL. Intensity, elevation and heart rate are normalized only to compare when they change."
+                    "L’eix vertical i l’alçada de la línia vermella representen la glucosa real en mg/dL. Intensitat, desnivell i pols estan normalitzats només per comparar quan canvien.",
+                    "El eje vertical y la altura de la línea roja representan la glucosa real en mg/dL. Intensidad, desnivel y pulso están normalizados solo para comparar cuándo cambian.",
+                    "The vertical axis and red-line height show actual glucose in mg/dL. Intensity, elevation and heart rate are normalized only to compare when they change."
                 ))
                     .font(.plex(.caption)).foregroundStyle(.secondary)
                 if otherPoints.isEmpty && glucoseSeries.isEmpty {
@@ -1305,19 +1311,13 @@ private struct NormalizedActivityChart: View {
                                     lineWidth: 2,
                                     dash: intervention.kind == .carbohydrates ? [6, 3] : [2, 3]
                                 ))
-                                .annotation(position: .top, spacing: 2) {
-                                    Text(eventLabel(intervention))
-                                        .font(.plex(.caption2, .semibold))
-                                        .padding(.horizontal, 4)
-                                        .padding(.vertical, 2)
-                                        .background(.regularMaterial, in: Capsule())
-                                }
-                            // The moment of the entry, marked at the base with its icon.
+                            // The moment of the entry, marked at the base with its icon and the amount below.
                             PointMark(
                                 x: .value(L10n.t("Esdeveniment", "Evento", "Event"), intervention.timestamp),
-                                y: .value("mg/dL", 40 + (chartUpperLimit - 40) * 0.05)
+                                y: .value("mg/dL", 40 + (chartUpperLimit - 40) * 0.15)   // room for the amount below, inside the plot
                             )
                             .symbol { InterventionBadge(kind: intervention.kind) }
+                            .annotation(position: .bottom, spacing: 2) { InterventionAmount(intervention: intervention) }
                             .accessibilityLabel(eventLabel(intervention))
                         }
                     }
@@ -1988,6 +1988,20 @@ private struct InterventionBadge: View {
             .frame(width: 22, height: 22)
             .background(Theme.card, in: Circle())
             .overlay(Circle().stroke(color, lineWidth: 1.5))
+    }
+}
+
+/// The amount of an entry, under its badge: "20 g", "1.5 U".
+private struct InterventionAmount: View {
+    let intervention: SessionIntervention
+
+    var body: some View {
+        Text(String(format: intervention.kind == .carbohydrates ? "%.0f %@" : "%.1f %@",
+                    intervention.amount, intervention.kind.unit))
+            .font(.plex(.caption2, .semibold))
+            .foregroundStyle(intervention.kind == .carbohydrates ? SessionChartPalette.carbohydrates : SessionChartPalette.insulin)
+            .padding(.horizontal, 3)
+            .background(Theme.card, in: Capsule())   // the entry's dashed line runs behind it
     }
 }
 

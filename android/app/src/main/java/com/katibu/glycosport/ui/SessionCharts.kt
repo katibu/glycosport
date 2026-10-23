@@ -28,7 +28,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -43,11 +45,11 @@ import java.util.Date
 
 /** Same series colours as the iPhone's SessionChartPalette (light variant). */
 object ChartPalette {
-    // Hue and lightness both differ on paper: strong blue, mustard, contour brown, raspberry.
-    val glucose = Color(0xFF0057B8)
-    val intensity = Color(0xFFB07D00)
-    val elevation = Color(0xFF7A5230)
-    val heartRate = Color(0xFFD1006B)
+    // Hue and lightness both differ on paper: red, dark blue, yellow-green, light blue.
+    val glucose = Color(0xFFC8102E)
+    val intensity = Color(0xFF1E3A8A)
+    val elevation = Color(0xFF5E8C00)
+    val heartRate = Color(0xFF2A93D5)
     // Vermilion and violet: apart from every line and from each other.
     val carbohydrates = Color(0xFFC2410C)
     val insulin = Color(0xFF6D28D9)
@@ -112,11 +114,16 @@ fun TimelineChart(
                     val color = if (event.kind == Intervention.Kind.CARBOHYDRATES) ChartPalette.carbohydrates else ChartPalette.insulin
                     drawLine(color, Offset(px, 0f), Offset(px, plotHeight), 2.dp.toPx(),
                         pathEffect = PathEffect.dashPathEffect(if (event.kind == Intervention.Kind.CARBOHYDRATES) floatArrayOf(18f, 9f) else floatArrayOf(6f, 9f)))
-                    drawText(measurer, "${event.kind.shortTitle} ${event.formattedAmount}", Offset(px + 4, 2f),
-                        style = TextStyle(fontFamily = PlexSans, fontSize = 10.sp, color = color))
-                    // The moment of the entry, marked at the base with its icon.
+                    // The moment of the entry, marked at the base with its icon and the amount below it.
+                    val amount = measurer.measure(event.formattedAmount,
+                        TextStyle(fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, color = color))
                     val radius = 11.dp.toPx()
-                    val centre = Offset(px, plotHeight - radius - 2.dp.toPx())
+                    val centre = Offset(px, plotHeight - amount.size.height - radius - 3.dp.toPx())
+                    val amountTopLeft = Offset(px - amount.size.width / 2f, centre.y + radius + 1.dp.toPx())
+                    val pad = 3.dp.toPx()
+                    drawRoundRect(Tokens.card, Offset(amountTopLeft.x - pad, amountTopLeft.y),   // the dashed line runs behind it
+                        Size(amount.size.width + 2 * pad, amount.size.height.toFloat()), CornerRadius(amount.size.height / 2f))
+                    drawText(amount, topLeft = amountTopLeft)
                     drawCircle(Tokens.card, radius, centre)
                     drawCircle(color, radius, centre, style = Stroke(1.5.dp.toPx()))
                     val iconSize = 13.dp.toPx()
@@ -163,9 +170,9 @@ fun NormalizedActivityChart(
     Card {
         Text(title, fontSize = 17.sp, fontFamily = PlexSans, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
         Text(
-            t("L’eix vertical i l’alçada de la línia blava representen la glucosa real en mg/dL. Intensitat, desnivell i pols estan normalitzats només per comparar quan canvien.",
-                "El eje vertical y la altura de la línea azul representan la glucosa real en mg/dL. Intensidad, desnivel y pulso están normalizados solo para comparar cuándo cambian.",
-                "The vertical axis and blue-line height show actual glucose in mg/dL. Intensity, elevation and heart rate are normalized only to compare when they change."),
+            t("L’eix vertical i l’alçada de la línia vermella representen la glucosa real en mg/dL. Intensitat, desnivell i pols estan normalitzats només per comparar quan canvien.",
+                "El eje vertical y la altura de la línea roja representan la glucosa real en mg/dL. Intensidad, desnivel y pulso están normalizados solo para comparar cuándo cambian.",
+                "The vertical axis and red-line height show actual glucose in mg/dL. Intensity, elevation and heart rate are normalized only to compare when they change."),
             color = Tokens.secondaryText, fontSize = 12.sp,
         )
         if (series.all { it.points.size < 2 }) {
