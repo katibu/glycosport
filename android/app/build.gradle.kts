@@ -21,8 +21,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Bump versionCode for every upload to Google Play.
-        versionCode = 11
-        versionName = "0.1.10"
+        versionCode = 12
+        versionName = "0.1.11"
     }
 
     signingConfigs {
