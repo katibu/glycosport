@@ -30,6 +30,8 @@ final class AppModel: ObservableObject {
     let connectivity = ConnectivityMonitor()
     let health = HealthExport()
     private var consecutiveSyncFailures = 0
+    /// CareLink timeouts in a row; two mean the network, not CareLink, is the likely cause.
+    private var consecutiveTimeouts = 0
     private var lastCareLinkFetchAt: Date?
     /// Last reading handed to the watch, to avoid resending an identical one.
     private var lastGarminDelivery: (reading: Date, at: Date)?
@@ -155,6 +157,7 @@ final class AppModel: ObservableObject {
         defer { careLinkIsLoading = false }
         do {
             let snapshot = try await careLinkSession.latestSnapshot()
+            consecutiveTimeouts = 0
             reading = displayed(snapshot.reading)
             readingHistory = snapshot.history
             careLinkHistoryCount = snapshot.history.count
@@ -177,7 +180,13 @@ final class AppModel: ObservableObject {
             lastError = L10n.t("CareLink ha retornat un error HTTP", "CareLink ha devuelto un error HTTP", "CareLink returned HTTP error") + " \(status)."
         } catch let error as URLError {
             // Night-time failures in the log were 20 s timeouts, not bad data.
-            lastError = error.code == .timedOut
+            consecutiveTimeouts = error.code == .timedOut ? consecutiveTimeouts + 1 : 0
+            lastError = consecutiveTimeouts >= 2
+                // The phone says it is online, yet nothing comes back: weak signal or a network without Internet.
+                ? L10n.t("CareLink no respon: potser hi ha poca cobertura o el wifi no dona accés a Internet. Es tornarà a provar.",
+                         "CareLink no responde: quizá hay poca cobertura o el wifi no da acceso a Internet. Se volverá a intentar.",
+                         "CareLink is not answering: the signal may be weak or the Wi-Fi may have no Internet access. It will retry.")
+                : error.code == .timedOut
                 ? L10n.t("CareLink no ha respost en 20 s; es tornarà a provar.", "CareLink no ha respondido en 20 s; se volverá a intentar.", "CareLink did not answer within 20 s; it will retry.")
                 : L10n.t("No s’ha pogut arribar a CareLink", "No se ha podido llegar a CareLink", "CareLink could not be reached") + " (URLError \(error.code.rawValue))."
         } catch CareLinkAPIError.noSensorReading {
@@ -252,7 +261,8 @@ final class AppModel: ObservableObject {
             consecutiveSyncFailures += 1
             let outcome: SyncOutcome = careLinkSession.status == .sessionExpired ? .authenticationRequired : .failed
             log(trigger, inBackground, outcome, latency: latency,
-                detail: CareLinkAuthTrace.shared.latest() ?? lastError, now: now)
+                detail: (CareLinkAuthTrace.shared.latest() ?? lastError ?? "")
+                    + " · " + L10n.t("xarxa", "red", "network") + ": " + connectivity.network, now: now)
             return outcome
         }
         lastCareLinkFetchAt = Date()

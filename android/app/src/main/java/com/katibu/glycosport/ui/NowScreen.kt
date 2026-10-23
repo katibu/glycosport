@@ -234,6 +234,10 @@ private fun dataPathStates(
     garmin: GarminBridge.State,
 ): PathStatus {
     val access = hasNotificationAccess(context)
+    // The pump reaches MiniMed Mobile, and the phone reaches the watch, over Bluetooth.
+    val bluetoothOn = (context.getSystemService(android.content.Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)
+        ?.adapter?.isEnabled == true
+    val airplane = android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) == 1
     val freshness = reading?.let { FreshnessPolicy.classify(it.sourceTimestamp, now) }
     val miniMed = when {
         !access -> NodeState.BROKEN
@@ -242,18 +246,26 @@ private fun dataPathStates(
         freshness == ReadingFreshness.DELAYED -> NodeState.WARNING
         else -> NodeState.BROKEN
     }
-    val pump = when (miniMed) {
+    val pump = if (!bluetoothOn) NodeState.BROKEN else when (miniMed) {
         NodeState.OK -> NodeState.OK
         NodeState.WARNING -> NodeState.WARNING
         else -> NodeState.UNKNOWN
     }
-    val watch = when (garmin) {
+    val watch = if (!bluetoothOn) NodeState.BROKEN else when (garmin) {
         GarminBridge.State.READY, GarminBridge.State.SENT -> NodeState.OK
         GarminBridge.State.STARTING -> NodeState.WARNING
         GarminBridge.State.NO_WATCH -> NodeState.UNKNOWN
         GarminBridge.State.ERROR -> NodeState.BROKEN
     }
     val message = when {
+        !bluetoothOn -> if (airplane)
+            t("Mode avió amb el Bluetooth apagat: la bomba no pot enviar lectures a MiniMed Mobile ni el telèfon al rellotge. Activa el Bluetooth (el mode avió el permet).",
+                "Modo avión con el Bluetooth apagado: la bomba no puede enviar lecturas a MiniMed Mobile ni el teléfono al reloj. Activa el Bluetooth (el modo avión lo permite).",
+                "Airplane mode with Bluetooth off: the pump cannot send readings to MiniMed Mobile, nor the phone to the watch. Turn Bluetooth on (airplane mode allows it).")
+        else
+            t("El Bluetooth està apagat: la bomba no pot enviar lectures a MiniMed Mobile ni el telèfon al rellotge. Activa'l.",
+                "El Bluetooth está apagado: la bomba no puede enviar lecturas a MiniMed Mobile ni el teléfono al reloj. Actívalo.",
+                "Bluetooth is off: the pump cannot send readings to MiniMed Mobile, nor the phone to the watch. Turn it on.")
         !access -> t("Cal permetre que Glycosport llegeixi les notificacions (Ajustos → Font de dades).",
             "Hay que permitir que Glycosport lea las notificaciones (Ajustes → Fuente de datos).",
             "Allow Glycosport to read notifications (Settings → Data source).")

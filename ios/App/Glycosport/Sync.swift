@@ -153,12 +153,23 @@ enum SyncSchedule {
 @MainActor
 final class ConnectivityMonitor: ObservableObject {
     @Published private(set) var isOnline = true
+    /// "wifi", "dades mòbils", plus "dades reduïdes" when Low Data Mode is on: written next to a
+    /// failed request in the sync log. iOS only knows the phone is on a network, not that the
+    /// network reaches the Internet, so a weak signal shows up as timeouts, not as offline.
+    private(set) var network = ""
     private let monitor = NWPathMonitor()
 
     init() {
         monitor.pathUpdateHandler = { [weak self] path in
             let online = path.status == .satisfied
-            Task { @MainActor in self?.isOnline = online }
+            let kind = path.usesInterfaceType(.wifi) ? "wifi"
+                : path.usesInterfaceType(.cellular) ? L10n.t("dades mòbils", "datos móviles", "mobile data")
+                : L10n.t("altra xarxa", "otra red", "other network")
+            let network = kind + (path.isConstrained ? " · " + L10n.t("dades reduïdes", "datos reducidos", "Low Data Mode") : "")
+            Task { @MainActor in
+                self?.isOnline = online
+                self?.network = network
+            }
         }
         monitor.start(queue: DispatchQueue(label: "com.katibu.glycosport.connectivity"))
     }

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only to tell whether Bluetooth is on (Android 8-11); from Android 12 no permission is needed. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+
     <!-- MiniMed Mobile must be visible to read its notifications (package visibility). -->
     <queries>
         <package android:name="com.medtronic.diabetes.minimedmobile.eu" />
