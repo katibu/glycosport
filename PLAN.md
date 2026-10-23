@@ -77,8 +77,7 @@
 - [x] Arxivar la glucosa dins de cada sessió, limitar la cau general a 30 dies i demanar confirmació abans de purgar sessions de més de tres mesos.
 - [x] Afegir CareLink Connect (Auth0 + PKCE + refresh token rotat) com a connexió opcional que es renova sense navegador, també en segon pla.
 - [x] Validar el login de CareLink Connect en un iPhone físic amb el compte de pacient i llegir-ne les dades (camp `timestamp`, hores correctes: lectura 225–357 s abans de la pujada).
-- [ ] Validar la renovació de CareLink Connect després de 24 h i comparar el retard de les lectures amb la sessió web.
-- [ ] Validar en un iPhone físic que la sessió sobreviu més enllà del primer token de tres hores.
+- [ ] Validar la renovació de CareLink Connect després de 24 h i d'una setmana (ara és l'única connexió; la sessió web es va treure el 23 d'octubre de 2026).
 - [ ] Validar el login i el 2FA en un iPhone físic.
 - [ ] Crear una fixture anonimitzada a partir d'una resposta validada.
 - [ ] Mapar la resposta a `GlucoseReading`.
@@ -137,6 +136,7 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 - [ ] Provar els FIT amb fitxers reals exportats de Garmin Connect (ara només provat amb FIT fabricats a la prova).
 - [ ] Dades diàries de Garmin (son, estrès, Body Battery, FC en repòs, estat de l'HRV) des de l'exportació del compte: comprovar què porta el zip.
 - [ ] Provar-lo a Claude Desktop amb exportacions reals i decidir si es publica.
+- [ ] API de Garmin Connect, nivell Personal (reoberta el 21 d'octubre de 2026, gratuïta per a les dades pròpies, FIT complets): crear la clau (l'usuari, mai al xat), baixar el FIT d'una sessió amb el Data Field i comprovar si conserva els camps propis de Glycosport (glucosa). Garmin treu de l'API els camps no documentats. Si es conserven, que l'MCP baixi els FIT sol en lloc d'exportar-los a mà; si no, continuar amb l'exportació. Revisar les condicions noves (prohibeixen reenviar les dades per interfícies pròpies). Fonts: iDevice (DC Rainmaker), 21-10-2026; Notebookcheck, 14-10-2026.
 - [x] Registrat a Claude Code (àmbit d'usuari, `GLYCOSPORT_EXPORT=~/Downloads`).
 - [ ] Prova de 7 dies d'AthleteData (servei de pagament, accés oficial a Garmin, sense glucosa) al costat del nostre MCP, per decidir quines mètriques de Garmin val la pena llegir nosaltres des de l'exportació del compte. L'inici de sessió no oficial (Taxuspt/garmin_mcp) va donar 429 de Garmin el 2026-10-09; provat i desinstal·lat.
 
