@@ -156,7 +156,7 @@ struct GlucoseHeroCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            (Text(L10n.t("Fa ", "Hace ", "")) + Text("\(ageMinutes) min").bold()
+            (Text(L10n.t("Fa ", "Hace ", "")) + Text(readingAge(minutes: ageMinutes)).bold()
                 + Text(L10n.t("", "", " ago"))
                 + Text(" · " + L10n.t("mesurada a les ", "medida a las ", "measured at ")
                        + reading.sourceTimestamp.formatted(.app(date: .omitted, time: .shortened)))
@@ -318,4 +318,11 @@ private extension DataPathState {
         case .unknown: L10n.t("desconegut", "desconocido", "unknown")
         }
     }
+}
+
+/// "6 min", "5 h", "14 dies": an old reading after days off (a sensor change, a trip) stays readable.
+fileprivate func readingAge(minutes: Int) -> String {
+    if minutes < 120 { return "\(minutes) min" }
+    if minutes < 48 * 60 { return "\(minutes / 60) h" }
+    return "\(minutes / (24 * 60)) " + L10n.t("dies", "días", "days")
 }

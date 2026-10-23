@@ -268,6 +268,21 @@ final class BridgeCoreTests: XCTestCase {
         XCTAssertFalse(diagnostic.contains("SECRET"))
     }
 
+    /// After a sensor change CareLink answers with an empty sensor value: no reading, not bad data.
+    func testCareLinkWithoutSensorValueIsNoSensorReading() throws {
+        let payload: [String: Any] = [
+            "lastSG": ["sg": 0, "kind": "SG"],
+            "sgs": [["sg": 0, "datetime": 1_800_000_000]]
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        XCTAssertThrowsError(try CareLinkAPI.snapshot(from: data)) {
+            XCTAssertEqual($0 as? CareLinkAPIError, .noSensorReading)
+        }
+        XCTAssertThrowsError(try CareLinkAPI.snapshot(from: Data("{}".utf8))) {
+            XCTAssertNotEqual($0 as? CareLinkAPIError, .noSensorReading)
+        }
+    }
+
     func testCareLinkParserFallsBackToLatestPositiveHistorySample() throws {
         let receivedAt = Date(timeIntervalSince1970: 1_800_000_100)
         let payload: [String: Any] = [

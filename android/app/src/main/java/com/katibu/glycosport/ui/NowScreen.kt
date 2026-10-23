@@ -110,9 +110,9 @@ fun NowScreen() {
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(1.dp).background(Tokens.border))
                 TherapyRow(t("Objectiu temporal", "Objetivo temporal", "Temporary target"), "—")
                 Text(
-                    t("La notificació de MiniMed Mobile no inclou aquestes dades; arribaran amb CareLink.",
-                        "La notificación de MiniMed Mobile no incluye estos datos; llegarán con CareLink.",
-                        "MiniMed Mobile's notification does not include these values; they will come with CareLink."),
+                    t("La notificació de MiniMed Mobile no inclou aquestes dades.",
+                        "La notificación de MiniMed Mobile no incluye estos datos.",
+                        "MiniMed Mobile's notification does not include these values."),
                     color = Tokens.tertiaryText, fontSize = 12.sp,
                 )
             }
@@ -195,7 +195,7 @@ private fun Hero(reading: GlucoseReading, now: Long, low: Int, high: Int) {
     }
     val time = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale()).format(Date(reading.sourceTimestamp * 1000))
     Text(
-        t("Fa $ageMinutes min · mesurada a les $time", "Hace $ageMinutes min · medida a las $time", "$ageMinutes min ago · measured at $time"),
+        readingAge(ageMinutes.toLong()).let { age -> t("Fa $age · mesurada a les $time", "Hace $age · medida a las $time", "$age ago · measured at $time") },
         color = if (freshness == ReadingFreshness.RECENT) Night.text else Night.warning, fontSize = 15.sp,
     )
     FreshnessBar(now - reading.sourceTimestamp)
@@ -334,4 +334,11 @@ private fun GlucoseChart(history: List<GlucoseReading>, low: Int, high: Int, now
         Text("$low–$high mg/dL", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
         Text(t("ara", "ahora", "now"), color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
     }
+}
+
+/** "6 min", "5 h", "14 dies": an old reading after days off stays readable (same as the iPhone). */
+private fun readingAge(minutes: Long): String = when {
+    minutes < 120 -> "$minutes min"
+    minutes < 48 * 60 -> "${minutes / 60} h"
+    else -> "${minutes / (24 * 60)} " + t("dies", "días", "days")
 }

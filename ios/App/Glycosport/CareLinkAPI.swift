@@ -40,6 +40,7 @@ enum CareLinkAPI {
         do {
             reading = try CareLinkReadingParser.parse(data, receivedAt: now)
         } catch CareLinkAPIError.invalidResponse {
+            if CareLinkReadingParser.hasNoSensorValue(data) { throw CareLinkAPIError.noSensorReading }
             throw CareLinkAPIError.invalidReading(CareLinkReadingParser.payloadDiagnostic(data))
         }
         return CareLinkSnapshot(
@@ -80,6 +81,9 @@ final class CareLinkAuthTrace: @unchecked Sendable {
 enum CareLinkAPIError: Error, Equatable {
     case authenticationRequired, unavailable, invalidResponse
     case invalidReading(String)
+    /// CareLink answered normally but holds no sensor value: a sensor change or warm-up, or the
+    /// pump disconnected from MiniMed Mobile (seen 23 Oct after a sensor change).
+    case noSensorReading
     case http(Int)
 }
 
@@ -264,6 +268,13 @@ enum CareLinkReadingParser {
             }
         }
         return nil
+    }
+
+    /// A well-formed CareLink answer whose latest sensor value is empty or zero.
+    static func hasNoSensorValue(_ data: Data) -> Bool {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              root["lastSG"] is [String: Any] else { return false }
+        return glucoseValue(in: root) == nil
     }
 
     private static func glucoseValue(in root: [String: Any]) -> Int? {

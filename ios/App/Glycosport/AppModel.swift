@@ -180,6 +180,11 @@ final class AppModel: ObservableObject {
             lastError = error.code == .timedOut
                 ? L10n.t("CareLink no ha respost en 20 s; es tornarà a provar.", "CareLink no ha respondido en 20 s; se volverá a intentar.", "CareLink did not answer within 20 s; it will retry.")
                 : L10n.t("No s’ha pogut arribar a CareLink", "No se ha podido llegar a CareLink", "CareLink could not be reached") + " (URLError \(error.code.rawValue))."
+        } catch CareLinkAPIError.noSensorReading {
+            lastError = L10n.t(
+                "CareLink no té cap lectura recent del sensor. Passa en canviar el sensor, mentre s’escalfa o si la bomba s’ha desconnectat de MiniMed Mobile; torna quan el sensor dona lectures.",
+                "CareLink no tiene ninguna lectura reciente del sensor. Pasa al cambiar el sensor, mientras se calienta o si la bomba se ha desconectado de MiniMed Mobile; vuelve cuando el sensor da lecturas.",
+                "CareLink has no recent sensor reading. This happens during a sensor change or warm-up, or if the pump has disconnected from MiniMed Mobile; it comes back once the sensor reads again.")
         } catch CareLinkAPIError.invalidReading(let diagnostic) {
             lastError = L10n.t("CareLink no ha retornat una lectura interpretable.", "CareLink no ha devuelto una lectura interpretable.", "CareLink did not return a readable value.") + " \(diagnostic)"
         } catch {
