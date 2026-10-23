@@ -1,6 +1,7 @@
 package com.katibu.glycosport.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,10 +31,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.katibu.glycosport.R
 import com.katibu.glycosport.core.FreshnessPolicy
 import com.katibu.glycosport.core.GlucoseLevel
 import com.katibu.glycosport.core.GlucoseReading
@@ -76,21 +80,23 @@ fun NowScreen() {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Glycosport", fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, modifier = Modifier.weight(1f))
-                Text(
-                    t("NOMÉS LECTURA", "SOLO LECTURA", "READ ONLY"),
-                    fontFamily = PlexMono, fontSize = 11.sp, color = Tokens.secondaryText,
-                    modifier = Modifier.border(1.dp, Tokens.border, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
+            // The official lockup (mark over GLYCO SPORT), as tall as the title.
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.Bottom) {
+                Text(t("Ara", "Ahora", "Now"), fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, modifier = Modifier.weight(1f))
+                Image(
+                    painterResource(R.drawable.logo_lockup),
+                    contentDescription = "Glycosport",
+                    colorFilter = ColorFilter.tint(Tokens.brandInk),
+                    modifier = Modifier.height(34.dp),
                 )
             }
         }
         item {
-            Card(padding = 20) {
+            Instrument {
                 if (reading == null) {
                     Text(
                         t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."),
-                        color = Tokens.secondaryText,
+                        color = Night.secondaryText,
                     )
                 } else {
                     Hero(reading, now, low, high)
@@ -155,10 +161,10 @@ private fun Hero(reading: GlucoseReading, now: Long, low: Int, high: Int) {
     val freshness = FreshnessPolicy.classify(reading.sourceTimestamp, now)
     val current = freshness == ReadingFreshness.RECENT || freshness == ReadingFreshness.DELAYED
     val ageMinutes = maxOf(0, (now - reading.sourceTimestamp) / 60)
-    val valueColor = if (!current) Tokens.secondaryText else when (GlucoseLevel.of(reading.glucoseMgdl, low, high)) {
+    val valueColor = if (!current) Night.secondaryText else when (GlucoseLevel.of(reading.glucoseMgdl, low, high)) {
         GlucoseLevel.IN_RANGE -> Color.White
-        GlucoseLevel.HIGH -> Tokens.glucoseHigh
-        GlucoseLevel.CRITICAL -> Tokens.glucoseCritical
+        GlucoseLevel.HIGH -> Night.glucoseHigh
+        GlucoseLevel.CRITICAL -> Night.glucoseCritical
     }
     val label = when (freshness) {
         ReadingFreshness.RECENT -> t("Actual", "Actual", "Current")
@@ -169,9 +175,9 @@ private fun Hero(reading: GlucoseReading, now: Long, low: Int, high: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             if (current) t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose") else t("Última lectura coneguda", "Última lectura conocida", "Last known reading"),
-            color = Tokens.secondaryText, fontSize = 15.sp, modifier = Modifier.weight(1f),
+            color = Night.secondaryText, fontSize = 15.sp, modifier = Modifier.weight(1f),
         )
-        Text("● $label", color = if (freshness == ReadingFreshness.RECENT) Tokens.accent else Tokens.warning, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text("● $label", color = if (freshness == ReadingFreshness.RECENT) Night.accent else Night.warning, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics {
         contentDescription = "${reading.displayValue} ${reading.unit.label}, $label"
@@ -184,13 +190,13 @@ private fun Hero(reading: GlucoseReading, now: Long, low: Int, high: Int) {
         )
         Column(Modifier.padding(start = 12.dp, bottom = 14.dp)) {
             Text(if (current) reading.trend.symbol else "—", color = valueColor, fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
-            Text(reading.unit.label, color = Tokens.secondaryText, fontSize = 15.sp)
+            Text(reading.unit.label, color = Night.secondaryText, fontSize = 15.sp)
         }
     }
     val time = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale()).format(Date(reading.sourceTimestamp * 1000))
     Text(
         t("Fa $ageMinutes min · mesurada a les $time", "Hace $ageMinutes min · medida a las $time", "$ageMinutes min ago · measured at $time"),
-        color = if (freshness == ReadingFreshness.RECENT) Tokens.text else Tokens.warning, fontSize = 15.sp,
+        color = if (freshness == ReadingFreshness.RECENT) Night.text else Night.warning, fontSize = 15.sp,
     )
     FreshnessBar(now - reading.sourceTimestamp)
 }
@@ -202,17 +208,17 @@ private fun FreshnessBar(ageSeconds: Long) {
         ageSeconds <= FreshnessPolicy.DELAYED_SECONDS -> 1
         else -> 2
     }
-    val idle = Tokens.tertiaryText.copy(alpha = 0.35f)
+    val idle = Night.tertiaryText.copy(alpha = 0.35f)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Box(Modifier.weight(2f).fillMaxSize().background(if (zone == 0) Tokens.accent else idle, RoundedCornerShape(3.dp)))
-            Box(Modifier.weight(1f).fillMaxSize().background(if (zone == 1) Tokens.warning else idle, RoundedCornerShape(3.dp)))
-            Box(Modifier.weight(1f).fillMaxSize().background(if (zone == 2) Tokens.warning else idle, RoundedCornerShape(3.dp)))
+            Box(Modifier.weight(2f).fillMaxSize().background(if (zone == 0) Night.accent else idle, RoundedCornerShape(3.dp)))
+            Box(Modifier.weight(1f).fillMaxSize().background(if (zone == 1) Night.warning else idle, RoundedCornerShape(3.dp)))
+            Box(Modifier.weight(1f).fillMaxSize().background(if (zone == 2) Night.warning else idle, RoundedCornerShape(3.dp)))
         }
         Row(Modifier.fillMaxWidth()) {
-            Text("0", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(2f))
-            Text("10 min", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
-            Text("15 min", color = Tokens.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            Text("0", color = Night.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(2f))
+            Text("10 min", color = Night.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            Text("15 min", color = Night.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
         }
     }
 }

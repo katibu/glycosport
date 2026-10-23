@@ -41,21 +41,29 @@ object DebugNotification {
 /**
  * Debug builds only: a fictitious 45-minute run with heart rate, zones,
  * altitude, glucose every 5 minutes and one CH entry, so the Sessions screens
- * can be seen on an emulator without a Garmin watch.
+ * can be seen on an emulator without a Garmin watch. Earlier sessions of other
+ * sports show each session header photo: cycling, swimming, walking, yoga, strength.
  */
 object DebugSession {
     fun create(context: Context) {
         if (!BuildConfig.DEBUG) return
+        add(context, sport = 1, subSport = null, hoursAgo = 0)
+        listOf(2 to null, 5 to null, 11 to null, 10 to 19, 10 to 20).forEachIndexed { index, (sport, subSport) ->
+            add(context, sport, subSport, hoursAgo = index + 1)
+        }
+    }
+
+    private fun add(context: Context, sport: Int, subSport: Int?, hoursAgo: Int) {
         val log = com.katibu.glycosport.sessions.ActivityLog.get(context)
         val now = System.currentTimeMillis() / 1000
-        val start = now - 55 * 60
+        val start = now - 55 * 60 - hoursAgo * 3600L
         for (minute in 0..45) {
             val ts = start + minute * 60L
             val hr = 110 + (minute * 1.3).toInt() + if (minute in 20..30) 20 else 0
             log.append(
                 mapOf(
                     "v" to 1, "cmd" to "activity", "ts" to ts, "start" to start, "state" to if (minute == 45) 3 else 1,
-                    "elapsed" to minute * 60_000L, "sport" to 1, "hr" to hr, "zone" to if (hr > 160) 4 else if (hr > 130) 3 else 2,
+                    "elapsed" to minute * 60_000L, "sport" to sport, "sub" to subSport, "hr" to hr, "zone" to if (hr > 160) 4 else if (hr > 130) 3 else 2,
                     "alt" to 120.0 + minute * 2.5, "asc" to minute * 2.5, "temp" to 18.0,
                 ),
                 null,

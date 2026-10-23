@@ -41,16 +41,16 @@ import com.katibu.glycosport.sessions.StoredGlucose
 import java.text.DateFormat
 import java.util.Date
 
-/** Same series colours as the iPhone's SessionChartPalette (dark variant). */
+/** Same series colours as the iPhone's SessionChartPalette (light variant). */
 object ChartPalette {
-    val glucose = Color(0xFF57B5E8)
-    val intensity = Color(0xFFF0E342)
-    val elevation = Color(0xFF40D6A1)
-    val heartRate = Color(0xFFFF7AC7)
+    val glucose = Color(0xFF0073B3)
+    val intensity = Color(0xFFA85C00)
+    val elevation = Color(0xFF007A5E)
+    val heartRate = Color(0xFFA61F73)
     // Orange, clearly apart from elevation (green) and intensity (yellow).
     // Vermilion and violet: apart from every line and from each other.
-    val carbohydrates = Color(0xFFFF6B3D)
-    val insulin = Color(0xFFB08CFF)
+    val carbohydrates = Color(0xFFC2410C)
+    val insulin = Color(0xFF6D28D9)
 }
 
 data class ChartSeries(val points: List<Pair<Long, Float>>, val color: Color, val width: Dp, val dash: FloatArray? = null)

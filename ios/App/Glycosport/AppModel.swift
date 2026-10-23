@@ -114,6 +114,12 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-demoSession") {
             addDemoSession()
         }
+        // One session per sport with its own header photo: cycling, swimming, walking, yoga, strength.
+        if ProcessInfo.processInfo.arguments.contains("-demoSports") {
+            for (index, sport) in [(2, nil), (5, nil), (11, nil), (10, 19), (10, 20)].enumerated() {
+                addDemoSession(sport: sport.0, subSport: sport.1, hoursAgo: index + 1)
+            }
+        }
         // A full JSON export placed in Documents (the web page's demo ride and 24 h of glucose).
         if ProcessInfo.processInfo.arguments.contains("-demoImport"),
            let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
@@ -292,15 +298,15 @@ final class AppModel: ObservableObject {
     }
 
     /// Simulator only: a fictitious 45-minute run with one CH entry, the same
-    /// one the Android debug build offers.
-    private func addDemoSession() {
+    /// one the Android debug build offers. Other sports test the session headers.
+    private func addDemoSession(sport: Int = 1, subSport: Int? = nil, hoursAgo: Int = 0) {
         let now = Date().timeIntervalSince1970
-        let start = Int(now) - 55 * 60
+        let start = Int(now) - 55 * 60 - hoursAgo * 3600
         for minute in 0...45 {
             let heartRate = 110 + Int(Double(minute) * 1.3) + (20...30 ~= minute ? 20 : 0)
             activityLog.append(payload: [
                 "ts": start + minute * 60, "start": start, "state": minute == 45 ? 3 : 1,
-                "elapsed": minute * 60_000, "sport": 1, "hr": heartRate,
+                "elapsed": minute * 60_000, "sport": sport, "sub": subSport as Any, "hr": heartRate,
                 "zone": heartRate > 160 ? 4 : (heartRate > 130 ? 3 : 2),
                 "alt": 120.0 + Double(minute) * 2.5, "asc": Double(minute) * 2.5, "temp": 18.0
             ], glucoseReading: nil, careLinkMetrics: nil)

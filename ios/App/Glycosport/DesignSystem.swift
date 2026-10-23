@@ -1,29 +1,43 @@
 import SwiftUI
 
-/// Glycosport design tokens, from the design canvas: a dark, calm ground that
-/// is easy to read at night and next to the watch, an earthy clay accent
-/// (distinct from Garmin's blue), green only for a step that works, and amber
-/// for anything that needs attention. Charts keep their own palette.
+/// Glycosport design tokens, "Mapa": a warm paper ground with pine ink, like a
+/// printed excursion map, an earthy clay accent (distinct from Garmin's blue),
+/// green only for a step that works, and amber for anything that needs
+/// attention. The live reading sits on a dark instrument panel, the same ground
+/// as the watch face, so it keeps night-time contrast in bright sun.
+/// Every token also has its dark value, used inside that panel.
 enum Theme {
-    static let background = Color(red: 0.055, green: 0.075, blue: 0.067)   // #0E1311
-    static let bar = Color(red: 0.067, green: 0.090, blue: 0.082)          // #111715
-    // Same colour as list rows in dark mode, so cards and lists match.
+    static let background = adaptive(0xF2EEE6, dark: 0x0E1311)
+    static let bar = adaptive(0xFAF8F3, dark: 0x111715)
+    // Same colour as list rows, so cards and lists match.
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
-    static let border = Color(red: 0.133, green: 0.169, blue: 0.153)       // #222B27
-    static let text = Color(red: 0.914, green: 0.925, blue: 0.902)         // #E9ECE6
-    static let secondaryText = Color(red: 0.655, green: 0.686, blue: 0.651) // #A7AFA6
-    static let tertiaryText = Color(red: 0.494, green: 0.529, blue: 0.502)  // #7E8780
-    static let accent = Color(red: 0.761, green: 0.478, blue: 0.337)       // #C27A56 clay
-    static let clayRed = Color(red: 0.788, green: 0.376, blue: 0.247)     // #C9603F glucose marks in lists
-    static let success = Color(red: 0.384, green: 0.702, blue: 0.478)      // #62B37A
-    static let broken = Color(red: 0.710, green: 0.325, blue: 0.235)       // #B5533C brick
-    static let unknown = Color(red: 0.431, green: 0.404, blue: 0.369)      // #6E675E stone
-    static let warning = Color(red: 0.910, green: 0.639, blue: 0.239)      // #E8A33D
-    static let warningGround = Color(red: 0.165, green: 0.133, blue: 0.075) // #2A2213
+    static let border = adaptive(0xE4E1D8, dark: 0x222B27)
+    static let text = adaptive(0x1C3128, dark: 0xE9ECE6)
+    static let secondaryText = adaptive(0x4A5B51, dark: 0xA7AFA6)
+    static let tertiaryText = adaptive(0x6E7C72, dark: 0x7E8780)
+    /// Charcoal for the logo on paper.
+    static let brandInk = adaptive(0x2A2E30, dark: 0xE9ECE6)
+    static let accent = adaptive(0xA9603C, dark: 0xC27A56)                  // clay, darker on paper to read as text
+    static let clayRed = adaptive(0xB5502F, dark: 0xC9603F)                 // glucose marks in lists
+    static let success = adaptive(0x2F8F4E, dark: 0x62B37A)
+    static let broken = adaptive(0xA84A33, dark: 0xB5533C)                  // brick
+    static let unknown = adaptive(0x6E675E, dark: 0x6E675E)                 // stone
+    static let warning = adaptive(0x9A6412, dark: 0xE8A33D)
+    static let warningGround = adaptive(0xF6E7C8, dark: 0x2A2213)
+    /// Ground of the instrument panel, fixed in every appearance.
+    static let instrument = Color(red: 0.055, green: 0.075, blue: 0.067)    // #0E1311
+
+    static func adaptive(_ light: UInt32, dark: UInt32) -> Color {
+        func color(_ hex: UInt32) -> UIColor {
+            UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+        let lightColor = color(light), darkColor = color(dark)
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? darkColor : lightColor })
+    }
 }
 
 extension View {
-    /// Rounded card on the dark ground.
+    /// Rounded card on the paper ground.
     func glycosportCard(padding: CGFloat = 18) -> some View {
         self
             .padding(padding)
@@ -32,7 +46,20 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.border))
     }
 
-    /// Lists and forms on the Glycosport ground instead of system black.
+    /// The live reading: a dark core in a white rim, drawn in dark appearance
+    /// so system and Theme colours inside it resolve to their night values.
+    func glycosportInstrument(padding: CGFloat = 20) -> some View {
+        self
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.instrument, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .environment(\.colorScheme, .dark)
+            .padding(6)
+            .background(.white, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .shadow(color: Color(red: 0.11, green: 0.19, blue: 0.16).opacity(0.22), radius: 18, y: 10)
+    }
+
+    /// Lists and forms on the Glycosport ground instead of system grey.
     /// Titles are inline: iOS 26 draws large titles in the system font
     /// regardless of the navigation bar appearance, inline ones use Plex.
     func glycosportScreen() -> some View {
@@ -62,10 +89,11 @@ enum GlucoseRange {
         return .inRange
     }
 
-    /// White in range, dark orange above it up to 250, raspberry below range or above 250.
+    /// Ink in range (white on the dark panel, pine on paper), dark orange above it
+    /// up to 250, raspberry below range or above 250.
     static func color(mgdl: Int, low: Int, high: Int) -> Color {
         switch level(mgdl: mgdl, low: low, high: high) {
-        case .inRange: .white
+        case .inRange: Theme.adaptive(0x1C3128, dark: 0xFFFFFF)
         case .high: Color(red: 0.878, green: 0.400, blue: 0.098)       // #E06619
         case .critical: Color(red: 0.890, green: 0.043, blue: 0.361)   // #E30B5C
         }

@@ -18,6 +18,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -30,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,7 +43,7 @@ import com.katibu.glycosport.core.t
 
 private val cardShape = RoundedCornerShape(20.dp)
 
-/** Rounded card on the dark ground (iOS: glycosportCard). */
+/** Rounded card on the paper ground (iOS: glycosportCard). */
 @Composable
 fun Card(modifier: Modifier = Modifier, padding: Int = 18, content: @Composable ColumnScope.() -> Unit) {
     Column(
@@ -47,6 +51,21 @@ fun Card(modifier: Modifier = Modifier, padding: Int = 18, content: @Composable 
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
     )
+}
+
+/** The live reading: a dark core in a white rim (iOS: glycosportInstrument). */
+@Composable
+fun Instrument(content: @Composable ColumnScope.() -> Unit) {
+    val rim = RoundedCornerShape(30.dp)
+    Column(
+        Modifier.fillMaxWidth()
+            .shadow(16.dp, rim, ambientColor = Color(0x331C3128), spotColor = Color(0x551C3128))
+            .background(Color.White, rim).padding(6.dp)
+            .background(Night.ground, RoundedCornerShape(24.dp)).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ProvideTextStyle(LocalTextStyle.current.copy(color = Night.text)) { content() }
+    }
 }
 
 /** Centered inline title, as iOS screens show it. */
@@ -113,7 +132,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
         Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Switch(
             checked = checked, onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = Tokens.switchOn, checkedThumbColor = Tokens.text),
+            colors = SwitchDefaults.colors(checkedTrackColor = Tokens.switchOn, checkedThumbColor = Color.White),
         )
     }
 }

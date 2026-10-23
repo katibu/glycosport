@@ -225,6 +225,7 @@ private fun SessionDetail(start: Long, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ScreenTitle(name.trim().ifEmpty { summary.activityName }, onBack = onBack)
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            item { SessionHero(summary, samples, summary.garminActivityName, dateTime(summary.startedAt)) }
             item {
                 Section(" ") {
                     LabeledRow(t("Tipus", "Tipo", "Type"), summary.garminActivityName); Divider()

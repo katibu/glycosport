@@ -114,7 +114,7 @@ struct GlycosportApp: App {
             ContentView()
                 .environmentObject(model)
                 // App-wide, so sheets (CareLink sign-in) match as well.
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
                 .tint(Theme.accent)
                 // Every "on" switch is green, like the saved sign-in indicator.
                 .toggleStyle(SwitchToggleStyle(tint: .green))

@@ -126,7 +126,7 @@ private struct DashboardView: View {
                                 .foregroundStyle(Theme.secondaryText)
                         }
                     }
-                    .glycosportCard(padding: 20)
+                    .glycosportInstrument()
                 }
 
                 VStack(spacing: 12) {
@@ -190,16 +190,18 @@ private struct DashboardView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text("Glycosport")
-                .font(.plex(.title2, .semibold))
+        // The official lockup (mark over GLYCO SPORT), as tall as the title.
+        HStack(alignment: .bottom) {
+            Text(AppTab.now.title)
+                .font(.plex(.title, .semibold))
+                .foregroundStyle(Theme.text)
             Spacer()
-            Text(L10n.t("NOMÉS LECTURA", "SOLO LECTURA", "READ ONLY"))
-                .font(.plexMono(.caption2))
-                .foregroundStyle(Theme.secondaryText)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .overlay(Capsule().stroke(Theme.border))
+            Image("LogoLockup")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 34)
+                .foregroundStyle(Theme.brandInk)
+                .accessibilityLabel("Glycosport")
         }
         .padding(.top, 8)
     }
@@ -624,6 +626,15 @@ private struct SessionDetailView: View {
     var body: some View {
         List {
             Section {
+                SessionHero(
+                    summary: currentSummary,
+                    samples: samples,
+                    title: currentSummary.garminActivityName,
+                    subtitle: currentSummary.startedAt.formatted(.app(date: .abbreviated, time: .shortened))
+                )
+                .listRowInsets(EdgeInsets())
+            }
+            Section {
                 LabeledContent(L10n.t("Tipus", "Tipo", "Type"), value: currentSummary.garminActivityName)
                 LabeledContent(L10n.t("Classificació", "Clasificación", "Classification"), value: currentSummary.classification.title)
                 LabeledContent(
@@ -816,6 +827,8 @@ private struct SessionDetailView: View {
             }
         }
         .glycosportScreen()
+        // The photo sits right under the title bar, without the first section's gap.
+        .contentMargins(.top, 4, for: .scrollContent)
         .navigationTitle(displayedName)
         .onAppear { sessionName = currentSummary.customName ?? "" }
         .sheet(item: $interventionKind) { kind in
@@ -2221,5 +2234,127 @@ private struct InterventionBadge: View {
             .frame(width: 22, height: 22)
             .background(Theme.card, in: Circle())
             .overlay(Circle().stroke(color, lineWidth: 1.5))
+    }
+}
+
+/// Top of a session, chosen by the Garmin sport: a photo for cycling,
+/// swimming, walking or hiking, yoga and strength or training; otherwise drawn from
+/// the session itself: relief for mountain runs, the elevation profile as
+/// stacked ridges when there is altitude, heart-rate bars without it.
+private struct SessionHero: View {
+    enum Kind { case relief, ridges, pulse }
+
+    let summary: ActivitySummary
+    let samples: [GarminActivitySample]
+    let title: String
+    let subtitle: String
+
+    static func photo(sport: Int?, subSport: Int?) -> String? {
+        if subSport == 19 { return "SessionYoga" }
+        if subSport == 20 || sport == 10 { return "SessionStrength" }
+        switch sport {
+        case 2: return "SessionCycling"
+        case 5: return "SessionSwimming"
+        case 11, 17: return "SessionWalking"
+        default: return nil
+        }
+    }
+
+    static func kind(sport: Int?, subSport: Int?, altitudes: [Double]) -> Kind {
+        if subSport == 19 || subSport == 20 || sport == 10 { return .pulse }
+        let climb = (altitudes.max() ?? 0) - (altitudes.min() ?? 0)
+        if sport == 17 || ([1, 11].contains(sport ?? -1) && climb >= 150) { return .relief }
+        return altitudes.count >= 2 ? .ridges : .pulse
+    }
+
+    var body: some View {
+        let altitudes = samples.compactMap(\.altitude)
+        let kind = Self.kind(sport: summary.sport, subSport: summary.subSport, altitudes: altitudes)
+        ZStack(alignment: .bottomLeading) {
+            Group {
+                if let photo = Self.photo(sport: summary.sport, subSport: summary.subSport) {
+                    Image(photo).resizable().scaledToFill()
+                } else {
+                    art(kind, altitudes: altitudes, heartRates: samples.compactMap(\.heartRate))
+                }
+            }
+                .frame(maxWidth: .infinity)
+                .frame(height: 190)
+                .clipped()
+            // Strong enough for the date and title to read over any photo.
+            LinearGradient(stops: [
+                .init(color: Theme.card.opacity(0), location: 0.55),
+                .init(color: Theme.card.opacity(0.9), location: 0.85),
+                .init(color: Theme.card, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            // Sport on the left, date on the right, on one line.
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title)
+                    .font(.plex(.title2, .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                Text(subtitle.uppercased())
+                    .font(.custom(PlexFont.condensed, size: 13, relativeTo: .caption))
+                    .tracking(1.2)
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 18)
+            .padding(.bottom, 10)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func art(_ kind: Kind, altitudes: [Double], heartRates: [Int]) -> some View {
+        switch kind {
+        case .relief:
+            Image("SessionRelief")
+                .resizable()
+                .scaledToFill()
+                .saturation(0.85)
+        case .ridges:
+            Canvas { context, size in
+                let points = Self.resample(altitudes, to: 60)
+                guard let low = points.min(), let high = points.max() else { return }
+                let span = max(high - low, 1)
+                // The real profile in clay on top, softer echoes of it below.
+                for layer in (0..<10).reversed() {
+                    var path = Path()
+                    for (index, value) in points.enumerated() {
+                        let x = size.width * CGFloat(index) / CGFloat(points.count - 1)
+                        let wobble = layer == 0 ? 0 : sin(Double(index) * 0.22 + Double(layer) * 0.9) * 0.05
+                        let y = 24 + CGFloat(layer) * 11 + size.height * 0.4 * CGFloat(1 - (value - low) / span + wobble)
+                        index == 0 ? path.move(to: CGPoint(x: x, y: y)) : path.addLine(to: CGPoint(x: x, y: y))
+                    }
+                    context.stroke(path, with: .color(layer == 0 ? Theme.accent : Color(red: 0.60, green: 0.49, blue: 0.35).opacity(0.5 - Double(layer) * 0.04)),
+                                   style: StrokeStyle(lineWidth: layer == 0 ? 2.4 : 1, lineJoin: .round))
+                }
+            }
+            .background(Color(red: 0.94, green: 0.92, blue: 0.89))
+        case .pulse:
+            Canvas { context, size in
+                let values = Self.resample(heartRates.map(Double.init), to: 64)
+                guard let low = values.min(), let high = values.max() else { return }
+                let span = max(high - low, 1)
+                let step = size.width / CGFloat(values.count)
+                for (index, value) in values.enumerated() {
+                    let intensity = (value - low) / span
+                    let height = CGFloat(0.15 + 0.85 * intensity) * (size.height - 30)
+                    let bar = CGRect(x: CGFloat(index) * step + 1, y: size.height - height, width: max(step - 2.5, 1.5), height: height)
+                    context.fill(Path(roundedRect: bar, cornerRadius: 1.7), with: .color(Theme.accent.opacity(0.25 + 0.55 * intensity)))
+                }
+            }
+            .background(Color(red: 0.95, green: 0.90, blue: 0.86))
+        }
+    }
+
+    /// Evenly spaced values, so long sessions draw as fast as short ones.
+    static func resample(_ values: [Double], to count: Int) -> [Double] {
+        guard values.count > count else { return values }
+        return (0..<count).map { values[$0 * (values.count - 1) / (count - 1)] }
     }
 }

@@ -1,6 +1,6 @@
 import AppKit
 import CoreText
-// logo <out.png> <width> <height> <icon|lockup> <rect|circle|none|opaque> <white|clay> [scale]
+// logo <out.png> <width> <height> <icon|lockup> <rect|circle|none|opaque> <white|clay|ink> [scale]
 // "opaque" is a rect without an alpha channel, as the App Store requires for app icons.
 // The mark: a white beam balanced on a soft triangular drop. The lockup adds
 // GLYCO (small, top-aligned) over a white bar ending on SPORT's baseline.
@@ -12,7 +12,8 @@ let rgb = CGColorSpace(name: CGColorSpace.sRGB)!
 let ctx = CGContext(data: nil, width: Int(W), height: Int(H), bitsPerComponent: 8, bytesPerRow: 0, space: rgb, bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipLast : CGImageAlphaInfo.premultipliedLast).rawValue)!
 ctx.translateBy(x: 0, y: H); ctx.scaleBy(x: 1, y: -1)
 let ground = CGColor(srgbRed: 0x0E/255, green: 0x13/255, blue: 0x11/255, alpha: 1)
-let white = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
+// "ink" draws the whole logo in charcoal #2A2E30, for light grounds.
+let fg = a[6] == "ink" ? CGColor(srgbRed: 0x2A/255, green: 0x2E/255, blue: 0x30/255, alpha: 1) : CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
 let clay = CGColor(srgbRed: 0xC2/255, green: 0x7A/255, blue: 0x56/255, alpha: 1)
 ctx.setFillColor(ground)
 if bare {} else if circle { ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: W, height: H)) } else { ctx.fill(CGRect(x: 0, y: 0, width: W, height: H)) }
@@ -24,7 +25,7 @@ let block = lockup ? barH + dropH + nameGap : 0
 // right under the drawing.
 let barTop = H / 2 - barH / 2
 let cx = W / 2
-ctx.setFillColor(white)
+ctx.setFillColor(fg)
 let bar = CGRect(x: cx - barW / 2, y: barTop, width: barW, height: barH)
 ctx.addPath(CGPath(roundedRect: bar, cornerWidth: 10 * u, cornerHeight: 10 * u, transform: nil)); ctx.fillPath()
 // Soft triangle standing on its base, apex holding the beam.
@@ -38,7 +39,7 @@ drop.addArc(tangent1End: left, tangent2End: right, radius: corner)
 drop.closeSubpath(); ctx.addPath(drop); ctx.fillPath()
 if lockup {
     func font(_ size: Double) -> CTFont { CTFontCreateWithName("IBMPlexSans-SmBld" as CFString, size, nil) }
-    let nameColor = clayName ? clay : white
+    let nameColor = clayName ? clay : fg
     func line(_ t: String, _ f: CTFont, _ kern: Double) -> CTLine {
         CTLineCreateWithAttributedString(NSAttributedString(string: t, attributes: [
             .init(kCTFontAttributeName as String): f, .init(kCTForegroundColorAttributeName as String): nameColor, .kern: kern]))
@@ -54,7 +55,7 @@ if lockup {
     ctx.textPosition = CGPoint(x: x0, y: glycoBaseline); CTLineDraw(glyco, ctx)
     ctx.textPosition = CGPoint(x: x0 + glycoW + gap, y: baseline); CTLineDraw(sport, ctx)
     ctx.restoreGState()
-    ctx.setFillColor(white)
+    ctx.setFillColor(fg)
     let barTopName = glycoBaseline + 16 * u
     ctx.fill(CGRect(x: x0, y: barTopName, width: glycoW, height: baseline - barTopName))
 }
