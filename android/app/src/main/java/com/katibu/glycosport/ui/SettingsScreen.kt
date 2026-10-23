@@ -54,6 +54,7 @@ private fun SettingsList(onOpenLog: () -> Unit) {
     val repository = ReadingRepository.get(context)
     val bridge = GarminBridge.get(context)
     val captures by repository.captures.collectAsStateWithLifecycle()
+    val latest by repository.latest.collectAsStateWithLifecycle()
     val garminState by bridge.state.collectAsStateWithLifecycle()
     val garminDetail by bridge.detail.collectAsStateWithLifecycle()
     val autoSend by preferences.garminAutoSend.collectAsStateWithLifecycle()
@@ -107,8 +108,8 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                     Divider()
                     ToggleRow(t("Enviar cada lectura nova", "Enviar cada lectura nueva", "Send every new reading"), autoSend, preferences::setGarminAutoSend)
                     Divider()
-                    ActionRow(t("Enviar la lectura ara", "Enviar la lectura ahora", "Send the reading now"), enabled = repository.latest.value != null) {
-                        repository.latest.value?.let(bridge::send)
+                    ActionRow(t("Enviar la lectura ara", "Enviar la lectura ahora", "Send the reading now"), enabled = latest != null) {
+                        latest?.let(bridge::send)
                     }
                     garminDetail?.let { Divider(); FootnoteRow(it, Tokens.tertiaryText) }
                 }

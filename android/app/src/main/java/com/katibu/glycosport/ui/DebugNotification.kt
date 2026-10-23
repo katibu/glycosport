@@ -1,5 +1,6 @@
 package com.katibu.glycosport.ui
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,6 +16,8 @@ import com.katibu.glycosport.BuildConfig
 object DebugNotification {
     private const val CHANNEL = "debug-test"
 
+    // POST_NOTIFICATIONS is declared only in the debug manifest (src/debug); a release build returns above.
+    @SuppressLint("NotificationPermission")
     fun post(context: Context) {
         if (!BuildConfig.DEBUG) return
         val manager = context.getSystemService(NotificationManager::class.java)
