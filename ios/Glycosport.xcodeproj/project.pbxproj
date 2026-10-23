@@ -41,7 +41,6 @@
 		E58E4B5634F87745F0EF8CB2 /* GlucoseRangeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E158BE9AAB00B2348E32B8D /* GlucoseRangeTests.swift */; };
 		E67BD1B78F9B259CF5211E11 /* IBMPlexMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D9C68A589DF8BC2616DEC746 /* IBMPlexMono-Regular.ttf */; };
 		E7008F3B69AD26464434372D /* HealthExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA44DC5405E001F8F325156 /* HealthExport.swift */; };
-		E9E689AAFDB1B380F16B0A6F /* CareLinkLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C2E7777560B1F853061375 /* CareLinkLoginView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,7 +77,6 @@
 		A6ED99F6BC2F8E729FB41518 /* Glycosport.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Glycosport.entitlements; sourceTree = "<group>"; };
 		B005206EBD1B2C45C1174EB9 /* IBMPlexSans-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSans-Regular.ttf"; sourceTree = "<group>"; };
 		B353C7C0876F0CC6EF56936F /* IBMPlexSans-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSans-Medium.ttf"; sourceTree = "<group>"; };
-		B7C2E7777560B1F853061375 /* CareLinkLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkLoginView.swift; sourceTree = "<group>"; };
 		B9D624D5DD0E540903B65386 /* CareLinkConnectTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkConnectTests.swift; sourceTree = "<group>"; };
 		C1159B173DBC8502C4605E1D /* GlucoseReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseReading.swift; sourceTree = "<group>"; };
 		C4819DF7F33A5B4AC83FB3EF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -149,7 +147,6 @@
 				3593E8B2B847F8011E9958E9 /* CareLinkAPI.swift */,
 				E5B6DEF0B0A4176CE213A0AD /* CareLinkConnect.swift */,
 				0691E02C02B492ADF4BBC620 /* CareLinkConnectLoginView.swift */,
-				B7C2E7777560B1F853061375 /* CareLinkLoginView.swift */,
 				4DEA3ED54E9E39E4C2E1DC2D /* CareLinkSession.swift */,
 				C4819DF7F33A5B4AC83FB3EF /* ContentView.swift */,
 				A527FA61794BDF8C57E44E3C /* DashboardComponents.swift */,
@@ -305,7 +302,6 @@
 				6468CCF9F055FD4508ECE75A /* CareLinkAPI.swift in Sources */,
 				C02F92541E866EBA146EDD45 /* CareLinkConnect.swift in Sources */,
 				2B7AA53413F0B855C5BF0814 /* CareLinkConnectLoginView.swift in Sources */,
-				E9E689AAFDB1B380F16B0A6F /* CareLinkLoginView.swift in Sources */,
 				5BD63519E4DE09B323C2AF66 /* CareLinkSession.swift in Sources */,
 				DBBB99F76BFA63EB9E900D03 /* ContentView.swift in Sources */,
 				D0AB69CDD2F097D2370F0945 /* DashboardComponents.swift in Sources */,

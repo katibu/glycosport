@@ -43,11 +43,11 @@ import java.util.Date
 
 /** Same series colours as the iPhone's SessionChartPalette (light variant). */
 object ChartPalette {
-    val glucose = Color(0xFF0073B3)
-    val intensity = Color(0xFFA85C00)
-    val elevation = Color(0xFF007A5E)
-    val heartRate = Color(0xFFA61F73)
-    // Orange, clearly apart from elevation (green) and intensity (yellow).
+    // Hue and lightness both differ on paper: strong blue, mustard, contour brown, raspberry.
+    val glucose = Color(0xFF0057B8)
+    val intensity = Color(0xFFB07D00)
+    val elevation = Color(0xFF7A5230)
+    val heartRate = Color(0xFFD1006B)
     // Vermilion and violet: apart from every line and from each other.
     val carbohydrates = Color(0xFFC2410C)
     val insulin = Color(0xFF6D28D9)

@@ -38,7 +38,6 @@ final class AppModel: ObservableObject {
     /// answer it with that query's result instead of dropping it.
     private var watchReplyPending = false
     private var lastSessionReconciliationAt: Date?
-    private let fullHistorySyncKey = "carelink.full-history-sync.v1"
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -171,9 +170,6 @@ final class AppModel: ObservableObject {
             Task { [weak self] in
                 await self?.health.export(glucose: snapshot.history + [current])
             }
-            Task { [weak self] in
-                await self?.syncThirtyDayCareLinkHistoryIfNeeded()
-            }
             return true
         } catch CareLinkAPIError.authenticationRequired {
             lastError = L10n.t("La sessió de CareLink ha caducat. Torna-la a connectar.", "La sesión de CareLink ha caducado. Vuelve a conectarla.", "The CareLink session has expired. Connect it again.")
@@ -256,13 +252,12 @@ final class AppModel: ObservableObject {
         }
         lastCareLinkFetchAt = Date()
         consecutiveSyncFailures = 0
-        let connection = careLinkSession.usesConnect ? "Connect" : "Web"
         let uploadGap = careLinkMetrics?.lastMedicalDeviceUpdate.map {
             Int(reading.sourceTimestamp.timeIntervalSince($0))
         }
         let timingDetail = uploadGap.map {
-            "\(connection) · " + L10n.t("lectura vs pujada", "lectura vs subida", "reading vs upload") + " \($0) s"
-        } ?? connection
+            "Connect · " + L10n.t("lectura vs pujada", "lectura vs subida", "reading vs upload") + " \($0) s"
+        } ?? "Connect"
         // CareLink answered, but MiniMed Mobile stopped uploading: say so, it
         // is not a Glycosport disconnection (seen overnight in the sync log).
         let uploadAge = careLinkMetrics?.lastMedicalDeviceUpdate.map { Int(Date().timeIntervalSince($0) / 60) }
@@ -389,13 +384,12 @@ final class AppModel: ObservableObject {
 
     func reconcileSessionsFromCareLinkIfNeeded(now: Date = Date(), force: Bool = false) async {
         guard careLinkSession.status == .connected,
-              careLinkSession.supportsDashboardHistory,
               activityLog.needsGlucoseReconciliation(now: now),
               force || (lastSessionReconciliationAt.map({ now.timeIntervalSince($0) >= 5 * 60 }) ?? true) else {
             return
         }
         lastSessionReconciliationAt = now
-        let oldest = now.addingTimeInterval(-30 * 24 * 60 * 60)
+        let oldest = now.addingTimeInterval(-Self.careLinkWindow)
         let missing = activityLog.summaries.filter {
             $0.startedAt >= oldest && activityLog.glucoseDuring($0).isEmpty
         }
@@ -421,6 +415,12 @@ final class AppModel: ObservableObject {
             )
             return
         }
+        // CareLink Connect only keeps 24 h: older glucose comes from the Garmin FIT file instead.
+        guard isWithinCareLinkWindow(summary, now: now) else {
+            careLinkHistoryMessage = Self.outsideCareLinkWindow
+            lastError = careLinkHistoryMessage
+            return
+        }
         guard careLinkSession.status == .connected else {
             lastError = L10n.t(
                 "Connecta CareLink abans de recuperar aquesta sessió.",
@@ -433,23 +433,23 @@ final class AppModel: ObservableObject {
         await reconcileCareLinkHistory(from: summary.startedAt, to: end)
     }
 
-    /// Downloads CareLink's complete rolling dashboard window in the
-    /// background. Six-hour throttling survives app restarts; session-linked
-    /// samples are retained locally after they leave CareLink's 30-day window.
-    func syncThirtyDayCareLinkHistoryIfNeeded(now: Date = Date()) async {
-        guard careLinkSession.status == .connected,
-              careLinkSession.supportsDashboardHistory else { return }
-        let defaults = UserDefaults.standard
-        let lastSync = defaults.object(forKey: fullHistorySyncKey) as? Date
-        guard lastSync.map({ now.timeIntervalSince($0) >= 6 * 60 * 60 }) ?? true else { return }
-        // The attempt counts even when it fails: a broken history endpoint must not be called again
-        // on every 5-minute refresh. This background copy only stores; it shows no message, so it
-        // never puts a history error over a live reading that is fine.
-        defaults.set(now, forKey: fullHistorySyncKey)
-        if let history = try? await careLinkSession.glucoseHistory(from: now.addingTimeInterval(-30 * 24 * 60 * 60), to: now) {
-            activityLog.recordGlucose(history)
-        }
+    /// How far back CareLink Connect returns glucose.
+    private static let careLinkWindow: TimeInterval = 24 * 60 * 60
+    private static let useMCP = L10n.t(
+        "Pots recuperar-la amb l’MCP de Glycosport, que la llegeix del fitxer FIT de Garmin.",
+        "Puedes recuperarla con el MCP de Glycosport, que la lee del archivo FIT de Garmin.",
+        "You can recover it with the Glycosport MCP, which reads it from the Garmin FIT file.")
+    static var outsideCareLinkWindow: String {
+        L10n.t(
+            "Aquesta sessió no té glucosa i ja no és a les darreres 24 h de CareLink.",
+            "Esta sesión no tiene glucosa y ya no está en las últimas 24 h de CareLink.",
+            "This session has no glucose and is no longer within CareLink's last 24 h.") + " " + useMCP
     }
+
+    func isWithinCareLinkWindow(_ summary: ActivitySummary, now: Date = Date()) -> Bool {
+        summary.startedAt >= now.addingTimeInterval(-Self.careLinkWindow)
+    }
+
     private func reconcileCareLinkHistory(from start: Date, to end: Date) async {
         guard !careLinkHistoryIsLoading, start < end else { return }
         careLinkHistoryIsLoading = true
@@ -481,7 +481,7 @@ final class AppModel: ObservableObject {
                     "CareLink no ha retornat glucosa per al període exacte de la sessió.",
                     "CareLink no ha devuelto glucosa para el periodo exacto de la sesión.",
                     "CareLink returned no glucose for the session's exact period."
-                )
+                ) + " " + Self.useMCP
                 lastError = careLinkHistoryMessage
             } else {
                 careLinkHistoryMessage = L10n.t(
@@ -503,20 +503,6 @@ final class AppModel: ObservableObject {
                 "CareLink ha devuelto un error HTTP al recuperar el historial",
                 "CareLink returned an HTTP error while recovering history"
             ) + " \(status)."
-            lastError = careLinkHistoryMessage
-        } catch CareLinkAPIError.historyRequiresPatientSession {
-            careLinkHistoryMessage = L10n.t(
-                "L’historial de 30 dies necessita també la sessió web de pacient de CareLink. CareLink Connect només dona les darreres 24 h.",
-                "El historial de 30 días necesita también la sesión web de paciente de CareLink. CareLink Connect solo ofrece las últimas 24 h.",
-                "The 30-day history also needs the CareLink patient web session. CareLink Connect only provides the last 24 h."
-            )
-            lastError = careLinkHistoryMessage
-        } catch CareLinkAPIError.invalidHistory(let diagnostic) {
-            careLinkHistoryMessage = L10n.t(
-                "CareLink ha respost sense historial interpretable",
-                "CareLink ha respondido sin historial interpretable",
-                "CareLink returned no readable history"
-            ) + ". \(diagnostic)"
             lastError = careLinkHistoryMessage
         } catch {
             careLinkHistoryMessage = L10n.t(

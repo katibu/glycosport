@@ -63,11 +63,7 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $showsRequiredCareLinkLogin) {
-            if model.careLinkSession.prefersConnect {
-                CareLinkConnectLoginView(session: model.careLinkSession)
-            } else {
-                CareLinkLoginView(session: model.careLinkSession)
-            }
+            CareLinkConnectLoginView(session: model.careLinkSession)
         }
     }
 
@@ -763,47 +759,53 @@ private struct SessionDetailView: View {
                         systemImage: "drop.triangle"
                     )
                     .foregroundStyle(.orange)
-                    if let requested = model.careLinkHistoryRequestedRange {
-                        Text(L10n.t(
-                            "Període demanat: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
-                            "Periodo solicitado: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
-                            "Requested period: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened)))."
-                        ))
-                        .font(.plex(.footnote))
-                        .foregroundStyle(.secondary)
-                    }
-                    if let range = model.careLinkHistoryRange {
-                        Text(L10n.t(
-                            "CareLink ha retornat \(model.careLinkHistoryCount) lectures entre \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) i \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
-                            "CareLink ha devuelto \(model.careLinkHistoryCount) lecturas entre \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) y \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
-                            "CareLink returned \(model.careLinkHistoryCount) readings between \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) and \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened)))."
-                        ))
-                        .font(.plex(.footnote))
-                        .foregroundStyle(.secondary)
-                    }
-                    if model.careLinkSession.status == .connected {
-                        Button(L10n.t(
-                            "Tornar a recuperar de CareLink",
-                            "Volver a recuperar de CareLink",
-                            "Retry from CareLink"
-                        )) {
-                            Task { await model.reconcileSessionFromCareLink(currentSummary) }
-                        }
-                        .disabled(model.careLinkHistoryIsLoading)
-                    }
-                    if model.careLinkHistoryIsLoading {
-                        HStack(spacing: 8) {
-                            ProgressView()
-                            Text(L10n.t(
-                                "Recuperant i desant la glucosa…",
-                                "Recuperando y guardando la glucosa…",
-                                "Recovering and saving glucose…"
-                            ))
-                        }
-                    } else if let message = model.careLinkHistoryMessage {
-                        Text(message)
+                    if !model.isWithinCareLinkWindow(currentSummary) {
+                        Text(AppModel.outsideCareLinkWindow)
                             .font(.plex(.footnote))
-                            .foregroundStyle(model.careLinkHistoryCount > 0 ? .green : .orange)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        if let requested = model.careLinkHistoryRequestedRange {
+                            Text(L10n.t(
+                                "Període demanat: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                                "Periodo solicitado: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                                "Requested period: \(requested.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) – \(requested.upperBound.formatted(.app(date: .abbreviated, time: .shortened)))."
+                            ))
+                            .font(.plex(.footnote))
+                            .foregroundStyle(.secondary)
+                        }
+                        if let range = model.careLinkHistoryRange {
+                            Text(L10n.t(
+                                "CareLink ha retornat \(model.careLinkHistoryCount) lectures entre \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) i \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                                "CareLink ha devuelto \(model.careLinkHistoryCount) lecturas entre \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) y \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened))).",
+                                "CareLink returned \(model.careLinkHistoryCount) readings between \(range.lowerBound.formatted(.app(date: .abbreviated, time: .shortened))) and \(range.upperBound.formatted(.app(date: .abbreviated, time: .shortened)))."
+                            ))
+                            .font(.plex(.footnote))
+                            .foregroundStyle(.secondary)
+                        }
+                        if model.careLinkSession.status == .connected {
+                            Button(L10n.t(
+                                "Tornar a recuperar de CareLink",
+                                "Volver a recuperar de CareLink",
+                                "Retry from CareLink"
+                            )) {
+                                Task { await model.reconcileSessionFromCareLink(currentSummary) }
+                            }
+                            .disabled(model.careLinkHistoryIsLoading)
+                        }
+                        if model.careLinkHistoryIsLoading {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                Text(L10n.t(
+                                    "Recuperant i desant la glucosa…",
+                                    "Recuperando y guardando la glucosa…",
+                                    "Recovering and saving glucose…"
+                                ))
+                            }
+                        } else if let message = model.careLinkHistoryMessage {
+                            Text(message)
+                                .font(.plex(.footnote))
+                                .foregroundStyle(model.careLinkHistoryCount > 0 ? .green : .orange)
+                        }
                     }
                 }
             }
@@ -980,27 +982,30 @@ private struct InterventionEntrySheet: View {
 }
 
 private enum SessionChartPalette {
+    // Hue and lightness both differ on paper: strong blue glucose, mustard intensity, contour-brown
+    // elevation, raspberry heart rate; every line at least 3:1 on paper. Width and dash also
+    // tell them apart, so colour is never the only cue.
     static let glucose = adaptive(
-        light: UIColor(red: 0.00, green: 0.45, blue: 0.70, alpha: 1),
-        dark: UIColor(red: 0.34, green: 0.71, blue: 0.91, alpha: 1)
+        light: UIColor(red: 0.00, green: 0.34, blue: 0.72, alpha: 1),   // #0057B8
+        dark: UIColor(red: 0.35, green: 0.71, blue: 1.00, alpha: 1)     // #5AB4FF
     )
     static let intensity = adaptive(
-        light: UIColor(red: 0.66, green: 0.36, blue: 0.00, alpha: 1),
-        dark: UIColor(red: 0.94, green: 0.89, blue: 0.26, alpha: 1)
+        light: UIColor(red: 0.69, green: 0.49, blue: 0.00, alpha: 1),   // #B07D00
+        dark: UIColor(red: 0.95, green: 0.78, blue: 0.29, alpha: 1)     // #F2C84B
     )
     static let elevation = adaptive(
-        light: UIColor(red: 0.00, green: 0.48, blue: 0.37, alpha: 1),
-        dark: UIColor(red: 0.25, green: 0.84, blue: 0.63, alpha: 1)
+        light: UIColor(red: 0.48, green: 0.32, blue: 0.19, alpha: 1),   // #7A5230
+        dark: UIColor(red: 0.79, green: 0.64, blue: 0.48, alpha: 1)     // #C9A27A
     )
     static let heartRate = adaptive(
-        light: UIColor(red: 0.65, green: 0.12, blue: 0.45, alpha: 1),
-        dark: UIColor(red: 1.00, green: 0.48, blue: 0.78, alpha: 1)
+        light: UIColor(red: 0.82, green: 0.00, blue: 0.42, alpha: 1),   // #D1006B
+        dark: UIColor(red: 1.00, green: 0.44, blue: 0.71, alpha: 1)     // #FF6FB5
     )
-    // Vermilion and violet: apart from every line (blue, yellow, green, pink)
-    // and from each other; icon, label and dash also tell them apart.
+    // Vermilion and violet: apart from every line and from each other; icon, label and dash
+    // also tell them apart.
     static let carbohydrates = adaptive(
         light: UIColor(red: 0.76, green: 0.25, blue: 0.05, alpha: 1),   // #C2410C
-        dark: UIColor(red: 1.00, green: 0.42, blue: 0.24, alpha: 1)     // #FF6B3D
+        dark: UIColor(red: 1.00, green: 0.48, blue: 0.27, alpha: 1)     // #FF7A45
     )
     static let insulin = adaptive(
         light: UIColor(red: 0.43, green: 0.16, blue: 0.85, alpha: 1),   // #6D28D9
@@ -1567,10 +1572,7 @@ private struct SettingsView: View {
     @State private var preparingExport = false
     @State private var choosesExportFormat = false
     @State private var exportedFile: ExportedFile?
-    @State private var showsCareLinkLogin = false
     @State private var showsCareLinkConnectLogin = false
-    @State private var showsCareLinkCredentials = false
-    @State private var showsDeleteCareLinkConfirmation = false
 
     private static var version: String {
         let info = Bundle.main.infoDictionary
@@ -1614,83 +1616,21 @@ private struct SettingsView: View {
             Form {
                 Section("CareLink") {
                     LabeledContent(L10n.t("Sessió", "Sesión", "Session"), value: model.careLinkSession.status.description)
-                    LabeledContent(
-                        L10n.t("Connexió", "Conexión", "Connection"),
-                        value: model.careLinkSession.usesConnect
-                            ? "CareLink Connect"
-                            : L10n.t("Web de pacient", "Web de paciente", "Patient website")
-                    )
-                    if !model.careLinkSession.usesConnect {
-                        Button(L10n.t(
-                            "Connectar amb CareLink Connect (proves)",
-                            "Conectar con CareLink Connect (pruebas)",
-                            "Connect with CareLink Connect (testing)"
-                        )) {
+                    LabeledContent(L10n.t("Connexió", "Conexión", "Connection"), value: "CareLink Connect")
+                    if model.careLinkSession.status == .connected {
+                        Button(L10n.t("Desconnectar", "Desconectar", "Disconnect"), role: .destructive) {
+                            model.careLinkSession.disconnect()
+                        }
+                    } else {
+                        Button(L10n.t("Connectar CareLink", "Conectar CareLink", "Connect CareLink")) {
+                            model.careLinkSession.beginLogin()
                             showsCareLinkConnectLogin = true
                         }
-                    } else if model.careLinkSession.prefersConnect {
-                        Button(L10n.t(
-                            "Tornar a la sessió web de pacient",
-                            "Volver a la sesión web de paciente",
-                            "Go back to the patient web session"
-                        )) {
-                            model.careLinkSession.setPrefersConnect(false)
-                            model.careLinkSession.disconnectConnect()
-                        }
                     }
                     Text(L10n.t(
-                        "CareLink Connect es renova sol, també en segon pla, sense tornar a demanar la contrasenya. Pot requerir un compte de Care Partner vinculat al pacient. L’historial de 30 dies continua necessitant la sessió web de pacient.",
-                        "CareLink Connect se renueva solo, también en segundo plano, sin volver a pedir la contraseña. Puede requerir una cuenta de Care Partner vinculada al paciente. El historial de 30 días sigue necesitando la sesión web de paciente.",
-                        "CareLink Connect renews itself, also in the background, without asking for the password again. It may require a Care Partner account linked to the patient. The 30-day history still needs the patient web session."
-                    ))
-                    .font(.plex(.footnote))
-                    .foregroundStyle(.secondary)
-                    LabeledContent(L10n.t("Dades d’identificació", "Datos de identificación", "Sign-in details")) {
-                        SavedLoginIndicator(isSaved: model.careLinkSession.hasSavedLogin)
-                    }
-                    if model.careLinkSession.status != .connected,
-                       model.careLinkSession.hasSavedLogin {
-                        Button(L10n.t("Connectar CareLink", "Conectar CareLink", "Connect CareLink")) {
-                            model.careLinkSession.beginLogin(); showsCareLinkLogin = true
-                        }
-                    }
-                    if model.careLinkSession.status == .connected || model.careLinkSession.hasSavedLogin {
-                        DisclosureGroup(L10n.t("Gestionar CareLink", "Gestionar CareLink", "Manage CareLink")) {
-                            if model.careLinkSession.status == .connected {
-                                Button(
-                                    L10n.t("Desconnectar", "Desconectar", "Disconnect"),
-                                    role: .destructive
-                                ) {
-                                    model.careLinkSession.disconnect()
-                                }
-                            }
-                            if model.careLinkSession.hasSavedLogin {
-                                Button(L10n.t(
-                                    "Modificar dades d’identificació",
-                                    "Modificar datos de identificación",
-                                    "Edit sign-in details"
-                                )) {
-                                    showsCareLinkCredentials = true
-                                }
-                                SwipeToDeleteControl {
-                                    showsDeleteCareLinkConfirmation = true
-                                }
-                            }
-                        }
-                    }
-                    if !model.careLinkSession.hasSavedLogin {
-                        Button(L10n.t(
-                            "Afegir dades d’identificació",
-                            "Añadir datos de identificación",
-                            "Add sign-in details"
-                        )) {
-                            showsCareLinkCredentials = true
-                        }
-                    }
-                    Text(L10n.t(
-                        "Opcional. Es protegeixen al Keychain amb Face ID o el codi de l’iPhone i només s’utilitzen per emplenar el web oficial de CareLink quan cal tornar a identificar-se.",
-                        "Opcional. Se protegen en el Llavero con Face ID o el código del iPhone y solo se usan para rellenar la web oficial de CareLink cuando hay que volver a identificarse.",
-                        "Optional. They are protected in Keychain with Face ID or the iPhone passcode and are only used to fill the official CareLink website when you need to sign in again."
+                        "T’identifiques a la pàgina oficial de Medtronic; Glycosport no veu ni desa la contrasenya. La connexió es renova sola, també en segon pla. Pot requerir un compte de Care Partner vinculat al pacient. CareLink Connect dona les darreres 24 h de glucosa.",
+                        "Te identificas en la página oficial de Medtronic; Glycosport no ve ni guarda la contraseña. La conexión se renueva sola, también en segundo plano. Puede requerir una cuenta de Care Partner vinculada al paciente. CareLink Connect ofrece las últimas 24 h de glucosa.",
+                        "You sign in on Medtronic's official page; Glycosport never sees or stores the password. The connection renews itself, also in the background. It may require a Care Partner account linked to the patient. CareLink Connect provides the last 24 h of glucose."
                     ))
                     .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
@@ -1829,34 +1769,7 @@ private struct SettingsView: View {
             .navigationTitle(L10n.t("Ajustos", "Ajustes", "Settings"))
             .sheet(item: $exportedFile) { ShareSheet(url: $0.url).presentationDetents([.medium, .large]).ignoresSafeArea() }
             .onChange(of: displayUnit) { _, _ in model.applyDisplayUnit() }
-            .sheet(isPresented: $showsCareLinkLogin) { CareLinkLoginView(session: model.careLinkSession) }
             .sheet(isPresented: $showsCareLinkConnectLogin) { CareLinkConnectLoginView(session: model.careLinkSession) }
-            .sheet(isPresented: $showsCareLinkCredentials) {
-                CareLinkCredentialsView(session: model.careLinkSession)
-            }
-            .confirmationDialog(
-                L10n.t(
-                    "Eliminar les dades d’identificació?",
-                    "¿Eliminar los datos de identificación?",
-                    "Delete sign-in details?"
-                ),
-                isPresented: $showsDeleteCareLinkConfirmation,
-                titleVisibility: .visible
-            ) {
-                Button(
-                    L10n.t("Eliminar de l’iPhone", "Eliminar del iPhone", "Delete from iPhone"),
-                    role: .destructive
-                ) {
-                    model.careLinkSession.deleteSavedLogin()
-                }
-                Button(L10n.t("Cancel·lar", "Cancelar", "Cancel"), role: .cancel) {}
-            } message: {
-                Text(L10n.t(
-                    "S’eliminaran de manera irreversible l’usuari i la contrasenya desats a Glycosport. No s’eliminarà ni es modificarà el compte de CareLink.",
-                    "Se eliminarán de forma irreversible el usuario y la contraseña guardados en Glycosport. No se eliminará ni modificará la cuenta de CareLink.",
-                    "The username and password saved in Glycosport will be permanently deleted. Your CareLink account will not be deleted or changed."
-                ))
-            }
             .fileImporter(isPresented: $importsSessions, allowedContentTypes: [.json]) { result in
                 if case let .success(url) = result { model.importSessions(from: url) }
             }
@@ -1917,165 +1830,6 @@ private struct SwipeToDeleteControl: View {
         ))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onDeleteRequested() }
-    }
-}
-
-private struct SavedLoginIndicator: View {
-    let isSaved: Bool
-
-    var body: some View {
-        HStack(spacing: 7) {
-            Text(isSaved
-                ? L10n.t("Desades", "Guardados", "Saved")
-                : L10n.t("No desades", "No guardados", "Not saved"))
-                .font(.plex(.subheadline))
-                .foregroundStyle(.secondary)
-            ZStack(alignment: isSaved ? .trailing : .leading) {
-                Capsule()
-                    .fill(isSaved ? Color.green : Color.gray.opacity(0.45))
-                    .frame(width: 34, height: 20)
-                Circle()
-                    .fill(.white)
-                    .frame(width: 16, height: 16)
-                    .padding(2)
-                    .shadow(color: .black.opacity(0.15), radius: 1, y: 1)
-            }
-            .accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(L10n.t("Dades d’identificació", "Datos de identificación", "Sign-in details"))
-        .accessibilityValue(isSaved
-            ? L10n.t("Desades", "Guardados", "Saved")
-            : L10n.t("No desades", "No guardados", "Not saved"))
-    }
-}
-
-private struct CareLinkCredentialsView: View {
-    @ObservedObject var session: CareLinkSession
-    @Environment(\.dismiss) private var dismiss
-    @State private var username = ""
-    @State private var password = ""
-    @State private var showsPassword = false
-    @State private var confirmsStorage = false
-    @State private var errorMessage: String?
-    @State private var showsVerification = false
-    @State private var validationSucceeded = false
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section(L10n.t("Dades de CareLink", "Datos de CareLink", "CareLink details")) {
-                    TextField(L10n.t("Usuari o correu", "Usuario o correo", "Username or email"), text: $username)
-                        .textContentType(.username)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    HStack {
-                        Group {
-                            if showsPassword {
-                                TextField(L10n.t("Contrasenya", "Contraseña", "Password"), text: $password)
-                            } else {
-                                SecureField(L10n.t("Contrasenya", "Contraseña", "Password"), text: $password)
-                            }
-                        }
-                        .textContentType(.password)
-                        Button {
-                            showsPassword.toggle()
-                        } label: {
-                            Image(systemName: showsPassword ? "eye.slash" : "eye")
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(showsPassword
-                            ? L10n.t("Ocultar contrasenya", "Ocultar contraseña", "Hide password")
-                            : L10n.t("Mostrar contrasenya", "Mostrar contraseña", "Show password"))
-                    }
-                    if session.hasSavedLogin {
-                        Button {
-                            do {
-                                let login = try session.savedLoginForUse()
-                                username = login.username
-                                password = login.password
-                                errorMessage = nil
-                            } catch {
-                                errorMessage = L10n.t(
-                                    "No s’han pogut carregar les dades desades.",
-                                    "No se han podido cargar los datos guardados.",
-                                    "The saved details could not be loaded."
-                                )
-                            }
-                        } label: {
-                            Label(
-                                L10n.t("Carregar dades desades", "Cargar datos guardados", "Load saved details"),
-                                systemImage: "faceid"
-                            )
-                        }
-                    }
-                }
-                Section {
-                    Toggle(isOn: $confirmsStorage) {
-                        Text(L10n.t(
-                            "Autoritzo Glycosport a desar aquestes dades en aquest iPhone",
-                            "Autorizo a Glycosport a guardar estos datos en este iPhone",
-                            "I authorize Glycosport to save these details on this iPhone"
-                        ))
-                    }
-                    Text(L10n.t(
-                        "Primer comprovarem les dades al web oficial de CareLink. Només si són correctes es desaran; no s’inclouen als diagnòstics ni a les exportacions i no migren a un altre dispositiu.",
-                        "Primero comprobaremos los datos en la web oficial de CareLink. Solo si son correctos se guardarán; no se incluyen en diagnósticos ni exportaciones y no migran a otro dispositivo.",
-                        "We will first verify the details on the official CareLink website. They are saved only if correct; they are never included in diagnostics or exports and do not migrate to another device."
-                    ))
-                    .font(.plex(.footnote))
-                    .foregroundStyle(.secondary)
-                }
-                if let errorMessage {
-                    Section { Text(errorMessage).foregroundStyle(.red) }
-                }
-                if validationSucceeded {
-                    Section {
-                        Label(
-                            L10n.t(
-                                "Dades correctes i desades de manera segura.",
-                                "Datos correctos y guardados de forma segura.",
-                                "The details are correct and have been saved securely."
-                            ),
-                            systemImage: "checkmark.circle.fill"
-                        )
-                        .foregroundStyle(.green)
-                    }
-                }
-            }
-            .glycosportScreen()
-            .navigationTitle(session.hasSavedLogin
-                ? L10n.t("Canviar identificació", "Cambiar identificación", "Change sign-in")
-                : L10n.t("Desar identificació", "Guardar identificación", "Save sign-in"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L10n.t("Cancel·lar", "Cancelar", "Cancel")) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    if validationSucceeded {
-                        Button(L10n.t("Fet", "Hecho", "Done")) { dismiss() }
-                    } else {
-                        Button(L10n.t("Comprovar i desar", "Comprobar y guardar", "Verify and save")) {
-                            errorMessage = nil
-                            validationSucceeded = false
-                            showsVerification = true
-                        }
-                        .disabled(username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty || !confirmsStorage)
-                    }
-                }
-            }
-            .sheet(isPresented: $showsVerification) {
-                CareLinkLoginView(
-                    session: session,
-                    pendingLogin: CareLinkSavedLogin(
-                        username: username.trimmingCharacters(in: .whitespacesAndNewlines),
-                        password: password
-                    ),
-                    onValidated: { validationSucceeded = true }
-                )
-            }
-        }
     }
 }
 

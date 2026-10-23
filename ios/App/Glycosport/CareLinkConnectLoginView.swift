@@ -1,6 +1,19 @@
 import SwiftUI
 @preconcurrency import WebKit
 
+extension WKWebViewConfiguration {
+    /// CareLink's website shows an "unsupported environment" page to in-app
+    /// browsers. The system WebKit is the same engine as Safari, so identify as
+    /// Mobile Safari: the default user agent plus Safari's version tokens.
+    static func careLink(dataStore: WKWebsiteDataStore) -> WKWebViewConfiguration {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = dataStore
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        configuration.applicationNameForUserAgent = "Version/\(os.majorVersion).\(os.minorVersion) Mobile/15E148 Safari/604.1"
+        return configuration
+    }
+}
+
 /// Official Medtronic sign-in page (Auth0) inside a private web view. The
 /// OAuth redirect is intercepted here; Glycosport never sees the password.
 @MainActor
@@ -15,7 +28,7 @@ final class CareLinkConnectLoginModel: NSObject, ObservableObject, WKNavigationD
     private var didHandleRedirect = false
 
     override init() {
-        // Isolated from the patient web session and discarded afterwards.
+        // A private store, discarded afterwards.
         let configuration = WKWebViewConfiguration.careLink(dataStore: .nonPersistent())
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()

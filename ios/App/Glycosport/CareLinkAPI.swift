@@ -33,37 +33,8 @@ struct CareLinkMetrics: Equatable, Sendable {
     let medicalDeviceInRange: Bool?
 }
 
-struct CareLinkAPI {
-    let credential: CareLinkStoredCredential
-
-    init(credential: CareLinkStoredCredential) {
-        self.credential = credential
-    }
-
-    func latestSnapshot(now: Date = Date()) async throws -> CareLinkSnapshot {
-        async let profileRequest = request(path: "/patient/users/me/profile")
-        async let userRequest = request(path: "/patient/users/me")
-        async let settingsRequest = request(path: "/patient/countries/es/settings?language=es")
-        let (profileData, userData, settingsData) = try await (profileRequest, userRequest, settingsRequest)
-        let profile = try JSONDecoder().decode(Profile.self, from: profileData)
-        guard let user = try JSONSerialization.jsonObject(with: userData) as? [String: Any],
-              let rawRole = user["role"] as? String,
-              let patientID = identifier(user["id"]),
-              let settings = try JSONSerialization.jsonObject(with: settingsData) as? [String: Any],
-              let endpointString = settings["blePereodicDataEndpoint"] as? String,
-              let endpoint = URL(string: endpointString),
-              endpoint.scheme == "https",
-              endpoint.host?.hasSuffix("minimed.eu") == true else {
-            throw CareLinkAPIError.invalidResponse
-        }
-        let role = rawRole.uppercased().contains("CARE_PARTNER") ? "carepartner" : "patient"
-        let body = ["patientId": patientID, "username": profile.username, "role": role]
-        let data = try await request(url: endpoint, method: "POST", body: body)
-        return try Self.snapshot(from: data, now: now)
-    }
-
-    /// Interprets a periodic CareLink payload. Shared by the patient web
-    /// session and CareLink Connect, which return the same patient data.
+enum CareLinkAPI {
+    /// Interprets a periodic CareLink payload. Returned by CareLink Connect.
     static func snapshot(from data: Data, now: Date = Date()) throws -> CareLinkSnapshot {
         let reading: GlucoseReading
         do {
@@ -80,167 +51,8 @@ struct CareLinkAPI {
             metrics: CareLinkReadingParser.metrics(data)
         )
     }
-
-    /// Loads the historical series used by CareLink's own Dashboard and keeps
-    /// only the exact interval requested by Glycosport. Unlike the periodic
-    /// endpoint, this source exposes up to 30 days of glucose history.
-    func glucoseHistory(from start: Date, to end: Date) async throws -> [GlucoseSample] {
-        guard start < end else { return [] }
-        let configurationData = try await request(path: "/patient/v2/configuration/public")
-        guard let endpoint = CareLinkDashboardParser.endpoint(configurationData) else {
-            throw CareLinkAPIError.invalidResponse
-        }
-        let data = try await request(url: endpoint, method: "GET", body: Optional<[String: String]>.none)
-        // Keep the complete dashboard payload (up to 30 days). AppModel will
-        // use the requested interval for the current session, while the rest is
-        // persisted once and reused by every other session in that period.
-        let history = CareLinkDashboardParser.allHistory(data)
-        guard !history.isEmpty else {
-            throw CareLinkAPIError.invalidHistory(CareLinkDashboardParser.diagnostic(data))
-        }
-        return history
-    }
-
-    private func identifier(_ value: Any?) -> String? {
-        if let string = value as? String { return string }
-        if let number = value as? NSNumber { return number.stringValue }
-        return nil
-    }
-
-    private func request(path: String) async throws -> Data {
-        let url = URL(string: "https://carelink.minimed.eu\(path)")!
-        return try await request(url: url, method: "GET", body: Optional<[String: String]>.none)
-    }
-
-    private func request<Body: Encodable>(url: URL, method: String, body: Body?) async throws -> Data {
-        var request = URLRequest(
-            url: url,
-            cachePolicy: .reloadIgnoringLocalAndRemoteCacheData,
-            timeoutInterval: 20
-        )
-        request.httpMethod = method
-        credential.install(in: CareLinkHTTP.cookies)
-        request.setValue("Bearer \(credential.token)", forHTTPHeaderField: "Authorization")
-        let cookieHeader = credential.cookieHeader(for: url)
-        if !cookieHeader.isEmpty {
-            request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
-        }
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("https://carelink.minimed.eu", forHTTPHeaderField: "Origin")
-        request.setValue("https://carelink.minimed.eu/", forHTTPHeaderField: "Referer")
-        request.setValue(Locale.preferredLanguages.first ?? "ca", forHTTPHeaderField: "Accept-Language")
-        request.setValue("no-cache, no-store, max-age=0", forHTTPHeaderField: "Cache-Control")
-        request.setValue("no-cache", forHTTPHeaderField: "Pragma")
-        if let body {
-            request.httpBody = try JSONEncoder().encode(body)
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        }
-        let (data, response) = try await Self.perform(request)
-        guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
-        if http.statusCode == 401 || http.statusCode == 403 {
-            CareLinkAuthTrace.shared.record("dades \(CareLinkAuthTrace.endpoint(url)) HTTP \(http.statusCode)")
-            throw CareLinkAPIError.authenticationRequired
-        }
-        guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
-        return data
-    }
-
-    private static func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
-        var lastError: Error?
-        for attempt in 0..<3 {
-            do {
-                return try await CareLinkHTTP.session.data(for: request)
-            } catch {
-                if error is CancellationError { throw error }
-                lastError = error
-                if attempt < 2 {
-                    try await Task.sleep(for: .milliseconds(400 * (attempt + 1)))
-                }
-            }
-        }
-        throw lastError ?? CareLinkAPIError.unavailable
-    }
-
-    private struct Profile: Decodable { let username: String }
 }
 
-enum CareLinkDashboardParser {
-    static func endpoint(_ data: Data) -> URL? {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let config = root["retina.endpoints.config"] as? [String: Any],
-              let personal = config["personal"] as? [String: Any],
-              let target = personal["target_url"] as? String,
-              let dashboard = personal["dashboard"] as? [String: Any],
-              let baseURI = dashboard["base_uri"] as? String,
-              let baseURL = URL(string: target),
-              let endpoint = URL(string: baseURI, relativeTo: baseURL)?.absoluteURL,
-              endpoint.scheme == "https",
-              endpoint.host?.hasSuffix("minimed.eu") == true else { return nil }
-        return endpoint
-    }
-
-    static func allHistory(_ data: Data) -> [GlucoseSample] {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let payload = root["ResponsePayload"] as? [String: Any],
-              let units = payload["mgdl"] as? [String: Any] else { return [] }
-
-        var byTimestamp: [Date: GlucoseSample] = [:]
-        for aggregation in ["Agg30d", "Agg14d", "Agg7d", "Agg1d"] {
-            guard let periods = units[aggregation] as? [[String: Any]] else { continue }
-            for period in periods {
-                // Current CareLink Dashboard: Agg1d[n].sg.sgVal. Keep the
-                // former `target` shape as a compatibility fallback.
-                let currentValues = (period["sg"] as? [String: Any])?["sgVal"] as? [[String: Any]]
-                let legacyValues = period["target"] as? [[String: Any]]
-                guard let values = currentValues ?? legacyValues else { continue }
-                for item in values {
-                    guard let seconds = number(item["ts"]),
-                          let glucose = number(item["sg"]), glucose > 0 else { continue }
-                    let timestamp = Date(timeIntervalSince1970: seconds)
-                    byTimestamp[timestamp] = GlucoseSample(
-                        timestamp: timestamp,
-                        glucose: Int(glucose.rounded())
-                    )
-                }
-            }
-        }
-        return byTimestamp.values.sorted { $0.timestamp < $1.timestamp }
-    }
-
-    static func diagnostic(_ data: Data) -> String {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return "json=no_vàlid, bytes=\(data.count)"
-        }
-        let rootKeys = root.keys.sorted().prefix(8).joined(separator: ",")
-        let responseCode = number(root["ResponseCode"]).map { String(Int($0)) }
-            ?? (root["ResponseCode"] as? String)
-            ?? "absent"
-        guard let payload = root["ResponsePayload"] as? [String: Any] else {
-            return "responseCode=\(responseCode), camps=\(rootKeys)"
-        }
-        let unitKeys = payload.keys.filter { $0 == "mgdl" || $0 == "mmol" }.sorted()
-        let units = (payload["mgdl"] ?? payload["mmol"]) as? [String: Any]
-        let counts = ["Agg1d", "Agg7d", "Agg14d", "Agg30d"].map { key -> String in
-            let count = (units?[key] as? [Any])?.count ?? 0
-            return "\(key)=\(count)"
-        }.joined(separator: ",")
-        let firstDay = (units?["Agg1d"] as? [[String: Any]])?.first
-        let firstDayKeys = firstDay?.keys.sorted().prefix(12).joined(separator: ",") ?? "absent"
-        return "responseCode=\(responseCode), unitats=\(unitKeys.joined(separator: ",")), \(counts), campsDia=\(firstDayKeys)"
-    }
-
-    private static func number(_ value: Any?) -> Double? {
-        if let value = value as? NSNumber { return value.doubleValue }
-        if let value = value as? String {
-            return Double(value.trimmingCharacters(in: .whitespacesAndNewlines))
-        }
-        return nil
-    }
-}
-
-/// Last reason CareLink refused the session: step, endpoint and HTTP code,
-/// never tokens, cookies or identifiers. Shown in the sync log so a
-/// disconnection can be explained with evidence.
 final class CareLinkAuthTrace: @unchecked Sendable {
     static let shared = CareLinkAuthTrace()
     private let lock = NSLock()
@@ -267,10 +79,7 @@ final class CareLinkAuthTrace: @unchecked Sendable {
 
 enum CareLinkAPIError: Error, Equatable {
     case authenticationRequired, unavailable, invalidResponse
-    /// The 30-day Dashboard history exists only for the patient web session.
-    case historyRequiresPatientSession
     case invalidReading(String)
-    case invalidHistory(String)
     case http(Int)
 }
 
@@ -606,19 +415,4 @@ enum CareLinkReadingParser {
         let later = date.addingTimeInterval(3600)
         return formatter.string(from: later) == formatter.string(from: date) ? later : nil
     }
-}
-
-/// CareLink requests run on an in-memory session: the sign-in cookies they need come from the
-/// Keychain credential and are never written to the app's cookie files (which device backups include).
-enum CareLinkHTTP {
-    static let cookies: HTTPCookieStorage = URLSessionConfiguration.ephemeral.httpCookieStorage ?? HTTPCookieStorage()
-    static let session: URLSession = {
-        // Earlier builds kept these cookies in the shared, on-disk store: remove them once.
-        for cookie in HTTPCookieStorage.shared.cookies ?? [] where cookie.domain.hasSuffix("minimed.eu") || cookie.domain.hasSuffix("minimed.com") {
-            HTTPCookieStorage.shared.deleteCookie(cookie)
-        }
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.httpCookieStorage = cookies
-        return URLSession(configuration: configuration)
-    }()
 }

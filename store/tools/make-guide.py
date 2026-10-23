@@ -996,9 +996,9 @@ HTML = f"""<meta charset="utf-8">
           "Cada actividad queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones. Puedes comparar hasta 3 sesiones.",
           "Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.", "p")}</div>
         <div class="feature">{msym(MS_HUT, "ficon")}<h3>{t("Les teves dades, al teu telèfon", "Tus datos, en tu teléfono", "Your data stays on your phone")}</h3>{t(
-          "Glycosport no té cap servidor: les teves dades no passen per mi. A l'iPhone, l'inici de sessió de CareLink es guarda al Clauer del telèfon i només es fa servir per connectar amb Medtronic. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon i, a l'iPhone, desar-ho a Apple Salut.",
-          "Glycosport no tiene ningún servidor: tus datos no pasan por mí. En el iPhone, el inicio de sesión de CareLink se guarda en el Llavero del teléfono y solo se usa para conectar con Medtronic. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono y, en el iPhone, guardarlo en Apple Salud.",
-          "Glycosport has no server: your data never passes through me. On iPhone, your CareLink sign-in is kept in the phone's Keychain and only used to connect to Medtronic. Export sessions as JSON or CSV, import them on another phone and, on iPhone, save to Apple Health.", "p")}</div>
+          "Glycosport no té cap servidor: les teves dades no passen per mi. A l'iPhone, inicies sessió a CareLink a la pàgina de Medtronic: Glycosport no veu la contrasenya i només desa al Clauer el permís d'accés. Pots exportar les sessions en JSON o CSV, importar-les en un altre telèfon i, a l'iPhone, desar-ho a Apple Salut.",
+          "Glycosport no tiene ningún servidor: tus datos no pasan por mí. En el iPhone, inicias sesión en CareLink en la página de Medtronic: Glycosport no ve la contraseña y solo guarda en el Llavero el permiso de acceso. Puedes exportar las sesiones en JSON o CSV, importarlas en otro teléfono y, en el iPhone, guardarlo en Apple Salud.",
+          "Glycosport has no server: your data never passes through me. On iPhone, you sign in to CareLink on Medtronic's page: Glycosport never sees your password and keeps only the access permission in the Keychain. Export sessions as JSON or CSV, import them on another phone and, on iPhone, save to Apple Health.", "p")}</div>
       </div>
     </section>
 
@@ -1160,7 +1160,7 @@ HTML = f"""<meta charset="utf-8">
              "MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
   </footer>
   <span class="sr-only" id="copy-status" aria-live="polite"></span>
-  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 19 d'octubre de 2026", "Última actualización: 19 de octubre de 2026", "Last updated: 19 October 2026"))}
+  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 23 d'octubre de 2026", "Última actualización: 23 de octubre de 2026", "Last updated: 23 October 2026"))}
   {policy_dialog("cookies", "cookies.html", t("Política de cookies", "Política de cookies", "Cookie policy"), t("Darrera actualització: 9 d'octubre de 2026", "Última actualización: 9 de octubre de 2026", "Last updated: 9 October 2026"))}
   <noscript><style>.watch-stage, .session {{ display: none !important; }}</style></noscript>
 </div>

@@ -1,6 +1,6 @@
 # Política de privacitat de Glycosport
 
-_Darrera actualització: 28 de setembre de 2026_
+_Darrera actualització: 23 d'octubre de 2026_
 
 Glycosport és una app informativa que mostra la glucosa del sensor al telèfon i a un rellotge Garmin. **No té cap servidor propi**: el desenvolupador no rep, no desa i no ven cap dada.
 
@@ -10,7 +10,7 @@ Glycosport és una app informativa que mostra la glucosa del sensor al telèfon 
 |---|---|---|---|
 | Glucosa, tendència, insulina activa i estat de la bomba (iPhone) | El teu compte de Medtronic CareLink | Només al telèfon | A cap tercer; al teu rellotge Garmin |
 | Glucosa i tendència (Android) | La notificació de MiniMed Mobile al mateix telèfon | Només al telèfon | Al teu rellotge Garmin |
-| Credencials i sessió de CareLink (iPhone) | Les introdueixes tu | Al clauer (Keychain) del telèfon | Només a Medtronic, per iniciar sessió |
+| Sessió de CareLink (iPhone) | La pàgina oficial de Medtronic; Glycosport no veu la contrasenya | Al clauer (Keychain) del telèfon, només el permís d'accés | Només a Medtronic, per demanar les dades |
 | Sessions d'activitat, CH, insulina i HRV | El Data Field de Garmin, el que anotes i els fitxers FIT que importes | Només al telèfon | A cap tercer |
 | Registre de sincronització | L'app mateixa (hores i temps d'espera, sense valors de glucosa) | Només al telèfon | Només si tu l'exportes |
 

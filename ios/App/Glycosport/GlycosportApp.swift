@@ -138,7 +138,6 @@ struct GlycosportApp: App {
                     switch phase {
                     case .active:
                         Task {
-                            await model.careLinkSession.maintain()
                             await model.performSync(trigger: .appActive)
                         }
                     case .background:

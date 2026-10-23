@@ -49,8 +49,6 @@
 	<string>Glycosport utilitza Bluetooth per enviar lectures informatives al teu dispositiu Garmin.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Glycosport utilitza Bluetooth per comunicar-se amb el teu dispositiu Garmin.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Glycosport utilitza Face ID per protegir l’accés opcional a les credencials de CareLink.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Glycosport no llegeix cap dada d’Apple Salut. Només hi escriu, si ho actives, la glucosa de CareLink i el CH i la insulina que anotes a les sessions.</string>
 	<key>NSHealthUpdateUsageDescription</key>
