@@ -12,6 +12,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,7 +68,7 @@ class MainActivity : ComponentActivity() {
         // Paper app: dark system icons whatever the phone's dark-mode setting.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(0xFFFAF8F3.toInt(), 0xFFFAF8F3.toInt()),
+            navigationBarStyle = SystemBarStyle.light(0xFFFAFAFA.toInt(), 0xFFFAFAFA.toInt()),
         )
         Preferences.get(this)
         GarminBridge.get(this)
@@ -94,11 +99,22 @@ private fun App() {
     }
 }
 
+/** The selected tab, as on the iPhone (Theme.clayRed). */
+private val Terracotta = Color(0xFFB5502F)
+
+/** A floating pill with a small margin on each side, as on the iPhone. */
 @Composable
 private fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Tokens.bar).navigationBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Tokens.border))
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+    val pill = RoundedCornerShape(percent = 50)
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .shadow(6.dp, pill, ambientColor = Color.Black.copy(alpha = 0.08f), spotColor = Color.Black.copy(alpha = 0.08f))
+                .background(Tokens.bar, pill)
+                .border(1.dp, Tokens.border, pill)
+                .padding(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             for (tab in AppTab.entries) {
                 val isSelected = tab == selected
                 val (title, icon) = when (tab) {
@@ -106,9 +122,11 @@ private fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                     AppTab.SESSIONS -> t("Sessions", "Sesiones", "Sessions") to Icons.AutoMirrored.Filled.DirectionsRun
                     AppTab.SETTINGS -> t("Ajustos", "Ajustes", "Settings") to Icons.Filled.Tune
                 }
-                val color = if (isSelected) Tokens.accent else Tokens.tertiaryText
+                val color = if (isSelected) Terracotta else Tokens.tertiaryText
                 Column(
                     Modifier.weight(1f).heightIn(min = 52.dp)
+                        .clip(pill)
+                        .background(if (isSelected) Terracotta.copy(alpha = 0.12f) else Color.Transparent)
                         .semantics { this.selected = isSelected }
                         .clickable(role = Role.Tab) { onSelect(tab) },
                     horizontalAlignment = Alignment.CenterHorizontally,

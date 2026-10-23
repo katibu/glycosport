@@ -18,8 +18,8 @@ import com.katibu.glycosport.R
  * a dark instrument panel ([Night]), the same ground as the watch face.
  */
 object Tokens {
-    val background = Color(0xFFF2EEE6)
-    val bar = Color(0xFFFAF8F3)
+    val background = Color(0xFFFAFAFA)   // the guide's paper
+    val bar = Color(0xFFFFFFFF)
     val card = Color(0xFFFFFFFF)
     val border = Color(0xFFE4E1D8)
     val text = Color(0xFF1C3128)

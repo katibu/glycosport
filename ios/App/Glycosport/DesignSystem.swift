@@ -7,8 +7,8 @@ import SwiftUI
 /// as the watch face, so it keeps night-time contrast in bright sun.
 /// Every token also has its dark value, used inside that panel.
 enum Theme {
-    static let background = adaptive(0xF2EEE6, dark: 0x0E1311)
-    static let bar = adaptive(0xFAF8F3, dark: 0x111715)
+    static let background = adaptive(0xFAFAFA, dark: 0x0E1311)   // the guide's paper
+    static let bar = adaptive(0xFFFFFF, dark: 0x111715)
     // Same colour as list rows, so cards and lists match.
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
     static let border = adaptive(0xE4E1D8, dark: 0x222B27)
@@ -122,13 +122,13 @@ enum AppTab: CaseIterable, Identifiable {
     }
 }
 
-/// Opaque bottom bar: switches instantly, no glass or morphing animation,
-/// fixed icon positions and 49 pt touch targets.
+/// Bottom bar as a floating pill with a small margin on each side: switches instantly, no glass
+/// or morphing animation, fixed icon positions and 49 pt touch targets.
 struct GlycosportTabBar: View {
     @Binding var selection: AppTab
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             ForEach(AppTab.allCases) { tab in
                 let isSelected = selection == tab
                 Button {
@@ -142,16 +142,20 @@ struct GlycosportTabBar: View {
                             .font(.plex(.caption2, .medium))
                     }
                     .frame(maxWidth: .infinity, minHeight: 49)
-                    .contentShape(Rectangle())
-                    .foregroundStyle(isSelected ? Theme.accent : Theme.tertiaryText)
+                    .background(isSelected ? Theme.clayRed.opacity(0.12) : .clear, in: Capsule())
+                    .contentShape(Capsule())
+                    .foregroundStyle(isSelected ? Theme.clayRed : Theme.tertiaryText)   // terracotta
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(.top, 6)
-        .background(Theme.bar.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Theme.border.frame(height: 1) }
+        .padding(5)
+        .background(Theme.bar, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.border, lineWidth: 1))
+        .shadow(color: .black.opacity(0.08), radius: 10, y: 3)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 4)
     }
 }
 
