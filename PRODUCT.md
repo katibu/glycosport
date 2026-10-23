@@ -24,7 +24,7 @@ A read-only bridge between the Medtronic MiniMed ecosystem (any system that uplo
 
 - Data path on iPhone: pump → MiniMed Mobile → CareLink (Medtronic cloud) → Glycosport → Garmin Connect → watch. CareLink receives each reading about 6 minutes late, so a 5–11 minute old reading is normal.
 - Data path on Android: pump → MiniMed Mobile notification → Glycosport (notification listener) → Garmin Connect → watch. Near real time; the notification carries only glucose and trend.
-- Surfaces: iPhone app (SwiftUI), Android app (Jetpack Compose), Connect IQ Glance and Data Field (29 Garmin models), and web pages (user guide `docs/guia.html`, privacy policy `docs/privacy-policy.html`) plus store listings (App Store, Google Play, Connect IQ).
+- Surfaces: iPhone app (SwiftUI), Android app (Jetpack Compose), Connect IQ Glance and Data Field (29 Garmin models), and web pages in `web/` (one page per language, `ca.html`, `es.html`, `en.html`, and the privacy policy `privacy-policy.html`, built by `store/tools/make-guide.py`) plus store listings (App Store, Google Play, Connect IQ).
 - iOS cannot relaunch an app the user swiped away; the watch then stops updating until the app is opened. The Glance warns «Obre Glycosport i comprova cobertura».
 - Current status: private testing (TestFlight, Google Play internal testing, sideloaded watch apps).
 

@@ -1,11 +1,11 @@
 ---
 version: 1
 slug: "docs-guia-html"
-primary_target: "docs/guia.html"
+primary_target: "web/ca.html"
 related_targets: ["store/tools/make-guide.py"]
 ---
 
-# Guia web (docs/guia.html)
+# Web (web/ca.html, es.html, en.html)
 
 Scope: the single public page in ca/es/en (presentation, then the full user guide). Mode: Persuade.
 Visitor: an athlete with a MiniMed pump and a Garmin who discovers Glycosport; must grasp it in seconds and get the apps; the guide below serves them once they use it.

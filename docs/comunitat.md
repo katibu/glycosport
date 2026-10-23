@@ -132,7 +132,7 @@ Els primers dies, contesta tots els comentaris.
 
 - Només s'ha provat amb la 780G. Si algú pregunta per una altra Medtronic, digues-ho així.
 - Els fets surten de la política de privacitat
-  ([`privacy-policy.html`](privacy-policy.html)). «M'ha canviat els entrenaments» és
+  ([`privacy-policy.html`](../web/privacy-policy.html)). «M'ha canviat els entrenaments» és
   una frase personal: revisa-la.
 - Fonts: [GummySearch, r/Medtronic780g](https://gummysearch.com/r/Medtronic780g/) ·
   [Garmin, Team One](https://www.garmin.com/es-ES/blog/teamone-team-one-deporte-diabetes/) ·

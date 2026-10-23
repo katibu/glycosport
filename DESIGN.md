@@ -126,7 +126,7 @@ components:
 
 # Design System: Glycosport
 
-Scope: the web surfaces only (the guide `docs/guia.html` and its policy dialogs). The iPhone and Android apps keep their own dark app language (IBM Plex, own tab bar) and are not documented here.
+Scope: the web surfaces only (the pages in `web/`, `ca.html`, `es.html`, `en.html`, and their policy dialogs). The iPhone and Android apps keep their own dark app language (IBM Plex, own tab bar) and are not documented here.
 
 ## Overview
 

@@ -20,7 +20,7 @@ Glycosport té dues apps de rellotge, que es publiquen per separat a la botiga C
 
 1. **Compte de desenvolupador de Garmin:** entra a [developer.garmin.com](https://developer.garmin.com/connect-iq/) amb el teu compte Garmin i accepta l'acord de desenvolupador de Connect IQ.
 2. **Clau de signatura:** tots dos paquets se signen amb `~/Library/Application Support/Garmin/ConnectIQ/Keys/developer_key.der`. És la mateixa clau per a totes les versions futures. **Fes-ne una còpia de seguretat.** Si la perds, no podràs publicar actualitzacions d'aquestes apps.
-3. **Política de privacitat:** fes pública la pàgina https://claude.ai/artifact/Vdcoqh2Cv2r1QF4gji7LmN, o allotja `docs/privacy-policy.html` en un web vostre.
+3. **Política de privacitat:** fes pública la pàgina https://claude.ai/artifact/Vdcoqh2Cv2r1QF4gji7LmN, o allotja `web/privacy-policy.html` en un web vostre.
 
 ## 2. Generar els paquets `.iq`
 

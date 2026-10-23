@@ -12,8 +12,8 @@
   try { pick = localStorage.getItem("glycosport-lang"); } catch (e) {}
   const browser = (navigator.language || "").slice(0, 2);
   if (!codes.includes(pick)) pick = codes.includes(browser) ? browser : "ca";
-  location.replace(pick + "/"); })();
+  location.replace(pick + ".html"); })();
 </script>
 </head>
-<body><ul><li><a href="ca/" hreflang="ca" lang="ca">Català</a></li><li><a href="es/" hreflang="es" lang="es">Español</a></li><li><a href="en/" hreflang="en" lang="en">English</a></li></ul></body>
+<body><ul><li><a href="ca.html" hreflang="ca" lang="ca">Català</a></li><li><a href="es.html" hreflang="es" lang="es">Español</a></li><li><a href="en.html" hreflang="en" lang="en">English</a></li></ul></body>
 </html>

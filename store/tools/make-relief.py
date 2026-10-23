@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders docs/img/relleu.webp: the guide's map field, Pumori and the Khumbu, as a shaded relief
+"""Renders web/img/relleu.webp: the guide's map field, Pumori and the Khumbu, as a shaded relief
 with elevation tints (moraine browns to snow, light from the north-west), from the same elevation
 grid the contour lines are drawn from (store/tools/topo.py), so both line up. Run from the repository root."""
 import math, pathlib, struct, subprocess, zlib, importlib.util
@@ -37,7 +37,7 @@ for y in range(H):
 png = b"\x89PNG\r\n\x1a\n"
 def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
 png += chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b"")
-tmp = ROOT / "docs/img/relleu.png"; tmp.write_bytes(png)
-subprocess.run(["cwebp", "-quiet", "-q", "78", str(tmp), "-o", str(ROOT / "docs/img/relleu.webp")], check=True)
+tmp = ROOT / "web/img/relleu.png"; tmp.write_bytes(png)
+subprocess.run(["cwebp", "-quiet", "-q", "78", str(tmp), "-o", str(ROOT / "web/img/relleu.webp")], check=True)
 tmp.unlink()
-print(ROOT / "docs/img/relleu.webp")
+print(ROOT / "web/img/relleu.webp")
