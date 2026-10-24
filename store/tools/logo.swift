@@ -11,8 +11,8 @@ CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "ios/App/Glycosport/Fonts/
 let rgb = CGColorSpace(name: CGColorSpace.sRGB)!
 let ctx = CGContext(data: nil, width: Int(W), height: Int(H), bitsPerComponent: 8, bytesPerRow: 0, space: rgb, bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipLast : CGImageAlphaInfo.premultipliedLast).rawValue)!
 ctx.translateBy(x: 0, y: H); ctx.scaleBy(x: 1, y: -1)
-let ground = CGColor(srgbRed: 0x0E/255, green: 0x13/255, blue: 0x11/255, alpha: 1)
-// "ink" draws the whole logo in charcoal #2A2E30, for light grounds.
+// "ink" draws the whole logo in charcoal #2A2E30 on a white ground (the web favicons).
+let ground = a[6] == "ink" ? CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1) : CGColor(srgbRed: 0x0E/255, green: 0x13/255, blue: 0x11/255, alpha: 1)
 let fg = a[6] == "ink" ? CGColor(srgbRed: 0x2A/255, green: 0x2E/255, blue: 0x30/255, alpha: 1) : CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
 let clay = CGColor(srgbRed: 0xC2/255, green: 0x7A/255, blue: 0x56/255, alpha: 1)
 ctx.setFillColor(ground)
