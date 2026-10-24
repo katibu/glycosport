@@ -270,9 +270,9 @@ HERO_SESSION = f"""<figure class="session">
           <input type="range" id="scrub" min="0" max="{RIDE_MIN}" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
         <ul class="legend">
-          <li><i style="--dot:#FFFFFF"></i>{t("En rang", "En rango", "In range")}</li>
-          <li><i style="--dot:#FF5500"></i>{t("Per sobre", "Por encima", "Above")}</li>
-          <li><i style="--dot:#FF0055"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
+          <li><i style="--dot:var(--range-in)"></i>{t("En rang", "En rango", "In range")}</li>
+          <li><i style="--dot:var(--range-high)"></i>{t("Per sobre", "Por encima", "Above")}</li>
+          <li><i style="--dot:var(--range-critical)"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
           <li><span class="chip warn-chip">12 min</span>{t("lectura antiga", "lectura antigua", "old reading")}</li>
           <li><span class="chip">--</span>{t("cap lectura recent", "ninguna lectura reciente", "no recent reading")}</li>
         </ul>
@@ -300,8 +300,8 @@ CSS = """/* The page is one excursion-map sheet: a neatline around the first vie
    every number in Plex Mono. The only dark surfaces are the watch and phone, as on the real devices. */
 :root {
   color-scheme: light;
-  --paper: #FAFAFA;  /* page ground */
-  --sheet: #FFFFFF;  /* legend and inset boxes */
+  --paper: var(--paper);  /* page ground */
+  --sheet: var(--white);  /* legend and inset boxes */
   --ink: #1C3128;  /* pine: text, neatline, symbols */
   --muted: #4A5B51;
   --line: #C3CDC2;  /* hairlines inside the sheet */
@@ -310,21 +310,36 @@ CSS = """/* The page is one excursion-map sheet: a neatline around the first vie
   --clay-soft: #F1DFD3;
   --go: #2F8F4E;
   --face: #0E1311;  /* watch face, as in the app */
-  --face-ink: #FFFFFF;
+  --face-ink: var(--white);
   --carbs: #C2410C;
   --glucose: #2B8AC0;
   --high-ink: #D9480F;
   --low-ink: #D1004A;
   --band: rgba(47, 143, 78, .10);
   --terrain: #E2D8C8;
-  --gap: rgba(28, 49, 40, .07);
+  --gap: color-mix(in srgb, var(--ink) 7%, transparent);
   --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-label: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", sans-serif;
   --font-head: "Alumni Sans", "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
   --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --white: #FCFDFC;  /* white tinted toward pine: text on dark, the back button */
+  --face-muted: #A7AFA6;  /* secondary text on the watch face */
+  --carbs-on-dark: #FF8A5C;  /* carbs, insulin and the old-reading yellow as the watch shows them */
+  --insulin-on-dark: #C3A6FF;
+  --warn-on-dark: #E8C547;
+  --on-ink-muted: #C9D2CB;  /* secondary text on a pine button */
+  --contour: #7A5634;  /* 100 m contours */
+  --contour-index: #6A4426;  /* 500 m index contours */
+  --graticule: rgba(43, 108, 160, .55);
+  --graticule-ink: #1F4F78;
+  --device: #121614;  /* phone body */
+  --scrollbar: #A9B4AA;
+  --range-in: #FFFFFF;  /* the watch's own range colours, exactly as on the device */
+  --range-high: #FF5500;
+  --range-critical: #FF0055;
 }
 * { box-sizing: border-box; }
-html { scrollbar-color: #A9B4AA transparent; scroll-padding-top: 72px; }
+html { overflow-x: clip; scrollbar-color: var(--scrollbar) transparent; scroll-padding-top: 72px; }
 body {
   margin: 0;
   color: var(--ink);
@@ -405,15 +420,15 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
   overflow: hidden;
 }
 .topo, .route { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.topo .ct { fill: none; stroke: #7A5634; stroke-width: .8; opacity: .45; }
-.topo .ix { fill: none; stroke: #6A4426; stroke-width: 1.5; opacity: .8; }
+.topo .ct { fill: none; stroke: var(--contour); stroke-width: .8; opacity: .45; }
+.topo .ix { fill: none; stroke: var(--contour-index); stroke-width: 1.5; opacity: .8; }
 .route .trail { fill: none; stroke: var(--clay); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: 0; }
 .route .stop { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
 .route .stop.end { fill: var(--ink); }
 .route .peak { fill: var(--ink); }
-.route text { fill: var(--ink); paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 4px; stroke-linejoin: round; }
-.route .graticule path { fill: none; stroke: rgba(43, 108, 160, .55); stroke-width: 1; }
-.route .graticule text { font: 500 17px var(--font-num); fill: #1F4F78; }
+.route text { fill: var(--ink); paint-order: stroke; stroke: color-mix(in srgb, var(--white) 85%, transparent); stroke-width: 4px; stroke-linejoin: round; }
+.route .graticule path { fill: none; stroke: var(--graticule); stroke-width: 1; }
+.route .graticule text { font: 500 17px var(--font-num); fill: var(--graticule-ink); }
 .route .north path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .route .north text { font: 700 24px var(--font-label); text-anchor: middle; }
 .route .scale rect { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
@@ -458,7 +473,7 @@ h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
 .store small { display: block; font: 400 .8125rem/1.3 var(--font-body); color: var(--muted); }
 a.store::after { content: ""; width: 16px; height: 16px; background: var(--clay); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
 a.store { margin-top: 8px; padding: 8px 16px 8px 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
-a.store small { color: #C9D2CB; }
+a.store small { color: var(--on-ink-muted); }
 a.store svg { border-color: var(--paper); }
 a.store:hover::after { transform: translateX(4px); }
 a.store:active { transform: translateY(1px); }
@@ -468,13 +483,13 @@ a.store:active { transform: translateY(1px); }
 .trust strong { display: block; font-size: 1rem; color: var(--ink); }
 .sheet-profile { grid-area: profile; padding: 24px 18px; border-top: 1px solid var(--ink); }
 .sheet > .watch-stage { grid-area: field; align-self: end; justify-self: end; z-index: 2; margin: 0 14px 34px 0; }
-.sheet > .watch-stage .watch { width: 148px; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--ink), 0 8px 18px -8px rgba(28, 49, 40, .35); }
+.sheet > .watch-stage .watch { width: 148px; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--ink), 0 8px 18px -8px color-mix(in srgb, var(--ink) 35%, transparent); }
 .sheet > .watch-stage .glance { row-gap: 2px; }
 .sheet > .watch-stage .glance .name { font-size: 10px; }
 .sheet > .watch-stage .glance .value { font-size: 42px; }
 .sheet > .watch-stage .glance .arrow { width: 24px; height: 24px; }
 .sheet > .watch-stage .glance .age { font-size: 11px; }
-.route .pin { fill: var(--pinc, var(--clay)); stroke: #FFFFFF; stroke-width: 5; }
+.route .pin { fill: var(--pinc, var(--clay)); stroke: var(--white); stroke-width: 5; }
 
 /* Index strip under the sheet: the jump links */
 .jump-slot { margin: 18px 6px 0; }
@@ -508,7 +523,7 @@ a.store:active { transform: translateY(1px); }
   z-index: 10;
   background: var(--paper);
   border-top: 0;
-  box-shadow: 0 2px 10px rgba(28, 49, 40, .08);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 8%, transparent);
   overflow-x: auto;
 }
 @media print { .jump.stuck { position: static; } }
@@ -524,19 +539,19 @@ a.store:active { transform: translateY(1px); }
   display: grid;
   place-items: center;
   color: var(--face-ink);
-  box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px rgba(28, 49, 40, .35);
+  box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 .glance { width: 74%; display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: center; }
-.glance .name { grid-column: 1 / -1; font: 600 14px var(--font-label); letter-spacing: .04em; color: #A7AFA6; }
-.glance .value { font: 700 clamp(56px, 16vw, 80px)/1 var(--font-label); letter-spacing: -.02em; color: var(--v, #fff); }
-.glance .arrow { width: 46px; height: 46px; color: var(--v, #fff); transition: transform .3s; }
-.glance .age { grid-column: 1 / -1; font: 600 16px var(--font-label); color: var(--a, #fff); min-height: 2.6em; }
-.glance .saved { display: block; color: #FF8A5C; }
+.glance .name { grid-column: 1 / -1; font: 600 14px var(--font-label); letter-spacing: .04em; color: var(--face-muted); }
+.glance .value { font: 700 clamp(56px, 16vw, 80px)/1 var(--font-label); letter-spacing: -.02em; color: var(--v, var(--white)); }
+.glance .arrow { width: 46px; height: 46px; color: var(--v, var(--white)); transition: transform .3s; }
+.glance .age { grid-column: 1 / -1; font: 600 16px var(--font-label); color: var(--a, var(--white)); min-height: 2.6em; }
+.glance .saved { display: block; color: var(--carbs-on-dark); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .875rem; color: var(--muted); }
 .legend li { display: inline-flex; gap: 6px; align-items: center; }
 .legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--face); }
-.chip { display: inline-block; font: 500 .75rem/1.4 var(--font-num); color: #FFFFFF; background: var(--face); padding: 1px 6px; }
-.warn-chip { color: #E8C547; }
+.chip { display: inline-block; font: 500 .75rem/1.4 var(--font-num); color: var(--white); background: var(--face); padding: 1px 6px; }
+.warn-chip { color: var(--warn-on-dark); }
 
 /* The example ride: an elevation profile with glucose drawn on it */
 .session { margin: 0; }
@@ -748,12 +763,12 @@ body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none
 .more > :not(summary) { margin-left: 26px; }
 .more[open] { padding-bottom: 22px; }
 .zones { display: grid; gap: 10px; margin: 16px 0 12px; max-width: 24rem; }
-.zone-row { display: grid; gap: 4px; padding: 4px; background: var(--face); color: #fff; font: 600 15px var(--font-label); border-radius: 8px; }
+.zone-row { display: grid; gap: 4px; padding: 4px; background: var(--face); color: var(--white); font: 600 15px var(--font-label); border-radius: 8px; }
 .zone-row.two { grid-template-columns: 1fr 1fr; }
 .zone-row.three { grid-template-columns: 1fr 1fr 1fr; }
-.zone-row div { border: 1px dashed rgba(255, 255, 255, .35); border-radius: 6px; padding: 12px 8px; text-align: center; }
-.zone-row .c { color: #FF8A5C; }
-.zone-row .i { color: #C3A6FF; }
+.zone-row div { border: 1px dashed color-mix(in srgb, var(--white) 35%, transparent); border-radius: 6px; padding: 12px 8px; text-align: center; }
+.zone-row .c { color: var(--carbs-on-dark); }
+.zone-row .i { color: var(--insulin-on-dark); }
 .zone-caption { font-size: .875rem; color: var(--muted); max-width: 34rem; }
 
 /* If something is not working: notes in a ruled table */
@@ -773,32 +788,32 @@ section#avis { border-top: 0; padding-block: 0 64px; }
 .app-show .lead { margin-inline: 0; }
 .app-show .app-pick, .app-show .device, .app-show .app-note { justify-self: center; }
 .app-show { justify-items: stretch; }
-.device { margin: 8px auto 0; width: min(320px, 82vw); padding: 10px; border-radius: 44px; background: #121614; box-shadow: 0 30px 60px -20px rgba(28, 49, 40, .35), 0 0 0 1px rgba(28, 49, 40, .14); }
+.device { margin: 8px auto 0; width: min(320px, 82vw); padding: 10px; border-radius: 44px; background: var(--device); box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--ink) 35%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
 .device.ios { border-radius: 56px; padding: 11px; }
-.screen { position: relative; aspect-ratio: 1080 / 2400; border-radius: 34px; overflow: hidden; background: #FAFAFA; display: flex; flex-direction: column; text-align: left; }
+.screen { position: relative; aspect-ratio: 1080 / 2400; border-radius: 34px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; text-align: left; }
 .device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
 .screen img { display: block; width: 100%; height: auto; }
 .screen .sbar, .tabbar { flex: none; }
 .tabbar { position: relative; }
-.scroller { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent); mask-image: linear-gradient(#000 calc(100% - 36px), transparent); }
+.scroller { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: auto; -webkit-mask-image: linear-gradient(var(--ink) calc(100% - 36px), transparent); mask-image: linear-gradient(var(--ink) calc(100% - 36px), transparent); }
 .scroller::-webkit-scrollbar { display: none; }
 .scroller:focus-visible { outline: 2px solid var(--clay); outline-offset: -3px; }
 .scroller.at-end { -webkit-mask-image: none; mask-image: none; }
 .view { position: relative; }
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
-.hot:hover { background: rgba(28, 49, 40, .06); }
+.hot:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .hot:focus-visible { outline: 2px solid var(--clay); outline-offset: 0; }
 .hot.open { left: 4%; width: 92%; top: 38.7%; height: 9.7%; }
 .device.ios .hot.open { left: 4%; width: 92%; top: 46.6%; height: 12.9%; }
 .hot.open.hint { animation: tap-hint 1.6s ease-in-out 2; }
-@keyframes tap-hint { 50% { background: rgba(194, 122, 86, .10); box-shadow: 0 0 0 2px rgba(194, 122, 86, .45) inset; } }
-.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 6px rgba(28, 49, 40, .18); cursor: pointer; }
+@keyframes tap-hint { 50% { background: color-mix(in srgb, var(--clay) 10%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--clay) 45%, transparent) inset; } }
+.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px; border: 0; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 1px 6px color-mix(in srgb, var(--ink) 18%, transparent); cursor: pointer; }
 .back svg { width: 20px; height: 20px; }
 .back:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
 .tabs { position: absolute; inset: 0 0 25% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
 .tabs button { position: relative; border: 0; background: transparent; cursor: pointer; }
 .tabs button::after { content: ""; position: absolute; inset: -10px 0 0; }
-.tabs button:hover { background: rgba(255, 255, 255, .05); }
+.tabs button:hover { background: color-mix(in srgb, var(--white) 5%, transparent); }
 .tabs button:focus-visible { outline: 2px solid var(--clay); outline-offset: -3px; border-radius: 12px; }
 .app-show[data-platform="ios"] .device.android, .app-show[data-platform="android"] .device.ios { display: none; }
 .app-note { margin: 16px auto 0; font-size: .875rem; color: var(--muted); text-align: center; }
@@ -821,10 +836,10 @@ footer a::after { content: ""; position: absolute; inset: -12px -4px; }
 .scale-marks small { font: 400 .8125rem/1.35 var(--font-body); color: var(--muted); }
 
 /* Policies in dialogs; the links still go to the pages without JavaScript */
-dialog.policy { width: min(44rem, calc(100vw - 32px)); max-height: min(86vh, 900px); padding: 0; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 5px var(--sheet), 0 0 0 6px var(--ink), 0 16px 32px -12px rgba(28, 49, 40, .4); overflow: hidden; }
+dialog.policy { width: calc(100% - 32px); max-width: 44rem; max-height: min(86vh, 900px); padding: 0; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 5px var(--sheet), 0 0 0 6px var(--ink), 0 16px 32px -12px color-mix(in srgb, var(--ink) 40%, transparent); overflow: hidden; }
 dialog.policy[open] { display: flex; flex-direction: column; }
-dialog.policy::backdrop { background: rgba(14, 19, 17, .55); }
-html:has(dialog.policy[open]) { overflow: hidden; }
+dialog.policy::backdrop { background: color-mix(in srgb, var(--face) 55%, transparent); }
+html:has(dialog.policy[open]) { overflow: clip; }
 .policy-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 0; }
 .policy-head h2 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.625rem); }
 .policy-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
@@ -907,7 +922,7 @@ html:has(dialog.policy[open]) { overflow: hidden; }
   .sheet-field { min-height: clamp(340px, 50vh, 600px); border-top: 0; border-right: 1px solid var(--ink); }
   .sheet-legend .logo { width: 64px; }
   .sheet > .watch-stage { margin: 0 36px 48px 0; }
-  .sheet > .watch-stage .watch { width: 200px; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px rgba(28, 49, 40, .35); }
+  .sheet > .watch-stage .watch { width: 200px; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px color-mix(in srgb, var(--ink) 35%, transparent); }
   .sheet > .watch-stage .glance { row-gap: 6px; }
   .sheet > .watch-stage .glance .name { font-size: 14px; }
   .sheet > .watch-stage .glance .value { font-size: 58px; }
@@ -1155,8 +1170,8 @@ HTML = f"""<meta charset="utf-8">
       {t("Escala de frescor del rellotge", "Escala de frescura del reloj", "The watch's freshness scale", "span", "scale-title")}
       <div class="scale-bar" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="scale-marks">
-        <span>0–10 min{t("recent: el valor es mostra", "reciente: se muestra el valor", "recent: the value shows", "small")}</span>
-        <span>10–15{t("antiga: l'edat es posa groga", "antigua: la edad se pone amarilla", "old: the age turns yellow", "small")}</span>
+        <span>{t("0 a 10 min", "0 a 10 min", "0 to 10 min")}{t("recent: el valor es mostra", "reciente: se muestra el valor", "recent: the value shows", "small")}</span>
+        <span>{t("10 a 15", "10 a 15", "10 to 15")}{t("antiga: l'edat es posa groga", "antigua: la edad se pone amarilla", "old: the age turns yellow", "small")}</span>
         <span>&gt;15{t("«--»: mai com a actual", "«--»: nunca como actual", "«--»: never shown as current", "small")}</span>
       </div>
     </div>
@@ -1205,7 +1220,7 @@ HTML = f"""<meta charset="utf-8">
   const level = g => (g < 70 || g > 250) ? "critical" : g > 180 ? "high" : "range";
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const paper = {{ range: css("--ink"), high: css("--high-ink"), critical: css("--low-ink") }};
-  const face = {{ range: "#FFFFFF", high: "#FF5500", critical: "#FF0055" }};
+  const face = {{ range: "var(--range-in)", high: "var(--range-high)", critical: "var(--range-critical)" }};
 
   function drawPlot() {{
     let d = "", t = "M0 240";
@@ -1259,7 +1274,7 @@ HTML = f"""<meta charset="utf-8">
     const g = Math.round(spline(G, shown)), l = level(g);
     const stale = age > 15;
     const watch = $("watch");
-    watch.style.setProperty("--v", stale ? "#FFFFFF" : face[l]);
+    watch.style.setProperty("--v", stale ? face.range : face[l]);
     watch.style.setProperty("--a", age > 10 ? "#E8C547" : "#FFFFFF");
     $("w-value").textContent = stale ? "--" : g;
     $("w-arrow").style.visibility = stale ? "hidden" : "visible";
