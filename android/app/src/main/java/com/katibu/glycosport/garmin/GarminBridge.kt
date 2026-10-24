@@ -1,6 +1,7 @@
 package com.katibu.glycosport.garmin
 
 import android.content.Context
+import com.katibu.glycosport.BuildConfig
 import com.garmin.android.connectiq.ConnectIQ
 import com.garmin.android.connectiq.IQApp
 import com.garmin.android.connectiq.IQDevice
@@ -38,6 +39,7 @@ class GarminBridge private constructor(private val context: Context) {
     // asking: the Data Field during an activity, the glance on screen. Same rule as iOS.
     @Volatile private var dataFieldAskedAt = 0L
     @Volatile private var glanceAskedAt = 0L
+    private var demo = false
 
     private fun isListening(app: IQApp): Boolean {
         val now = System.currentTimeMillis()
@@ -45,6 +47,13 @@ class GarminBridge private constructor(private val context: Context) {
     }
 
     init { start() }
+
+    /** Debug builds only: the watch as it looks when everything works, for emulator screenshots (no Garmin Connect there). */
+    fun demoConnect() {
+        if (!BuildConfig.DEBUG) return
+        demo = true
+        _state.value = State.SENT
+    }
 
     /** Also called again after a failed start (Garmin Connect updating at boot, for example). */
     private fun start() {
@@ -58,6 +67,7 @@ class GarminBridge private constructor(private val context: Context) {
             }
 
             override fun onInitializeError(status: ConnectIQ.IQSdkErrorStatus) {
+                if (demo) return
                 _state.value = State.ERROR
                 _detail.value = "Garmin Connect: $status"
             }

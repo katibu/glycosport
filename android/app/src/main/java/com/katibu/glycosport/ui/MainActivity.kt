@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.katibu.glycosport.BuildConfig
 import com.katibu.glycosport.core.Preferences
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.garmin.GarminBridge
@@ -71,7 +72,10 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(0xFFFAFAFA.toInt(), 0xFFFAFAFA.toInt()),
         )
         Preferences.get(this)
-        GarminBridge.get(this)
+        GarminBridge.get(this).also {
+            // Emulator screenshots: adb shell am start -n com.katibu.glycosport/.ui.MainActivity --ez demoConnected true
+            if (BuildConfig.DEBUG && intent.getBooleanExtra("demoConnected", false)) it.demoConnect()
+        }
         setContent { GlycosportTheme { App() } }
     }
 }

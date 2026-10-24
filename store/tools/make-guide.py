@@ -775,7 +775,7 @@ section#avis { border-top: 0; padding-block: 0 64px; }
 .app-show { justify-items: stretch; }
 .device { margin: 8px auto 0; width: min(320px, 82vw); padding: 10px; border-radius: 44px; background: #121614; box-shadow: 0 30px 60px -20px rgba(28, 49, 40, .35), 0 0 0 1px rgba(28, 49, 40, .14); }
 .device.ios { border-radius: 56px; padding: 11px; }
-.screen { position: relative; aspect-ratio: 1080 / 2400; border-radius: 34px; overflow: hidden; background: #0E1311; display: flex; flex-direction: column; text-align: left; }
+.screen { position: relative; aspect-ratio: 1080 / 2400; border-radius: 34px; overflow: hidden; background: #FAFAFA; display: flex; flex-direction: column; text-align: left; }
 .device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
 .screen img { display: block; width: 100%; height: auto; }
 .screen .sbar, .tabbar { flex: none; }
@@ -786,13 +786,13 @@ section#avis { border-top: 0; padding-block: 0 64px; }
 .scroller.at-end { -webkit-mask-image: none; mask-image: none; }
 .view { position: relative; }
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
-.hot:hover { background: rgba(255, 255, 255, .06); }
+.hot:hover { background: rgba(28, 49, 40, .06); }
 .hot:focus-visible { outline: 2px solid var(--clay); outline-offset: 0; }
-.hot.open { left: 8%; width: 84%; top: 64.7%; height: 13%; }
-.device.ios .hot.open { left: 4%; width: 92%; top: 58.6%; height: 13%; }
+.hot.open { left: 4%; width: 92%; top: 38.7%; height: 9.7%; }
+.device.ios .hot.open { left: 4%; width: 92%; top: 46.6%; height: 12.9%; }
 .hot.open.hint { animation: tap-hint 1.6s ease-in-out 2; }
-@keyframes tap-hint { 50% { background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 2px rgba(255, 255, 255, .35) inset; } }
-.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px; border: 0; border-radius: 50%; background: rgba(30, 36, 33, .88); color: #E58A5C; cursor: pointer; }
+@keyframes tap-hint { 50% { background: rgba(194, 122, 86, .10); box-shadow: 0 0 0 2px rgba(194, 122, 86, .45) inset; } }
+.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 6px rgba(28, 49, 40, .18); cursor: pointer; }
 .back svg { width: 20px; height: 20px; }
 .back:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
 .tabs { position: absolute; inset: 0 0 25% 0; display: grid; grid-template-columns: repeat(3, 1fr); }

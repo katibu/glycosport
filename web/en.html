@@ -499,7 +499,7 @@ section#avis { border-top: 0; padding-block: 0 64px; }
 .app-show { justify-items: stretch; }
 .device { margin: 8px auto 0; width: min(320px, 82vw); padding: 10px; border-radius: 44px; background: #121614; box-shadow: 0 30px 60px -20px rgba(28, 49, 40, .35), 0 0 0 1px rgba(28, 49, 40, .14); }
 .device.ios { border-radius: 56px; padding: 11px; }
-.screen { position: relative; aspect-ratio: 1080 / 2400; border-radius: 34px; overflow: hidden; background: #0E1311; display: flex; flex-direction: column; text-align: left; }
+.screen { position: relative; aspect-ratio: 1080 / 2400; border-radius: 34px; overflow: hidden; background: #FAFAFA; display: flex; flex-direction: column; text-align: left; }
 .device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
 .screen img { display: block; width: 100%; height: auto; }
 .screen .sbar, .tabbar { flex: none; }
@@ -510,13 +510,13 @@ section#avis { border-top: 0; padding-block: 0 64px; }
 .scroller.at-end { -webkit-mask-image: none; mask-image: none; }
 .view { position: relative; }
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
-.hot:hover { background: rgba(255, 255, 255, .06); }
+.hot:hover { background: rgba(28, 49, 40, .06); }
 .hot:focus-visible { outline: 2px solid var(--clay); outline-offset: 0; }
-.hot.open { left: 8%; width: 84%; top: 64.7%; height: 13%; }
-.device.ios .hot.open { left: 4%; width: 92%; top: 58.6%; height: 13%; }
+.hot.open { left: 4%; width: 92%; top: 38.7%; height: 9.7%; }
+.device.ios .hot.open { left: 4%; width: 92%; top: 46.6%; height: 12.9%; }
 .hot.open.hint { animation: tap-hint 1.6s ease-in-out 2; }
-@keyframes tap-hint { 50% { background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 2px rgba(255, 255, 255, .35) inset; } }
-.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px; border: 0; border-radius: 50%; background: rgba(30, 36, 33, .88); color: #E58A5C; cursor: pointer; }
+@keyframes tap-hint { 50% { background: rgba(194, 122, 86, .10); box-shadow: 0 0 0 2px rgba(194, 122, 86, .45) inset; } }
+.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 6px rgba(28, 49, 40, .18); cursor: pointer; }
 .back svg { width: 20px; height: 20px; }
 .back:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
 .tabs { position: absolute; inset: 0 0 25% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -810,17 +810,17 @@ html:has(dialog.policy[open]) { overflow: hidden; }
       </div>
       <figure class="device ios" data-platform="ios">
         <div class="screen">
-          <img class="sbar" src="img/iphone/status.webp" width="540" height="72" alt="">
+          <img class="sbar" src="img/iphone/status.webp" width="540" height="73" alt="">
           <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
-            <div class="view" data-view="now" role="tabpanel" id="ios-now"><img class="l l-en" lang="en" src="img/iphone/en-now.webp" width="540" height="1427" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
-            <div class="view" data-view="sessions" role="tabpanel" id="ios-sessions" hidden><img class="l l-en" lang="en" src="img/iphone/en-sessions.webp" width="540" height="982" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-en" lang="en">Open the workout</span></span></button></div>
-            <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-en" lang="en">Back to Sessions</span></span></button><img class="l l-en" lang="en" src="img/iphone/en-session.webp" width="540" height="3551" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."></div>
-            <div class="view" data-view="settings" role="tabpanel" id="ios-settings" hidden><img class="l l-en" lang="en" src="img/iphone/en-settings.webp" width="540" height="3371" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
+            <div class="view" data-view="now" role="tabpanel" id="ios-now"><img class="l l-en" lang="en" src="img/iphone/en-now.webp" width="540" height="1436" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
+            <div class="view" data-view="sessions" role="tabpanel" id="ios-sessions" hidden><img class="l l-en" lang="en" src="img/iphone/en-sessions.webp" width="540" height="953" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-en" lang="en">Open the workout</span></span></button></div>
+            <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-en" lang="en">Back to Sessions</span></span></button><img class="l l-en" lang="en" src="img/iphone/en-session.webp" width="540" height="3889" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."></div>
+            <div class="view" data-view="settings" role="tabpanel" id="ios-settings" hidden><img class="l l-en" lang="en" src="img/iphone/en-settings.webp" width="540" height="3046" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
           </div>
           <div class="tabbar">
-            <div class="navimg" data-for="now"><img class="l l-en" src="img/iphone/en-nav-now.webp" width="540" height="119" loading="lazy" decoding="async" alt=""></div>
-            <div class="navimg" data-for="sessions" hidden><img class="l l-en" src="img/iphone/en-nav-sessions.webp" width="540" height="119" loading="lazy" decoding="async" alt=""></div>
-            <div class="navimg" data-for="settings" hidden><img class="l l-en" src="img/iphone/en-nav-settings.webp" width="540" height="119" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="now"><img class="l l-en" src="img/iphone/en-nav-now.webp" width="540" height="145" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="sessions" hidden><img class="l l-en" src="img/iphone/en-nav-sessions.webp" width="540" height="145" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="settings" hidden><img class="l l-en" src="img/iphone/en-nav-settings.webp" width="540" height="145" loading="lazy" decoding="async" alt=""></div>
             <div class="tabs" role="tablist">
               <button type="button" role="tab" data-go="now" aria-controls="ios-now" aria-selected="true"><span class="sr-only"><span class="l l-en" lang="en">Now</span></span></button>
               <button type="button" role="tab" data-go="sessions" aria-controls="ios-sessions" aria-selected="false"><span class="sr-only"><span class="l l-en" lang="en">Sessions</span></span></button>
@@ -831,17 +831,17 @@ html:has(dialog.policy[open]) { overflow: hidden; }
       </figure>
       <figure class="device android" data-platform="android">
         <div class="screen">
-          <img class="sbar" src="img/app/status.webp" width="540" height="55" alt="">
+          <img class="sbar" src="img/app/status.webp" width="540" height="68" alt="">
           <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
-            <div class="view" data-view="now" role="tabpanel" id="android-now"><img class="l l-en" lang="en" src="img/app/en-now.webp" width="540" height="1342" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
-            <div class="view" data-view="sessions" role="tabpanel" id="android-sessions" hidden><img class="l l-en" lang="en" src="img/app/en-sessions.webp" width="540" height="705" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-en" lang="en">Open the workout</span></span></button></div>
-            <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-en" lang="en">Back to Sessions</span></span></button><img class="l l-en" lang="en" src="img/app/en-session.webp" width="540" height="3266" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."></div>
-            <div class="view" data-view="settings" role="tabpanel" id="android-settings" hidden><img class="l l-en" lang="en" src="img/app/en-settings.webp" width="540" height="2300" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
+            <div class="view" data-view="now" role="tabpanel" id="android-now"><img class="l l-en" lang="en" src="img/app/en-now.webp" width="540" height="1381" loading="lazy" decoding="async" alt="Now screen: sensor glucose, trend, reading age, the 24-hour curve and the data path."></div>
+            <div class="view" data-view="sessions" role="tabpanel" id="android-sessions" hidden><img class="l l-en" lang="en" src="img/app/en-sessions.webp" width="540" height="1007" loading="lazy" decoding="async" alt="Sessions screen: saved workouts with duration and average glucose."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-en" lang="en">Open the workout</span></span></button></div>
+            <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-en" lang="en">Back to Sessions</span></span></button><img class="l l-en" lang="en" src="img/app/en-session.webp" width="540" height="3655" loading="lazy" decoding="async" alt="Workout detail: data, a 20 g carb entry with the glucose change, and the glucose, intensity, elevation and heart rate curves."></div>
+            <div class="view" data-view="settings" role="tabpanel" id="android-settings" hidden><img class="l l-en" lang="en" src="img/app/en-settings.webp" width="540" height="2461" loading="lazy" decoding="async" alt="Settings screen: data source, Garmin, glucose range, language and export."></div>
           </div>
           <div class="tabbar">
-            <div class="navimg" data-for="now"><img class="l l-en" src="img/app/en-nav-now.webp" width="540" height="110" loading="lazy" decoding="async" alt=""></div>
-            <div class="navimg" data-for="sessions" hidden><img class="l l-en" src="img/app/en-nav-sessions.webp" width="540" height="110" loading="lazy" decoding="async" alt=""></div>
-            <div class="navimg" data-for="settings" hidden><img class="l l-en" src="img/app/en-nav-settings.webp" width="540" height="110" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="now"><img class="l l-en" src="img/app/en-nav-now.webp" width="540" height="130" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="sessions" hidden><img class="l l-en" src="img/app/en-nav-sessions.webp" width="540" height="130" loading="lazy" decoding="async" alt=""></div>
+            <div class="navimg" data-for="settings" hidden><img class="l l-en" src="img/app/en-nav-settings.webp" width="540" height="130" loading="lazy" decoding="async" alt=""></div>
             <div class="tabs" role="tablist">
               <button type="button" role="tab" data-go="now" aria-controls="android-now" aria-selected="true"><span class="sr-only"><span class="l l-en" lang="en">Now</span></span></button>
               <button type="button" role="tab" data-go="sessions" aria-controls="android-sessions" aria-selected="false"><span class="sr-only"><span class="l l-en" lang="en">Sessions</span></span></button>
