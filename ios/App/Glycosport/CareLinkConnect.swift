@@ -50,7 +50,7 @@ struct CareLinkConnectConfiguration: Codable, Equatable, Sendable {
               let ssoURL = trustedURL(region[ssoKey]),
               let careLink = trustedURL(region["baseUrlCareLink"]),
               let cumulus = trustedURL(region["baseUrlCumulus"]) else {
-            throw CareLinkAPIError.invalidResponse
+            throw GlucoseSourceError.invalidResponse
         }
         return Region(name: regionName, baseURLCareLink: careLink, baseURLCumulus: cumulus, ssoURL: ssoURL)
     }
@@ -66,7 +66,7 @@ struct CareLinkConnectConfiguration: Codable, Equatable, Sendable {
               let endpoints = root["system_endpoints"] as? [String: Any],
               let authorizePath = endpoints["authorization_endpoint_path"] as? String,
               let tokenPath = endpoints["token_endpoint_path"] as? String else {
-            throw CareLinkAPIError.invalidResponse
+            throw GlucoseSourceError.invalidResponse
         }
         var base = URLComponents()
         base.scheme = "https"
@@ -80,7 +80,7 @@ struct CareLinkConnectConfiguration: Codable, Equatable, Sendable {
             return trustedURL(components.url?.absoluteString)
         }
         guard let authorizeURL = endpoint(authorizePath), let tokenURL = endpoint(tokenPath) else {
-            throw CareLinkAPIError.invalidResponse
+            throw GlucoseSourceError.invalidResponse
         }
         return CareLinkConnectConfiguration(
             region: region.name,
@@ -130,10 +130,10 @@ struct CareLinkConnectConfiguration: Codable, Equatable, Sendable {
         guard let redirect = URL(string: redirectURI),
               url.scheme?.lowercased() == redirect.scheme?.lowercased() else { return nil }
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        if items.contains(where: { $0.name == "error" }) { throw CareLinkAPIError.authenticationRequired }
+        if items.contains(where: { $0.name == "error" }) { throw GlucoseSourceError.authenticationRequired }
         guard items.first(where: { $0.name == "state" })?.value == expectedState,
               let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty else {
-            throw CareLinkAPIError.authenticationRequired
+            throw GlucoseSourceError.authenticationRequired
         }
         return code
     }
@@ -192,7 +192,7 @@ struct CareLinkConnectCredential: Codable, Equatable, Sendable {
               let accessToken = root["access_token"] as? String, !accessToken.isEmpty,
               let refreshToken = (root["refresh_token"] as? String) ?? previousRefreshToken,
               !refreshToken.isEmpty else {
-            throw CareLinkAPIError.invalidResponse
+            throw GlucoseSourceError.invalidResponse
         }
         let expiresIn = (root["expires_in"] as? NSNumber)?.doubleValue
         let expiresAt = CareLinkPatientToken.expiration(accessToken)
@@ -266,7 +266,7 @@ actor CareLinkConnectClient {
         var credential = try await validCredential()
         do {
             return try await fetchPayload(credential)
-        } catch CareLinkAPIError.authenticationRequired {
+        } catch GlucoseSourceError.authenticationRequired {
             // The access token was rejected before its expiry: renew once.
             credential = try await refresh(credential)
             return try await fetchPayload(credential)
@@ -296,7 +296,7 @@ actor CareLinkConnectClient {
         guard let user = try JSONSerialization.jsonObject(with: userData) as? [String: Any],
               let role = user["role"] as? String,
               let username = CareLinkConnectToken.username(credential.accessToken) ?? (user["username"] as? String) else {
-            throw CareLinkAPIError.invalidResponse
+            throw GlucoseSourceError.invalidResponse
         }
         var patientID: String?
         if role.uppercased().contains("CARE_PARTNER") {
@@ -306,7 +306,7 @@ actor CareLinkConnectClient {
             guard let patients = try JSONSerialization.jsonObject(with: linksData) as? [[String: Any]],
                   let first = patients.first,
                   let id = first["username"] as? String else {
-                throw CareLinkAPIError.invalidResponse
+                throw GlucoseSourceError.invalidResponse
             }
             patientID = id
         }
@@ -316,7 +316,7 @@ actor CareLinkConnectClient {
     }
 
     private func validCredential() async throws -> CareLinkConnectCredential {
-        guard let credential = store.read() else { throw CareLinkAPIError.authenticationRequired }
+        guard let credential = store.read() else { throw GlucoseSourceError.authenticationRequired }
         guard credential.needsRefresh() else { return credential }
         return try await refresh(credential)
     }
@@ -342,11 +342,11 @@ actor CareLinkConnectClient {
         defer { refreshTask = nil }
         do {
             return try await task.value
-        } catch CareLinkAPIError.authenticationRequired {
+        } catch GlucoseSourceError.authenticationRequired {
             // Refresh token revoked or expired: only now is the session over.
             store.delete()
             profile = nil
-            throw CareLinkAPIError.authenticationRequired
+            throw GlucoseSourceError.authenticationRequired
         }
     }
 }
@@ -402,12 +402,12 @@ enum CareLinkConnectHTTP {
         // Ephemeral: CareLink Connect uses bearer tokens only and must never
         // share cookies with the patient web session.
         let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw CareLinkAPIError.unavailable }
+        guard let http = response as? HTTPURLResponse else { throw GlucoseSourceError.unavailable }
         if expiresSession(status: http.statusCode, body: data, isTokenEndpoint: isTokenEndpoint) {
             CareLinkAuthTrace.shared.record("Connect \(isTokenEndpoint ? "renovació rebutjada" : "dades") \(CareLinkAuthTrace.endpoint(request.url!)) HTTP \(http.statusCode)")
-            throw CareLinkAPIError.authenticationRequired
+            throw GlucoseSourceError.authenticationRequired
         }
-        guard (200..<300).contains(http.statusCode) else { throw CareLinkAPIError.http(http.statusCode) }
+        guard (200..<300).contains(http.statusCode) else { throw GlucoseSourceError.http(http.statusCode) }
         return data
     }
 
@@ -439,13 +439,13 @@ struct CareLinkConnectCredentialStore: Sendable {
         ]
         let updated = SecItemUpdate(identity as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if updated == errSecSuccess { return }
-        guard updated == errSecItemNotFound else { throw CareLinkAPIError.unavailable }
+        guard updated == errSecItemNotFound else { throw GlucoseSourceError.unavailable }
         var query = identity
         // Readable after the first unlock so background refreshes work while
         // the iPhone is locked; never synced off this device.
         query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         query[kSecValueData as String] = data
-        guard SecItemAdd(query as CFDictionary, nil) == errSecSuccess else { throw CareLinkAPIError.unavailable }
+        guard SecItemAdd(query as CFDictionary, nil) == errSecSuccess else { throw GlucoseSourceError.unavailable }
     }
 
     func read() -> CareLinkConnectCredential? {

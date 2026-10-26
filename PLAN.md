@@ -123,7 +123,8 @@ Estudi inicial (6 d'octubre de 2026, fonts públiques; cal validar-ho amb la doc
 
 Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](reports/Altres%20bombes%20i%20sensors.md) (notes a `research_notes/`). Conclusió: la glucosa en temps real arriba pel núvol del sensor, no pel de la bomba.
 
-- [ ] P0: model de lectura comú amb connectors intercanviables (CareLink i MiniMed Mobile com a primers connectors); provar Medtronic Simplera i Guardian per CareLink.
+- [x] P0: model de lectura comú (26-10-2026). iPhone: la sincronització llegeix d'una `GlucoseSource` (`ios/App/Glycosport/GlucoseSource.swift`), CareLink Connect és la primera; una font nova n'és una altra implementació. Android: tota font passa per `ReadingRepository.offer`. Les lectures porten sempre l'hora del sensor.
+- [ ] Provar Medtronic Simplera i Guardian per CareLink (cal un usuari real).
 - [ ] P1: connectors LibreLinkUp i Dexcom Share (no oficials; fallar net si canvien).
 - [ ] P2: connector Nightscout, amb IOB des de `devicestatus` (cobreix AndroidAPS, Loop, Trio, xDrip i Juggluco).
 - [ ] P3: Android local (`sgv.json` de xDrip+ i Juggluco a 127.0.0.1:17580, AAPS a :28891) i lectura de notificacions d'altres apps (CamAPS FX, Dexcom).

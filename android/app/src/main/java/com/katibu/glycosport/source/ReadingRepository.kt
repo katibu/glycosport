@@ -36,7 +36,12 @@ class ReadingRepository private constructor(context: Context) {
     val history: StateFlow<List<GlucoseReading>> = _history.asStateFlow()
     val captures: StateFlow<List<CapturedNotification>> = _captures.asStateFlow()
 
-    /** Returns true when [reading] is new and should be sent to the watch. */
+    /**
+     * The one entry point for every source (today the MiniMed Mobile notification; a LibreLinkUp,
+     * Dexcom or xDrip+ source would call it the same way). The reading carries the sensor's own
+     * time, never the time it reached the phone. Returns true when [reading] is new and should be
+     * sent to the watch.
+     */
     @Synchronized
     fun offer(reading: GlucoseReading): Boolean {
         val current = _latest.value

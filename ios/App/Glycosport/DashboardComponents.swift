@@ -29,7 +29,7 @@ struct DataPathStatus: Equatable {
         lastUpload: Date?,
         pumpInRange: Bool?,
         isOnline: Bool,
-        careLinkStatus: CareLinkSession.Status,
+        careLinkStatus: ConnectionStatus,
         lastSyncFailed: Bool,
         garminStatus: GarminBridge.Status,
         now: Date

@@ -31,7 +31,7 @@ final class ReadingSafetyTests: XCTestCase {
     func testFutureReadingIsRejectedInsteadOfShownAsFresh() {
         // E.g. pump local time (UTC+2) read as UTC: two hours "in the future".
         XCTAssertThrowsError(try parse(["lastSG": lastSG(140, secondsAgo: -2 * 60 * 60)])) { error in
-            guard case CareLinkAPIError.invalidReading(let diagnostic) = error else {
+            guard case GlucoseSourceError.invalidReading(let diagnostic) = error else {
                 return XCTFail("Unexpected error \(error)")
             }
             XCTAssertTrue(diagnostic.contains("respecteIPhone=7200s"))

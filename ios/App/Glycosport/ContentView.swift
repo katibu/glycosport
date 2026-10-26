@@ -76,7 +76,7 @@ struct ContentView: View {
         }
     }
 
-    private func presentCareLinkLoginIfNeeded(_ status: CareLinkSession.Status) {
+    private func presentCareLinkLoginIfNeeded(_ status: ConnectionStatus) {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoReading") { return }   // simulator screenshots
         #endif

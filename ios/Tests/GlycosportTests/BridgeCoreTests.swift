@@ -276,10 +276,10 @@ final class BridgeCoreTests: XCTestCase {
         ]
         let data = try JSONSerialization.data(withJSONObject: payload)
         XCTAssertThrowsError(try CareLinkAPI.snapshot(from: data)) {
-            XCTAssertEqual($0 as? CareLinkAPIError, .noSensorReading)
+            XCTAssertEqual($0 as? GlucoseSourceError, .noSensorReading)
         }
         XCTAssertThrowsError(try CareLinkAPI.snapshot(from: Data("{}".utf8))) {
-            XCTAssertNotEqual($0 as? CareLinkAPIError, .noSensorReading)
+            XCTAssertNotEqual($0 as? GlucoseSourceError, .noSensorReading)
         }
     }
 

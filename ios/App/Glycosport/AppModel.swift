@@ -25,6 +25,8 @@ final class AppModel: ObservableObject {
 
     let garminBridge = GarminBridge()
     let careLinkSession = CareLinkSession()
+    /// The source the sync reads from; the CareLink screens keep using `careLinkSession` itself.
+    private var source: any GlucoseSource { careLinkSession }
     let activityLog = ActivityLog()
     let syncLog = SyncLog()
     let connectivity = ConnectivityMonitor()
@@ -97,7 +99,7 @@ final class AppModel: ObservableObject {
                      now: Date())
         }
         Task {
-            await careLinkSession.restore()
+            await source.restore()
             #if DEBUG
             if Self.demoConnected { careLinkSession.demoConnect() }
             #endif
@@ -156,7 +158,7 @@ final class AppModel: ObservableObject {
         lastError = nil
         defer { careLinkIsLoading = false }
         do {
-            let snapshot = try await careLinkSession.latestSnapshot()
+            let snapshot = try await source.latestSnapshot()
             consecutiveTimeouts = 0
             reading = displayed(snapshot.reading)
             readingHistory = snapshot.history
@@ -174,9 +176,9 @@ final class AppModel: ObservableObject {
                 await self?.health.export(glucose: snapshot.history + [current])
             }
             return true
-        } catch CareLinkAPIError.authenticationRequired {
+        } catch GlucoseSourceError.authenticationRequired {
             lastError = L10n.t("La sessió de CareLink ha caducat. Torna-la a connectar.", "La sesión de CareLink ha caducado. Vuelve a conectarla.", "The CareLink session has expired. Connect it again.")
-        } catch CareLinkAPIError.http(let status) {
+        } catch GlucoseSourceError.http(let status) {
             lastError = L10n.t("CareLink ha retornat un error HTTP", "CareLink ha devuelto un error HTTP", "CareLink returned HTTP error") + " \(status)."
         } catch let error as URLError {
             // Night-time failures in the log were 20 s timeouts, not bad data.
@@ -189,12 +191,12 @@ final class AppModel: ObservableObject {
                 : error.code == .timedOut
                 ? L10n.t("CareLink no ha respost en 20 s; es tornarà a provar.", "CareLink no ha respondido en 20 s; se volverá a intentar.", "CareLink did not answer within 20 s; it will retry.")
                 : L10n.t("No s’ha pogut arribar a CareLink", "No se ha podido llegar a CareLink", "CareLink could not be reached") + " (URLError \(error.code.rawValue))."
-        } catch CareLinkAPIError.noSensorReading {
+        } catch GlucoseSourceError.noSensorReading {
             lastError = L10n.t(
                 "CareLink no té cap lectura recent del sensor. Passa en canviar el sensor, mentre s’escalfa o si la bomba s’ha desconnectat de MiniMed Mobile; torna quan el sensor dona lectures.",
                 "CareLink no tiene ninguna lectura reciente del sensor. Pasa al cambiar el sensor, mientras se calienta o si la bomba se ha desconectado de MiniMed Mobile; vuelve cuando el sensor da lecturas.",
                 "CareLink has no recent sensor reading. This happens during a sensor change or warm-up, or if the pump has disconnected from MiniMed Mobile; it comes back once the sensor reads again.")
-        } catch CareLinkAPIError.invalidReading(let diagnostic) {
+        } catch GlucoseSourceError.invalidReading(let diagnostic) {
             lastError = L10n.t("CareLink no ha retornat una lectura interpretable.", "CareLink no ha devuelto una lectura interpretable.", "CareLink did not return a readable value.") + " \(diagnostic)"
         } catch {
             lastError = L10n.t("CareLink no ha retornat una lectura de glucosa vàlida.", "CareLink no ha devuelto una lectura de glucosa válida.", "CareLink did not return a valid glucose reading.")
@@ -221,7 +223,7 @@ final class AppModel: ObservableObject {
         // later (seen as 7-25 min latencies in the sync log).
         let backgroundTime = BackgroundTime(active: inBackground)
         defer { backgroundTime.end() }
-        let status = careLinkSession.status
+        let status = source.status
         guard status != .disconnected, status != .sessionExpired else {
             if trigger != .foreground {
                 log(trigger, inBackground, .authenticationRequired, now: now)
@@ -259,7 +261,7 @@ final class AppModel: ObservableObject {
         guard succeeded, let reading else {
             watchReplyPending = false
             consecutiveSyncFailures += 1
-            let outcome: SyncOutcome = careLinkSession.status == .sessionExpired ? .authenticationRequired : .failed
+            let outcome: SyncOutcome = source.status == .sessionExpired ? .authenticationRequired : .failed
             log(trigger, inBackground, outcome, latency: latency,
                 detail: (CareLinkAuthTrace.shared.latest() ?? lastError ?? "")
                     + " · " + L10n.t("xarxa", "red", "network") + ": " + connectivity.network, now: now)
@@ -398,7 +400,7 @@ final class AppModel: ObservableObject {
     }
 
     func reconcileSessionsFromCareLinkIfNeeded(now: Date = Date(), force: Bool = false) async {
-        guard careLinkSession.status == .connected,
+        guard source.status == .connected,
               activityLog.needsGlucoseReconciliation(now: now),
               force || (lastSessionReconciliationAt.map({ now.timeIntervalSince($0) >= 5 * 60 }) ?? true) else {
             return
@@ -436,7 +438,7 @@ final class AppModel: ObservableObject {
             lastError = careLinkHistoryMessage
             return
         }
-        guard careLinkSession.status == .connected else {
+        guard source.status == .connected else {
             lastError = L10n.t(
                 "Connecta CareLink abans de recuperar aquesta sessió.",
                 "Conecta CareLink antes de recuperar esta sesión.",
@@ -479,7 +481,7 @@ final class AppModel: ObservableObject {
         lastError = nil
         defer { careLinkHistoryIsLoading = false }
         do {
-            let fetchedHistory = try await careLinkSession.glucoseHistory(from: start, to: end)
+            let fetchedHistory = try await source.glucoseHistory(from: start, to: end)
             // Persist the complete CareLink window so one network request can
             // hydrate multiple Garmin sessions. Session views always select
             // their own interval from this local store.
@@ -505,14 +507,14 @@ final class AppModel: ObservableObject {
                     "Associated \(requestedHistory.count) readings with the session and saved the complete available period."
                 )
             }
-        } catch CareLinkAPIError.authenticationRequired {
+        } catch GlucoseSourceError.authenticationRequired {
             careLinkHistoryMessage = L10n.t(
                 "La sessió de CareLink ha caducat. Torna-la a connectar.",
                 "La sesión de CareLink ha caducado. Vuelve a conectarla.",
                 "The CareLink session has expired. Connect it again."
             )
             lastError = careLinkHistoryMessage
-        } catch CareLinkAPIError.http(let status) {
+        } catch GlucoseSourceError.http(let status) {
             careLinkHistoryMessage = L10n.t(
                 "CareLink ha retornat un error HTTP en recuperar l’historial",
                 "CareLink ha devuelto un error HTTP al recuperar el historial",

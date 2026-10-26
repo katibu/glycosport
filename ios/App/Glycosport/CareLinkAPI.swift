@@ -1,16 +1,5 @@
 import Foundation
 
-struct GlucoseSample: Equatable, Sendable {
-    let timestamp: Date
-    let glucose: Int
-}
-
-struct CareLinkSnapshot: Sendable {
-    let reading: GlucoseReading
-    let history: [GlucoseSample]
-    let metrics: CareLinkMetrics
-}
-
 struct CareLinkMetrics: Equatable, Sendable {
     let activeInsulin: Double?
     let temporaryTargetMinutes: Int?
@@ -35,15 +24,15 @@ struct CareLinkMetrics: Equatable, Sendable {
 
 enum CareLinkAPI {
     /// Interprets a periodic CareLink payload. Returned by CareLink Connect.
-    static func snapshot(from data: Data, now: Date = Date()) throws -> CareLinkSnapshot {
+    static func snapshot(from data: Data, now: Date = Date()) throws -> GlucoseSnapshot {
         let reading: GlucoseReading
         do {
             reading = try CareLinkReadingParser.parse(data, receivedAt: now)
-        } catch CareLinkAPIError.invalidResponse {
-            if CareLinkReadingParser.hasNoSensorValue(data) { throw CareLinkAPIError.noSensorReading }
-            throw CareLinkAPIError.invalidReading(CareLinkReadingParser.payloadDiagnostic(data))
+        } catch GlucoseSourceError.invalidResponse {
+            if CareLinkReadingParser.hasNoSensorValue(data) { throw GlucoseSourceError.noSensorReading }
+            throw GlucoseSourceError.invalidReading(CareLinkReadingParser.payloadDiagnostic(data))
         }
-        return CareLinkSnapshot(
+        return GlucoseSnapshot(
             reading: reading,
             // Keep every historical sample exposed by the periodic endpoint for
             // delayed Garmin-session reconciliation. The dashboard still limits
@@ -78,20 +67,12 @@ final class CareLinkAuthTrace: @unchecked Sendable {
     }
 }
 
-enum CareLinkAPIError: Error, Equatable {
-    case authenticationRequired, unavailable, invalidResponse
-    case invalidReading(String)
-    /// CareLink answered normally but holds no sensor value: a sensor change or warm-up, or the
-    /// pump disconnected from MiniMed Mobile (seen 23 Oct after a sensor change).
-    case noSensorReading
-    case http(Int)
-}
 
 enum CareLinkReadingParser {
     static func parse(_ data: Data, receivedAt: Date) throws -> GlucoseReading {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let glucose = glucoseValue(in: root), glucose > 0,
-              let sourceDate = sourceDate(in: root) else { throw CareLinkAPIError.invalidResponse }
+              let sourceDate = sourceDate(in: root) else { throw GlucoseSourceError.invalidResponse }
         // A reading cannot be newer than this phone's clock, nor newer than
         // CareLink's own record of the latest upload. Clamping such a value to
         // "now" would present an old reading as fresh (for example a pump
@@ -100,7 +81,7 @@ enum CareLinkReadingParser {
         let serverTime = latestServerTime(in: root)
         if sourceDate > receivedAt.addingTimeInterval(tolerance) ||
             serverTime.map({ sourceDate > $0.addingTimeInterval(tolerance) }) == true {
-            throw CareLinkAPIError.invalidReading(
+            throw GlucoseSourceError.invalidReading(
                 timestampDiagnostic(sourceDate: sourceDate, serverTime: serverTime, receivedAt: receivedAt)
             )
         }

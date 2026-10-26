@@ -16,7 +16,7 @@ final class DataPathTests: XCTestCase {
         uploadMinutesAgo: Double? = 2,
         pumpInRange: Bool? = true,
         isOnline: Bool = true,
-        careLinkStatus: CareLinkSession.Status = .connected,
+        careLinkStatus: ConnectionStatus = .connected,
         lastSyncFailed: Bool = false,
         garminStatus: GarminBridge.Status = .sent
     ) throws -> DataPathStatus {

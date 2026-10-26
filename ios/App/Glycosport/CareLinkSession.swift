@@ -5,22 +5,9 @@ import Security
 /// token that renews itself in the background. The patient web session was removed: its silent
 /// renewal failed in the background (seen 21 Oct) and it needed the password stored here.
 @MainActor
-final class CareLinkSession: ObservableObject {
-    enum Status: Equatable {
-        case disconnected, authenticating, verifying, connected, sessionExpired
+final class CareLinkSession: ObservableObject, GlucoseSource {
 
-        var description: String {
-            switch self {
-            case .disconnected: L10n.t("No connectat", "No conectado", "Not connected")
-            case .authenticating: L10n.t("Autenticant", "Autenticando", "Authenticating")
-            case .verifying: L10n.t("Verificant", "Verificando", "Verifying")
-            case .connected: L10n.t("Connectat", "Conectado", "Connected")
-            case .sessionExpired: L10n.t("Sessió caducada", "Sesión caducada", "Session expired")
-            }
-        }
-    }
-
-    @Published private(set) var status: Status = .disconnected
+    @Published private(set) var status: ConnectionStatus = .disconnected
     /// CareLink Connect refusals in a row; a third one means the access is really gone.
     private var connectRefusals = 0
     #if DEBUG
@@ -75,10 +62,10 @@ final class CareLinkSession: ObservableObject {
         lastError = nil
     }
 
-    func latestSnapshot() async throws -> CareLinkSnapshot {
+    func latestSnapshot() async throws -> GlucoseSnapshot {
         guard connect.hasCredential else {
             status = .disconnected
-            throw CareLinkAPIError.authenticationRequired
+            throw GlucoseSourceError.authenticationRequired
         }
         do {
             let payload = try await connect.latestPayload()
@@ -87,12 +74,12 @@ final class CareLinkSession: ObservableObject {
             status = .connected
             lastError = nil
             return snapshot
-        } catch CareLinkAPIError.authenticationRequired {
+        } catch GlucoseSourceError.authenticationRequired {
             // Connect renews itself: one refused request (a server glitch) must not stop every
             // later refresh. Three in a row mean the access is gone, so ask to sign in again.
             connectRefusals += 1
             status = connect.hasCredential && connectRefusals < 3 ? .connected : .sessionExpired
-            throw CareLinkAPIError.authenticationRequired
+            throw GlucoseSourceError.authenticationRequired
         }
     }
 
