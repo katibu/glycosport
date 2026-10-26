@@ -747,7 +747,6 @@ html:has(dialog.policy[open]) { overflow: clip; }
   .qa > .answer { grid-column: 6 / -1; }
   .qa > .wide { grid-column: 1 / -1; }
   .paths { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
-  .path.cloud { grid-column: 1 / -1; }
   .app-show > .answer { grid-column: 1 / span 5; }
   .app-show > .devices { grid-column: 7 / -1; grid-row: 1 / span 2; }
   .compat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); }
@@ -890,19 +889,33 @@ LANDING = f"""{nav("#guia", GUIDE_LINK)}
              "Glycosport lee la notificación de MiniMed Mobile en el mismo teléfono, sin pasar por CareLink, y la lectura llega al reloj casi al momento. La notificación solo trae glucosa y tendencia.",
              "Glycosport reads the MiniMed Mobile notification on the same phone, without CareLink, so the reading reaches the watch almost at once. The notification only carries glucose and trend.", "p")}
         </div>
-        <div class="path cloud">
-          <h3>{t("FreeStyle Libre o Dexcom, iPhone i Android", "FreeStyle Libre o Dexcom, iPhone y Android", "FreeStyle Libre or Dexcom, iPhone and Android")}</h3>
+        <div class="path">
+          <h3>{t("FreeStyle Libre, a l'iPhone i Android", "FreeStyle Libre, en iPhone y Android", "FreeStyle Libre on iPhone and Android")}</h3>
           <ol class="chain">
-            <li>Sensor<small>FreeStyle Libre {t("o", "o", "or")} Dexcom</small></li>
-            <li class="slow">{t("App del sensor", "App del sensor", "Sensor app")}<small>{t("al telèfon de qui el porta", "en el teléfono de quien lo lleva", "on the wearer's phone")}</small></li>
-            <li>LibreLinkUp {t("o", "o", "or")} Dexcom Share<small>{t("núvol de seguidors", "nube de seguidores", "follower cloud")}</small></li>
+            <li>Sensor<small>FreeStyle Libre</small></li>
+            <li>{t("App del sensor", "App del sensor", "Sensor app")}<small>{t("al telèfon de qui el porta", "en el teléfono de quien lo lleva", "on the wearer's phone")}</small></li>
+            <li>LibreLinkUp<small>{t("núvol de seguidors d'Abbott", "nube de seguidores de Abbott", "Abbott's follower cloud")}</small></li>
             <li class="app">Glycosport<small>iPhone {t("o", "o", "or")} Android</small></li>
             <li>Garmin Connect</li>
             <li>{t("Rellotge", "Reloj", "Watch")}</li>
           </ol>
-          {t("Glycosport llegeix el núvol on el fabricant comparteix les lectures amb els seguidors, i la lectura arriba al rellotge amb uns minuts de retard: fes cas de les alarmes del sensor. Són connexions no oficials: poden deixar de funcionar si el fabricant les canvia, i llavors Glycosport ho diu clarament. Encara no les he provat amb comptes reals.",
-             "Glycosport lee la nube donde el fabricante comparte las lecturas con los seguidores, y la lectura llega al reloj con unos minutos de retraso: haz caso de las alarmas del sensor. Son conexiones no oficiales: pueden dejar de funcionar si el fabricante las cambia, y entonces Glycosport lo dice claramente. Todavía no las he probado con cuentas reales.",
-             "Glycosport reads the cloud where the maker shares readings with followers, so the reading reaches the watch a few minutes late: go by the sensor's alarms. These connections are unofficial: they can stop working if the maker changes them, and Glycosport then says so clearly. I haven't tested them with real accounts yet.", "p")}
+          {t("Glycosport llegeix LibreLinkUp amb un compte de seguidor, i la lectura arriba al rellotge amb uns minuts de retard: fes cas de les alarmes del sensor. Connexió no oficial: pot deixar de funcionar si el fabricant la canvia, i llavors Glycosport ho diu clarament. Encara no l’he provada amb comptes reals.",
+             "Glycosport lee LibreLinkUp con una cuenta de seguidor, y la lectura llega al reloj con unos minutos de retraso: haz caso de las alarmas del sensor. Conexión no oficial: puede dejar de funcionar si el fabricante la cambia, y entonces Glycosport lo dice claramente. Todavía no la he probado con cuentas reales.",
+             "Glycosport reads LibreLinkUp with a follower account, so the reading reaches the watch a few minutes late: go by the sensor's alarms. Unofficial connection: it can stop working if the maker changes it, and Glycosport then says so clearly. I haven't tested it with real accounts yet.", "p")}
+        </div>
+        <div class="path">
+          <h3>{t("Dexcom, a l'iPhone i Android", "Dexcom, en iPhone y Android", "Dexcom on iPhone and Android")}</h3>
+          <ol class="chain">
+            <li>Sensor<small>Dexcom</small></li>
+            <li>{t("App Dexcom", "App Dexcom", "Dexcom app")}<small>{t("amb Compartir activat", "con Compartir activado", "with Share turned on")}</small></li>
+            <li>Dexcom Share<small>{t("núvol de Dexcom", "nube de Dexcom", "Dexcom's cloud")}</small></li>
+            <li class="app">Glycosport<small>iPhone {t("o", "o", "or")} Android</small></li>
+            <li>Garmin Connect</li>
+            <li>{t("Rellotge", "Reloj", "Watch")}</li>
+          </ol>
+          {t("Glycosport llegeix Dexcom Share amb el compte de la persona que porta el sensor, que ha de tenir almenys un seguidor a Compartir. La lectura arriba al rellotge amb uns minuts de retard: fes cas de les alarmes del sensor. Connexió no oficial: pot deixar de funcionar si el fabricant la canvia, i llavors Glycosport ho diu clarament. Encara no l’he provada amb comptes reals.",
+             "Glycosport lee Dexcom Share con la cuenta de la persona que lleva el sensor, que tiene que tener al menos un seguidor en Compartir. La lectura llega al reloj con unos minutos de retraso: haz caso de las alarmas del sensor. Conexión no oficial: puede dejar de funcionar si el fabricante la cambia, y entonces Glycosport lo dice claramente. Todavía no la he probado con cuentas reales.",
+             "Glycosport reads Dexcom Share with the account of the person wearing the sensor, who needs at least one follower in Share. The reading reaches the watch a few minutes late: go by the sensor's alarms. Unofficial connection: it can stop working if the maker changes it, and Glycosport then says so clearly. I haven't tested it with real accounts yet.", "p")}
         </div>
       </div>
     </section>

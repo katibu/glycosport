@@ -457,7 +457,6 @@ html:has(dialog.policy[open]) { overflow: clip; }
   .qa > .answer { grid-column: 6 / -1; }
   .qa > .wide { grid-column: 1 / -1; }
   .paths { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
-  .path.cloud { grid-column: 1 / -1; }
   .app-show > .answer { grid-column: 1 / span 5; }
   .app-show > .devices { grid-column: 7 / -1; grid-row: 1 / span 2; }
   .compat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); }
