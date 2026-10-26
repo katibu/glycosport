@@ -297,8 +297,6 @@ CSS = """/* Hallmark · shape: Conversational FAQ (draw 3c3ac0) · genre: editor
 /* Hallmark · dropped #guia, #rellotges, #accessos, #inici, #avis, .jump, .jump-slot, #os-pick · the nav's guide link and the guide page replace the old index strip, the phone picker lives on the guide page where the script finds it, and the disclaimer now answers És segur */
 /* Hallmark · finish-review: subagent · 8 findings · 7 resolved 1 answered (58) · gap: the read-only line and a troubleshooting link are no longer in the first screen */
 /* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · the languages, the phone picker, the replay and copy buttons are always available, so no disabled state exists */
-@import url("tokens.css");
-@import url("base.css");
 /* Product colours are fixed by the apps and the watch, never reassigned to decoration. */
 :root {
   color-scheme: light;
@@ -780,8 +778,9 @@ HEAD = f"""<meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
-<style>
-{CSS}</style>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
 """
 
 
@@ -1468,6 +1467,7 @@ def source(body):
     return typographic(HEAD + '<div class="page">\n  ' + body + "\n</div>\n" + RIDE_JS + PAGE_JS)
 
 
+(WEB / "site.css").write_text(CSS)   # the page styles, shared by the three languages
 SOURCES = {"": source(LANDING)}   # file suffix -> trilingual page
 
 
@@ -1549,7 +1549,7 @@ def language_page(lang, suffix):
         head.append(f'<meta property="og:image" content="img/og-{lang}.jpg">')
     head.append('<script type="application/ld+json">' + json.dumps(app, ensure_ascii=False) + '</script>')
     page = page.replace('<title>Glycosport</title>', f'<title>{title}</title>\n' + "\n".join(head), 1)
-    split = page.index("</style>") + len("</style>")
+    split = page.index('<link rel="stylesheet" href="site.css">') + len('<link rel="stylesheet" href="site.css">')
     return (f'<!doctype html>\n<html lang="{lang}" data-fixed-lang="{lang}">\n<head>\n{page[:split]}\n</head>\n'
             f'<body data-lang="{lang}">\n{page[split:]}\n</body>\n</html>\n')
 

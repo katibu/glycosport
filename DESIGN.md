@@ -114,7 +114,7 @@ components:
 
 # Design System: Glycosport
 
-Scope: the web pages in `web/`: one page per language (`ca.html`, `es.html`, `en.html`), the landing first and the guide at the end, and their policy dialogs. All built by `store/tools/make-guide.py`. The iPhone and Android apps keep their own system and are not documented here. Locked by a Hallmark redesign (full depth, theme: the kept brand); `web/tokens.css` is the source of truth for the scale and the brand colours.
+Scope: the web pages in `web/`: one page per language (`ca.html`, `es.html`, `en.html`), the landing first and the guide at the end, and their policy dialogs. All built by `store/tools/make-guide.py`. The iPhone and Android apps keep their own system and are not documented here. Locked by a Hallmark redesign (full depth, theme: the kept brand); `web/tokens.css` is the source of truth for the scale and the brand colours; `web/base.css` holds the base rules and `web/site.css` the page styles, all three shared by the three languages and written by the generator (`site.css`) or the Hallmark scaffold.
 
 ## Overview
 
