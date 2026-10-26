@@ -1501,7 +1501,7 @@ SOURCES = {"": source(LANDING)}   # file suffix -> trilingual page
 # page keeps only its language's text and carries a full head.
 # Set SITE_URL to the address the web folder is served from (e.g. "https://glycosport.cat")
 # to add canonical, hreflang, og:url and the sitemap; without it they are left out (a warning).
-SITE_URL = None
+SITE_URL = "https://glycosport.yogaiabcn.org"
 LANGS = ("ca", "es", "en")
 LANG_NAMES = {"ca": "Català", "es": "Español", "en": "English"}
 SEO = {

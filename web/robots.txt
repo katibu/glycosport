@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://glycosport.yogaiabcn.org/sitemap.xml

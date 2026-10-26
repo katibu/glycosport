@@ -38,7 +38,7 @@ L'app nova no comparteix dades amb la versió instal·lada des d'Xcode, perquè 
 2. **Paquet** (des de `android/`): `./gradlew bundleRelease` genera `app/build/outputs/bundle/release/app-release.aab`.
 3. **Play Console → Crea una app**: nom Glycosport · idioma català · app · gratuïta.
 4. **Contingut de l'app** (Play el demana abans de publicar a cap canal):
-   - Política de privacitat: URL pública de `docs/privacy-policy.md`
+   - Política de privacitat: https://glycosport.yogaiabcn.org/privacy-policy.html
    - Accés a l'app: cal tenir MiniMed Mobile; sense aquesta app, Glycosport no mostra glucosa
    - Anuncis: no · Públic objectiu: 18+ · Classificació de contingut: qüestionari
    - Seguretat de les dades: no es recull ni es comparteix cap dada (tot queda al telèfon)
@@ -49,6 +49,6 @@ L'app nova no comparteix dades amb la versió instal·lada des d'Xcode, perquè 
 
 ## Abans d'una publicació pública
 
-- Allotjar la política de privacitat i posar-hi el correu de contacte.
+- [x] Web i política de privacitat a https://glycosport.yogaiabcn.org (privacy-policy.html), amb el correu de contacte.
 - Revisar l'ús dels noms MiniMed, CareLink i Medtronic a la fitxa: són marques de Medtronic, i Glycosport fa servir CareLink de manera no oficial.
 - Fitxes en català, castellà i anglès, i captures de pantalla.
