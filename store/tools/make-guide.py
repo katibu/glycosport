@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Glycosport website in web/: one page per language (ca.html, es.html, en.html) and index.html.
+"""Builds the Glycosport website in web/: per language a landing page (ca.html) and a guide (ca-guia.html), and index.html.
 
 One layout, three texts. Every translatable piece is written once as (ca, es, en)
 and rendered as three sibling elements; the page shows the chosen language.
@@ -194,42 +194,35 @@ P_LINK = '<a href="#problemes">'   # kept outside f-string expressions (no # all
 MAIL = "<a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>"   # kept outside f-string expressions (no backslashes there)
 
 # Hero pieces, shared by the guide and the presentation page.
-HERO_H1 = f"""<h1>{t("Tu no afluixis.<br> La glucosa, a la vista.<br> La suor, cosa teva.",
+HERO_H1 = f"""<h1 id="hero-title">{t("Tu no afluixis.<br> La glucosa, a la vista.<br> La suor, cosa teva.",
                "Tú no aflojes.<br> La glucosa, a la vista.<br> El sudor, cosa tuya.",
                "Don't ease off.<br> Glucose in sight.<br> The sweat's on you.")}</h1>"""
 HERO_INTRO = f"""{t("El teu sensor ja fa la lectura. Glycosport te la mostra al rellotge mentre entrenes, d'un cop d'ull i sense perdre el ritme.",
            "Tu sensor ya hace la lectura. Glycosport te la muestra en el reloj mientras entrenas, de un vistazo y sin perder el ritmo.",
-           "Your sensor already takes the reading. Glycosport shows it on your watch while you train, at a glance and without breaking stride.", "p")}
-        {t("Disponible per a Garmin compatibles. Treballem per arribar a més rellotges.",
+           "Your sensor already takes the reading. Glycosport shows it on your watch while you train, at a glance and without breaking stride.", "p", "lede")}"""
+HERO_NOTE = f"""{t("Disponible per a Garmin compatibles. Treballem per arribar a més rellotges.",
            "Disponible para Garmin compatibles. Trabajamos para llegar a más relojes.",
-           "Available on compatible Garmin watches. We're working to reach more watches.", "p", "note")}"""
+           "Available on compatible Garmin watches. We're working to reach more watches.", "p", "lead")}"""
 HERO_AFTER = f"""{t("I quan acabes? La glucosa queda registrada al costat de les teves mètriques esportives. Repassa què ha passat, entén millor com respon el teu cos i prepara't amb més informació per a la propera.",
            "¿Y cuando terminas? La glucosa queda registrada junto a tus métricas deportivas. Repasa qué ha pasado, entiende mejor cómo responde tu cuerpo y prepárate con más información para la próxima.",
            "And when you finish? Your glucose is recorded next to your sports metrics. Look back at what happened, understand better how your body responds and go into the next one better informed.", "p")}"""
 HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;la des de l'esfera i el Data Field per dur&#8209;la dins l'activitat, sigui quin sigui l'esport.",
            "Con iPhone o Android. En el reloj, el Glance para mirarla desde la esfera y el Data Field para llevarla dentro de la actividad, sea cual sea el deporte.",
            "iPhone or Android. On the watch, the Glance to check it from the watch face and the Data Field to carry it inside your activity, whatever the sport.", "p")}"""
-HERO_TRUST = f"""<p class="trust">{msym(MS_EYE)}
-          <span>{t("<strong>Només llegeix. No controla mai la bomba.</strong> No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el vaig fer per veure la glucosa durant l'activitat sense aturar-me. El faig servir amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.",
-             "<strong>Solo lee. Nunca controla la bomba.</strong> No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo hice para ver la glucosa durante la actividad sin pararme. Lo uso con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.",
-             "<strong>Read only. It never controls the pump.</strong> It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.")}</span></p>"""
+HERO_STATEMENT = t("Només llegeix. No controla mai la bomba.", "Solo lee. Nunca controla la bomba.", "Read only. It never controls the pump.", "p", "statement")
+HERO_TRUST = t("No calcula dosis: la bomba i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el vaig fer per veure la glucosa durant l'activitat sense aturar-me. El faig servir amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.", "No calcula dosis: la bomba y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo hice para ver la glucosa durante la actividad sin pararme. Lo uso con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.", "It doesn't calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.", "p")
 HERO_JOIN = f"""<div class="download">
-          {t("Descarrega-la", "Descárgala", "Download") if not missing else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores")}
+          {t("Descarrega-la", "Descárgala", "Download", "p", "soon") if not missing else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores", "p", "soon")}
           <div class="stores">
             {store_button("apple", "App Store", t("iPhone", "iPhone", "iPhone"), MS_PHONE)}
             {store_button("google", "Google Play", t("Android", "Android", "Android"), MS_PHONE)}
             {store_button("garmin", "Connect IQ", t("Rellotge Garmin", "Reloj Garmin", "Garmin watch"), MS_WATCH)}
           </div>
         </div>"""
-HERO_JUMP = f"""    <div class="jump-slot" id="accessos"><nav class="jump">
-            <a href="#rellotges">{t("<span class='full'>Rellotges compatibles</span><span class='short'>Rellotges</span>", "<span class='full'>Relojes compatibles</span><span class='short'>Relojes</span>", "<span class='full'>Compatible watches</span><span class='short'>Watches</span>")}</a>
-            <a href="#guia">{t("Guia d'ús", "Guía de uso", "How to use it")}</a>
-            <a href="#problemes">{t("Si alguna cosa no va", "Si algo no funciona", "<span class='full'>If something isn't working</span><span class='short'>Troubleshooting</span>")}</a>
-          </nav></div>"""
 HERO_WATCH = f"""<div class="watch-stage">
         <div class="watch" id="watch" role="img">
           <div class="glance">
-            <div class="name">GLYCOSPORT</div>
+            <div class="name">Glycosport</div>
             <div class="value" id="w-value">128</div>
             <svg class="arrow" id="w-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 L18 6 M9 6 H18 V15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <div class="age" id="w-age"></div>
@@ -269,14 +262,16 @@ HERO_SESSION = f"""<figure class="session">
           <div class="dot" id="s-dot"></div>
           <input type="range" id="scrub" min="0" max="{RIDE_MIN}" step="1" value="0" aria-label="Minut de la sortida d'exemple">
         </div>
+        <div class="ride-foot">
         <ul class="legend">
-          <li><i style="--dot:var(--range-in)"></i>{t("En rang", "En rango", "In range")}</li>
-          <li><i style="--dot:var(--range-high)"></i>{t("Per sobre", "Por encima", "Above")}</li>
-          <li><i style="--dot:var(--range-critical)"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
-          <li><span class="chip warn-chip">12 min</span>{t("lectura antiga", "lectura antigua", "old reading")}</li>
-          <li><span class="chip">--</span>{t("cap lectura recent", "ninguna lectura reciente", "no recent reading")}</li>
-        </ul>
-        <button type="button" class="replay" id="replay" data-playing="true"><span class="if-play">{t("Atura", "Detén", "Pause")}</span><span class="if-stop">{t("Torna-la a reproduir", "Vuelve a reproducirla", "Play it again")}</span></button>
+            <li><i style="--dot:var(--range-in)"></i>{t("En rang", "En rango", "In range")}</li>
+            <li><i style="--dot:var(--range-high)"></i>{t("Per sobre", "Por encima", "Above")}</li>
+            <li><i style="--dot:var(--range-critical)"></i>{t("Per sota o &gt;250", "Por debajo o &gt;250", "Below or &gt;250")}</li>
+            <li><span class="chip warn-chip">12 min</span>{t("lectura antiga", "lectura antigua", "old reading")}</li>
+            <li><span class="chip">--</span>{t("cap lectura recent", "ninguna lectura reciente", "no recent reading")}</li>
+          </ul>
+          <button type="button" class="replay" id="replay" data-playing="true"><span class="if-play">{t("Atura", "Detén", "Pause")}</span><span class="if-stop">{t("Torna-la a reproduir", "Vuelve a reproducirla", "Play it again")}</span></button>
+        </div>
         <figcaption class="session-foot">
           <span class="keys">
             <span><b style="--k:var(--glucose)"></b>{t("Glucosa", "Glucosa", "Glucose")}</span>
@@ -294,23 +289,35 @@ HERO_SESSION = f"""<figure class="session">
 
 
 # The whole stylesheet, one layer. Type in rem (12 / 14 / 17 / 20 / 22 / 40 / 76 px).
-CSS = """/* The page is one excursion-map sheet: a neatline around the first viewport, the real relief and
-   contours of Pumori in the field, the product explained in the legend, the trail continuing down
-   the margin. Headings in Alumni Sans, prose in Plex Sans, map labels in Plex Sans Condensed,
-   every number in Plex Mono. The only dark surfaces are the watch and phone, as on the real devices. */
+CSS = """/* Hallmark · shape: Conversational FAQ (draw 3c3ac0) · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(97.5% 0.004 122) · accent: oklch(64.8% 0.103 47) · display: IBM Plex Sans Condensed · body: IBM Plex Sans · hero: Stage · nav: edge-aligned · footer: letter close · signature: the watch counting glucose through a 6-hour outing over the real relief, the reading's age always shown
+ * axes: light/display-condensed/warm · posture: Restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the guide is long; it moved to its own page so the landing keeps one question per screen */
+/* Hallmark · hero-review: fix · 5 findings · 4 resolved 1 partial · the trail keeps its place on the real terrain; the pin now stays inside the hero */
+/* Hallmark · dropped #guia, #rellotges, #accessos, #inici, #avis, .jump, .jump-slot, #os-pick · the nav's guide link and the guide page replace the old index strip, the phone picker lives on the guide page where the script finds it, and the disclaimer now answers És segur */
+/* Hallmark · finish-review: subagent · 8 findings · 7 resolved 1 answered (58) · gap: the read-only line and a troubleshooting link are no longer in the first screen */
+/* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · the languages, the phone picker, the replay and copy buttons are always available, so no disabled state exists */
+@import url("tokens.css");
+@import url("base.css");
+/* Product colours are fixed by the apps and the watch, never reassigned to decoration. */
 :root {
   color-scheme: light;
-  --paper: var(--paper);  /* page ground */
-  --sheet: var(--white);  /* legend and inset boxes */
-  --ink: #1C3128;  /* pine: text, neatline, symbols */
-  --muted: #4A5B51;
-  --line: #C3CDC2;  /* hairlines inside the sheet */
-  --clay: #C27A56;  /* the brand, and the route */
-  --link: #9A5434;  /* clay deepened for text: 4.5:1 on paper */
-  --clay-soft: #F1DFD3;
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: var(--color-rule);
+  --clay: var(--color-accent);  /* the brand, and the route */
+  --link: oklch(52.2% 0.104 44);  /* clay deepened for text: 4.5:1 on paper */
+  --paper: var(--color-paper);
+  --sheet: var(--color-paper-2);
+  --band-paper: var(--color-paper-3);
+  --font-label: var(--font-display);
+  --font-num: var(--font-outlier);
+  --nav-h: 84px;
   --go: #2F8F4E;
   --face: #0E1311;  /* watch face, as in the app */
+  --white: #FCFDFC;  /* white tinted toward pine: text on dark */
   --face-ink: var(--white);
+  --face-muted: #A7AFA6;
   --carbs: #C2410C;
   --glucose: #2B8AC0;
   --high-ink: #D9480F;
@@ -318,256 +325,129 @@ CSS = """/* The page is one excursion-map sheet: a neatline around the first vie
   --band: rgba(47, 143, 78, .10);
   --terrain: #E2D8C8;
   --gap: color-mix(in srgb, var(--ink) 7%, transparent);
-  --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-label: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", sans-serif;
-  --font-head: "Alumni Sans", "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
-  --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --white: #FCFDFC;  /* white tinted toward pine: text on dark, the back button */
-  --face-muted: #A7AFA6;  /* secondary text on the watch face */
   --carbs-on-dark: #FF8A5C;  /* carbs, insulin and the old-reading yellow as the watch shows them */
   --insulin-on-dark: #C3A6FF;
   --warn-on-dark: #E8C547;
-  --on-ink-muted: #C9D2CB;  /* secondary text on a pine button */
   --contour: #7A5634;  /* 100 m contours */
   --contour-index: #6A4426;  /* 500 m index contours */
   --graticule: rgba(43, 108, 160, .55);
-  --graticule-ink: #1F4F78;
   --device: #121614;  /* phone body */
-  --scrollbar: #A9B4AA;
   --range-in: #FFFFFF;  /* the watch's own range colours, exactly as on the device */
   --range-high: #FF5500;
   --range-critical: #FF0055;
 }
-* { box-sizing: border-box; }
-html { overflow-x: clip; scrollbar-color: var(--scrollbar) transparent; scroll-padding-top: 72px; }
-body {
-  margin: 0;
-  color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--font-body);
-  overflow-x: clip;
-  background: var(--paper);
-}
 body:not([data-lang]) .l:not(.l-ca), body[data-lang="ca"] .l:not(.l-ca), body[data-lang="es"] .l:not(.l-es), body[data-lang="en"] .l:not(.l-en) {
   display: none !important;
 }
-a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+body { font-size: 1.0625rem; line-height: 1.6; }
+a { color: var(--link); }
 a:hover { text-decoration-thickness: 2px; }
-::selection { background: var(--clay-soft); color: var(--ink); }
-:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
 strong { font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-button { font-family: inherit; }
-.wrap { margin: 0 auto; padding-inline: 16px; max-width: 78rem; }
+.lead { color: var(--muted); }
 
-/* Top edge of the sheet: logo and languages */
-.bar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding-block: 20px 16px; }
+/* Nav: the mark at one edge, the guide and the languages at the other */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--nav-h); }
+.logo-link { display: block; line-height: 0; padding-block: var(--space-xs); }
 .logo {
-  width: 64px;
-  flex: none;
+  display: block;
+  width: 72px;
   aspect-ratio: 1002 / 780;
   background: var(--ink);
   -webkit-mask: __LOGO__ center / contain no-repeat;
   mask: __LOGO__ center / contain no-repeat;
 }
-.langs { display: flex; border: 1px solid var(--ink); }
-.langs button, .langs a {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  text-decoration: none;
-  font: 500 .875rem/1 var(--font-num);
-  letter-spacing: .04em;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  padding: 0 12px;
-  cursor: pointer;
-}
-.langs > * + * { border-left: 1px solid var(--ink); }
-.langs button[aria-pressed="true"], .langs a[aria-current] { background: var(--ink); color: var(--paper); }
+.nav-links { display: flex; align-items: center; gap: var(--space-md); }
+.nav-links > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.nav-links > a:hover { text-decoration: underline; text-decoration-color: var(--clay); }
+.langs { display: flex; }
+.langs a { display: grid; place-items: center; min-width: 40px; min-height: 44px; color: var(--muted); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.langs a:hover { color: var(--ink); }
+.langs a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--clay); text-decoration-thickness: 2px; text-underline-offset: .35em; }
 
-/* Type: sheet title, place-name headings, legend terms */
-h1, h2, h3 { font-family: var(--font-head); color: var(--ink); text-wrap: balance; }
-h1 { margin: 0; font-weight: 700; font-size: clamp(2.75rem, 4.2vw, 4.25rem); line-height: .95; letter-spacing: 0; }
-h2 {
-  margin: 0 0 12px;
-  font-weight: 700;
-  font-size: clamp(1.75rem, 2.8vw, 2.375rem);
-  line-height: 1.05;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-h3 { margin: 0 0 8px; font-weight: 700; font-size: 1.625rem; line-height: 1.1; }
-.lead { color: var(--muted); margin: 0 0 32px; font-size: 1.1875rem; line-height: 1.5; max-width: 38rem; }
-
-/* The sheet: neatline, map field, legend, route profile */
-.sheet {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "legend" "field" "profile";
-  border: 1px solid var(--ink);
-  box-shadow: 0 0 0 5px var(--paper), 0 0 0 6px var(--ink);
-  margin: 6px;
-  background: var(--paper);
-}
-.sheet-field {
-  grid-area: field;
-  position: relative;
-  min-height: clamp(300px, 80vw, 440px);
-  border-top: 1px solid var(--ink);
-  overflow: hidden;
-}
+/* Hero: the copy on paper, the real relief behind, the watch on the trail */
+.hero { position: relative; }
+.hero-inner { position: relative; z-index: 2; }
+.hero-copy { display: grid; gap: var(--space-lg); padding-block: var(--space-lg) var(--space-xl); }
+.hero h1 { max-width: none; font-size: clamp(2rem, 2.4vw + 1.3rem, 3.75rem); line-height: 1.02; }
+.hero .lede { max-width: 34ch; font-size: var(--text-lead); line-height: 1.45; }
+.hero-field { position: relative; height: clamp(320px, 86vw, 520px); overflow: hidden; border-block: 1px solid var(--line); }
 .topo, .route { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .topo .ct { fill: none; stroke: var(--contour); stroke-width: .8; opacity: .45; }
 .topo .ix { fill: none; stroke: var(--contour-index); stroke-width: 1.5; opacity: .8; }
-.route .trail { fill: none; stroke: var(--clay); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: 0; }
+.route .trail { fill: none; stroke: var(--clay); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: 0; }
+.route .trail.halo { stroke: var(--sheet); stroke-width: 15; opacity: .9; }
 .route .stop { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
-.route .stop.end { fill: var(--ink); }
 .route .peak { fill: var(--ink); }
 .route text { fill: var(--ink); paint-order: stroke; stroke: color-mix(in srgb, var(--white) 85%, transparent); stroke-width: 4px; stroke-linejoin: round; }
 .route .graticule path { fill: none; stroke: var(--graticule); stroke-width: 1; }
-.route .graticule text { font: 500 17px var(--font-num); fill: var(--graticule-ink); }
+.route .graticule text, .route .scale { display: none; }
 .route .north path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .route .north text { font: 700 24px var(--font-label); text-anchor: middle; }
-.route .scale rect { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
-.route .scale rect.w { fill: var(--sheet); }
-.route .scale text { font: 500 17px var(--font-num); text-anchor: middle; }
+.route .pin { fill: var(--pinc, var(--clay)); stroke: var(--white); stroke-width: 5; }
 @media (max-width: 760px) {
   .route text { stroke-width: 10px; }
-  .route .graticule text, .route .scale { display: none; }
   .route .north { transform: translate(1235px, 190px); }
   .route .north text { font-size: 52px; }
   .route .stop { r: 22px; }
-  .route .trail { stroke-width: 9; }
+  .route .trail { stroke-width: 12; }
+  .route .trail.halo { stroke-width: 24; }
 }
-.grat { position: absolute; font: 500 .6875rem/1 var(--font-num); color: var(--ink); background: var(--paper); padding: 3px 5px; letter-spacing: .02em; }
-.grat.br { bottom: 0; right: 0; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
-.video-hero { position: absolute; inset: 0; }
-.video-hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.sheet-legend { grid-area: legend; display: flex; flex-direction: column; gap: 16px; padding: 24px 18px; background: var(--sheet); }
-.sheet-legend .logo { width: 52px; }
-/* On phones each line of the title fits on one line. */
-.sheet-legend h1 { font-size: clamp(2rem, 10.2vw, 2.75rem); }
-.sheet-legend > p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink); max-width: 34rem; }
-.sheet-legend > p.trust { color: var(--muted); }
-.sheet-legend > p.note { color: var(--muted); font-size: .875rem; }
-.download { display: grid; gap: 0; margin-top: 4px; font: 600 .8125rem/1.2 var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
-.stores { display: grid; margin-top: 8px; border-top: 1px solid var(--ink); }
+.hero-field .watch-stage { position: absolute; right: var(--space-md); top: var(--space-lg); z-index: 2; }
+
+/* Store rows: one per platform, a link once the store page exists */
+.download { display: grid; gap: var(--space-xs); }
+.download > .soon { color: var(--muted); font-size: var(--text-sm); }
+.stores { display: grid; border-top: 1px solid var(--ink); }
 .store {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 8px 0;
+  gap: var(--space-sm);
+  min-height: 56px;
+  padding-block: var(--space-xs);
   border-bottom: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
   font: 600 1rem/1.15 var(--font-body);
-  letter-spacing: 0;
-  text-transform: none;
 }
-.store svg { width: 36px; height: 36px; padding: 6px; border: 1px solid var(--ink); background: var(--paper); color: var(--clay); }
-.store small { display: block; font: 400 .8125rem/1.3 var(--font-body); color: var(--muted); }
-a.store::after { content: ""; width: 16px; height: 16px; background: var(--clay); -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / contain no-repeat; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
-a.store { margin-top: 8px; padding: 8px 16px 8px 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
-a.store small { color: var(--on-ink-muted); }
-a.store svg { border-color: var(--paper); }
-a.store:hover::after { transform: translateX(4px); }
+.store svg { width: 24px; height: 24px; color: var(--clay); }
+.store small { display: block; font: 400 var(--text-xs)/1.3 var(--font-body); color: var(--muted); }
+a.store { padding-inline: var(--space-sm); background: var(--ink); color: var(--paper); border-bottom-color: var(--paper); }
+a.store small { color: color-mix(in srgb, var(--paper) 75%, transparent); }
+a.store:hover { background: var(--color-ink-2); }
 a.store:active { transform: translateY(1px); }
-.soon-tag { font: 500 .75rem var(--font-num); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.trust { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
-.trust svg { width: 20px; height: 20px; color: var(--go); margin-top: 2px; }
-.trust strong { display: block; font-size: 1rem; color: var(--ink); }
-.sheet-profile { grid-area: profile; padding: 24px 18px; border-top: 1px solid var(--ink); }
-.sheet > .watch-stage { grid-area: field; align-self: end; justify-self: end; z-index: 2; margin: 0 14px 34px 0; }
-.sheet > .watch-stage .watch { width: 148px; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--ink), 0 8px 18px -8px color-mix(in srgb, var(--ink) 35%, transparent); }
-.sheet > .watch-stage .glance { row-gap: 2px; }
-.sheet > .watch-stage .glance .name { font-size: 10px; }
-.sheet > .watch-stage .glance .value { font-size: 42px; }
-.sheet > .watch-stage .glance .arrow { width: 24px; height: 24px; }
-.sheet > .watch-stage .glance .age { font-size: 11px; }
-.route .pin { fill: var(--pinc, var(--clay)); stroke: var(--white); stroke-width: 5; }
+.soon-tag { font-size: var(--text-sm); color: var(--muted); }
 
-/* Index strip under the sheet: the jump links */
-.jump-slot { margin: 18px 6px 0; }
-.jump {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: center;
-  border-block: 1px solid var(--ink);
-  font: 700 clamp(1rem, .9rem + .5vw, 1.375rem)/1.2 var(--font-head);
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-.jump a {
-  flex: 1 1 0;
-  text-align: center;
-  white-space: nowrap;
-  padding: 14px 6px;
-  color: var(--ink);
-  text-decoration: none;
-  transition: background-color .2s ease;
-}
-.jump a + a { border-left: 1px solid var(--ink); }
-.jump a:hover { background: var(--sheet); }
-.jump a[aria-current] { background: var(--ink); color: var(--paper); }
-.jump .full { display: none; }
-.jump.stuck {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  background: var(--paper);
-  border-top: 0;
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 8%, transparent);
-  overflow-x: auto;
-}
-@media print { .jump.stuck { position: static; } }
-
-/* The watch inset: a round detail circle, as on a map */
-.watch-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+/* The watch: a round detail over the map, as on the wrist */
+.watch-stage { display: flex; flex-direction: column; align-items: center; }
 .watch {
   position: relative;
-  width: min(70vw, 250px);
+  width: 148px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--face);
   display: grid;
   place-items: center;
   color: var(--face-ink);
-  box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px color-mix(in srgb, var(--ink) 35%, transparent);
+  box-shadow: 0 0 0 5px var(--sheet), 0 12px 28px -10px color-mix(in srgb, var(--ink) 45%, transparent);
 }
-.glance { width: 74%; display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: center; }
-.glance .name { grid-column: 1 / -1; font: 600 14px var(--font-label); letter-spacing: .04em; color: var(--face-muted); }
-.glance .value { font: 700 clamp(56px, 16vw, 80px)/1 var(--font-label); letter-spacing: -.02em; color: var(--v, var(--white)); }
-.glance .arrow { width: 46px; height: 46px; color: var(--v, var(--white)); transition: transform .3s; }
-.glance .age { grid-column: 1 / -1; font: 600 16px var(--font-label); color: var(--a, var(--white)); min-height: 2.6em; }
+.glance { width: 74%; display: grid; grid-template-columns: 1fr auto; row-gap: var(--space-3xs); align-items: center; }
+.glance .name { grid-column: 1 / -1; font: 600 11px var(--font-label); color: var(--face-muted); }
+.glance .value { font: 700 42px/1 var(--font-label); letter-spacing: -.02em; color: var(--v, var(--white)); font-variant-numeric: tabular-nums; }
+.glance .arrow { width: 24px; height: 24px; color: var(--v, var(--white)); transition: transform .3s var(--ease-out); }
+.glance .age { grid-column: 1 / -1; font: 600 12px/1.25 var(--font-label); color: var(--a, var(--white)); min-height: 2.6em; }
 .glance .saved { display: block; color: var(--carbs-on-dark); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: .875rem; color: var(--muted); }
-.legend li { display: inline-flex; gap: 6px; align-items: center; }
-.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--face); }
-.chip { display: inline-block; font: 500 .75rem/1.4 var(--font-num); color: var(--white); background: var(--face); padding: 1px 6px; }
-.warn-chip { color: var(--warn-on-dark); }
 
-/* The example ride: an elevation profile with glucose drawn on it */
+/* The example outing, right under the map: glucose drawn over the elevation */
+.ride { padding-block: var(--space-xl) var(--space-3xl); }
 .session { margin: 0; }
-.session-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
-.session-head .title { flex-basis: 100%; font: 600 1rem var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
+.session-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-xs) var(--space-sm); margin-bottom: var(--space-xs); }
+.session-head .title { flex-basis: 100%; font: 600 var(--text-title)/1.2 var(--font-display); }
 .session-head .clock { order: 2; font: 500 1.125rem/1 var(--font-num); font-variant-numeric: tabular-nums; }
-.hint { margin: 0 0 12px; font-size: .875rem; color: var(--muted); }
-.plot {
-  position: relative;
-  height: clamp(180px, 22vw, 240px);
-  background: var(--sheet);
-  border: 1px solid var(--ink);
-  cursor: ew-resize;
-  touch-action: pan-y;
-}
-.plot:has(input:focus-visible) { outline: 2px solid var(--clay); outline-offset: 3px; }
+.hint { margin: 0 0 var(--space-sm); font-size: var(--text-sm); color: var(--muted); }
+.plot { position: relative; height: clamp(180px, 22vw, 260px); background: var(--sheet); border: 1px solid var(--line); cursor: ew-resize; touch-action: pan-y; }
+.plot:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .plot .tick, .plot .thr, .plot .mark-label { position: absolute; font: 500 .75rem var(--font-num); color: var(--muted); pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -575,139 +455,80 @@ a.store:active { transform: translateY(1px); }
 .plot .tick.end { transform: none; }
 .plot .thr { right: 10px; transform: translateY(-50%); }
 .plot .mark-label { top: 8px; transform: translateX(6px); color: var(--carbs); font-weight: 600; }
-.plot .gap-label { display: none; position: absolute; top: 8px; transform: translateX(-50%); font: 500 .75rem var(--font-num); color: var(--muted); pointer-events: none; white-space: nowrap; }
+.plot .gap-label { display: none; position: absolute; top: 8px; transform: translateX(-50%); font-size: .75rem; color: var(--muted); pointer-events: none; white-space: nowrap; }
 .cursor { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -1px; background: var(--ink); opacity: .35; pointer-events: none; }
-.dot { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 3px var(--sheet), 0 0 0 4px var(--ink); pointer-events: none; }
-.read { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sheet); pointer-events: none; }
+.dot { position: absolute; width: 16px; height: 16px; translate: -50% -50%; border-radius: 50%; background: var(--dotc, var(--ink)); box-shadow: 0 0 0 3px var(--sheet), 0 0 0 4px var(--ink); pointer-events: none; }
+.read { position: absolute; width: 12px; height: 12px; translate: -50% -50%; border-radius: 50%; border: 2px solid var(--ink); background: var(--sheet); pointer-events: none; }
 .read[hidden] { display: none; }
+.ride-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-sm); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--muted); }
+.legend li { display: inline-flex; gap: var(--space-xs); align-items: center; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--face); }
+.chip { display: inline-block; font: 500 .75rem/1.4 var(--font-num); color: var(--white); background: var(--face); padding: var(--space-3xs) var(--space-xs); }
+.warn-chip { color: var(--warn-on-dark); }
 .replay {
   position: relative;
   min-height: 44px;
-  margin-top: 12px;
-  font: 500 .8125rem var(--font-num);
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font: 500 var(--text-sm) var(--font-body);
   color: var(--ink);
   background: transparent;
   border: 1px solid var(--ink);
-  padding: 8px 12px;
+  padding: var(--space-xs) var(--space-md);
   cursor: pointer;
+  white-space: nowrap;
 }
 .replay:hover { background: var(--sheet); }
-.replay::after { content: ""; position: absolute; inset: -6px -2px; }
+.replay:active { transform: translateY(1px); }
 .replay[data-playing="true"] .if-stop, .replay[data-playing="false"] .if-play { display: none; }
-.mini { display: inline; margin-right: auto; order: 1; font: 500 .9375rem var(--font-num); font-variant-numeric: tabular-nums; }
+.mini { display: block; flex-basis: 100%; order: 1; white-space: nowrap; font: 500 .9375rem var(--font-num); font-variant-numeric: tabular-nums; }
 .mini b { font: 600 1.25rem/1 var(--font-num); }
-.mini .tr { width: .9em; height: .9em; vertical-align: -.08em; margin-left: 4px; }
+.mini .tr { display: inline-block; width: .9em; height: .9em; vertical-align: -.08em; margin-left: var(--space-2xs); }
 body.watch-on .mini { visibility: hidden; }
-.session-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 12px; font-size: .875rem; color: var(--muted); }
-.keys { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.keys span { display: inline-flex; align-items: center; gap: 6px; }
+.session-foot { display: grid; gap: var(--space-sm); margin-top: var(--space-md); font-size: var(--text-sm); color: var(--muted); }
+.session-foot > :last-child { max-width: 72ch; }
+.keys { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
+.keys span { display: inline-flex; align-items: center; gap: var(--space-xs); }
 .keys b { display: inline-block; width: 18px; height: 3px; background: var(--k); }
 .keys b.dash { background: repeating-linear-gradient(90deg, var(--carbs) 0 5px, transparent 5px 9px); height: 2px; }
 .keys b.area { height: 10px; }
 .keys b.ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sheet); }
 
-/* Sections: place name in the margin column, content on the sheet */
-main > section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: 48px;
-  padding-block: 44px;
-  border-top: 1px solid var(--ink);
-  scroll-margin-top: 24px;
-}
-main > section > * { min-width: 0; }
-main > section > h2 { margin-bottom: 24px; }
-main > section:first-of-type { margin-top: 56px; }
-@media (min-width: 1024px) {
-  main > section { position: relative; }
-  main > section::before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px);
-  }
-  main > section > h2 { padding-left: 32px; }
-  main > section > h2::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: .1em;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    border: 2.5px solid var(--ink);
-    background: var(--paper);
-  }
-  main > section#avis::before { bottom: auto; height: 40px; }
-}
+/* Questions: the page answers what a careful athlete would ask, one per screen */
+.qa { display: grid; gap: var(--space-xl) var(--gap-columns); padding-block: var(--section-gap-s); border-top: 1px solid var(--line); scroll-margin-top: var(--space-lg); }
+.qa > * { min-width: 0; }
+.qa > h2 { max-width: 16ch; font-size: clamp(2rem, 1.4vw + 1.25rem, 2.75rem); }
+.answer { display: grid; gap: var(--space-lg); align-content: start; }
+.answer > p { max-width: 62ch; }
+.band { background: var(--band-paper); }
+.band > .qa { border-top: 0; padding-block: var(--section-gap); }
+#caracteristiques { border-top: 0; padding-top: var(--space-xl); }
+#seguretat { padding-block: var(--section-gap-l); }
 
 /* Data path: two routes with stations */
-.paths { display: grid; gap: 40px; }
-.path h3 { margin-bottom: 18px; }
-.path p { color: var(--muted); max-width: 36rem; margin: 16px 0 0; }
+.paths { display: grid; gap: var(--space-xl); }
+.path h3 { margin-bottom: var(--space-md); }
+.path p { color: var(--muted); max-width: 40rem; margin: var(--space-md) 0 0; }
 .chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .chain li { flex: 1 1 0; min-width: 0; position: relative; padding: 0 0 20px 32px; font: 600 1rem/1.3 var(--font-label); }
-.chain li small { display: block; font: 400 .8125rem/1.35 var(--font-body); color: var(--muted); margin-top: 3px; }
-.chain li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  z-index: 1;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  background: var(--paper);
-}
+.chain li small { display: block; font: 400 var(--text-xs)/1.35 var(--font-body); color: var(--muted); margin-top: var(--space-3xs); }
+.chain li::before { content: ""; position: absolute; left: 0; top: 2px; z-index: 1; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
 .chain li:not(:last-child)::after { content: ""; position: absolute; top: 15px; bottom: -2px; left: 5.5px; width: 3px; background: var(--ink); }
 .chain li.slow:not(:last-child)::after { width: 2px; left: 6px; background: repeating-linear-gradient(180deg, var(--ink) 0 7px, transparent 7px 12px); }
 .chain li.app::before { width: 17px; height: 17px; top: 0; left: -2px; border-radius: 0; background: var(--clay); border-color: var(--ink); }
 .chain li:last-child::before { background: var(--ink); }
 
-/* What it does: a map legend, symbol and term */
-.features { display: grid; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.feature { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: center; padding-block: 18px; }
-.feature + .feature { border-top: 1px solid var(--line); }
-.feature .ficon { width: 44px; height: 44px; padding: 8px; border: 1px solid var(--ink); background: var(--sheet); color: var(--clay); }
-.feature h3 { margin: 0; font-size: 1.625rem; line-height: 1.05; }
-.feature p { grid-column: 1 / -1; margin: 10px 0 0; color: var(--muted); max-width: 40rem; }
+/* What it does: named moments, term and answer */
+.features { display: grid; border-top: 1px solid var(--ink); }
+.feature { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--space-sm); align-items: baseline; padding-block: var(--space-lg); border-bottom: 1px solid var(--line); }
+.feature .ficon { width: 24px; height: 24px; color: var(--clay); align-self: start; margin-top: var(--space-2xs); }
+.feature h3 { margin: 0; }
+.feature p { grid-column: 2; margin: var(--space-xs) 0 0; color: var(--muted); max-width: 52ch; }
 
-/* What you need, and the sheet index of compatible watches */
-.compat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
-.need { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; align-content: start; border-top: 1px solid var(--ink); }
-.need li { padding: 14px 0 14px 26px; position: relative; border-bottom: 1px solid var(--line); }
-.need li::before { content: ""; position: absolute; left: 2px; top: 1.3em; width: 9px; height: 9px; background: var(--clay); border: 1px solid var(--ink); }
-.need strong { display: block; }
-.need span.sub { color: var(--muted); font-size: .9375rem; }
-.watches { border: 1px solid var(--ink); background: var(--sheet); padding: 20px 18px; }
-.watches > h3 { margin-bottom: 4px; }
-.watches > p { color: var(--muted); margin: 0 0 12px; font-size: .9375rem; }
-.models summary { cursor: pointer; list-style: none; padding-block: 12px; font-weight: 600; }
-.models summary::-webkit-details-marker { display: none; }
-.models summary::before { content: ""; flex: none; width: 12px; height: 12px; margin-right: 10px; background: linear-gradient(var(--clay), var(--clay)) center / 100% 2px no-repeat, linear-gradient(var(--clay), var(--clay)) center / 2px 100% no-repeat; display: inline-block; vertical-align: .05em; }
-.models[open] summary::before, .more[open] summary::before { background-size: 100% 2px, 0 0; }
-.models summary > span:last-child { display: block; padding-left: 22px; font-weight: 400; font-size: .875rem; color: var(--muted); }
-.models[open] summary { margin-bottom: 8px; }
-.families { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
-.family { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.family h4 { margin: 0 0 4px; font: 600 .8125rem/1.3 var(--font-label); letter-spacing: .12em; text-transform: uppercase; color: var(--link); }
-.family ul { list-style: none; margin: 0; padding: 0; font-size: .875rem; line-height: 1.5; }
-.watches .planned { margin: 16px 0 0; color: var(--muted); font-size: .875rem; }
-
-/* The guide: stages along a route */
-.os-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0 0 32px; }
-#os-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-#os-pick > span { grid-column: 1 / -1; margin: 0 0 10px; }
-.os-pick > span { font: 600 .8125rem var(--font-label); letter-spacing: .12em; text-transform: uppercase; margin-right: 14px; }
+/* The app: one phone you can use */
+.app-pick { display: flex; }
 .os-pick button {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 var(--space-md);
   font: 600 .9375rem var(--font-body);
   color: var(--ink);
   background: transparent;
@@ -716,80 +537,13 @@ main > section:first-of-type { margin-top: 56px; }
 }
 .os-pick button + button { border-left: 0; }
 .os-pick button:hover { background: var(--sheet); }
+.os-pick button:active { transform: translateY(1px); }
 .os-pick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.app-pick { justify-content: center; margin: 0 0 28px; }
 body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none !important; }
 .os-line { display: block; }
-.steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 40px; display: grid; max-width: 40rem; }
-.steps > li { counter-increment: step; position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 18px; padding-bottom: 22px; }
-.steps > li::before {
-  content: counter(step);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  background: var(--paper);
-  display: grid;
-  place-items: center;
-  font: 500 .9375rem/1 var(--font-num);
-  position: relative;
-  z-index: 1;
-}
-.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: repeating-linear-gradient(180deg, var(--clay) 0 6px, transparent 6px 11px); }
-.steps > li > * { padding-top: 4px; }
-.steps strong { display: block; }
-.warn {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px 16px;
-  max-width: 44rem;
-  margin: 0 0 40px;
-  padding: 20px 18px;
-  border: 1px solid var(--ink);
-  background: var(--sheet);
-}
-.warn svg { width: 36px; height: 36px; color: var(--clay); }
-.warn h3 { margin-bottom: 6px; }
-.warn p { margin: 0 0 8px; }
-.guide-grid { max-width: 48rem; border-top: 1px solid var(--ink); }
-.guide-grid > div { min-width: 0; }
-.guide-grid ul { padding-left: 1.1em; margin: 8px 0 0; }
-.guide-grid li { margin-bottom: 8px; }
-.more { border-bottom: 1px solid var(--line); }
-.more summary { display: flex; align-items: center; gap: 14px; min-height: 56px; padding-block: 8px; cursor: pointer; list-style: none; }
-.more summary::-webkit-details-marker { display: none; }
-.more summary::before { content: ""; flex: none; width: 12px; height: 12px; margin-right: 10px; background: linear-gradient(var(--clay), var(--clay)) center / 100% 2px no-repeat, linear-gradient(var(--clay), var(--clay)) center / 2px 100% no-repeat; }
-.more summary h3 { margin: 0; }
-.more > :not(summary) { margin-left: 26px; }
-.more[open] { padding-bottom: 22px; }
-.zones { display: grid; gap: 10px; margin: 16px 0 12px; max-width: 24rem; }
-.zone-row { display: grid; gap: 4px; padding: 4px; background: var(--face); color: var(--white); font: 600 15px var(--font-label); border-radius: 8px; }
-.zone-row.two { grid-template-columns: 1fr 1fr; }
-.zone-row.three { grid-template-columns: 1fr 1fr 1fr; }
-.zone-row div { border: 1px dashed color-mix(in srgb, var(--white) 35%, transparent); border-radius: 6px; padding: 12px 8px; text-align: center; }
-.zone-row .c { color: var(--carbs-on-dark); }
-.zone-row .i { color: var(--insulin-on-dark); }
-.zone-caption { font-size: .875rem; color: var(--muted); max-width: 34rem; }
-
-/* If something is not working: notes in a ruled table */
-.trouble-lead { color: var(--muted); margin: 0 0 24px; max-width: 40rem; }
-.trouble dl { margin: 0; border-top: 1px solid var(--ink); }
-.trouble-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); }
-.trouble dt { font-weight: 600; }
-.trouble dd { margin: 0; color: var(--muted); max-width: 38rem; }
-.trouble-foot { margin: 24px 0 0; max-width: 40rem; }
-.trouble-foot a, .closing a { overflow-wrap: anywhere; }
-section#avis { border-top: 0; padding-block: 0 64px; }
-.disclaimer { max-width: 44rem; padding: 20px 18px; border: 1px solid var(--ink); background: var(--sheet); }
-.disclaimer p { margin: 0; max-width: 40rem; }
-.closing { margin: 40px 0 0; max-width: 34rem; font: 600 2rem/1.2 var(--font-head); text-wrap: balance; }
-
-/* The app section: the phone stays a real device */
-.app-show .lead { margin-inline: 0; }
-.app-show .app-pick, .app-show .device, .app-show .app-note { justify-self: center; }
-.app-show { justify-items: stretch; }
-.device { margin: 8px auto 0; width: min(320px, 82vw); padding: 10px; border-radius: 44px; background: var(--device); box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--ink) 35%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
-.device.ios { border-radius: 56px; padding: 11px; }
+.devices { justify-self: center; }
+.device { margin: 0 auto; width: min(320px, 82vw); padding: var(--space-sm); border-radius: 44px; background: var(--device); box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--ink) 35%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+.device.ios { border-radius: 56px; }
 .screen { position: relative; aspect-ratio: 1080 / 2400; border-radius: 34px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; text-align: left; }
 .device.ios .screen { aspect-ratio: 1206 / 2622; border-radius: 46px; }
 .screen img { display: block; width: 100%; height: auto; }
@@ -797,181 +551,292 @@ section#avis { border-top: 0; padding-block: 0 64px; }
 .tabbar { position: relative; }
 .scroller { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: auto; -webkit-mask-image: linear-gradient(var(--ink) calc(100% - 36px), transparent); mask-image: linear-gradient(var(--ink) calc(100% - 36px), transparent); }
 .scroller::-webkit-scrollbar { display: none; }
-.scroller:focus-visible { outline: 2px solid var(--clay); outline-offset: -3px; }
+.scroller:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -3px; }
 .scroller.at-end { -webkit-mask-image: none; mask-image: none; }
 .view { position: relative; }
 .hot { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 12px; }
 .hot:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
-.hot:focus-visible { outline: 2px solid var(--clay); outline-offset: 0; }
+.hot:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; }
 .hot.open { left: 4%; width: 92%; top: 38.7%; height: 9.7%; }
 .device.ios .hot.open { left: 4%; width: 92%; top: 46.6%; height: 12.9%; }
-.hot.open.hint { animation: tap-hint 1.6s ease-in-out 2; }
+.hot.open.hint { animation: tap-hint 1.6s var(--ease-in-out) 2; }
 @keyframes tap-hint { 50% { background: color-mix(in srgb, var(--clay) 10%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--clay) 45%, transparent) inset; } }
-.back { position: sticky; top: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0 -52px 10px; border: 0; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 1px 6px color-mix(in srgb, var(--ink) 18%, transparent); cursor: pointer; }
+.back { position: sticky; top: var(--space-xs); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: var(--space-xs) 0 calc(-44px - var(--space-xs)) var(--space-xs); border: 0; border-radius: 50%; background: var(--white); color: var(--ink); box-shadow: 0 1px 6px color-mix(in srgb, var(--ink) 18%, transparent); cursor: pointer; }
 .back svg { width: 20px; height: 20px; }
-.back:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
 .tabs { position: absolute; inset: 0 0 25% 0; display: grid; grid-template-columns: repeat(3, 1fr); }
 .tabs button { position: relative; border: 0; background: transparent; cursor: pointer; }
 .tabs button::after { content: ""; position: absolute; inset: -10px 0 0; }
-.tabs button:hover { background: color-mix(in srgb, var(--white) 5%, transparent); }
-.tabs button:focus-visible { outline: 2px solid var(--clay); outline-offset: -3px; border-radius: 12px; }
+.tabs button:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.tabs button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -3px; border-radius: 12px; }
 .app-show[data-platform="ios"] .device.android, .app-show[data-platform="android"] .device.ios { display: none; }
-.app-note { margin: 16px auto 0; font-size: .875rem; color: var(--muted); text-align: center; }
+.app-note { font-size: var(--text-sm); color: var(--muted); }
 
-/* Colophon: contact, policies, and the freshness scale the watch uses */
-footer { border-top: 1px solid var(--ink); box-shadow: 0 -5px 0 var(--paper), 0 -6px 0 var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 40px; padding-block: 32px 64px; margin-top: 6px; font-size: .875rem; color: var(--muted); }
-footer a { color: var(--ink); position: relative; }
-footer a::after { content: ""; position: absolute; inset: -12px -4px; }
+/* Does it work with mine: the needs, then the watches */
+.need { list-style: none; padding: 0; margin: 0; display: grid; border-top: 1px solid var(--ink); }
+.need li { padding: var(--space-md) 0 var(--space-md) var(--space-lg); position: relative; border-bottom: 1px solid var(--line); }
+.need li::before { content: ""; position: absolute; left: 2px; top: 1.45em; width: 9px; height: 9px; background: var(--clay); }
+.need strong { display: block; }
+.need span.sub { color: var(--muted); font-size: .9375rem; }
+.watches { display: grid; gap: var(--space-sm); }
+.watches > p { color: var(--muted); font-size: .9375rem; }
+.models summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-xs); min-height: 44px; cursor: pointer; list-style: none; font-weight: 600; }
+.models summary::-webkit-details-marker { display: none; }
+.models summary::before, .more summary::before { content: ""; flex: none; width: 12px; height: 12px; margin-right: var(--space-xs); background: linear-gradient(var(--clay), var(--clay)) center / 100% 2px no-repeat, linear-gradient(var(--clay), var(--clay)) center / 2px 100% no-repeat; }
+.models[open] summary::before, .more[open] summary::before { background-size: 100% 2px, 0 0; }
+.models summary > span:last-child { flex-basis: 100%; padding-left: 20px; font-weight: 400; font-size: var(--text-sm); color: var(--muted); }
+.families { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--space-md) var(--space-lg); margin-top: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--line); }
+.family h4 { margin: 0 0 var(--space-2xs); font: 600 1rem/1.3 var(--font-display); color: var(--link); }
+.family ul { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); line-height: 1.5; }
+.planned, .note { color: var(--muted); font-size: var(--text-sm); }
+
+/* Is it safe: the answer set as the statement it is */
+.statement { font: 700 clamp(1.75rem, 1.5vw + 1rem, 2.5rem)/1.1 var(--font-display); letter-spacing: var(--tracking-display); color: var(--ink); max-width: 18ch; text-wrap: balance; }
+.disclaimer { max-width: 44rem; padding: var(--space-lg); border: 1px solid var(--ink); background: var(--sheet); }
+.disclaimer p { max-width: 40rem; }
+
+/* Where to get it: the stores again, beside one last screen */
+.close .download { max-width: 28rem; }
+.last-screen { margin: 0; justify-self: center; width: min(300px, 76vw); aspect-ratio: 1206 / 1900; overflow: hidden; border-radius: 40px; box-shadow: 0 30px 60px -24px color-mix(in srgb, var(--ink) 30%, transparent); }
+.last-screen img { width: 100%; height: auto; }
+
+/* Letter close: the sign-off, then the colophon */
+.letter { display: grid; gap: var(--space-xl); padding-block: var(--section-gap-s) var(--space-2xl); border-top: 1px solid var(--ink); }
+.closing { font: 600 clamp(1.5rem, 1.2vw + 1rem, 2.25rem)/1.25 var(--font-display); max-width: 30ch; text-wrap: balance; }
+.closing a, .trouble-foot a { overflow-wrap: anywhere; }
+.sign { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
 .mail { color: var(--ink); font-weight: 600; text-decoration-color: var(--clay); overflow-wrap: anywhere; }
-.copy { position: relative; margin-left: 8px; padding: 4px 10px; font: 500 .75rem var(--font-num); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--ink); cursor: pointer; vertical-align: 1px; }
+.copy { position: relative; min-height: 36px; padding: var(--space-2xs) var(--space-sm); font: 500 var(--text-sm) var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--ink); cursor: pointer; }
 .copy:hover { background: var(--sheet); }
-.copy::after { content: ""; position: absolute; inset: -12px -4px; }
-.scale { grid-column: 1 / -1; display: grid; gap: 8px; max-width: 36rem; margin-bottom: clamp(1rem, 2.5vw, 1.5625rem); }
-.scale-title { font: 600 .75rem var(--font-label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+.copy:active { transform: translateY(1px); }
+.copy::after { content: ""; position: absolute; inset: -6px -4px; }
+.colophon { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--muted); }
+.colophon a { color: var(--ink); }
+
+/* The guide page */
+.page-head { display: grid; gap: var(--space-md); padding-block: var(--space-2xl) var(--space-xl); }
+.guide-sec { padding-block: var(--space-xl) var(--section-gap-s); display: grid; gap: var(--space-xl); }
+.guide-sec + .guide-sec { border-top: 1px solid var(--line); padding-top: var(--section-gap-s); }
+#os-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) 0; }
+#os-pick > span { margin-right: var(--space-md); font-weight: 600; font-size: var(--text-sm); }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; max-width: 44rem; }
+.steps > li { counter-increment: step; position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: var(--space-md); padding-bottom: var(--space-lg); }
+.steps > li::before { content: counter(step); width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); display: grid; place-items: center; font: 500 .9375rem/1 var(--font-num); position: relative; z-index: 1; }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: repeating-linear-gradient(180deg, var(--clay) 0 6px, transparent 6px 11px); }
+.steps > li > * { padding-top: var(--space-2xs); }
+.steps strong { display: block; }
+.warn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs) var(--space-md); max-width: 44rem; padding: var(--space-lg); border: 1px solid var(--ink); background: var(--sheet); }
+.warn svg { width: 32px; height: 32px; color: var(--clay); }
+.warn h3 { margin-bottom: var(--space-2xs); }
+.guide-grid { max-width: 48rem; border-top: 1px solid var(--ink); }
+.guide-grid ul { padding-left: 1.1em; margin: var(--space-xs) 0 0; }
+.guide-grid li { margin-bottom: var(--space-xs); }
+.more { border-bottom: 1px solid var(--line); }
+.more summary { display: flex; align-items: center; min-height: 56px; padding-block: var(--space-xs); cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary h3 { margin: 0; }
+.more > :not(summary) { margin-left: 20px; }
+.more[open] { padding-bottom: var(--space-lg); }
+.zones { display: grid; gap: var(--space-sm); margin: var(--space-md) 0 var(--space-sm); max-width: 24rem; }
+.zone-row { display: grid; gap: var(--space-2xs); padding: var(--space-2xs); background: var(--face); color: var(--white); font: 600 15px var(--font-label); border-radius: 8px; }
+.zone-row.two { grid-template-columns: 1fr 1fr; }
+.zone-row.three { grid-template-columns: 1fr 1fr 1fr; }
+.zone-row div { border: 1px dashed color-mix(in srgb, var(--white) 35%, transparent); border-radius: 6px; padding: var(--space-sm) var(--space-xs); text-align: center; }
+.zone-row .c { color: var(--carbs-on-dark); }
+.zone-row .i { color: var(--insulin-on-dark); }
+.zone-caption { font-size: var(--text-sm); color: var(--muted); max-width: 60ch; }
+.trouble dl { margin: 0; border-top: 1px solid var(--ink); }
+.trouble-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs) var(--space-xl); padding-block: var(--space-md); border-bottom: 1px solid var(--line); }
+.trouble dt { font-weight: 600; }
+.trouble dd { margin: 0; color: var(--muted); max-width: 40rem; }
+.trouble-foot { max-width: 44rem; }
+.scale { display: grid; gap: var(--space-xs); max-width: 36rem; }
 .scale-bar { display: grid; grid-template-columns: 10fr 5fr 5fr; height: 10px; border: 1px solid var(--ink); }
 .scale-bar span:nth-child(1) { background: var(--ink); }
 .scale-bar span:nth-child(2) { background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 6px); }
-.scale-marks { display: grid; grid-template-columns: 10fr 5fr 5fr; font: 500 .8125rem var(--font-num); color: var(--ink); }
-.scale-marks span { display: grid; gap: 2px; }
-.scale-marks small { font: 400 .8125rem/1.35 var(--font-body); color: var(--muted); }
+.scale-marks { display: grid; grid-template-columns: 10fr 5fr 5fr; font: 500 var(--text-xs) var(--font-num); color: var(--ink); }
+.scale-marks span { display: grid; gap: var(--space-3xs); }
+.scale-marks small { font: 400 var(--text-xs)/1.35 var(--font-body); color: var(--muted); }
 
 /* Policies in dialogs; the links still go to the pages without JavaScript */
-dialog.policy { width: calc(100% - 32px); max-width: 44rem; max-height: min(86vh, 900px); padding: 0; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 5px var(--sheet), 0 0 0 6px var(--ink), 0 16px 32px -12px color-mix(in srgb, var(--ink) 40%, transparent); overflow: hidden; }
+dialog.policy { width: calc(100% - 32px); max-width: 44rem; max-height: min(86vh, 900px); padding: 0; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink); box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--ink) 40%, transparent); overflow: hidden; }
 dialog.policy[open] { display: flex; flex-direction: column; }
 dialog.policy::backdrop { background: color-mix(in srgb, var(--face) 55%, transparent); }
 html:has(dialog.policy[open]) { overflow: clip; }
-.policy-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 20px 0; }
-.policy-head h2 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.625rem); }
+.policy-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg) var(--space-lg) 0; }
+.policy-head h2 { margin: 0; font-size: var(--text-title); }
 .policy-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
 .policy-close:hover { background: var(--paper); }
 .policy-close svg { width: 18px; height: 18px; }
-.policy-updated { margin: 4px 20px 0; font: 500 .8125rem var(--font-num); color: var(--muted); }
-.policy-body { overflow-y: auto; padding: 16px 20px 28px; overscroll-behavior: contain; }
-.policy-body > div { display: flex; flex-direction: column; gap: 14px; }
-.policy-body h3 { font-size: 1.25rem; margin: 12px 0 0; }
+.policy-updated { margin: var(--space-2xs) var(--space-lg) 0; font: 500 var(--text-xs) var(--font-num); color: var(--muted); }
+.policy-body { overflow-y: auto; padding: var(--space-md) var(--space-lg) var(--space-xl); overscroll-behavior: contain; }
+.policy-body > div { display: flex; flex-direction: column; gap: var(--space-sm); }
+.policy-body h3 { font-size: 1.25rem; margin: var(--space-sm) 0 0; }
 .policy-body p, .policy-body ul { margin: 0; max-width: 38rem; }
-.policy-body ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.policy-body ul { padding-left: 1.2em; display: grid; gap: var(--space-xs); }
 .policy-body .lead { font-size: 1.0625rem; margin: 0; }
 .policy-body .data { margin: 0; border-top: 1px solid var(--ink); }
-.policy-body .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.policy-body .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs) var(--space-md); padding: var(--space-sm) 0; border-bottom: 1px solid var(--line); }
 .policy-body .row dd { margin: 0; color: var(--muted); }
-.policy-body .notice { padding: 12px 14px; border: 1px solid var(--ink); background: var(--paper); }
-.policy-body .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.policy-body .notice { padding: var(--space-sm) var(--space-md); border: 1px solid var(--ink); background: var(--paper); }
+.policy-body .contact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
 .policy-body .email { font-weight: 600; }
-.policy-body a { color: var(--link); }
 
-/* The one authored moment: the route draws itself across the map; everything else stays still */
+/* The one authored moment: the route draws itself across the map */
 @media (prefers-reduced-motion: no-preference) {
-  .route .trail { animation: draw 2.4s cubic-bezier(.16, 1, .3, 1) .3s both; }
-  .route .stop.end, .route .peak, .route text { animation: appear .5s ease-out 2.2s both; }
+  .route .trail { animation: draw 2.4s var(--ease-out) .3s both; }
+  .route .peak, .route text { animation: appear .5s var(--ease-out) 2.2s both; }
 }
 @keyframes draw { from { stroke-dashoffset: var(--len); } }
 @keyframes appear { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
-}
 
 /* Wider screens add columns; the base above is the phone */
 @media (min-width: 561px) {
-  .wrap { padding-inline: 20px; }
-  .sheet-legend { padding: 28px 28px 24px; }
-  .sheet-legend h1 { font-size: clamp(2.75rem, 4.2vw, 4.25rem); }
-  .sheet-profile { padding: 28px 32px 32px; }
-  .watches { padding: 24px 28px; }
-  .warn { grid-template-columns: 36px minmax(0, 1fr); padding: 22px 24px; }
+  .warn { grid-template-columns: 32px minmax(0, 1fr); }
   .warn svg { grid-row: 1 / span 3; }
-  .disclaimer { padding: 22px 28px; }
-  #os-pick { display: flex; }
-  #os-pick > span { margin: 0 14px 0 0; }
   .policy-body .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
-  .policy-head { padding-left: 28px; }
-  .policy-body { padding-inline: 28px; }
-  .policy-updated { margin-inline: 28px; }
-}
-@media (min-width: 641px) {
-  .jump .full { display: inline; }
-  .jump .short { display: none; }
-  .jump { letter-spacing: .1em; }
-  .jump a { padding-inline: 12px; }
+  .policy-head { padding-inline: var(--space-xl); }
+  .policy-body { padding-inline: var(--space-xl); }
+  .policy-updated { margin-inline: var(--space-xl); }
 }
 @media (min-width: 761px) {
-  main > section { padding-block: 64px; }
-  .feature { grid-template-columns: 44px minmax(0, 13rem) minmax(0, 1fr); column-gap: 20px; align-items: start; }
-  .feature h3 { margin-top: 6px; }
-  .feature p { grid-column: auto; margin-top: 8px; }
   .chain { flex-direction: row; }
-  .chain li { padding: 30px 14px 0 0; }
+  .chain li { padding: calc(var(--space-lg) + var(--space-xs)) var(--space-md) 0 0; }
   .chain li::before { top: 6px; }
   .chain li.app::before { top: 4px; }
   .chain li:not(:last-child)::after { top: 11.5px; bottom: auto; left: 13px; right: 0; width: auto; height: 3px; }
   .chain li.slow:not(:last-child)::after { height: 2px; top: 12px; left: 13px; width: auto; background: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 12px); }
   .plot .gap-label { display: block; }
-  .trouble-row { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 8px 32px; }
-  .watch { width: min(100%, 270px); }
-  footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .trouble-row { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
+  .feature { grid-template-columns: 24px minmax(0, 14rem) minmax(0, 1fr); }
+  .feature p { grid-column: 3; margin-top: 0; }
+  .watch { width: 190px; }
+  .glance .name { font-size: 13px; }
+  .glance .value { font-size: 54px; }
+  .glance .arrow { width: 32px; height: 32px; }
+  .glance .age { font-size: 14px; }
 }
 @media (min-width: 861px) {
   .mini { display: none; }
-  .session-head { flex-wrap: nowrap; align-items: baseline; }
+  .session-head { flex-wrap: nowrap; }
   .session-head .title { flex-basis: auto; }
   .session-head .clock { order: 0; font-size: 1.375rem; }
 }
 @media (min-width: 1024px) {
-  .sheet { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "field legend" "profile profile"; }
-  .sheet.has-video { grid-template-areas: "field legend" "watch watch" "profile profile"; }
-  .sheet-field { min-height: clamp(340px, 50vh, 600px); border-top: 0; border-right: 1px solid var(--ink); }
-  .sheet-legend .logo { width: 64px; }
-  .sheet > .watch-stage { margin: 0 36px 48px 0; }
-  .sheet > .watch-stage .watch { width: 200px; box-shadow: 0 0 0 6px var(--paper), 0 0 0 7px var(--ink), 0 10px 24px -8px color-mix(in srgb, var(--ink) 35%, transparent); }
-  .sheet > .watch-stage .glance { row-gap: 6px; }
-  .sheet > .watch-stage .glance .name { font-size: 14px; }
-  .sheet > .watch-stage .glance .value { font-size: 58px; }
-  .sheet > .watch-stage .glance .arrow { width: 36px; height: 36px; }
-  .sheet > .watch-stage .glance .age { font-size: 14px; }
-  .sheet.has-video > .watch-stage { grid-area: watch; justify-self: center; margin: 24px 0 0; }
-  main > section { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
-  main > section > * { grid-column: 2; }
-  main > section > h2 { grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; z-index: 1; margin-bottom: 12px; }
-  .compat { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .hero { min-height: min(calc(100svh - var(--nav-h) - var(--space-2xl)), 820px); display: grid; align-items: center; }
+  .hero-field { position: absolute; inset: 0; height: auto; border-block: 0; }
+  .hero-inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); padding-block: var(--space-2xl); }
+  .logo { width: 88px; }
+  .hero h1 { font-size: clamp(2.75rem, 1.9vw + 1.4rem, 3.75rem); }
+  .hero-copy { grid-column: 7 / -1; padding: var(--space-xl); background: var(--sheet); box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .hero-field .watch-stage { right: auto; bottom: auto; top: 56%; left: max(var(--gutter), calc(40% - 290px)); transform: translateY(-50%); }
+  .watch { width: 240px; }
+  .glance .name { font-size: 14px; }
+  .glance .value { font-size: 72px; }
+  .glance .arrow { width: 40px; height: 40px; }
+  .glance .age { font-size: 16px; }
+  .ride { padding-top: var(--space-xl); }
+  .qa { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .qa > h2 { grid-column: 1 / span 5; }
+  .qa > .answer { grid-column: 6 / -1; }
+  .qa > .wide { grid-column: 1 / -1; }
+  .paths { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-2xl); }
+  .app-show > .answer { grid-column: 1 / span 5; }
+  .app-show > .devices { grid-column: 7 / -1; grid-row: 1 / span 2; }
+  .compat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); }
+  .close > .answer { grid-column: 1 / span 6; }
+  .close > .last-screen { grid-column: 8 / -1; grid-row: 1 / span 2; }
+  #guia { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; }
+  #guia > h2, #guia > #os-pick { grid-column: 1 / -1; }
+  #guia > .steps { grid-column: 1 / span 6; grid-row: 3 / span 2; }
+  #guia > .warn { grid-column: 8 / -1; grid-row: 3; }
+  #guia > .guide-grid { grid-column: 8 / -1; grid-row: 4; }
+  .letter { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .letter > * { grid-column: 1 / span 8; }
+  .colophon { grid-column: 1 / -1; }
 }
 """.replace("__LOGO__", LOGO)
 
-HTML = f"""<meta charset="utf-8">
+HEAD = f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glycosport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
 <style>
 {CSS}</style>
+"""
 
-<div class="wrap">
-  <header class="bar" id="inici">
-    <div class="langs" role="group" aria-label="Idioma">
-      <button type="button" data-set="ca" lang="ca" aria-label="Català" aria-pressed="true">CA</button>
-      <button type="button" data-set="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
-      <button type="button" data-set="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+
+def nav(link_href, link_text):
+    """The nav: the mark home at one edge; one link and the languages at the other.
+    @L@ becomes the page's language; the languages are filled in per page."""
+    return f"""<header class="nav container">
+    <a class="logo-link" href="@L@.html"><span class="logo" role="img" aria-label="Glycosport"></span></a>
+    <nav class="nav-links" aria-label="Glycosport">
+      <a href="{link_href}">{link_text}</a>
+      <div class="langs" role="group" aria-label="Idioma"></div>
+    </nav>
+  </header>"""
+
+
+FOOTER = f"""<footer class="letter container">
+    <div class="sign">
+      {t("Si el proves, m'agradarà saber com et va en les teves activitats. Escriu-me: " + MAIL + ".",
+         "Si lo pruebas, me gustará saber cómo te va en tus actividades. Escríbeme: " + MAIL + ".",
+         "If you try it, I'd love to hear how it goes in your activities. Write to me: " + MAIL + ".", "p", "closing")}
+      <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia l'adreça", "Copia la dirección", "Copy the address")}</button>
     </div>
-  </header>
+    <div class="colophon">
+      <a href="privacy-policy.html">{t("Política de privadesa", "Política de privacidad", "Privacy policy")}</a>
+      <a href="cookies.html">{t("Política de cookies", "Política de cookies", "Cookie policy")}</a>
+      <span>{t("MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.",
+               "MiniMed, CareLink y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.",
+               "MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
+      <span>{t("Dades d'altitud AWS Terrain Tiles (SRTM, NASA).", "Datos de altitud AWS Terrain Tiles (SRTM, NASA).", "Elevation data AWS Terrain Tiles (SRTM, NASA).")}</span>
+    </div>
+  </footer>
+  <span class="sr-only" id="copy-status" aria-live="polite"></span>
+  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 23 d'octubre de 2026", "Última actualización: 23 de octubre de 2026", "Last updated: 23 October 2026"))}
+  {policy_dialog("cookies", "cookies.html", t("Política de cookies", "Política de cookies", "Cookie policy"), t("Darrera actualització: 9 d'octubre de 2026", "Última actualización: 9 de octubre de 2026", "Last updated: 9 October 2026"))}"""
+
+DISCLAIMER = f"""<div class="disclaimer">{t(
+        "Glycosport és informatiu i només de lectura. No controla la bomba, no calcula dosis i no substitueix les alarmes de MiniMed Mobile ni del sensor. La bomba i les seves alarmes són sempre la referència.",
+        "Glycosport es informativo y solo de lectura. No controla la bomba, no calcula dosis y no sustituye las alarmas de MiniMed Mobile ni del sensor. La bomba y sus alarmas son siempre la referencia.",
+        "Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.", "p")}</div>"""
+
+GUIDE_LINK = t("Guia d'ús", "Guía de uso", "How to use it")
+
+# --- The landing page: the questions a careful athlete asks, one per screen -------------------
+LANDING = f"""{nav("@L@-guia.html", GUIDE_LINK)}
 
   <main>
-    <div class="hero">
-      <div>
-        {HERO_H1}
-        {HERO_INTRO}
-        {HERO_TRUST}
-        {HERO_JOIN}
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner container">
+        <div class="hero-copy">
+          {HERO_H1}
+          {HERO_INTRO}
+          {HERO_JOIN}
+        </div>
       </div>
-      {HERO_WATCH}
-      {HERO_SESSION}
-    </div>
+      <div class="hero-field">
+        {{TOPO}}
+        {{ROUTE}}
+        {HERO_WATCH}
+      </div>
+    </section>
 
-    <section id="com-funciona">
-      <h2>{t("Com arriba la glucosa al rellotge", "Cómo llega la glucosa al reloj", "How glucose reaches your watch")}</h2>
-      {t("Glycosport només llegeix. Agafa la dada que ja publica MiniMed Mobile i la passa al rellotge a través de Garmin Connect.",
-         "Glycosport solo lee. Toma el dato que ya publica MiniMed Mobile y lo pasa al reloj a través de Garmin Connect.",
-         "Glycosport only reads. It takes what MiniMed Mobile already publishes and passes it to the watch through Garmin Connect.", "p", "lead")}
-      <div class="paths">
+    <section class="ride container">
+      {HERO_SESSION}
+    </section>
+
+    <section class="qa container" id="com-funciona">
+      <h2>{t("Com arriba la glucosa al rellotge?", "¿Cómo llega la glucosa al reloj?", "How does glucose reach the watch?")}</h2>
+      <div class="answer">
+        {t("Glycosport només llegeix. Agafa la dada que ja publica MiniMed Mobile i la passa al rellotge a través de Garmin Connect.",
+           "Glycosport solo lee. Toma el dato que ya publica MiniMed Mobile y lo pasa al reloj a través de Garmin Connect.",
+           "Glycosport only reads. It takes what MiniMed Mobile already publishes and passes it to the watch through Garmin Connect.", "p", "lead")}
+      </div>
+      <div class="paths wide">
         <div class="path">
           <h3>iPhone</h3>
           <ol class="chain">
@@ -1002,14 +867,16 @@ HTML = f"""<meta charset="utf-8">
       </div>
     </section>
 
-    <section id="caracteristiques">
-      <h2>{t("Què fa", "Qué hace", "What it does")}</h2>
-      {t("Per mirar-la d'un cop d'ull mentre sues i repassar-la amb calma a casa. En català, castellà i anglès, amb la glucosa en mg/dL o mmol/L.",
-         "Para mirarla de un vistazo mientras sudas y repasarla con calma en casa. En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.",
-         "A glance while you sweat, a proper look once you're home. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.", "p", "lead")}
-      {HERO_AFTER}
-      {HERO_SUB}
-      <div class="features">
+    <section class="qa container" id="caracteristiques">
+      <h2>{t("Què fa, exactament?", "¿Qué hace, exactamente?", "What does it do, exactly?")}</h2>
+      <div class="answer">
+        {t("Per mirar-la d'un cop d'ull mentre sues i repassar-la amb calma a casa. En català, castellà i anglès, amb la glucosa en mg/dL o mmol/L.",
+           "Para mirarla de un vistazo mientras sudas y repasarla con calma en casa. En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.",
+           "A glance while you sweat, a proper look once you're home. In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.", "p", "lead")}
+        {HERO_AFTER}
+        {HERO_SUB}
+      </div>
+      <div class="features wide">
         <div class="feature">{msym(MS_TRAIL, "ficon")}<h3>Data Field</h3>{t(
           "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
           "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
@@ -1029,47 +896,86 @@ HTML = f"""<meta charset="utf-8">
       </div>
     </section>
 
-    <section id="app" class="app-show" data-platform="ios">
-      <h2 id="app-title">{t("L'app, al telèfon", "La app, en el teléfono", "The app, on your phone")}</h2>
-      {t("Toca Ara, Sessions o Ajustos i desplaça la pantalla. A Sessions, obre la sortida.",
-         "Toca Ahora, Sesiones o Ajustes y desplaza la pantalla. En Sesiones, abre la salida.",
-         "Tap Now, Sessions or Settings and scroll the screen. In Sessions, open the workout.", "p", "lead")}
-      <div class="os-pick app-pick" role="group" aria-labelledby="app-title">
-        <button type="button" data-platform="ios" aria-pressed="true">iPhone</button>
-        <button type="button" data-platform="android" aria-pressed="false">Android</button>
-      </div>
-      {phone("ios")}
-      {phone("android")}
-      {t("Captures de l'app amb dades de demostració.", "Capturas de la app con datos de demostración.", "App screens with demo data.", "p", "app-note")}
-    </section>
-
-    <section id="compatibilitat">
-      <h2>{t("Què necessites", "Qué necesitas", "What you need")}</h2>
-      <div class="compat">
-        <ul class="need">
-          <li><strong>{t("Bomba Medtronic amb MiniMed Mobile", "Bomba Medtronic con MiniMed Mobile", "Medtronic pump with MiniMed Mobile")}</strong><span class="sub">{t("provat amb la MiniMed 780G; a l'iPhone hauria de servir qualsevol sistema que pugi dades a CareLink", "probado con la MiniMed 780G; en el iPhone debería servir cualquier sistema que suba datos a CareLink", "tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work")}</span></li>
-          <li><strong>{t("Un telèfon: iPhone o Android", "Un teléfono: iPhone o Android", "One phone: iPhone or Android")}</strong><span class="sub">{t("<span class='os-line os-ios'><b>iPhone:</b> iOS 18.2 o posterior i un compte de CareLink on MiniMed Mobile pugi les dades.</span><span class='os-line os-android'><b>Android:</b> 8.0 o posterior, amb MiniMed Mobile al mateix telèfon.</span>",
-                    "<span class='os-line os-ios'><b>iPhone:</b> iOS 18.2 o posterior y una cuenta de CareLink donde MiniMed Mobile suba los datos.</span><span class='os-line os-android'><b>Android:</b> 8.0 o posterior, con MiniMed Mobile en el mismo teléfono.</span>",
-                    "<span class='os-line os-ios'><b>iPhone:</b> iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to.</span><span class='os-line os-android'><b>Android:</b> 8.0 or later, with MiniMed Mobile on the same phone.</span>")}</span></li>
-          <li><strong>Garmin Connect</strong><span class="sub">{t("al telèfon, amb el rellotge aparellat", "en el teléfono, con el reloj emparejado", "on the phone, with your watch paired")}</span></li>
-        </ul>
-        <div class="watches" id="rellotges">
-          <h3>{t("Rellotges Garmin compatibles", "Relojes Garmin compatibles", "Compatible Garmin watches")}</h3>
-          {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
-          <details class="models">
-            <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
-            <div class="families">{watch_list()}</div>
-          </details>
-          {t("Previst: rellotges Suunto i COROS. Estic mirant si s'hi pot fer l'equivalent del Glance i del Data Field.",
-             "Previsto: relojes Suunto y COROS. Estoy mirando si se puede hacer el equivalente del Glance y del Data Field.",
-             "Planned: Suunto and COROS watches. I'm looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
+    <section class="qa container app-show" id="app" data-platform="ios">
+      <h2 id="app-title">{t("I al telèfon, què hi veig?", "¿Y en el teléfono, qué veo?", "And on the phone, what do I see?")}</h2>
+      <div class="answer">
+        {t("Toca Ara, Sessions o Ajustos i desplaça la pantalla. A Sessions, obre la sortida.",
+           "Toca Ahora, Sesiones o Ajustes y desplaza la pantalla. En Sesiones, abre la salida.",
+           "Tap Now, Sessions or Settings and scroll the screen. In Sessions, open the workout.", "p", "lead")}
+        <div class="os-pick app-pick" role="group" aria-labelledby="app-title">
+          <button type="button" data-platform="ios" aria-pressed="true">iPhone</button>
+          <button type="button" data-platform="android" aria-pressed="false">Android</button>
         </div>
+        {t("Captures de l'app amb dades de demostració.", "Capturas de la app con datos de demostración.", "App screens with demo data.", "p", "app-note")}
+      </div>
+      <div class="devices">
+        {phone("ios")}
+        {phone("android")}
       </div>
     </section>
 
-    <section id="guia">
-      <h2>{t("Guia d'ús", "Guía de uso", "How to use it")}</h2>
-      {t("Primera configuració, en sis passos.", "Primera configuración, en seis pasos.", "First-time setup, in six steps.", "p", "lead")}
+    <div class="band">
+      <section class="qa container" id="compatibilitat">
+        <h2>{t("Funciona amb la meva bomba i el meu rellotge?", "¿Funciona con mi bomba y mi reloj?", "Does it work with my pump and my watch?")}</h2>
+        <div class="answer">{HERO_NOTE}</div>
+        <div class="compat-grid wide">
+          <ul class="need">
+            <li><strong>{t("Bomba Medtronic amb MiniMed Mobile", "Bomba Medtronic con MiniMed Mobile", "Medtronic pump with MiniMed Mobile")}</strong><span class="sub">{t("provat amb la MiniMed 780G; a l'iPhone hauria de servir qualsevol sistema que pugi dades a CareLink", "probado con la MiniMed 780G; en el iPhone debería servir cualquier sistema que suba datos a CareLink", "tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work")}</span></li>
+            <li><strong>{t("Un telèfon: iPhone o Android", "Un teléfono: iPhone o Android", "One phone: iPhone or Android")}</strong><span class="sub">{t("<span class='os-line'><b>iPhone:</b> iOS 18.2 o posterior i un compte de CareLink on MiniMed Mobile pugi les dades.</span><span class='os-line'><b>Android:</b> 8.0 o posterior, amb MiniMed Mobile al mateix telèfon.</span>",
+                      "<span class='os-line'><b>iPhone:</b> iOS 18.2 o posterior y una cuenta de CareLink donde MiniMed Mobile suba los datos.</span><span class='os-line'><b>Android:</b> 8.0 o posterior, con MiniMed Mobile en el mismo teléfono.</span>",
+                      "<span class='os-line'><b>iPhone:</b> iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to.</span><span class='os-line'><b>Android:</b> 8.0 or later, with MiniMed Mobile on the same phone.</span>")}</span></li>
+            <li><strong>Garmin Connect</strong><span class="sub">{t("al telèfon, amb el rellotge aparellat", "en el teléfono, con el reloj emparejado", "on the phone, with your watch paired")}</span></li>
+          </ul>
+          <div class="watches" id="rellotges">
+            <h3>{t("Rellotges Garmin compatibles", "Relojes Garmin compatibles", "Compatible Garmin watches")}</h3>
+            {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
+            <details class="models">
+              <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
+              <div class="families">{watch_list()}</div>
+            </details>
+            {t("Previst: rellotges Suunto i COROS. Estic mirant si s'hi pot fer l'equivalent del Glance i del Data Field.",
+               "Previsto: relojes Suunto y COROS. Estoy mirando si se puede hacer el equivalente del Glance y del Data Field.",
+               "Planned: Suunto and COROS watches. I'm looking into whether an equivalent of the Glance and Data Field is possible.", "p", "planned")}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="qa container" id="seguretat">
+      <h2>{t("És segur?", "¿Es seguro?", "Is it safe?")}</h2>
+      <div class="answer">
+        {HERO_STATEMENT}
+        {HERO_TRUST}
+        {DISCLAIMER}
+      </div>
+    </section>
+
+    <section class="qa container close" id="descarrega">
+      <h2>{t("On la trobo?", "¿Dónde la encuentro?", "Where do I get it?")}</h2>
+      <div class="answer">
+        {HERO_JOIN}
+        {t("Per configurar-la pas a pas, llegeix la <a href='@L@-guia.html'>guia d'ús</a>.",
+           "Para configurarla paso a paso, lee la <a href='@L@-guia.html'>guía de uso</a>.",
+           "To set it up step by step, read <a href='@L@-guia.html'>how to use it</a>.", "p")}
+      </div>
+      <figure class="last-screen">{screen_imgs("ios", "sessions")}</figure>
+    </section>
+  </main>
+
+  {FOOTER}
+  <noscript><style>.watch-stage, .session {{ display: none !important; }}</style></noscript>
+"""
+
+# --- The guide page: setup, the watch apps in detail, and what to do when something is off ---
+GUIDE = f"""{nav("@L@.html", t("Què és Glycosport", "Qué es Glycosport", "What Glycosport is"))}
+
+  <main class="container">
+    <header class="page-head">
+      <h1>{GUIDE_LINK}</h1>
+    </header>
+
+    <section class="guide-sec" id="guia">
+      <h2>{t("Primera configuració, en sis passos", "Primera configuración, en seis pasos", "First-time setup, in six steps")}</h2>
       <div class="os-pick" id="os-pick" role="group" aria-labelledby="os-label" hidden>
         <span id="os-label">{t("El teu telèfon:", "Tu teléfono:", "Your phone:")}</span>
         <button type="button" data-os="ios" aria-pressed="false">iPhone</button>
@@ -1132,14 +1038,13 @@ HTML = f"""<meta charset="utf-8">
              "<ul><li>Settings → Data and export → Export sessions. Choose full JSON (can be imported again) or CSV (for spreadsheets).</li><li>Import sessions (JSON) restores an export, also from another phone, without duplicates.</li><li>Files contain glucose and location: share them only with people you trust.</li></ul>", "div")}
         </details>
       </div>
-
     </section>
 
-    <section class="trouble" id="problemes">
+    <section class="guide-sec trouble" id="problemes">
       <h2>{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</h2>
-      <p class="trouble-lead">{t("Què veus i què fer.", "Qué ves y qué hacer.", "What you see and what to do.")}</p>
+      {t("Què veus i què fer.", "Qué ves y qué hacer.", "What you see and what to do.", "p", "lead")}
       <dl>
-        <div class="trouble-row"><dt>{t('<span class="chip">--</span> al Glance o <span class="chip">SENSE DADES</span> al Data Field', '<span class="chip">--</span> en el Glance o <span class="chip">SIN DATOS</span> en el Data Field', '<span class="chip">--</span> on the Glance or <span class="chip">NO DATA</span> on the Data Field')}</dt><dd>{t("No hi ha cap lectura de menys de 15 minuts, i el rellotge no en mostra una d'antiga. Mira si surt algun dels avisos d'aquí sota; si no, obre Glycosport al telèfon.", 'No hay ninguna lectura de menos de 15 minutos, y el reloj no muestra una antigua. Mira si sale alguno de los avisos de aquí abajo; si no, abre Glycosport en el teléfono.', "There is no reading newer than 15 minutes, and the watch won't show an old one. Check for one of the warnings below; if there is none, open Glycosport on the phone.")}</dd></div>
+        <div class="trouble-row"><dt>{t('<span class="chip">--</span> al Glance o <span class="chip">Sense dades</span> al Data Field', '<span class="chip">--</span> en el Glance o <span class="chip">Sin datos</span> en el Data Field', '<span class="chip">--</span> on the Glance or <span class="chip">No data</span> on the Data Field')}</dt><dd>{t("No hi ha cap lectura de menys de 15 minuts, i el rellotge no en mostra una d'antiga. Mira si surt algun dels avisos d'aquí sota; si no, obre Glycosport al telèfon.", 'No hay ninguna lectura de menos de 15 minutos, y el reloj no muestra una antigua. Mira si sale alguno de los avisos de aquí abajo; si no, abre Glycosport en el teléfono.', "There is no reading newer than 15 minutes, and the watch won't show an old one. Check for one of the warnings below; if there is none, open Glycosport on the phone.")}</dd></div>
         <div class="trouble-row"><dt>{t('<span class="chip warn-chip">actualitzat fa 12 min</span> en groc', '<span class="chip warn-chip">actualizado hace 12 min</span> en amarillo', '<span class="chip warn-chip">updated 12 min ago</span> in yellow')}</dt><dd>{t("La lectura té més de 10 minuts. Pot passar un moment; si dura, és un dels casos d'aquí sota.", 'La lectura tiene más de 10 minutos. Puede pasar un momento; si dura, es uno de los casos de aquí abajo.', 'The reading is more than 10 minutes old. It can happen briefly; if it lasts, it is one of the cases below.')}</dd></div>
         <div class="trouble-row os-ios"><dt>{t('<span class="chip warn-chip">Sense dades servidor</span> (iPhone)', '<span class="chip warn-chip">Sin datos servidor</span> (iPhone)', '<span class="chip warn-chip">No server data</span> (iPhone)')}</dt><dd>{t('MiniMed Mobile fa estona que no puja dades a CareLink. Revisa MiniMed Mobile, la cobertura del telèfon i el Bluetooth de la bomba. Actualitzar Glycosport no ho arregla: CareLink no té cap lectura nova.', 'MiniMed Mobile hace rato que no sube datos a CareLink. Revisa MiniMed Mobile, la cobertura del teléfono y el Bluetooth de la bomba. Actualizar Glycosport no lo arregla: CareLink no tiene ninguna lectura nueva.', "MiniMed Mobile hasn't uploaded to CareLink for a while. Check MiniMed Mobile, the phone's signal and the pump's Bluetooth. Refreshing Glycosport won't help: CareLink has no new reading.")}</dd></div>
         <div class="trouble-row"><dt>{t('<span class="chip warn-chip">Obre Glycosport i comprova cobertura</span>', '<span class="chip warn-chip">Abre Glycosport y revisa cobertura</span>', '<span class="chip warn-chip">Open Glycosport and check signal</span>')}</dt><dd>{t("El telèfon fa més de 10 minuts que no respon. A l'iPhone, normalment és que Glycosport s'ha tancat: obre'l. Comprova també que el telèfon té Internet i que Garmin Connect està connectat al rellotge.", 'El teléfono lleva más de 10 minutos sin responder. En el iPhone, normalmente es que Glycosport se ha cerrado: ábrelo. Comprueba también que el teléfono tiene Internet y que Garmin Connect está conectado al reloj.', "The phone hasn't answered for over 10 minutes. On iPhone this usually means Glycosport was closed: open it. Also check that the phone has internet and that Garmin Connect is connected to the watch.")}</dd></div>
@@ -1152,47 +1057,23 @@ HTML = f"""<meta charset="utf-8">
       <p class="trouble-foot">{t("Si no ho resols, a l'iPhone ves a Ajustos → Sincronització → Registre, comparteix-lo i escriu a <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. El registre no conté valors de glucosa.",
                                  "Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. El registro no contiene valores de glucosa.",
                                  "If that doesn't fix it, on iPhone go to Settings → Sync → Log, share it and write to <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. The log contains no glucose values.")}</p>
-    </section>
-
-    <section id="avis">
-      <div class="disclaimer">{t(
-        "Glycosport és informatiu i només de lectura. No controla la bomba, no calcula dosis i no substitueix les alarmes de MiniMed Mobile ni del sensor. La bomba i les seves alarmes són sempre la referència.",
-        "Glycosport es informativo y solo de lectura. No controla la bomba, no calcula dosis y no sustituye las alarmas de MiniMed Mobile ni del sensor. La bomba y sus alarmas son siempre la referencia.",
-        "Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.", "p")}</div>
-      {t("Si el proves, m'agradarà saber com et va en les teves activitats. Escriu-me: " + MAIL + ".",
-         "Si lo pruebas, me gustará saber cómo te va en tus actividades. Escríbeme: " + MAIL + ".",
-         "If you try it, I'd love to hear how it goes in your activities. Write to me: " + MAIL + ".", "p", "closing")}
+      <div class="scale">
+        <h3>{t("Escala de frescor del rellotge", "Escala de frescura del reloj", "The watch's freshness scale")}</h3>
+        <div class="scale-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="scale-marks">
+          <span>{t("0 a 10 min", "0 a 10 min", "0 to 10 min")}{t("recent: el valor es mostra", "reciente: se muestra el valor", "recent: the value shows", "small")}</span>
+          <span>{t("10 a 15", "10 a 15", "10 to 15")}{t("antiga: l'edat es posa groga", "antigua: la edad se pone amarilla", "old: the age turns yellow", "small")}</span>
+          <span>&gt;15{t("«--»: mai com a actual", "«--»: nunca como actual", "«--»: never shown as current", "small")}</span>
+        </div>
+      </div>
+      {DISCLAIMER}
     </section>
   </main>
 
-  <footer>
-    <div class="scale">
-      {t("Escala de frescor del rellotge", "Escala de frescura del reloj", "The watch's freshness scale", "span", "scale-title")}
-      <div class="scale-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="scale-marks">
-        <span>{t("0 a 10 min", "0 a 10 min", "0 to 10 min")}{t("recent: el valor es mostra", "reciente: se muestra el valor", "recent: the value shows", "small")}</span>
-        <span>{t("10 a 15", "10 a 15", "10 to 15")}{t("antiga: l'edat es posa groga", "antigua: la edad se pone amarilla", "old: the age turns yellow", "small")}</span>
-        <span>&gt;15{t("«--»: mai com a actual", "«--»: nunca como actual", "«--»: never shown as current", "small")}</span>
-      </div>
-    </div>
-    <span>{t("Contacte", "Contacto", "Contact")}: <a class="mail" href="mailto:glycosport@yogaiabcn.org">glycosport@yogaiabcn.org</a>
-      <button type="button" class="copy" data-copy="glycosport@yogaiabcn.org">{t("Copia", "Copia", "Copy")}</button></span>
-    <span>{t("Dades d'altitud AWS Terrain Tiles (SRTM, NASA).",
-             "Datos de altitud AWS Terrain Tiles (SRTM, NASA).",
-             "Elevation data AWS Terrain Tiles (SRTM, NASA).")}</span>
-    <a href="privacy-policy.html">{t("Política de privadesa", "Política de privacidad", "Privacy policy")}</a>
-    <a href="cookies.html">{t("Política de cookies", "Política de cookies", "Cookie policy")}</a>
-    <span>{t("MiniMed, CareLink i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.",
-             "MiniMed, CareLink y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.",
-             "MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
-  </footer>
-  <span class="sr-only" id="copy-status" aria-live="polite"></span>
-  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 23 d'octubre de 2026", "Última actualización: 23 de octubre de 2026", "Last updated: 23 October 2026"))}
-  {policy_dialog("cookies", "cookies.html", t("Política de cookies", "Política de cookies", "Cookie policy"), t("Darrera actualització: 9 d'octubre de 2026", "Última actualización: 9 de octubre de 2026", "Last updated: 9 October 2026"))}
-  <noscript><style>.watch-stage, .session {{ display: none !important; }}</style></noscript>
-</div>
+  {FOOTER}
+"""
 
-<script>
+RIDE_JS = f"""<script>
 (() => {{
   const codes = ["ca", "es", "en"];
   const stored = (() => {{ try {{ return localStorage.getItem("glycosport-lang"); }} catch (e) {{ return null; }} }})();
@@ -1208,6 +1089,7 @@ HTML = f"""<meta charset="utf-8">
   const E = [120, 150, 185, 215, 240, 262, 285, 300, 290, 255, 210, 165, 130];
   const CARBS = [...document.querySelectorAll(".mark-label")].map(e => Number(e.dataset.at));
   const $ = id => document.getElementById(id);
+  const ride = !!$("plot");   // only the landing page has the example outing
   const spline = (arr, m) => {{
     const i = Math.min(Math.floor(m / STEP), arr.length - 2), u = m / STEP - i;
     const p0 = arr[Math.max(i - 1, 0)], p1 = arr[i], p2 = arr[i + 1], p3 = arr[Math.min(i + 2, arr.length - 1)];
@@ -1269,6 +1151,7 @@ HTML = f"""<meta charset="utf-8">
   let minute = 0;
 
   function paint() {{
+    if (!ride) return;
     const age = ageAt(minute);
     const shown = Math.max(0, minute - age);                // the reading on the watch was measured `age` min ago
     const g = Math.round(spline(G, shown)), l = level(g);
@@ -1313,7 +1196,7 @@ HTML = f"""<meta charset="utf-8">
 
   // One authored moment: the ride plays once through, then waits for the reader.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let playing = !still, started = null;
+  let playing = ride && !still, started = null;
   // Six hours in about 21 s, as fast as the old 60-minute example; the grey stretch plays 3 times
   // slower so the stale reading is seen.
   const SLOW = 3, UNITS = DUR + (GAP[1] - GAP[0]) * (SLOW - 1);
@@ -1334,7 +1217,8 @@ HTML = f"""<meta charset="utf-8">
     paint();
     if (p < 1) requestAnimationFrame(frame); else stop();
   }}
-  const stop = () => {{ playing = false; $("replay").dataset.playing = "false"; }};
+  const stop = () => {{ playing = false; if (ride) $("replay").dataset.playing = "false"; }};
+  if (ride) {{
   $("replay").addEventListener("click", () => {{
     if (playing) return stop();
     $("replay").dataset.playing = "true"; started = null; playing = true; requestAnimationFrame(frame);
@@ -1344,6 +1228,7 @@ HTML = f"""<meta charset="utf-8">
   ["pointerdown", "focus", "keydown"].forEach(e => scrub.addEventListener(e, stop));
   if (still) {{ minute = CARBS[0]; $("replay").dataset.playing = "false"; }}
   drawPlot();
+  }}
 
   function setLang(next) {{
     lang = next;
@@ -1416,37 +1301,6 @@ PAGE_JS = """<script>
       document.dispatchEvent(new CustomEvent("glycosport:os", { detail: b.dataset.os }));
     });
   }
-  // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
-  const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
-  if (jump) {
-    // A passive scroll check, at most once a frame. Not an IntersectionObserver: inside the cross-origin
-    // frame the page is published in, observers ignore rootMargin and the bar stayed pinned at the top.
-    let ticking = false;
-    const place = () => {
-      ticking = false;
-      if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px";
-      jump.classList.toggle("stuck", slot.getBoundingClientRect().top < 0);
-    };
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
-    addEventListener("resize", () => { jump.classList.remove("stuck"); place(); });
-    place();
-  }
-  // Mark the link of the section being read: the last target whose top has passed 35 % of the window.
-  if (jump) {
-    const links = [...jump.querySelectorAll('a[href^="#"]')];
-    const targets = links.map(a => document.getElementById(a.hash.slice(1)));
-    let busy = false;
-    const mark = () => {
-      busy = false;
-      const line = innerHeight * .35;
-      let current = -1;
-      targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= line && el.getBoundingClientRect().bottom > 0) current = i; });
-      if (targets.every(el => el && el.getBoundingClientRect().bottom < line)) current = -1;
-      links.forEach((a, i) => i === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
-    };
-    addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
-    mark();
-  }
   // The app section: iPhone or Android; in each, the tabs, the open workout and back, as in the app.
   const appSec = document.getElementById("app");
   if (appSec) {
@@ -1485,8 +1339,8 @@ PAGE_JS = """<script>
       const p = e.target.closest(".app-pick button");
       if (p) {
         show(p.dataset.platform);
-        const twin = document.querySelector('#os-pick [data-os="' + (p.dataset.platform === "ios" ? "ios" : "android") + '"]');
-        if (twin) twin.click();
+        // The guide's picker is on its own page now: remember the choice for it.
+        try { localStorage.setItem("glycosport-os", p.dataset.platform); } catch (e) {}
         return;
       }
       const b = e.target.closest("[data-go]");
@@ -1517,14 +1371,12 @@ PAGE_JS = """<script>
 </script>
 """
 
-minimal = HTML + PAGE_JS
-
 # --- The map field: contour lines and shaded relief from one synthetic terrain (store/tools/topo.py) ---
 import importlib.util
 _spec = importlib.util.spec_from_file_location("topo", ROOT / "store/tools/topo.py")
 topo = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(topo)
 
-ROUTE = f"""<svg class="route" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ROUTE = f"""<svg class="route" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <g class="graticule">
     <path d="M472.9 0V900M776.3 0V900M1079.7 0V900M0 601.7H1600M0 258H1600"/>
     <text x="482" y="84">86°48′ E</text><text x="786" y="84">86°50′ E</text><text x="1090" y="84">86°52′ E</text>
@@ -1535,45 +1387,14 @@ ROUTE = f"""<svg class="route" viewBox="0 0 1600 900" preserveAspectRatio="xMidY
     <rect width="92.5" height="9"/><rect class="w" x="92.5" width="92.5" height="9"/>
     <text x="0" y="-10">0</text><text x="92.5" y="-10">1</text><text x="185" y="-10">2 km</text>
   </g>
+  <path class="trail halo" pathLength="1000" style="--len:1000" d="M650 900 C680 868 712 836 736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647 L724 612 L726 575 L738 540 L722 505 L734 470 L722 440"/>
   <path class="trail" pathLength="1000" style="--len:1000" d="M650 900 C680 868 712 836 736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647 L724 612 L726 575 L738 540 L722 505 L734 470 L722 440"/>
   <circle class="stop" cx="736" cy="802" r="11"/><circle class="stop" cx="731" cy="647" r="9"/>
   <path id="m-way" d="M736 802 L752 776 L724 752 L754 726 L726 702 L750 680 L731 647 L724 612 L726 575 L738 540 L722 505 L734 470 L722 440" fill="none" stroke="none"/>
   <circle class="pin" id="m-pin" cx="736" cy="802" r="15"/>
   <path class="peak" d="M708 440 l14 -24 l14 24 z"/>
 </svg>"""
-TOPO = topo.svg().replace('aria-hidden="true">', 'aria-hidden="true"><image href="img/relleu.webp" width="1600" height="900" preserveAspectRatio="none"/>', 1)
-
-# --- Presentation page: full-width video hero, centred title, 1200 px content ----------
-# Put the video file in web/ and set its name here; until then a
-# placeholder keeps the space.
-VIDEO = None          # e.g. "glycosport.mp4"
-POSTER = None         # optional still image shown before the video plays
-
-video_block = (f'<div class="video-hero"><video src="{VIDEO}"' + (f' poster="{POSTER}"' if POSTER else "") +
-               ' autoplay muted loop playsinline aria-label="Glycosport"></video></div>') if VIDEO else ""
-
-PRESENT_HERO = f"""    <div class="sheet{' has-video' if VIDEO else ''}">
-      <div class="sheet-field">
-        {TOPO}
-        {ROUTE}
-        {video_block}
-        <span class="grat br" aria-hidden="true">FULL 1 · CORBES CADA 100 M</span>
-      </div>
-      <div class="sheet-legend">
-        <span class="logo" role="img" aria-label="Glycosport"></span>
-        {HERO_H1}
-        {HERO_INTRO}
-        {HERO_JOIN}
-        {HERO_TRUST}
-      </div>
-      {HERO_WATCH}
-      <div class="sheet-profile">
-        {HERO_SESSION}
-      </div>
-    </div>
-{HERO_JUMP}
-
-"""
+TOPO = topo.svg().replace('xMidYMid slice', 'xMidYMax slice').replace('aria-hidden="true">', 'aria-hidden="true"><image href="img/relleu.webp" width="1600" height="900" preserveAspectRatio="none"/>', 1)
 
 def typographic(html):
     """Curly apostrophes, no break between a number and its unit, a real ellipsis,
@@ -1590,17 +1411,18 @@ def typographic(html):
     return ''.join(parts)
 
 
-start = minimal.index('    <div class="hero">\n')
-end = minimal.index('    <section id="com-funciona">')
-present = minimal[:start] + PRESENT_HERO + minimal[end:]
-# Only the weights this page uses.
-present = re.sub(r'https://fonts\.googleapis\.com/css2\?[^"]+',
-                 "https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap",
-                 present, count=1)
-present = typographic(present)
+LANDING = LANDING.replace("{TOPO}", TOPO).replace("{ROUTE}", ROUTE)
 
 
-# --- One page per language, for search engines (web/ca.html, es.html, en.html) ---------------
+def source(body):
+    """One trilingual page: head, body, scripts, with typographic punctuation in the visible text."""
+    return typographic(HEAD + '<div class="page">\n  ' + body + "\n</div>\n" + RIDE_JS + PAGE_JS)
+
+
+SOURCES = {"": source(LANDING), "-guia": source(GUIDE)}   # file suffix -> trilingual page
+
+
+# --- One page per language, for search engines (web/ca.html and web/ca-guia.html, and so on) ---
 # The page above is built trilingual; a search engine needs one language per address, so each
 # page keeps only its language's text and carries a full head.
 # Set SITE_URL to the address the web folder is served from (e.g. "https://glycosport.cat")
@@ -1615,6 +1437,11 @@ SEO = {
            "Glycosport muestra en el reloj Garmin la glucosa de tu bomba Medtronic MiniMed 780G (CareLink en iPhone, MiniMed Mobile en Android) durante la actividad y la guarda con cada una."),
     "en": ("Glycosport · Your Medtronic pump glucose on your Garmin watch",
            "Glycosport shows the glucose from your Medtronic MiniMed 780G pump on your Garmin watch during activity (CareLink on iPhone, MiniMed Mobile on Android) and saves it with every activity."),
+}
+SEO_GUIDE = {
+    "ca": ("Glycosport · Guia d'ús", "Com configurar Glycosport, el Glance i el Data Field, i què fer si el rellotge no mostra la glucosa."),
+    "es": ("Glycosport · Guía de uso", "Cómo configurar Glycosport, el Glance y el Data Field, y qué hacer si el reloj no muestra la glucosa."),
+    "en": ("Glycosport · How to use it", "How to set up Glycosport, the Glance and the Data Field, and what to do if the watch doesn't show your glucose."),
 }
 LOCALES = {"ca": "ca_ES", "es": "es_ES", "en": "en_GB"}
 VOID = {"img", "br", "hr", "input", "meta", "link", "source"}
@@ -1643,16 +1470,16 @@ def keep_language(html, lang):
     return "".join(out)
 
 
-def language_page(lang):
-    page = keep_language(present, lang)
+def language_page(lang, suffix):
+    page = keep_language(SOURCES[suffix], lang).replace("@L@", lang)
     # The language switch links the three pages instead of hiding text.
     switch = "".join(
-        f'<a href="{code}.html" lang="{code}" hreflang="{code}" aria-label="{LANG_NAMES[code]}"'
+        f'<a href="{code}{suffix}.html" lang="{code}" hreflang="{code}" aria-label="{LANG_NAMES[code]}"'
         + (' aria-current="page"' if code == lang else "") + f'>{code.upper()}</a>'
         for code in LANGS)
     page = re.sub(r'(<div class="langs" role="group" aria-label="Idioma">).*?(</div>)',
                   lambda m: m.group(1) + switch + m.group(2), page, count=1, flags=re.S)
-    title, description = SEO[lang]
+    title, description = (SEO_GUIDE if suffix else SEO)[lang]
     head = [f'<meta name="description" content="{description}">',
             '<link rel="icon" href="img/icon-32.png" sizes="32x32">',
             '<link rel="apple-touch-icon" href="img/icon-180.png">',
@@ -1668,12 +1495,12 @@ def language_page(lang):
            "author": {"@type": "Person", "email": "glycosport@yogaiabcn.org"}}
     if SITE_URL:
         base = SITE_URL.rstrip("/")
-        head.append(f'<link rel="canonical" href="{base}/{lang}.html">')
-        head += [f'<link rel="alternate" hreflang="{code}" href="{base}/{code}.html">' for code in LANGS]
+        head.append(f'<link rel="canonical" href="{base}/{lang}{suffix}.html">')
+        head += [f'<link rel="alternate" hreflang="{code}" href="{base}/{code}{suffix}.html">' for code in LANGS]
         head += [f'<link rel="alternate" hreflang="x-default" href="{base}/">',
-                 f'<meta property="og:url" content="{base}/{lang}.html">',
+                 f'<meta property="og:url" content="{base}/{lang}{suffix}.html">',
                  f'<meta property="og:image" content="{base}/img/og-{lang}.jpg">']
-        app["url"] = f"{base}/{lang}.html"
+        app["url"] = f"{base}/{lang}{suffix}.html"
     else:
         head.append(f'<meta property="og:image" content="img/og-{lang}.jpg">')
     head.append('<script type="application/ld+json">' + json.dumps(app, ensure_ascii=False) + '</script>')
@@ -1684,11 +1511,13 @@ def language_page(lang):
 
 
 for lang in LANGS:
-    built = language_page(lang)
-    # Self-check: one language and one main heading per page, or the split is broken.
-    assert not re.search(r'class="l l-(?!%s\b)' % lang, built), f"{lang}: text of another language left"
-    assert len(re.findall(r'<h1\b', built)) == 1, f"{lang}: not exactly one h1"
-    (WEB / f"{lang}.html").write_text(built)
+    for suffix in SOURCES:
+        built = language_page(lang, suffix)
+        # Self-check: one language, one main heading and no unfilled link per page, or the build is broken.
+        assert not re.search(r'class="l l-(?!%s\b)' % lang, built), f"{lang}{suffix}: text of another language left"
+        assert len(re.findall(r'<h1\b', built)) == 1, f"{lang}{suffix}: not exactly one h1"
+        assert "@L@" not in built and "{TOPO}" not in built, f"{lang}{suffix}: placeholder left"
+        (WEB / f"{lang}{suffix}.html").write_text(built)
 
 # The root address picks the visitor's language, and lists the three for crawlers and no-JS.
 root_links = "".join(f'<li><a href="{c}.html" hreflang="{c}" lang="{c}">{LANG_NAMES[c]}</a></li>' for c in LANGS)
@@ -1717,9 +1546,9 @@ root_alternates = "".join(f'<link rel="alternate" hreflang="{c}" href="{SITE_URL
 if SITE_URL:
     base = SITE_URL.rstrip("/")
     urls = "".join(
-        f"<url><loc>{base}/{c}.html</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{o}" href="{base}/{o}.html"/>' for o in LANGS) + "</url>"
-        for c in LANGS) + f"<url><loc>{base}/privacy-policy.html</loc></url><url><loc>{base}/cookies.html</loc></url>"
+        f"<url><loc>{base}/{c}{sx}.html</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{o}" href="{base}/{o}{sx}.html"/>' for o in LANGS) + "</url>"
+        for sx in SOURCES for c in LANGS) + f"<url><loc>{base}/privacy-policy.html</loc></url><url><loc>{base}/cookies.html</loc></url>"
     (WEB / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + urls + "</urlset>\n")
 else:
     print("SEO: SITE_URL is not set: canonical, hreflang, og:url and sitemap.xml are left out.")
-print("Pages:", ", ".join(f"web/{c}.html" for c in LANGS), "and web/index.html")
+print("Pages:", ", ".join(f"web/{c}{sx}.html" for sx in SOURCES for c in LANGS), "and web/index.html")

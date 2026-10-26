@@ -1,29 +1,25 @@
 ---
-version: 1
+version: 2
 slug: "docs-guia-html"
 primary_target: "web/ca.html"
-related_targets: ["store/tools/make-guide.py"]
+related_targets: ["web/ca-guia.html", "store/tools/make-guide.py", "web/tokens.css"]
 ---
 
-# Web (web/ca.html, es.html, en.html)
+# Web (web/ca.html and web/ca-guia.html, with es and en)
 
-Scope: the single public page in ca/es/en (presentation, then the full user guide). Mode: Persuade.
-Visitor: an athlete with a MiniMed pump and a Garmin who discovers Glycosport; must grasp it in seconds and get the apps; the guide below serves them once they use it.
-Proof in the first viewport: the presentation video (placeholder until the file exists).
-Constraints: keep the logo, clay accent #C27A56 and IBM Plex. Avoid: cold medical look, sport-ad look (neon, black, epic slogans), losing the guide's clarity, too much scroll.
+Scope: per language a landing page and a guide page. Landing: Mode Persuade. Guide: Mode Read.
+Visitor: an athlete with a MiniMed pump and a Garmin who discovers Glycosport; must grasp it in seconds and get the apps; the guide serves them once they use it.
+Proof in the first viewport: the watch reading glucose over the real relief, driven by the example outing right under the hero.
+Constraints: keep the logo, clay accent #C27A56 and IBM Plex; the relief map stays as the hero's background (owner's request); on phones the map sits directly above the example outing. Avoid: cold medical look, sport-ad look (neon, black, epic slogans), tracked-caps labels, losing the guide's clarity.
 
 ## Direction contract
 
-THESIS: The ride as an excursion map. The page is one map sheet: the video is the map's field, the product is explained in the legend, and glucose is drawn as one more route over the terrain. It refuses the sport landing page (dark video hero, slogan, feature cards) and the clinical white app page.
+THESIS: Plain answers, real terrain. The landing page is a conversational FAQ: each section a question a careful athlete would ask, answered briefly; the guide is its own page.
 
-OWN-WORLD: Map paper in a pale green-grey (not cream), ink in deep pine, contour lines in brown at two weights (index every fifth), a 1 km grid in faint blue, a route in clay. Glucose stays blue; carbs clay, insulin violet. Legend boxes with ruled frames, map symbols as icons, sheet-edge furniture: graticule ticks, sheet number, scale bar, north arrow. IBM Plex Sans Condensed for map labels, Plex Sans for prose, Plex Mono for coordinates and every number.
+SYSTEM: DESIGN.md (locked by a Hallmark redesign, full depth, theme: the kept brand; `web/tokens.css` is the source of truth).
 
-STORY: The visitor sees the ride (video) on a map sheet, reads in the legend what Glycosport does, believes it because the example ride shows glucose, age and entries over the terrain, and downloads from the legend's store rows; then follows the guide as numbered stages of a route.
+STORY: the visitor sees the watch read glucose over the terrain and the outing play beneath it, reads the honest answers (how the reading gets there and how late, what it does, what the phone shows, what it needs, why it is safe), and gets the apps from the store rows in the hero or the close; then follows the guide.
 
-FIRST VIEWPORT: Full-width map sheet with framed neatline. Left two thirds: the video as the map field inside the neatline, with graticule ticks and coordinates on its edges. Right third: the legend: logo, the headline as the sheet title, two lines of what it does, the three store rows (iPhone, Android, Garmin) as legend entries with symbols, the read-only note. Below the sheet edge: the jump menu as the sheet's index strip.
+FIRST VIEWPORT: the relief full-bleed; the copy panel (slogan, one sentence, the three store rows) on columns 7 to 12; the watch on the terrain at the container's left edge. On phones: the copy, then the map with the watch, then the outing.
 
-FORM: Topographic excursion map (ICGC / Editorial Alpina), my ranked candidate 1 (IMPECCABLE’S PICK); seed key f7e97a99.
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
-
-Signature interaction: the example ride's glucose route draws itself across the elevation profile as the watch counts minutes; scrubbing moves a map pin along the route.
+Signature interaction: the example outing plays once; scrubbing it moves the watch and the pin on the trail.
