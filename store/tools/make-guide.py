@@ -493,6 +493,16 @@ body.watch-on .mini { visibility: hidden; }
 .keys b.area { height: 10px; }
 .keys b.ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--sheet); }
 
+/* The index strip: under the outing, pinned to the top once scrolled past */
+.jump { display: flex; border-block: 1px solid var(--ink); background: var(--paper); }
+.jump a { flex: 1 1 0; display: grid; place-items: center; min-height: 52px; padding: var(--space-xs) var(--space-sm); text-align: center; color: var(--ink); font: 600 1.0625rem/1.2 var(--font-display); text-decoration: none; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out); }
+.jump a + a { border-left: 1px solid var(--line); }
+.jump a:hover { background: var(--sheet); }
+.jump a[aria-current] { background: var(--ink); color: var(--paper); }
+.jump .full { display: none; }
+.jump.stuck { position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-sticky-nav); border-top: 0; box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 8%, transparent); }
+@media print { .jump.stuck { position: static; } }
+
 /* Questions: the page answers what a careful athlete would ask, one per screen */
 .qa { display: grid; gap: var(--space-xl) var(--gap-columns); padding-block: var(--section-gap-s); border-top: 1px solid var(--line); scroll-margin-top: var(--space-lg); }
 .qa > * { min-width: 0; }
@@ -698,6 +708,10 @@ html:has(dialog.policy[open]) { overflow: clip; }
   .policy-body { padding-inline: var(--space-xl); }
   .policy-updated { margin-inline: var(--space-xl); }
 }
+@media (min-width: 641px) {
+  .jump .full { display: inline; }
+  .jump .short { display: none; }
+}
 @media (min-width: 761px) {
   .chain { flex-direction: row; }
   .chain li { padding: calc(var(--space-lg) + var(--space-xs)) var(--space-md) 0 0; }
@@ -745,6 +759,14 @@ html:has(dialog.policy[open]) { overflow: clip; }
   .compat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); }
   .close > .answer { grid-column: 1 / span 6; }
   .close > .last-screen { grid-column: 8 / -1; grid-row: 1 / span 2; }
+  /* The path: a dashed clay trail down the left margin, a waypoint at each question */
+  .qa, .guide-sec { position: relative; }
+  .qa::before, .guide-sec::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / 2 - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px); }
+  .guide-sec::before { left: calc(var(--gutter) / -2 - 1.5px); }
+  .qa.close::before { bottom: auto; height: calc(var(--section-gap-s) + .6em); }
+  .qa > h2, .guide-sec > h2 { position: relative; }
+  .qa > h2::before, .guide-sec > h2::before { content: ""; position: absolute; left: calc(var(--gutter) / -2 - 7.5px); top: .2em; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); }
+  .band .qa > h2::before { background: var(--band-paper); }
   #guia { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; }
   #guia > h2, #guia > #os-pick { grid-column: 1 / -1; }
   #guia > .steps { grid-column: 1 / span 6; grid-row: 3 / span 2; }
@@ -805,6 +827,14 @@ DISCLAIMER = f"""<div class="disclaimer">{t(
         "Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.", "p")}</div>"""
 
 GUIDE_LINK = t("Guia d'ús", "Guía de uso", "How to use it")
+WATCHES_LINK = t("<span class='full'>Rellotges compatibles</span><span class='short'>Rellotges</span>", "<span class='full'>Relojes compatibles</span><span class='short'>Relojes</span>", "<span class='full'>Compatible watches</span><span class='short'>Watches</span>")
+TROUBLE_LINK = t("<span class='full'>Si alguna cosa no va</span><span class='short'>Problemes</span>", "<span class='full'>Si algo no funciona</span><span class='short'>Problemas</span>", "<span class='full'>If something isn't working</span><span class='short'>Troubleshooting</span>")
+
+
+def jump(*links):
+    """The index strip: a ruled row of links that pins to the top once scrolled past."""
+    cells = "".join(f'<a href="{href}">{label}</a>' for href, label in links)
+    return f'<div class="jump-slot container"><nav class="jump" aria-label="@J@">{cells}</nav></div>'
 
 # --- The landing page: the questions a careful athlete asks, one per screen -------------------
 LANDING = f"""{nav("@L@-guia.html", GUIDE_LINK)}
@@ -828,6 +858,8 @@ LANDING = f"""{nav("@L@-guia.html", GUIDE_LINK)}
     <section class="ride container">
       {HERO_SESSION}
     </section>
+
+    {jump(("#rellotges", WATCHES_LINK), ("@L@-guia.html", GUIDE_LINK), ("@L@-guia.html#problemes", TROUBLE_LINK))}
 
     <section class="qa container" id="com-funciona">
       <h2>{t("Com arriba la glucosa al rellotge?", "¿Cómo llega la glucosa al reloj?", "How does glucose reach the watch?")}</h2>
@@ -973,6 +1005,7 @@ GUIDE = f"""{nav("@L@.html", t("Què és Glycosport", "Qué es Glycosport", "Wha
     <header class="page-head">
       <h1>{GUIDE_LINK}</h1>
     </header>
+    {jump(("#guia", t("<span class='full'>Primera configuració</span><span class='short'>Configuració</span>", "<span class='full'>Primera configuración</span><span class='short'>Configuración</span>", "<span class='full'>First-time setup</span><span class='short'>Setup</span>")), ("#problemes", TROUBLE_LINK), ("@L@.html#rellotges", WATCHES_LINK))}
 
     <section class="guide-sec" id="guia">
       <h2>{t("Primera configuració, en sis passos", "Primera configuración, en seis pasos", "First-time setup, in six steps")}</h2>
@@ -1301,6 +1334,37 @@ PAGE_JS = """<script>
       document.dispatchEvent(new CustomEvent("glycosport:os", { detail: b.dataset.os }));
     });
   }
+  // The jump links stay pinned to the top once scrolled past, and go back to their place above it.
+  const slot = document.querySelector(".jump-slot"), jump = slot && slot.querySelector(".jump");
+  if (jump) {
+    // A passive scroll check, at most once a frame. Not an IntersectionObserver: inside the cross-origin
+    // frame the page is published in, observers ignore rootMargin and the bar stayed pinned at the top.
+    let ticking = false;
+    const place = () => {
+      ticking = false;
+      if (!jump.classList.contains("stuck")) slot.style.height = jump.offsetHeight + "px";
+      jump.classList.toggle("stuck", slot.getBoundingClientRect().top < 0);
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } }, { passive: true });
+    addEventListener("resize", () => { jump.classList.remove("stuck"); place(); });
+    place();
+  }
+  // Mark the link of the section being read: the last target whose top has passed 35 % of the window.
+  if (jump) {
+    const links = [...jump.querySelectorAll('a[href^="#"]')];
+    const targets = links.map(a => document.getElementById(a.hash.slice(1)));
+    let busy = false;
+    const mark = () => {
+      busy = false;
+      const line = innerHeight * .35;
+      let current = -1;
+      targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= line && el.getBoundingClientRect().bottom > 0) current = i; });
+      if (targets.every(el => el && el.getBoundingClientRect().bottom < line)) current = -1;
+      links.forEach((a, i) => i === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+    };
+    addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+  }
   // The app section: iPhone or Android; in each, the tabs, the open workout and back, as in the app.
   const appSec = document.getElementById("app");
   if (appSec) {
@@ -1471,7 +1535,7 @@ def keep_language(html, lang):
 
 
 def language_page(lang, suffix):
-    page = keep_language(SOURCES[suffix], lang).replace("@L@", lang)
+    page = keep_language(SOURCES[suffix], lang).replace("@L@", lang).replace("@J@", {"ca": "Seccions", "es": "Secciones", "en": "Sections"}[lang])
     # The language switch links the three pages instead of hiding text.
     switch = "".join(
         f'<a href="{code}{suffix}.html" lang="{code}" hreflang="{code}" aria-label="{LANG_NAMES[code]}"'
@@ -1516,7 +1580,7 @@ for lang in LANGS:
         # Self-check: one language, one main heading and no unfilled link per page, or the build is broken.
         assert not re.search(r'class="l l-(?!%s\b)' % lang, built), f"{lang}{suffix}: text of another language left"
         assert len(re.findall(r'<h1\b', built)) == 1, f"{lang}{suffix}: not exactly one h1"
-        assert "@L@" not in built and "{TOPO}" not in built, f"{lang}{suffix}: placeholder left"
+        assert "@L@" not in built and "@J@" not in built and "{TOPO}" not in built, f"{lang}{suffix}: placeholder left"
         (WEB / f"{lang}{suffix}.html").write_text(built)
 
 # The root address picks the visitor's language, and lists the three for crawlers and no-JS.

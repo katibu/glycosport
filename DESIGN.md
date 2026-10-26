@@ -151,6 +151,8 @@ Square frames and buttons (0 radius). Round geometry means a point on a route or
 ## Components
 
 - **Nav:** the logo home at the left; one text link (the guide, or back to the landing page) and the three languages at the right. The current language is underlined in clay.
+- **Index strip:** a ruled row of equal links in Plex Sans Condensed, sentence case (landing: compatible watches, the guide, troubleshooting; guide: setup, troubleshooting, compatible watches). It sits under the example outing (never between the map and the outing), pins to the top once scrolled past, and marks the section being read in pine. Short labels under 641px.
+- **The path:** from 1024px, a 3px dashed clay trail (9px dash, 7px gap) runs down the left gutter of every question and guide section, and each question is a waypoint: a 15px hollow pine ring on the trail. It ends at the last question.
 - **Store rows:** a clay icon, the store over its platform, and "aviat" until the store page exists; a linked row becomes a pine filled row. They appear twice on the landing page: in the hero and in the close beside one last screen.
 - **Questions:** an `h2` ending in a question mark, the answer under or beside it. No eyebrows, no icon tiles.
 - **The example outing:** plot with glucose, range band, carb entries and the grey no-data stretch, a replay control and the legend; the watch and the trail pin follow the same minute.
