@@ -39,16 +39,27 @@ L'app nova no comparteix dades amb la versió instal·lada des d'Xcode, perquè 
 3. **Play Console → Crea una app**: nom Glycosport · idioma català · app · gratuïta.
 4. **Contingut de l'app** (Play el demana abans de publicar a cap canal):
    - Política de privacitat: https://glycosport.yogaiabcn.org/privacy-policy.html
-   - Accés a l'app: cal tenir MiniMed Mobile; sense aquesta app, Glycosport no mostra glucosa
+   - Accés a l'app: cal tenir MiniMed Mobile o un compte de LibreLinkUp o de Dexcom Share amb un sensor que pugi lectures; sense cap d'aquestes fonts, Glycosport no mostra glucosa
    - Anuncis: no · Públic objectiu: 18+ · Classificació de contingut: qüestionari
-   - Seguretat de les dades: no es recull ni es comparteix cap dada (tot queda al telèfon)
+   - Seguretat de les dades. Amb MiniMed Mobile no surt res del telèfon, però si l'usuari tria LibreLinkUp (Abbott) o Dexcom Share (Dexcom), l'app envia el seu compte i en rep la glucosa. Per això:
+     - Es recullen dades: **sí**. Tipus: *Informació personal → Adreça electrònica / ID d'usuari* (l'usuari de LibreLinkUp o Dexcom Share; la contrasenya s'envia amb ell) i *Salut i forma física → Informació de salut* (la glucosa que torna Abbott o Dexcom).
+     - Per a cadascun: recollida **opcional** (només si tries aquesta font), **no tractada de manera efímera**, finalitat **funcionalitat de l'app**.
+     - Es comparteixen dades: **no**. L'enviament a Abbott o a Dexcom el fa l'usuari en triar la font i escriure-hi el seu compte, i Play no el compta com a compartir.
+     - Xifrades en trànsit: **sí** (HTTPS). Al telèfon, el compte es desa xifrat amb una clau de l'Android Keystore.
+     - Esborrat: **sí**. Desconnectar la font a Ajustos o desinstal·lar l'app esborra el compte i les lectures; el desenvolupador no en té cap còpia.
    - Apps de salut: gestió de malalties/diabetis, informativa, no és un dispositiu mèdic
 5. **Proves → Prova interna → Crea una versió**: puja l'`.aab` i accepta la signatura d'apps de Google Play. Afegeix el teu correu a la llista de persones que fan proves i obre l'enllaç d'inscripció des del telèfon.
+
+## iPhone · Privacitat a App Store Connect
+
+- Pràctiques de privacitat: **No es recullen dades.** Apple considera recollida una dada que surt del telèfon i que el desenvolupador o els seus socis poden veure. La glucosa i el compte de CareLink, LibreLinkUp o Dexcom Share només van al compte del mateix usuari a Medtronic, Abbott o Dexcom, que no són socis de Glycosport, i el desenvolupador no en rep res.
+- Fitxa i notes per a la revisió: `store/listing/app-store.md`.
 
 **Per publicar a producció més endavant:** un compte personal creat després del 13/11/2023 necessita abans una **prova tancada amb almenys 12 persones durant 14 dies seguits**.
 
 ## Abans d'una publicació pública
 
 - [x] Web i política de privacitat a https://glycosport.yogaiabcn.org (privacy-policy.html), amb el correu de contacte.
-- Revisar l'ús dels noms MiniMed, CareLink i Medtronic a la fitxa: són marques de Medtronic, i Glycosport fa servir CareLink de manera no oficial.
-- Fitxes en català, castellà i anglès, i captures de pantalla.
+- Revisar l'ús dels noms MiniMed, CareLink i Medtronic a la fitxa: són marques de Medtronic, i Glycosport fa servir CareLink de manera no oficial. El mateix per a FreeStyle Libre i LibreLinkUp (Abbott) i Dexcom Share (Dexcom), que també es fan servir de manera no oficial.
+- [x] Fitxes en català, castellà i anglès: `store/listing/google-play.md`, `store/listing/app-store.md` i l'apartat 5 de `CONNECT-IQ-STORE.md`. LibreLinkUp i Dexcom Share hi consten com a beta fins que es provin amb comptes reals.
+- Captures de pantalla de l'iPhone per a l'App Store.
