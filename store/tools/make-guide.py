@@ -1481,11 +1481,11 @@ LANGS = ("ca", "es", "en")
 LANG_NAMES = {"ca": "Català", "es": "Español", "en": "English"}
 SEO = {
     "ca": ("Glycosport | Glucosa al rellotge esportiu – Guia d'ús",
-           "Glycosport mostra al rellotge Garmin la glucosa de la teva bomba Medtronic MiniMed 780G (CareLink a l'iPhone, MiniMed Mobile a Android) durant l'activitat i la desa amb cadascuna."),
+           "Aprèn a utilitzar Glycosport per veure la glucosa al rellotge mentre entrenes i analitzar-la juntament amb les teves dades esportives."),
     "es": ("Glycosport | Glucosa en el reloj deportivo – Guía de uso",
-           "Glycosport muestra en el reloj Garmin la glucosa de tu bomba Medtronic MiniMed 780G (CareLink en iPhone, MiniMed Mobile en Android) durante la actividad y la guarda con cada una."),
+           "Aprende a usar Glycosport para ver la glucosa en el reloj mientras entrenas y analizarla junto con tus datos deportivos."),
     "en": ("Glycosport | Glucose on your sports watch – User guide",
-           "Glycosport shows the glucose from your Medtronic MiniMed 780G pump on your Garmin watch during activity (CareLink on iPhone, MiniMed Mobile on Android) and saves it with every activity."),
+           "Learn how to use Glycosport to see your glucose on your watch while you train and analyse it alongside your sports data."),
 }
 LOCALES = {"ca": "ca_ES", "es": "es_ES", "en": "en_GB"}
 VOID = {"img", "br", "hr", "input", "meta", "link", "source"}
