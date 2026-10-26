@@ -75,7 +75,6 @@ MS_WATCH = '<circle cx="12" cy="12" r="6"/><path d="M9 6.6 10 2.5h4l1 4.1M9 17.4
 MS_TRAIL = '<path d="M3 20c4-1 6-5 9-7s5-6 8-9" stroke-dasharray="2.6 2.4"/><circle cx="20.5" cy="3.8" r="1.6"/><path d="M2.5 21.5h4"/>'
 MS_PROFILE = '<path d="M3 17l4.5-6 3.5 3.5 4-7 6 8.5M3 21h18"/>'
 MS_HUT = '<path d="M3.5 11.5 12 4l8.5 7.5M5.5 10v10.5h13V10M10 20.5V15h4v5.5"/>'
-MS_EYE = '<path d="M2 12c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="2.8"/>'
 
 def msym(paths, cls=""):
     return (f'<svg{" class=" + chr(34) + cls + chr(34) if cls else ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -311,7 +310,6 @@ CSS = """/* Hallmark · shape: Conversational FAQ (draw 3c3ac0) · genre: editor
   --font-label: var(--font-display);
   --font-num: var(--font-outlier);
   --nav-h: 84px;
-  --go: #2F8F4E;
   --face: #0E1311;  /* watch face, as in the app */
   --white: #FCFDFC;  /* white tinted toward pine: text on dark */
   --face-ink: var(--white);
@@ -595,7 +593,7 @@ body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none
 .families { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--space-md) var(--space-lg); margin-top: var(--space-sm); padding-top: var(--space-md); border-top: 1px solid var(--line); }
 .family h4 { margin: 0 0 var(--space-2xs); font: 600 1rem/1.3 var(--font-display); color: var(--link); }
 .family ul { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); line-height: 1.5; }
-.planned, .note { color: var(--muted); font-size: var(--text-sm); }
+.planned { color: var(--muted); font-size: var(--text-sm); }
 
 /* Is it safe: the answer set as the statement it is */
 .statement { font: 700 clamp(1.75rem, 1.5vw + 1rem, 2.5rem)/1.1 var(--font-display); letter-spacing: var(--tracking-display); color: var(--ink); max-width: 18ch; text-wrap: balance; }
@@ -1274,7 +1272,7 @@ RIDE_JS = f"""<script>
     }};
     const done = () => show(COPIED[lang]);
     const select = () => {{
-      const link = button.previousElementSibling;
+      const link = button.previousElementSibling.querySelector('a[href^="mailto:"]') || button.previousElementSibling;
       const range = document.createRange();
       range.selectNodeContents(link);
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
@@ -1283,9 +1281,6 @@ RIDE_JS = f"""<script>
     try {{ navigator.clipboard.writeText(button.dataset.copy).then(done, select); }} catch (e) {{ select(); }}
   }}));
   setLang(lang);
-  // If the hero video can't load, remove it so the placeholder underneath shows.
-  const video = document.querySelector(".video-hero video");
-  if (video) {{ const drop = () => video.remove(); video.addEventListener("error", drop, true); if (video.error) drop(); }}
   // Play when the ride is on screen (below the watch on phones), once.
   if (playing) {{
     const seen = new IntersectionObserver(entries => {{
@@ -1387,8 +1382,7 @@ PAGE_JS = """<script>
       const p = e.target.closest(".app-pick button");
       if (p) {
         show(p.dataset.platform);
-        // The guide's picker is on its own page now: remember the choice for it.
-        try { localStorage.setItem("glycosport-os", p.dataset.platform); } catch (e) {}
+        document.querySelector('#os-pick [data-os="' + p.dataset.platform + '"]')?.click();
         return;
       }
       const b = e.target.closest("[data-go]");

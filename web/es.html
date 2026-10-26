@@ -614,7 +614,7 @@
     };
     const done = () => show(COPIED[lang]);
     const select = () => {
-      const link = button.previousElementSibling;
+      const link = button.previousElementSibling.querySelector('a[href^="mailto:"]') || button.previousElementSibling;
       const range = document.createRange();
       range.selectNodeContents(link);
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
@@ -623,9 +623,6 @@
     try { navigator.clipboard.writeText(button.dataset.copy).then(done, select); } catch (e) { select(); }
   }));
   setLang(lang);
-  // If the hero video can't load, remove it so the placeholder underneath shows.
-  const video = document.querySelector(".video-hero video");
-  if (video) { const drop = () => video.remove(); video.addEventListener("error", drop, true); if (video.error) drop(); }
   // Play when the ride is on screen (below the watch on phones), once.
   if (playing) {
     const seen = new IntersectionObserver(entries => {
@@ -725,8 +722,7 @@
       const p = e.target.closest(".app-pick button");
       if (p) {
         show(p.dataset.platform);
-        // The guide's picker is on its own page now: remember the choice for it.
-        try { localStorage.setItem("glycosport-os", p.dataset.platform); } catch (e) {}
+        document.querySelector('#os-pick [data-os="' + p.dataset.platform + '"]')?.click();
         return;
       }
       const b = e.target.closest("[data-go]");
