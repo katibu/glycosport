@@ -2,19 +2,19 @@
 version: 2
 slug: "docs-guia-html"
 primary_target: "web/ca.html"
-related_targets: ["web/ca-guia.html", "store/tools/make-guide.py", "web/tokens.css"]
+related_targets: ["store/tools/make-guide.py", "web/tokens.css"]
 ---
 
-# Web (web/ca.html and web/ca-guia.html, with es and en)
+# Web (web/ca.html, es.html, en.html)
 
-Scope: per language a landing page and a guide page. Landing: Mode Persuade. Guide: Mode Read.
+Scope: one page per language: the landing (Mode Persuade), then the guide at the end (Mode Read).
 Visitor: an athlete with a MiniMed pump and a Garmin who discovers Glycosport; must grasp it in seconds and get the apps; the guide serves them once they use it.
 Proof in the first viewport: the watch reading glucose over the real relief, driven by the example outing right under the hero.
 Constraints: keep the logo, clay accent #C27A56 and IBM Plex; the relief map stays as the hero's background (owner's request); on phones the map sits directly above the example outing. Avoid: cold medical look, sport-ad look (neon, black, epic slogans), tracked-caps labels, losing the guide's clarity.
 
 ## Direction contract
 
-THESIS: Plain answers, real terrain. The landing page is a conversational FAQ: each section a question a careful athlete would ask, answered briefly; the guide is its own page.
+THESIS: Plain answers, real terrain. The landing page is a conversational FAQ: each section a question a careful athlete would ask, answered briefly; the guide follows at the end of the page.
 
 SYSTEM: DESIGN.md (locked by a Hallmark redesign, full depth, theme: the kept brand; `web/tokens.css` is the source of truth).
 

@@ -114,11 +114,11 @@ components:
 
 # Design System: Glycosport
 
-Scope: the web pages in `web/`: per language a landing page (`ca.html`, `es.html`, `en.html`) and a guide (`ca-guia.html`, `es-guia.html`, `en-guia.html`), and their policy dialogs. All built by `store/tools/make-guide.py`. The iPhone and Android apps keep their own system and are not documented here. Locked by a Hallmark redesign (full depth, theme: the kept brand); `web/tokens.css` is the source of truth for the scale and the brand colours.
+Scope: the web pages in `web/`: one page per language (`ca.html`, `es.html`, `en.html`), the landing first and the guide at the end, and their policy dialogs. All built by `store/tools/make-guide.py`. The iPhone and Android apps keep their own system and are not documented here. Locked by a Hallmark redesign (full depth, theme: the kept brand); `web/tokens.css` is the source of truth for the scale and the brand colours.
 
 ## Overview
 
-**North star: "Plain answers, real terrain."** The landing page reads like an honest interview: each section is a question a careful athlete with type 1 diabetes would ask (how does the reading get there, what does it do, what do I see on the phone, does it work with mine, is it safe, where do I get it), answered briefly. The guide is its own page per language: setup in six steps, the watch apps in detail, and what to do when something is off.
+**North star: "Plain answers, real terrain."** The landing page reads like an honest interview: each section is a question a careful athlete with type 1 diabetes would ask (how does the reading get there, what does it do, what do I see on the phone, does it work with mine, is it safe, where do I get it), answered briefly. The guide follows at the end of the same page: setup in six steps, the watch apps in detail, and what to do when something is off; the index strip jumps to it.
 
 The one picture that carries the page is the hero: the real relief of Pumori and the Khumbu (AWS Terrain Tiles, SRTM) full-bleed behind the copy, the clay trail drawing itself, and the watch reading glucose over it. Right under the hero, the example outing plots glucose over the elevation; scrubbing it moves the watch and the pin on the trail. On phones the map sits directly above that chart, never with text between them.
 
@@ -150,9 +150,9 @@ Square frames and buttons (0 radius). Round geometry means a point on a route or
 
 ## Components
 
-- **Nav:** the logo home at the left; one text link (the guide, or back to the landing page) and the three languages at the right. The current language is underlined in clay.
-- **Index strip:** a ruled row of equal links in Plex Sans Condensed, sentence case (landing: compatible watches, the guide, troubleshooting; guide: setup, troubleshooting, compatible watches). It sits under the example outing (never between the map and the outing), pins to the top once scrolled past, and marks the section being read in pine. Short labels under 641px.
-- **The path:** from 1024px, a 3px dashed clay trail (9px dash, 7px gap) runs down the left gutter of every question and guide section, and each question is a waypoint: a 15px hollow pine ring on the trail. It ends at the last question.
+- **Nav:** the logo home at the left; one text link to the guide and the three languages at the right. The current language is underlined in clay.
+- **Index strip:** a ruled row of equal links in Plex Sans Condensed, sentence case (compatible watches, the guide, troubleshooting). It sits under the example outing (never between the map and the outing), pins to the top once scrolled past, and marks the section being read in pine. Short labels under 641px.
+- **The path:** from 1024px, a 3px dashed clay trail (9px dash, 7px gap) runs down the left gutter of every section, and each heading is a waypoint: a 15px hollow pine ring on the trail. It ends at the last section, troubleshooting.
 - **Store rows:** a clay icon, the store over its platform, and "aviat" until the store page exists; a linked row becomes a pine filled row. They appear twice on the landing page: in the hero and in the close beside one last screen.
 - **Questions:** an `h2` ending in a question mark, the answer under or beside it. No eyebrows, no icon tiles.
 - **The example outing:** plot with glucose, range band, carb entries and the grey no-data stretch, a replay control and the legend; the watch and the trail pin follow the same minute.
@@ -163,7 +163,7 @@ Square frames and buttons (0 radius). Round geometry means a point on a route or
 ## Do's and Don'ts
 
 ### Do:
-- **Do** answer one question per screen on the landing page; long instructions belong in the guide.
+- **Do** answer one question per screen in the landing part; long instructions belong in the guide at the end.
 - **Do** keep the map directly above the example outing on phones.
 - **Do** set every number in Plex Mono with tabular figures, and every heading in Plex Sans Condensed in sentence case.
 - **Do** take every colour, face and spacing from the tokens (`web/tokens.css` and the page `:root`).

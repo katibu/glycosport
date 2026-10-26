@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Glycosport website in web/: per language a landing page (ca.html) and a guide (ca-guia.html), and index.html.
+"""Builds the Glycosport website in web/: one page per language (ca.html, es.html, en.html), and index.html.
 
 One layout, three texts. Every translatable piece is written once as (ca, es, en)
 and rendered as three sibling elements; the page shows the chosen language.
@@ -622,10 +622,7 @@ body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none
 .colophon { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--muted); }
 .colophon a { color: var(--ink); }
 
-/* The guide page */
-.page-head { display: grid; gap: var(--space-md); padding-block: var(--space-2xl) var(--space-xl); }
-.guide-sec { padding-block: var(--space-xl) var(--section-gap-s); display: grid; gap: var(--space-xl); }
-.guide-sec + .guide-sec { border-top: 1px solid var(--line); padding-top: var(--section-gap-s); }
+/* The guide: setup and troubleshooting, at the end of the page */
 #os-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) 0; }
 #os-pick > span { margin-right: var(--space-md); font-weight: 600; font-size: var(--text-sm); }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; max-width: 44rem; }
@@ -760,12 +757,11 @@ html:has(dialog.policy[open]) { overflow: clip; }
   .close > .answer { grid-column: 1 / span 6; }
   .close > .last-screen { grid-column: 8 / -1; grid-row: 1 / span 2; }
   /* The path: a dashed clay trail down the left margin, a waypoint at each question */
-  .qa, .guide-sec { position: relative; }
-  .qa::before, .guide-sec::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / 2 - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px); }
-  .guide-sec::before { left: calc(var(--gutter) / -2 - 1.5px); }
-  .qa.close::before { bottom: auto; height: calc(var(--section-gap-s) + .6em); }
-  .qa > h2, .guide-sec > h2 { position: relative; }
-  .qa > h2::before, .guide-sec > h2::before { content: ""; position: absolute; left: calc(var(--gutter) / -2 - 7.5px); top: .2em; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); }
+  .qa { position: relative; }
+  .qa::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / 2 - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px); }
+  #problemes::before { bottom: auto; height: calc(var(--section-gap-s) + .6em); }
+  .qa > h2 { position: relative; }
+  .qa > h2::before { content: ""; position: absolute; left: calc(var(--gutter) / -2 - 7.5px); top: .2em; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); }
   .band .qa > h2::before { background: var(--band-paper); }
   #guia { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; }
   #guia > h2, #guia > #os-pick { grid-column: 1 / -1; }
@@ -837,7 +833,7 @@ def jump(*links):
     return f'<div class="jump-slot container"><nav class="jump" aria-label="@J@">{cells}</nav></div>'
 
 # --- The landing page: the questions a careful athlete asks, one per screen -------------------
-LANDING = f"""{nav("@L@-guia.html", GUIDE_LINK)}
+LANDING = f"""{nav("#guia", GUIDE_LINK)}
 
   <main>
     <section class="hero" aria-labelledby="hero-title">
@@ -859,7 +855,7 @@ LANDING = f"""{nav("@L@-guia.html", GUIDE_LINK)}
       {HERO_SESSION}
     </section>
 
-    {jump(("#rellotges", WATCHES_LINK), ("@L@-guia.html", GUIDE_LINK), ("@L@-guia.html#problemes", TROUBLE_LINK))}
+    {jump(("#rellotges", WATCHES_LINK), ("#guia", GUIDE_LINK), ("#problemes", TROUBLE_LINK))}
 
     <section class="qa container" id="com-funciona">
       <h2>{t("Com arriba la glucosa al rellotge?", "¿Cómo llega la glucosa al reloj?", "How does glucose reach the watch?")}</h2>
@@ -986,28 +982,14 @@ LANDING = f"""{nav("@L@-guia.html", GUIDE_LINK)}
       <h2>{t("On la trobo?", "¿Dónde la encuentro?", "Where do I get it?")}</h2>
       <div class="answer">
         {HERO_JOIN}
-        {t("Per configurar-la pas a pas, llegeix la <a href='@L@-guia.html'>guia d'ús</a>.",
-           "Para configurarla paso a paso, lee la <a href='@L@-guia.html'>guía de uso</a>.",
-           "To set it up step by step, read <a href='@L@-guia.html'>how to use it</a>.", "p")}
+        {t("Per configurar-la pas a pas, llegeix la <a href='#guia'>guia d'ús</a>.",
+           "Para configurarla paso a paso, lee la <a href='#guia'>guía de uso</a>.",
+           "To set it up step by step, read <a href='#guia'>how to use it</a>.", "p")}
       </div>
       <figure class="last-screen">{screen_imgs("ios", "sessions")}</figure>
     </section>
-  </main>
 
-  {FOOTER}
-  <noscript><style>.watch-stage, .session {{ display: none !important; }}</style></noscript>
-"""
-
-# --- The guide page: setup, the watch apps in detail, and what to do when something is off ---
-GUIDE = f"""{nav("@L@.html", t("Què és Glycosport", "Qué es Glycosport", "What Glycosport is"))}
-
-  <main class="container">
-    <header class="page-head">
-      <h1>{GUIDE_LINK}</h1>
-    </header>
-    {jump(("#guia", t("<span class='full'>Primera configuració</span><span class='short'>Configuració</span>", "<span class='full'>Primera configuración</span><span class='short'>Configuración</span>", "<span class='full'>First-time setup</span><span class='short'>Setup</span>")), ("#problemes", TROUBLE_LINK), ("@L@.html#rellotges", WATCHES_LINK))}
-
-    <section class="guide-sec" id="guia">
+    <section class="qa container" id="guia">
       <h2>{t("Primera configuració, en sis passos", "Primera configuración, en seis pasos", "First-time setup, in six steps")}</h2>
       <div class="os-pick" id="os-pick" role="group" aria-labelledby="os-label" hidden>
         <span id="os-label">{t("El teu telèfon:", "Tu teléfono:", "Your phone:")}</span>
@@ -1073,8 +1055,9 @@ GUIDE = f"""{nav("@L@.html", t("Què és Glycosport", "Qué es Glycosport", "Wha
       </div>
     </section>
 
-    <section class="guide-sec trouble" id="problemes">
+    <section class="qa container trouble" id="problemes">
       <h2>{t("Si alguna cosa no va", "Si algo no funciona", "If something isn't working")}</h2>
+      <div class="answer wide">
       {t("Què veus i què fer.", "Qué ves y qué hacer.", "What you see and what to do.", "p", "lead")}
       <dl>
         <div class="trouble-row"><dt>{t('<span class="chip">--</span> al Glance o <span class="chip">Sense dades</span> al Data Field', '<span class="chip">--</span> en el Glance o <span class="chip">Sin datos</span> en el Data Field', '<span class="chip">--</span> on the Glance or <span class="chip">No data</span> on the Data Field')}</dt><dd>{t("No hi ha cap lectura de menys de 15 minuts, i el rellotge no en mostra una d'antiga. Mira si surt algun dels avisos d'aquí sota; si no, obre Glycosport al telèfon.", 'No hay ninguna lectura de menos de 15 minutos, y el reloj no muestra una antigua. Mira si sale alguno de los avisos de aquí abajo; si no, abre Glycosport en el teléfono.', "There is no reading newer than 15 minutes, and the watch won't show an old one. Check for one of the warnings below; if there is none, open Glycosport on the phone.")}</dd></div>
@@ -1100,10 +1083,12 @@ GUIDE = f"""{nav("@L@.html", t("Què és Glycosport", "Qué es Glycosport", "Wha
         </div>
       </div>
       {DISCLAIMER}
+      </div>
     </section>
   </main>
 
   {FOOTER}
+  <noscript><style>.watch-stage, .session {{ display: none !important; }}</style></noscript>
 """
 
 RIDE_JS = f"""<script>
@@ -1483,10 +1468,10 @@ def source(body):
     return typographic(HEAD + '<div class="page">\n  ' + body + "\n</div>\n" + RIDE_JS + PAGE_JS)
 
 
-SOURCES = {"": source(LANDING), "-guia": source(GUIDE)}   # file suffix -> trilingual page
+SOURCES = {"": source(LANDING)}   # file suffix -> trilingual page
 
 
-# --- One page per language, for search engines (web/ca.html and web/ca-guia.html, and so on) ---
+# --- One page per language, for search engines (web/ca.html, es.html, en.html) ---------------
 # The page above is built trilingual; a search engine needs one language per address, so each
 # page keeps only its language's text and carries a full head.
 # Set SITE_URL to the address the web folder is served from (e.g. "https://glycosport.cat")
@@ -1501,11 +1486,6 @@ SEO = {
            "Glycosport muestra en el reloj Garmin la glucosa de tu bomba Medtronic MiniMed 780G (CareLink en iPhone, MiniMed Mobile en Android) durante la actividad y la guarda con cada una."),
     "en": ("Glycosport · Your Medtronic pump glucose on your Garmin watch",
            "Glycosport shows the glucose from your Medtronic MiniMed 780G pump on your Garmin watch during activity (CareLink on iPhone, MiniMed Mobile on Android) and saves it with every activity."),
-}
-SEO_GUIDE = {
-    "ca": ("Glycosport · Guia d'ús", "Com configurar Glycosport, el Glance i el Data Field, i què fer si el rellotge no mostra la glucosa."),
-    "es": ("Glycosport · Guía de uso", "Cómo configurar Glycosport, el Glance y el Data Field, y qué hacer si el reloj no muestra la glucosa."),
-    "en": ("Glycosport · How to use it", "How to set up Glycosport, the Glance and the Data Field, and what to do if the watch doesn't show your glucose."),
 }
 LOCALES = {"ca": "ca_ES", "es": "es_ES", "en": "en_GB"}
 VOID = {"img", "br", "hr", "input", "meta", "link", "source"}
@@ -1543,7 +1523,7 @@ def language_page(lang, suffix):
         for code in LANGS)
     page = re.sub(r'(<div class="langs" role="group" aria-label="Idioma">).*?(</div>)',
                   lambda m: m.group(1) + switch + m.group(2), page, count=1, flags=re.S)
-    title, description = (SEO_GUIDE if suffix else SEO)[lang]
+    title, description = SEO[lang]
     head = [f'<meta name="description" content="{description}">',
             '<link rel="icon" href="img/icon-32.png" sizes="32x32">',
             '<link rel="apple-touch-icon" href="img/icon-180.png">',

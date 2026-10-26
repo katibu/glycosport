@@ -351,10 +351,7 @@ body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none
 .colophon { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--muted); }
 .colophon a { color: var(--ink); }
 
-/* The guide page */
-.page-head { display: grid; gap: var(--space-md); padding-block: var(--space-2xl) var(--space-xl); }
-.guide-sec { padding-block: var(--space-xl) var(--section-gap-s); display: grid; gap: var(--space-xl); }
-.guide-sec + .guide-sec { border-top: 1px solid var(--line); padding-top: var(--section-gap-s); }
+/* The guide: setup and troubleshooting, at the end of the page */
 #os-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) 0; }
 #os-pick > span { margin-right: var(--space-md); font-weight: 600; font-size: var(--text-sm); }
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; max-width: 44rem; }
@@ -489,12 +486,11 @@ html:has(dialog.policy[open]) { overflow: clip; }
   .close > .answer { grid-column: 1 / span 6; }
   .close > .last-screen { grid-column: 8 / -1; grid-row: 1 / span 2; }
   /* The path: a dashed clay trail down the left margin, a waypoint at each question */
-  .qa, .guide-sec { position: relative; }
-  .qa::before, .guide-sec::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / 2 - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px); }
-  .guide-sec::before { left: calc(var(--gutter) / -2 - 1.5px); }
-  .qa.close::before { bottom: auto; height: calc(var(--section-gap-s) + .6em); }
-  .qa > h2, .guide-sec > h2 { position: relative; }
-  .qa > h2::before, .guide-sec > h2::before { content: ""; position: absolute; left: calc(var(--gutter) / -2 - 7.5px); top: .2em; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); }
+  .qa { position: relative; }
+  .qa::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / 2 - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px); }
+  #problemes::before { bottom: auto; height: calc(var(--section-gap-s) + .6em); }
+  .qa > h2 { position: relative; }
+  .qa > h2::before { content: ""; position: absolute; left: calc(var(--gutter) / -2 - 7.5px); top: .2em; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); }
   .band .qa > h2::before { background: var(--band-paper); }
   #guia { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: start; }
   #guia > h2, #guia > #os-pick { grid-column: 1 / -1; }
@@ -513,7 +509,7 @@ html:has(dialog.policy[open]) { overflow: clip; }
   <header class="nav container">
     <a class="logo-link" href="es.html"><span class="logo" role="img" aria-label="Glycosport"></span></a>
     <nav class="nav-links" aria-label="Glycosport">
-      <a href="es-guia.html"><span class="l l-es" lang="es">Guía de uso</span></a>
+      <a href="#guia"><span class="l l-es" lang="es">Guía de uso</span></a>
       <div class="langs" role="group" aria-label="Idioma"><a href="ca.html" lang="ca" hreflang="ca" aria-label="Català">CA</a><a href="es.html" lang="es" hreflang="es" aria-label="Español" aria-current="page">ES</a><a href="en.html" lang="en" hreflang="en" aria-label="English">EN</a></div>
     </nav>
   </header>
@@ -618,7 +614,7 @@ html:has(dialog.policy[open]) { overflow: clip; }
       </figure>
     </section>
 
-    <div class="jump-slot container"><nav class="jump" aria-label="Secciones"><a href="#rellotges"><span class="l l-es" lang="es"><span class='full'>Relojes compatibles</span><span class='short'>Relojes</span></span></a><a href="es-guia.html"><span class="l l-es" lang="es">Guía de uso</span></a><a href="es-guia.html#problemes"><span class="l l-es" lang="es"><span class='full'>Si algo no funciona</span><span class='short'>Problemas</span></span></a></nav></div>
+    <div class="jump-slot container"><nav class="jump" aria-label="Secciones"><a href="#rellotges"><span class="l l-es" lang="es"><span class='full'>Relojes compatibles</span><span class='short'>Relojes</span></span></a><a href="#guia"><span class="l l-es" lang="es">Guía de uso</span></a><a href="#problemes"><span class="l l-es" lang="es"><span class='full'>Si algo no funciona</span><span class='short'>Problemas</span></span></a></nav></div>
 
     <section class="qa container" id="com-funciona">
       <h2><span class="l l-es" lang="es">¿Cómo llega la glucosa al reloj?</span></h2>
@@ -766,9 +762,86 @@ html:has(dialog.policy[open]) { overflow: clip; }
             <span class="store soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6.6 10 2.5h4l1 4.1M9 17.4l1 4.1h4l1-4.1M12 9v3l2 1.5"/></svg><span><small><span class="l l-es" lang="es">Reloj Garmin</span></small>Connect IQ</span><span class="l l-es soon-tag" lang="es">pronto</span></span>
           </div>
         </div>
-        <p class="l l-es" lang="es">Para configurarla paso a paso, lee la <a href='es-guia.html'>guía de uso</a>.</p>
+        <p class="l l-es" lang="es">Para configurarla paso a paso, lee la <a href='#guia'>guía de uso</a>.</p>
       </div>
       <figure class="last-screen"><img class="l l-es" lang="es" src="img/iphone/es-sessions.webp" width="540" height="953" loading="lazy" decoding="async" alt="Pantalla Sesiones: las salidas guardadas con duración y glucosa media."></figure>
+    </section>
+
+    <section class="qa container" id="guia">
+      <h2><span class="l l-es" lang="es">Primera configuración, en seis pasos</span></h2>
+      <div class="os-pick" id="os-pick" role="group" aria-labelledby="os-label" hidden>
+        <span id="os-label"><span class="l l-es" lang="es">Tu teléfono:</span></span>
+        <button type="button" data-os="ios" aria-pressed="false">iPhone</button>
+        <button type="button" data-os="android" aria-pressed="false">Android</button>
+        <button type="button" data-os="" aria-pressed="true"><span class="l l-es" lang="es">Los dos</span></button>
+      </div>
+      <ol class="steps">
+        <li><div><span class="l l-es" lang="es"><strong>Instala la app Glycosport</strong> desde la App Store (iPhone) o Google Play (Android).</span></div></li>
+        <li><div><span class="l l-es" lang="es"><strong>Empareja el reloj en Garmin Connect.</strong></span></div></li>
+        <li><div><span class="l l-es" lang="es"><strong>Instala el Glance y el Data Field</strong> desde la tienda Connect IQ (en la app Connect IQ o en Garmin Connect). Después añade el Data Field a una pantalla de datos de la actividad que uses.</span></div></li>
+        <li><div><span class="l l-es" lang="es"><strong>Conecta la fuente de datos.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustes → Conectar CareLink.</span><span class='os-line os-android'><b>Android:</b> Ajustes → Fuente de datos → Acceso a las notificaciones. En algunos móviles hay que excluir Glycosport de la optimización de batería.</span></span></div></li>
+        <li><div><span class="l l-es" lang="es"><strong>Elige el reloj.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustes → Garmin → Emparejar o cambiar reloj.</span><span class='os-line os-android'><b>Android:</b> se usa el de Garmin Connect.</span></span></div></li>
+        <li><div><span class="l l-es" lang="es"><strong>Revisa unidades y rango objetivo</strong> en Ajustes.</span></div></li>
+      </ol>
+
+      <div class="warn os-ios">
+        <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.92,210.62l-160-176A8,8,0,1,0,42.08,45.38L56,60.69V216a24,24,0,0,0,24,24h96a24,24,0,0,0,23.82-21.11l2.26,2.49a8,8,0,1,0,11.84-10.76ZM184,216a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V78.29l112,123.2ZM68.7,24a8,8,0,0,1,8-8H176a24,24,0,0,1,24,24V150.83a8,8,0,1,1-16,0V40a8,8,0,0,0-8-8H76.7A8,8,0,0,1,68.7,24Z"/></svg>
+        <h3><span class="l l-es" lang="es">En el iPhone, no cierres Glycosport</span></h3>
+        <p class="l l-es" lang="es">Si lo cierras deslizándolo hacia arriba en el selector de apps, iOS no deja que el reloj lo vuelva a abrir y el reloj deja de recibir glucosa hasta que abras la app. Puedes salir de ella con normalidad; solo no la cierres del todo. Deja también activada la actualización en segundo plano.</p>
+      </div>
+
+      <div class="guide-grid">
+        <details class="more">
+          <summary><h3>Glance</h3></summary>
+          <div class="l l-es" lang="es"><ul><li>Ábrelo desde la esfera: pide la lectura al teléfono y muestra valor, tendencia y «actualizado hace X min».</li><li>Si sale un aviso en amarillo o «--», mira <a href="#problemes">Si algo no funciona</a>.</li><li class='os-ios'>En el iPhone, Ajustes → Garmin activa la actualización automática cada 5, 10, 15 o 30 minutos.</li></ul></div>
+        </details>
+        <details class="more">
+          <summary><h3><span class="l l-es" lang="es">Data Field: anotar HC o insulina</span></h3></summary>
+          <p class="l l-es" lang="es">Añádelo a una pantalla de datos de la actividad. Para anotar:</p>
+          <div class="zones" aria-hidden="true">
+            <div class="zone-row two"><div class="c"><span class="l l-es" lang="es">HC</span></div><div class="i"><span class="l l-es" lang="es">Insulina</span></div></div>
+            <div class="zone-row three"><div>−</div><div>OK</div><div>+</div></div>
+          </div>
+          <p class="l l-es zone-caption" lang="es">Primer toque: mitad izquierda para HC, derecha para insulina. Después: tercio izquierdo resta, derecho suma (5 g o 0,5 U) y el centro guarda. Sin confirmar en 15 s, se anula. Las cantidades iniciales (10 g, 1 U) se cambian en la configuración del Data Field en Connect IQ.</p>
+        </details>
+        <details class="more">
+          <summary><h3><span class="l l-es" lang="es">Sesiones</span></h3></summary>
+          <div class="l l-es" lang="es"><ul><li>Cada actividad hecha con el Data Field aparece en la pestaña Sesiones.</li><li>Las anotaciones de HC (naranja) e insulina (violeta) salen como líneas en la gráfica.</li><li>Puedes cambiar el nombre, añadir o borrar anotaciones y comparar sesiones.</li></ul></div>
+        </details>
+        <details class="more">
+          <summary><h3><span class="l l-es" lang="es">Exportar e importar</span></h3></summary>
+          <div class="l l-es" lang="es"><ul><li>Ajustes → Datos y exportación → Exportar sesiones. Elige JSON completo (se puede volver a importar) o CSV (para hojas de cálculo).</li><li>Importar sesiones (JSON) recupera una exportación, también de otro teléfono, sin duplicar nada.</li><li>Los archivos contienen glucosa y ubicación: compártelos solo con personas de confianza.</li></ul></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="qa container trouble" id="problemes">
+      <h2><span class="l l-es" lang="es">Si algo no funciona</span></h2>
+      <div class="answer wide">
+      <p class="l l-es lead" lang="es">Qué ves y qué hacer.</p>
+      <dl>
+        <div class="trouble-row"><dt><span class="l l-es" lang="es"><span class="chip">--</span> en el Glance o <span class="chip">Sin datos</span> en el Data Field</span></dt><dd><span class="l l-es" lang="es">No hay ninguna lectura de menos de 15 minutos, y el reloj no muestra una antigua. Mira si sale alguno de los avisos de aquí abajo; si no, abre Glycosport en el teléfono.</span></dd></div>
+        <div class="trouble-row"><dt><span class="l l-es" lang="es"><span class="chip warn-chip">actualizado hace 12 min</span> en amarillo</span></dt><dd><span class="l l-es" lang="es">La lectura tiene más de 10 minutos. Puede pasar un momento; si dura, es uno de los casos de aquí abajo.</span></dd></div>
+        <div class="trouble-row os-ios"><dt><span class="l l-es" lang="es"><span class="chip warn-chip">Sin datos servidor</span> (iPhone)</span></dt><dd><span class="l l-es" lang="es">MiniMed Mobile hace rato que no sube datos a CareLink. Revisa MiniMed Mobile, la cobertura del teléfono y el Bluetooth de la bomba. Actualizar Glycosport no lo arregla: CareLink no tiene ninguna lectura nueva.</span></dd></div>
+        <div class="trouble-row"><dt><span class="l l-es" lang="es"><span class="chip warn-chip">Abre Glycosport y revisa cobertura</span></span></dt><dd><span class="l l-es" lang="es">El teléfono lleva más de 10 minutos sin responder. En el iPhone, normalmente es que Glycosport se ha cerrado: ábrelo. Comprueba también que el teléfono tiene Internet y que Garmin Connect está conectado al reloj.</span></dd></div>
+        <div class="trouble-row os-android"><dt><span class="l l-es" lang="es">En Android no llega ninguna lectura</span></dt><dd><span class="l l-es" lang="es">En Ajustes → Fuente de datos, comprueba que Glycosport tiene acceso a las notificaciones y que MiniMed Mobile las muestra. En algunos móviles hay que excluir Glycosport de la optimización de batería.</span></dd></div>
+        <div class="trouble-row os-ios"><dt><span class="l l-es" lang="es">La sesión de CareLink ha caducado (iPhone)</span></dt><dd><span class="l l-es" lang="es">Vuelve a conectarla en Ajustes → Conectar CareLink.</span></dd></div>
+        <div class="trouble-row"><dt><span class="l l-es" lang="es">El Data Field no sale en la actividad</span></dt><dd><span class="l l-es" lang="es">Añádelo a una pantalla de datos en la configuración de la actividad del reloj. Si no está en la lista de campos, vuelve a instalarlo desde Connect IQ.</span></dd></div>
+        <div class="trouble-row"><dt><span class="l l-es" lang="es">Las anotaciones de HC o insulina no salen en la sesión</span></dt><dd><span class="l l-es" lang="es">El reloj las guarda y las envía cuando el teléfono vuelve a estar cerca. Abre Glycosport con el reloj conectado y espera unos minutos.</span></dd></div>
+        <div class="trouble-row os-ios"><dt><span class="l l-es" lang="es">Glycosport y MiniMed Mobile no coinciden (iPhone)</span></dt><dd><span class="l l-es" lang="es">Es el retraso normal de CareLink, unos 6 minutos: MiniMed Mobile va un valor por delante.</span></dd></div>
+      </dl>
+      <p class="trouble-foot"><span class="l l-es" lang="es">Si no lo resuelves, en el iPhone ve a Ajustes → Sincronización → Registro, compártelo y escribe a <a href='mailto:glycosport@yogaiabcn.org'>glycosport@yogaiabcn.org</a>. El registro no contiene valores de glucosa.</span></p>
+      <div class="scale">
+        <h3><span class="l l-es" lang="es">Escala de frescura del reloj</span></h3>
+        <div class="scale-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="scale-marks">
+          <span><span class="l l-es" lang="es">0 a 10 min</span><small class="l l-es" lang="es">reciente: se muestra el valor</small></span>
+          <span><span class="l l-es" lang="es">10 a 15</span><small class="l l-es" lang="es">antigua: la edad se pone amarilla</small></span>
+          <span>&gt;15<small class="l l-es" lang="es">«--»: nunca como actual</small></span>
+        </div>
+      </div>
+      <div class="disclaimer"><p class="l l-es" lang="es">Glycosport es informativo y solo de lectura. No controla la bomba, no calcula dosis y no sustituye las alarmas de MiniMed Mobile ni del sensor. La bomba y sus alarmas son siempre la referencia.</p></div>
+      </div>
     </section>
   </main>
 
