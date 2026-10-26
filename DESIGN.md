@@ -138,7 +138,7 @@ Three families, all IBM Plex: **Plex Sans Condensed 700** for every heading in s
 
 ## Layout
 
-Mobile first. Container 1440px with a 64px gutter (24 under 60rem, 16 under 40rem), centred; at 1920 only the gutters grow. Desktop grids are 12 columns: a question on columns 1 to 5, its answer on 6 to 12; wide compositions (the two data paths, the feature rows, the compatibility pair) span all twelve. The hero is one screen at 1440 x 900: the copy panel on columns 7 to 12 over the relief, the watch at the container's left edge on the terrain. Sections are separated by hairline rules and 120 to 144px; the band section changes paper instead of drawing a rule.
+Mobile first. Container 1440px with a 64px gutter (24 under 60rem, 16 under 40rem), centred; at 1920 only the gutters grow. Desktop grids are 12 columns: a question on columns 1 to 5, its answer on 6 to 12; wide compositions (the data paths, the feature rows, the compatibility pair) span all twelve. The hero is one screen at 1440 x 900: the copy panel on columns 7 to 12 over the relief, the watch at the container's left edge on the terrain. Sections are separated by hairline rules and 120 to 144px; the band section changes paper instead of drawing a rule.
 
 ## Elevation & Depth
 

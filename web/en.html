@@ -137,11 +137,11 @@
     <section class="qa container" id="com-funciona">
       <h2><span class="l l-en" lang="en">How does glucose reach the watch?</span></h2>
       <div class="answer">
-        <p class="l l-en lead" lang="en">Glycosport only reads. It takes what MiniMed Mobile already publishes and passes it to the watch through Garmin Connect.</p>
+        <p class="l l-en lead" lang="en">Glycosport only reads. It takes what MiniMed Mobile, LibreLinkUp or Dexcom Share already publish and passes it to the watch through Garmin Connect.</p>
       </div>
       <div class="paths wide">
         <div class="path">
-          <h3>iPhone</h3>
+          <h3><span class="l l-en" lang="en">Medtronic on iPhone</span></h3>
           <ol class="chain">
             <li><span class="l l-en" lang="en">Pump</span><small>Medtronic</small></li>
             <li class="slow">MiniMed Mobile<small><span class="l l-en" lang="en">every 5 min</span></small></li>
@@ -153,7 +153,7 @@
           <p class="l l-en" lang="en">CareLink, Medtronic’s cloud, receives each reading about 6 minutes after the pump takes it, so a 5 to 11 minute old reading on the watch is normal, and MiniMed Mobile will be one value ahead. If glucose is dropping fast, say during a hard effort, go by the pump’s alarm: the watch can be a few minutes behind.</p>
         </div>
         <div class="path">
-          <h3>Android</h3>
+          <h3><span class="l l-en" lang="en">Medtronic on Android</span></h3>
           <ol class="chain">
             <li><span class="l l-en" lang="en">Pump</span><small>Medtronic</small></li>
             <li>MiniMed Mobile<small><span class="l l-en" lang="en">notification</span></small></li>
@@ -162,6 +162,18 @@
             <li><span class="l l-en" lang="en">Watch</span></li>
           </ol>
           <p class="l l-en" lang="en">Glycosport reads the MiniMed Mobile notification on the same phone, without CareLink, so the reading reaches the watch almost at once. The notification only carries glucose and trend.</p>
+        </div>
+        <div class="path cloud">
+          <h3><span class="l l-en" lang="en">FreeStyle Libre or Dexcom, iPhone and Android</span></h3>
+          <ol class="chain">
+            <li>Sensor<small>FreeStyle Libre <span class="l l-en" lang="en">or</span> Dexcom</small></li>
+            <li class="slow"><span class="l l-en" lang="en">Sensor app</span><small><span class="l l-en" lang="en">on the wearer’s phone</span></small></li>
+            <li>LibreLinkUp <span class="l l-en" lang="en">or</span> Dexcom Share<small><span class="l l-en" lang="en">follower cloud</span></small></li>
+            <li class="app">Glycosport<small>iPhone <span class="l l-en" lang="en">or</span> Android</small></li>
+            <li>Garmin Connect</li>
+            <li><span class="l l-en" lang="en">Watch</span></li>
+          </ol>
+          <p class="l l-en" lang="en">Glycosport reads the cloud where the maker shares readings with followers, so the reading reaches the watch a few minutes late: go by the sensor’s alarms. These connections are unofficial: they can stop working if the maker changes them, and Glycosport then says so clearly. I haven’t tested them with real accounts yet.</p>
         </div>
       </div>
     </section>
@@ -177,7 +189,7 @@
         <div class="feature"><svg class="ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c4-1 6-5 9-7s5-6 8-9" stroke-dasharray="2.6 2.4"/><circle cx="20.5" cy="3.8" r="1.6"/><path d="M2.5 21.5h4"/></svg><h3>Data Field</h3><p class="l l-en" lang="en">Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump’s temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.</p></div>
         <div class="feature"><svg class="ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6.6 10 2.5h4l1 4.1M9 17.4l1 4.1h4l1-4.1M12 9v3l2 1.5"/></svg><h3>Glance</h3><p class="l l-en" lang="en">A quick look from the watch face, no activity needed. Each time you open it, it asks the phone for the reading. Tap it for glucose, metrics, pump and sensor.</p></div>
         <div class="feature"><svg class="ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l4.5-6 3.5 3.5 4-7 6 8.5M3 21h18"/></svg><h3><span class="l l-en" lang="en">Sessions</span></h3><p class="l l-en" lang="en">Every activity is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your entries. Compare up to 3 sessions.</p></div>
-        <div class="feature"><svg class="ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M5.5 10v10.5h13V10M10 20.5V15h4v5.5"/></svg><h3><span class="l l-en" lang="en">Your data stays on your phone</span></h3><p class="l l-en" lang="en">Glycosport has no server: your data never passes through me. On iPhone, you sign in to CareLink on Medtronic’s page: Glycosport never sees your password and keeps only the access permission in the Keychain. Export sessions as JSON or CSV, import them on another phone and, on iPhone, save to Apple Health.</p></div>
+        <div class="feature"><svg class="ficon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M5.5 10v10.5h13V10M10 20.5V15h4v5.5"/></svg><h3><span class="l l-en" lang="en">Your data stays on your phone</span></h3><p class="l l-en" lang="en">Glycosport has no server: your data never passes through me. On iPhone, you sign in to CareLink on Medtronic’s page: Glycosport never sees your password and keeps only the access permission in the Keychain. With LibreLinkUp or Dexcom Share, the username and password stay encrypted on the phone and go only to Abbott or Dexcom. Export sessions as JSON or CSV, import them on another phone and, on iPhone, save to Apple Health.</p></div>
       </div>
     </section>
 
@@ -239,12 +251,12 @@
 
     <div class="band">
       <section class="qa container" id="compatibilitat">
-        <h2><span class="l l-en" lang="en">Does it work with my pump and my watch?</span></h2>
+        <h2><span class="l l-en" lang="en">Does it work with my pump, my sensor and my watch?</span></h2>
         <div class="answer"><p class="l l-en lead" lang="en">Available on compatible Garmin watches. We’re working to reach more watches.</p></div>
         <div class="compat-grid wide">
           <ul class="need">
-            <li><strong><span class="l l-en" lang="en">Medtronic pump with MiniMed Mobile</span></strong><span class="sub"><span class="l l-en" lang="en">tested with the MiniMed 780G; on iPhone any system that uploads to CareLink should work</span></span></li>
-            <li><strong><span class="l l-en" lang="en">One phone: iPhone or Android</span></strong><span class="sub"><span class="l l-en" lang="en"><span class='os-line'><b>iPhone:</b> iOS 18.2 or later and a CareLink account that MiniMed Mobile uploads to.</span><span class='os-line'><b>Android:</b> 8.0 or later, with MiniMed Mobile on the same phone.</span></span></span></li>
+            <li><strong><span class="l l-en" lang="en">One of these glucose sources</span></strong><span class="sub"><span class="l l-en" lang="en"><span class='os-line'><b>Medtronic:</b> a pump with MiniMed Mobile, tested with the MiniMed 780G. On iPhone, a CareLink account that MiniMed Mobile uploads to; on Android, MiniMed Mobile on the same phone.</span><span class='os-line'><b>FreeStyle Libre:</b> a LibreLinkUp follower account; the person with the sensor must invite you.</span><span class='os-line'><b>Dexcom:</b> the Dexcom app account of the person with the sensor, with at least one follower in Share.</span></span></span></li>
+            <li><strong><span class="l l-en" lang="en">One phone: iPhone or Android</span></strong><span class="sub"><span class="l l-en" lang="en"><span class='os-line'><b>iPhone:</b> iOS 18.2 or later.</span><span class='os-line'><b>Android:</b> 8.0 or later.</span></span></span></li>
             <li><strong>Garmin Connect</strong><span class="sub"><span class="l l-en" lang="en">on the phone, with your watch paired</span></span></li>
           </ul>
           <div class="watches" id="rellotges">
@@ -264,8 +276,8 @@
       <h2><span class="l l-en" lang="en">Is it safe?</span></h2>
       <div class="answer">
         <p class="l l-en statement" lang="en">Read only. It never controls the pump.</p>
-        <p class="l l-en" lang="en">It doesn’t calculate doses: the pump and its alarms are always the reference. A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.</p>
-        <div class="disclaimer"><p class="l l-en" lang="en">Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.</p></div>
+        <p class="l l-en" lang="en">It doesn’t calculate doses: the pump, the sensor and their alarms are always the reference. A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.</p>
+        <div class="disclaimer"><p class="l l-en" lang="en">Glycosport is informational and read only. It does not control the pump, calculate doses or replace pump or sensor alarms. The pump, the sensor and their alarms are always the reference.</p></div>
       </div>
     </section>
 
@@ -297,7 +309,7 @@
         <li><div><span class="l l-en" lang="en"><strong>Install the Glycosport app</strong> from the App Store (iPhone) or Google Play (Android).</span></div></li>
         <li><div><span class="l l-en" lang="en"><strong>Pair your watch in Garmin Connect.</strong></span></div></li>
         <li><div><span class="l l-en" lang="en"><strong>Install the Glance and the Data Field</strong> from the Connect IQ store (in the Connect IQ app or Garmin Connect). Then add the Data Field to a data screen of the activity you use.</span></div></li>
-        <li><div><span class="l l-en" lang="en"><strong>Connect the data source.</strong><span class='os-line os-ios'><b>iPhone:</b> Settings → Connect CareLink.</span><span class='os-line os-android'><b>Android:</b> Settings → Data source → Notification access. Some phones need Glycosport excluded from battery optimisation.</span></span></div></li>
+        <li><div><span class="l l-en" lang="en"><strong>Connect the data source.</strong><span class='os-line os-ios'><b>iPhone:</b> Settings → Glucose source: choose CareLink, LibreLinkUp or Dexcom Share and connect the account.</span><span class='os-line os-android'><b>Android:</b> Settings → Data source → Glucose source. With MiniMed Mobile, grant notification access; with LibreLinkUp or Dexcom Share, connect the account. Some phones need Glycosport excluded from battery optimisation.</span></span></div></li>
         <li><div><span class="l l-en" lang="en"><strong>Choose your watch.</strong><span class='os-line os-ios'><b>iPhone:</b> Settings → Garmin → Pair or change watch.</span><span class='os-line os-android'><b>Android:</b> it uses the one in Garmin Connect.</span></span></div></li>
         <li><div><span class="l l-en" lang="en"><strong>Check units and target range</strong> in Settings.</span></div></li>
       </ol>
@@ -340,9 +352,11 @@
       <dl>
         <div class="trouble-row"><dt><span class="l l-en" lang="en"><span class="chip">--</span> on the Glance or <span class="chip">No data</span> on the Data Field</span></dt><dd><span class="l l-en" lang="en">There is no reading newer than 15 minutes, and the watch won’t show an old one. Check for one of the warnings below; if there is none, open Glycosport on the phone.</span></dd></div>
         <div class="trouble-row"><dt><span class="l l-en" lang="en"><span class="chip warn-chip">updated 12 min ago</span> in yellow</span></dt><dd><span class="l l-en" lang="en">The reading is more than 10 minutes old. It can happen briefly; if it lasts, it is one of the cases below.</span></dd></div>
-        <div class="trouble-row os-ios"><dt><span class="l l-en" lang="en"><span class="chip warn-chip">No server data</span> (iPhone)</span></dt><dd><span class="l l-en" lang="en">MiniMed Mobile hasn’t uploaded to CareLink for a while. Check MiniMed Mobile, the phone’s signal and the pump’s Bluetooth. Refreshing Glycosport won’t help: CareLink has no new reading.</span></dd></div>
+        <div class="trouble-row os-ios"><dt><span class="l l-en" lang="en"><span class="chip warn-chip">No server data</span> (iPhone)</span></dt><dd><span class="l l-en" lang="en">The cloud hasn’t had a reading for a while. With CareLink, check MiniMed Mobile, the phone’s signal and the pump’s Bluetooth; with LibreLinkUp or Dexcom, the sensor app. Refreshing Glycosport won’t help: the cloud has no new reading.</span></dd></div>
         <div class="trouble-row"><dt><span class="l l-en" lang="en"><span class="chip warn-chip">Open Glycosport and check signal</span></span></dt><dd><span class="l l-en" lang="en">The phone hasn’t answered for over 10 minutes. On iPhone this usually means Glycosport was closed: open it. Also check that the phone has internet and that Garmin Connect is connected to the watch.</span></dd></div>
-        <div class="trouble-row os-android"><dt><span class="l l-en" lang="en">No readings on Android</span></dt><dd><span class="l l-en" lang="en">In Settings → Data source, check that Glycosport has notification access and that MiniMed Mobile shows its notification. Some phones need Glycosport excluded from battery optimisation.</span></dd></div>
+        <div class="trouble-row os-android"><dt><span class="l l-en" lang="en">No readings on Android (MiniMed Mobile)</span></dt><dd><span class="l l-en" lang="en">In Settings → Data source, check that Glycosport has notification access and that MiniMed Mobile shows its notification. Some phones need Glycosport excluded from battery optimisation.</span></dd></div>
+        <div class="trouble-row"><dt><span class="l l-en" lang="en">Wrong username or password (LibreLinkUp or Dexcom)</span></dt><dd><span class="l l-en" lang="en">With LibreLinkUp, use the follower account of the LibreLinkUp app, not the LibreLink one. With Dexcom, the account of the person with the sensor, not a follower’s, and the right account region.</span></dd></div>
+        <div class="trouble-row"><dt><span class="l l-en" lang="en">The account works, but there is no sensor reading yet</span></dt><dd><span class="l l-en" lang="en">The cloud has no reading yet. Check that the sensor app is connected and sharing. With Dexcom, at least one follower must be set up in Share.</span></dd></div>
         <div class="trouble-row os-ios"><dt><span class="l l-en" lang="en">The CareLink session has expired (iPhone)</span></dt><dd><span class="l l-en" lang="en">Connect it again in Settings → Connect CareLink.</span></dd></div>
         <div class="trouble-row"><dt><span class="l l-en" lang="en">The Data Field isn’t in the activity</span></dt><dd><span class="l l-en" lang="en">Add it to a data screen in the activity’s settings on the watch. If it isn’t in the list of fields, reinstall it from Connect IQ.</span></dd></div>
         <div class="trouble-row"><dt><span class="l l-en" lang="en">Carb or insulin entries are missing from the session</span></dt><dd><span class="l l-en" lang="en">The watch keeps them and sends them when the phone is back in range. Open Glycosport with the watch connected and wait a few minutes.</span></dd></div>
@@ -358,7 +372,7 @@
           <span>&gt;15<small class="l l-en" lang="en">«--»: never shown as current</small></span>
         </div>
       </div>
-      <div class="disclaimer"><p class="l l-en" lang="en">Glycosport is informational and read only. It does not control the pump, calculate doses or replace MiniMed Mobile or sensor alarms. The pump and its alarms are always the reference.</p></div>
+      <div class="disclaimer"><p class="l l-en" lang="en">Glycosport is informational and read only. It does not control the pump, calculate doses or replace pump or sensor alarms. The pump, the sensor and their alarms are always the reference.</p></div>
       </div>
     </section>
   </main>
@@ -371,7 +385,7 @@
     <div class="colophon">
       <a href="privacy-policy.html"><span class="l l-en" lang="en">Privacy policy</span></a>
       <a href="cookies.html"><span class="l l-en" lang="en">Cookie policy</span></a>
-      <span><span class="l l-en" lang="en">MiniMed, CareLink and Garmin are trademarks of their owners. Glycosport is not affiliated with them.</span></span>
+      <span><span class="l l-en" lang="en">MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom and Garmin are trademarks of their owners. Glycosport is not affiliated with them.</span></span>
       <span><span class="l l-en" lang="en">Elevation data AWS Terrain Tiles (SRTM, NASA).</span></span>
     </div>
   </footer>
