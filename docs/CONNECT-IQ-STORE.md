@@ -73,7 +73,7 @@ Tots dos textos deixen clar que:
 > Glycosport Data Field mostra la glucosa, la tendència i quants minuts fa de la lectura mentre corres, pedales o fas muntanya. Si la lectura és antiga, ho indica clarament perquè no la confonguis amb l'actual.
 >
 > • Anota hidrats de carboni i insulina des del rellotge amb dos tocs, amb quantitats ràpides que tries a la configuració.
-> • Mostra l'objectiu temporal de la bomba quan és actiu.
+> • Mostra l'objectiu temporal de la bomba quan és actiu. És un paràmetre de MiniMed Mobile, i per tant només surt amb Medtronic.
 > • Envia al telèfon la freqüència cardíaca, el desnivell, la velocitat i la posició de l'activitat, perquè l'app Glycosport en guardi la sessió amb la glucosa.
 >
 > Necessita l'app Glycosport al telèfon (iPhone o Android) i l'app Garmin Connect. Les lectures arriben de Medtronic (provat amb la MiniMed 780G): a l'iPhone, del teu compte de CareLink; a Android, de la notificació de MiniMed Mobile al mateix telèfon. En beta, també de FreeStyle Libre (LibreLinkUp) i de Dexcom (Dexcom Share), a l'iPhone i a Android.
@@ -94,7 +94,7 @@ Tots dos textos deixen clar que:
 > Glycosport Data Field muestra la glucosa, la tendencia y cuántos minutos hace de la lectura mientras corres, pedaleas o haces montaña. Si la lectura es antigua, lo indica claramente para que no la confundas con la actual.
 >
 > • Anota hidratos de carbono e insulina desde el reloj con dos toques, con cantidades rápidas que eliges en la configuración.
-> • Muestra el objetivo temporal de la bomba cuando está activo.
+> • Muestra el objetivo temporal de la bomba cuando está activo. Es un parámetro de MiniMed Mobile, por lo que solo aparece con Medtronic.
 > • Envía al teléfono la frecuencia cardíaca, el desnivel, la velocidad y la posición de la actividad, para que la app Glycosport guarde la sesión con la glucosa.
 >
 > Necesita la app Glycosport en el teléfono (iPhone o Android) y la app Garmin Connect. Las lecturas llegan de Medtronic (probado con la MiniMed 780G): en iPhone, de tu cuenta de CareLink; en Android, de la notificación de MiniMed Mobile en el mismo teléfono. En beta, también de FreeStyle Libre (LibreLinkUp) y de Dexcom (Dexcom Share), en iPhone y en Android.
@@ -115,7 +115,7 @@ Tots dos textos deixen clar que:
 > Glycosport Data Field shows glucose, trend and how many minutes old the reading is while you run, ride or hike. When a reading is old it says so clearly, so it is never mistaken for the current one.
 >
 > • Log carbohydrates and insulin from the watch with two taps, using quick amounts you choose in the settings.
-> • Shows the pump's temporary target when it is active.
+> • Shows the pump's temporary target when it is active. It is a MiniMed Mobile setting, so it appears with Medtronic only.
 > • Sends heart rate, climb, speed and position to the phone, so the Glycosport app saves the session together with glucose.
 >
 > Requires the Glycosport app on your phone (iPhone or Android) and the Garmin Connect app. Readings come from Medtronic (tested with the MiniMed 780G): on iPhone, from your CareLink account; on Android, from the MiniMed Mobile notification on the same phone. In beta, also from FreeStyle Libre (LibreLinkUp) and Dexcom (Dexcom Share), on iPhone and Android.
