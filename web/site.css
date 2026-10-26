@@ -334,7 +334,6 @@ body[data-os="ios"] .os-android, body[data-os="android"] .os-ios { display: none
 .steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; max-width: 44rem; }
 .steps > li { counter-increment: step; position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: var(--space-md); padding-bottom: var(--space-lg); }
 .steps > li::before { content: counter(step); width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); display: grid; place-items: center; font: 500 .9375rem/1 var(--font-num); position: relative; z-index: 1; }
-.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: repeating-linear-gradient(180deg, var(--clay) 0 6px, transparent 6px 11px); }
 .steps > li > * { padding-top: var(--space-2xs); }
 .steps strong { display: block; }
 .warn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs) var(--space-md); max-width: 44rem; padding: var(--space-lg); border: 1px solid var(--ink); background: var(--sheet); }
@@ -464,7 +463,7 @@ html:has(dialog.policy[open]) { overflow: clip; }
   .close > .last-screen { grid-column: 8 / -1; grid-row: 1 / span 2; }
   /* The path: a dashed clay trail down the left margin, a waypoint at each question */
   .qa { position: relative; }
-  .qa::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / 2 - 1.5px); width: 3px; background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px); }
+  .qa::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) / 2 - 1px); width: 2px; background: repeating-linear-gradient(180deg, var(--clay) 0 9px, transparent 9px 16px); }
   #problemes::before { bottom: auto; height: calc(var(--section-gap-s) + .6em); }
   .qa > h2 { position: relative; }
   .qa > h2::before { content: ""; position: absolute; left: calc(var(--gutter) / -2 - 7.5px); top: .2em; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); }

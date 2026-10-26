@@ -152,12 +152,12 @@ Square frames and buttons (0 radius). Round geometry means a point on a route or
 
 - **Nav:** the logo home at the left; one text link to the guide and the three languages at the right. The current language is underlined in clay.
 - **Index strip:** a ruled row of equal links in Plex Sans Condensed, sentence case (compatible watches, the guide, troubleshooting). It sits under the example outing (never between the map and the outing), pins to the top once scrolled past, and marks the section being read in pine. Short labels under 641px.
-- **The path:** from 1024px, a 3px dashed clay trail (9px dash, 7px gap) runs down the left gutter of every section, and each heading is a waypoint: a 15px hollow pine ring on the trail. It ends at the last section, troubleshooting.
+- **The path:** from 1024px, a 2px dashed clay trail (9px dash, 7px gap) runs down the left gutter of every section, and each heading is a waypoint: a 15px hollow pine ring on the trail. It ends at the last section, troubleshooting.
 - **Store rows:** a clay icon, the store over its platform, and "aviat" until the store page exists; a linked row becomes a pine filled row. They appear twice on the landing page: in the hero and in the close beside one last screen.
 - **Questions:** an `h2` ending in a question mark, the answer under or beside it. No eyebrows, no icon tiles.
 - **The example outing:** plot with glucose, range band, carb entries and the grey no-data stretch, a replay control and the legend; the watch and the trail pin follow the same minute.
 - **The phone:** one device frame with real screenshots, iPhone or Android, tabs and the open session as in the app.
-- **Guide:** numbered stations joined by a dashed clay line, a boxed iPhone warning, disclosures for the Glance, the Data Field, Sessions and export, the troubleshooting table, the freshness scale.
+- **Guide:** numbered stations (the page's path is their only line), a boxed iPhone warning, disclosures for the Glance, the Data Field, Sessions and export, the troubleshooting table, the freshness scale.
 - **Policy dialog:** sheet, pine border, a square close button; the links still open the standalone pages without JavaScript.
 
 ## Do's and Don'ts
