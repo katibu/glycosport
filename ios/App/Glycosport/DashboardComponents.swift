@@ -6,14 +6,21 @@ import SwiftUI
 enum DataPathNode: CaseIterable {
     case pump, miniMedMobile, careLink, iPhone, garmin
 
-    var title: String {
+    var title: String { title(for: .careLink) }
+
+    /// With a sensor-only cloud the path is sensor, its cloud, iPhone, Garmin.
+    func title(for source: SourceKind) -> String {
         switch self {
-        case .pump: L10n.t("Bomba", "Bomba", "Pump")
+        case .pump: source == .careLink ? L10n.t("Bomba", "Bomba", "Pump") : "Sensor"
         case .miniMedMobile: "MiniMed Mobile"
-        case .careLink: "CareLink"
+        case .careLink: source.title
         case .iPhone: "iPhone"
         case .garmin: "Garmin"
         }
+    }
+
+    static func path(for source: SourceKind) -> [DataPathNode] {
+        source == .careLink ? allCases : allCases.filter { $0 != .miniMedMobile }
     }
 }
 
@@ -23,6 +30,7 @@ struct DataPathStatus: Equatable {
     let states: [DataPathNode: DataPathState]
     /// Explanation of the first failing link, if any.
     let message: String?
+    var source: SourceKind = .careLink
 
     static func evaluate(
         reading: GlucoseReading?,
@@ -32,19 +40,24 @@ struct DataPathStatus: Equatable {
         careLinkStatus: ConnectionStatus,
         lastSyncFailed: Bool,
         garminStatus: GarminBridge.Status,
+        source: SourceKind = .careLink,
         now: Date
     ) -> DataPathStatus {
         #if DEBUG
         // Simulator screenshots: every link as it looks when everything works.
         if ProcessInfo.processInfo.arguments.contains("-demoConnected") {
-            return DataPathStatus(states: Dictionary(uniqueKeysWithValues: DataPathNode.allCases.map { ($0, .ok) }), message: nil)
+            return DataPathStatus(states: Dictionary(uniqueKeysWithValues: DataPathNode.allCases.map { ($0, .ok) }), message: nil, source: source)
         }
         #endif
         let policy = FreshnessPolicy.standard
         var states: [DataPathNode: DataPathState] = [.iPhone: .ok]
         var message: String?
 
-        if !isOnline {
+        let cloud = source.title
+        if !isOnline, source != .careLink {
+            states[.careLink] = .broken
+            message = L10n.t("Sense connexió a Internet: \(cloud) no es pot consultar.", "Sin conexión a Internet: \(cloud) no se puede consultar.", "No Internet connection: \(cloud) cannot be reached.")
+        } else if !isOnline {
             states[.careLink] = .broken
             message = L10n.t(
                 "Sense connexió a Internet. Sense cobertura, MiniMed Mobile tampoc pot pujar lectures a CareLink: mira la bomba per al valor actual.",
@@ -53,20 +66,36 @@ struct DataPathStatus: Equatable {
             )
         } else if careLinkStatus == .disconnected || careLinkStatus == .sessionExpired {
             states[.careLink] = .broken
-            message = L10n.t("Cal tornar a connectar CareLink.", "Hay que volver a conectar CareLink.", "CareLink needs to be connected again.")
+            message = L10n.t("Cal tornar a connectar \(cloud).", "Hay que volver a conectar \(cloud).", "\(cloud) needs to be connected again.")
         } else {
             states[.careLink] = lastSyncFailed ? .warning : .ok
             if lastSyncFailed {
                 message = L10n.t(
-                    "L’última consulta a CareLink ha fallat; es tornarà a provar sola.",
-                    "La última consulta a CareLink ha fallado; se volverá a intentar sola.",
-                    "The last CareLink request failed; it will retry automatically."
+                    "L’última consulta a \(cloud) ha fallat; es tornarà a provar sola.",
+                    "La última consulta a \(cloud) ha fallado; se volverá a intentar sola.",
+                    "The last \(cloud) request failed; it will retry automatically."
                 )
             }
         }
 
+        // Upstream of a sensor cloud there is only the sensor, known by the age of its reading.
+        if source != .careLink {
+            if states[.careLink] == .broken || reading == nil {
+                states[.pump] = .unknown
+            } else if let reading {
+                switch policy.classify(sourceTimestamp: reading.sourceTimestamp, now: now) {
+                case .recent: states[.pump] = .ok
+                case .delayed: states[.pump] = .warning
+                case .stale, .invalid:
+                    states[.pump] = .broken
+                    message = message ?? L10n.t(
+                        "\(cloud) no té cap lectura nova del sensor. Comprova el sensor i l’app del sensor al telèfon.",
+                        "\(cloud) no tiene ninguna lectura nueva del sensor. Comprueba el sensor y la app del sensor en el teléfono.",
+                        "\(cloud) has no new sensor reading. Check the sensor and the sensor's app on the phone.")
+                }
+            }
         // Upstream of CareLink we only know what CareLink reports.
-        if states[.careLink] == .broken || lastUpload == nil {
+        } else if states[.careLink] == .broken || lastUpload == nil {
             states[.miniMedMobile] = .unknown
             states[.pump] = .unknown
         } else if let lastUpload {
@@ -111,7 +140,7 @@ struct DataPathStatus: Equatable {
         case .connecting: states[.garmin] = .warning
         case .ready, .sending, .queued, .sent: states[.garmin] = .ok
         }
-        return DataPathStatus(states: states, message: message)
+        return DataPathStatus(states: states, message: message, source: source)
     }
 
     private static func minutes(since date: Date, now: Date) -> Int {
@@ -268,18 +297,18 @@ struct DataPathView: View {
                 .font(.plex(.subheadline))
                 .foregroundStyle(.secondary)
             HStack(alignment: .top, spacing: 0) {
-                ForEach(DataPathNode.allCases, id: \.self) { node in
+                ForEach(DataPathNode.path(for: status.source), id: \.self) { node in
                     let state = status.states[node] ?? .unknown
                     VStack(spacing: 6) {
                         DataPathIcon(state: state)
-                        Text(node.title)
+                        Text(node.title(for: status.source))
                             .font(.plex(.caption2))
                             .multilineTextAlignment(.center)
                             .foregroundStyle(state == .unknown ? Color.secondary : Color.primary)
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(node.title): \(state.accessibilityLabel)")
+                    .accessibilityLabel("\(node.title(for: status.source)): \(state.accessibilityLabel)")
                 }
             }
             if let message = status.message {

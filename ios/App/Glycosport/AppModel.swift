@@ -25,8 +25,20 @@ final class AppModel: ObservableObject {
 
     let garminBridge = GarminBridge()
     let careLinkSession = CareLinkSession()
-    /// The source the sync reads from; the CareLink screens keep using `careLinkSession` itself.
-    private var source: any GlucoseSource { careLinkSession }
+    let libreLinkUp = LibreLinkUpSource()
+    let dexcomShare = DexcomShareSource()
+    /// The source the sync reads from, chosen in Settings; each one keeps its own screens.
+    @Published var sourceKind = SourceKind.selected {
+        didSet { UserDefaults.standard.set(sourceKind.rawValue, forKey: SourceKind.key) }
+    }
+    private var source: any GlucoseSource {
+        switch sourceKind {
+        case .careLink: careLinkSession
+        case .libreLinkUp: libreLinkUp
+        case .dexcomShare: dexcomShare
+        }
+    }
+    var sourceStatus: ConnectionStatus { source.status }
     let activityLog = ActivityLog()
     let syncLog = SyncLog()
     let connectivity = ConnectivityMonitor()
@@ -54,7 +66,7 @@ final class AppModel: ObservableObject {
         )
         .sink { [weak self] _ in self?.objectWillChange.send() }
         .store(in: &cancellables)
-        health.objectWillChange
+        Publishers.Merge3(health.objectWillChange, libreLinkUp.objectWillChange, dexcomShare.objectWillChange)
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
         // Session CH/insulin entries are mirrored to Apple Health when enabled.
@@ -168,7 +180,7 @@ final class AppModel: ObservableObject {
             }
             activityLog.recordGlucose(snapshot.history, current: snapshot.reading)
             careLinkMetrics = snapshot.metrics
-            sourceName = "CareLink"
+            sourceName = sourceKind.title
             lastError = nil
             // Only real CareLink readings reach Apple Health, never sample data.
             let current = GlucoseSample(timestamp: snapshot.reading.sourceTimestamp, glucose: snapshot.reading.glucose)

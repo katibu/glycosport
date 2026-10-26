@@ -125,7 +125,10 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 
 - [x] P0: model de lectura comú (26-10-2026). iPhone: la sincronització llegeix d'una `GlucoseSource` (`ios/App/Glycosport/GlucoseSource.swift`), CareLink Connect és la primera; una font nova n'és una altra implementació. Android: tota font passa per `ReadingRepository.offer`. Les lectures porten sempre l'hora del sensor.
 - [ ] Provar Medtronic Simplera i Guardian per CareLink (cal un usuari real).
-- [ ] P1: connectors LibreLinkUp i Dexcom Share (no oficials; fallar net si canvien).
+- [x] P1 a l'iPhone (26-10-2026): LibreLinkUp i Dexcom Share com a fonts (`ios/App/Glycosport/CloudSources.swift`), triades a Ajustos → Font de la glucosa; usuari i contrasenya al Clauer; fallen amb un missatge clar.
+- [ ] P1: provar LibreLinkUp i Dexcom Share amb comptes reals (cal un usuari de Libre i un de Dexcom).
+- [ ] P1 a Android: les mateixes dues fonts, consultades quan el rellotge demana la lectura i en obrir l'app.
+- [ ] Política de privadesa: afegir que, amb LibreLinkUp o Dexcom Share, l'usuari i la contrasenya es desen al Clauer i només s'envien a Abbott o Dexcom (abans de publicar aquestes fonts).
 - [ ] P2: connector Nightscout, amb IOB des de `devicestatus` (cobreix AndroidAPS, Loop, Trio, xDrip i Juggluco).
 - [ ] P3: Android local (`sgv.json` de xDrip+ i Juggluco a 127.0.0.1:17580, AAPS a :28891) i lectura de notificacions d'altres apps (CamAPS FX, Dexcom).
 - [ ] Botigues: publicar l'app de l'iPhone com a entitat jurídica (App Store 5.1.1(ix)) i mantenir l'avís «no és un dispositiu mèdic; no prendre decisions de tractament amb aquesta pantalla».

@@ -80,7 +80,8 @@ struct ContentView: View {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demoReading") { return }   // simulator screenshots
         #endif
-        guard !hasPresentedCareLinkLogin, status == .disconnected || status == .sessionExpired else { return }
+        guard !hasPresentedCareLinkLogin, model.sourceKind == .careLink,
+              status == .disconnected || status == .sessionExpired else { return }
         hasPresentedCareLinkLogin = true
         model.careLinkSession.beginLogin()
         showsRequiredCareLinkLogin = true
@@ -112,7 +113,7 @@ private struct DashboardView: View {
                                context.date.timeIntervalSince(upload) > 15 * 60 {
                                 UploadGapNotice(lastUpload: upload)
                             }
-                            if model.sourceName != "CareLink" {
+                            if model.sourceName != model.sourceKind.title {
                                 Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
                                     .font(.plex(.footnote))
                                     .foregroundStyle(Theme.warning)
@@ -152,11 +153,12 @@ private struct DashboardView: View {
                         lastUpload: model.careLinkMetrics?.lastMedicalDeviceUpdate,
                         pumpInRange: model.careLinkMetrics?.medicalDeviceInRange,
                         isOnline: model.connectivity.isOnline,
-                        careLinkStatus: model.careLinkSession.status,
+                        careLinkStatus: model.sourceStatus,
                         lastSyncFailed: model.syncLog.events.last(where: { $0.outcome != .note }).map {
                             $0.outcome == .failed || $0.outcome == .offline
                         } ?? false,
                         garminStatus: model.garminBridge.status,
+                        source: model.sourceKind,
                         now: context.date
                     ))
                     .glycosportCard()
@@ -1614,6 +1616,32 @@ private struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section(L10n.t("Font de la glucosa", "Fuente de la glucosa", "Glucose source")) {
+                    Picker(L10n.t("Font", "Fuente", "Source"), selection: $model.sourceKind) {
+                        ForEach(SourceKind.allCases) { Text($0.title).tag($0) }
+                    }
+                    .onChange(of: model.sourceKind) { _, _ in Task { await model.performSync(trigger: .manual) } }
+                }
+                if model.sourceKind == .libreLinkUp {
+                    CloudSourceSettings(
+                        source: model.libreLinkUp,
+                        regions: [],
+                        note: L10n.t(
+                            "Fes servir el compte de seguidor de l’app LibreLinkUp (la persona amb el sensor t’hi ha de convidar), no el de LibreLink. Glycosport desa l’usuari i la contrasenya al Clauer d’aquest iPhone i només els envia a Abbott. És una connexió no oficial: pot deixar de funcionar si Abbott la canvia.",
+                            "Usa la cuenta de seguidor de la app LibreLinkUp (la persona con el sensor te tiene que invitar), no la de LibreLink. Glycosport guarda el usuario y la contraseña en el Llavero de este iPhone y solo los envía a Abbott. Es una conexión no oficial: puede dejar de funcionar si Abbott la cambia.",
+                            "Use the follower account of the LibreLinkUp app (the person with the sensor must invite you), not the LibreLink one. Glycosport keeps the username and password in this iPhone's Keychain and sends them only to Abbott. It is an unofficial connection: it may stop working if Abbott changes it.")
+                    )
+                } else if model.sourceKind == .dexcomShare {
+                    CloudSourceSettings(
+                        source: model.dexcomShare,
+                        regions: [("ous", L10n.t("Fora dels EUA", "Fuera de EE. UU.", "Outside the US")), ("us", L10n.t("EUA", "EE. UU.", "US")), ("jp", L10n.t("Japó", "Japón", "Japan"))],
+                        note: L10n.t(
+                            "Fes servir el compte de l’app Dexcom de la persona amb el sensor, no el d’un seguidor, i tingues almenys un seguidor configurat a Compartir: sense, Dexcom Share no dona dades. Glycosport desa l’usuari i la contrasenya al Clauer d’aquest iPhone i només els envia a Dexcom. És una connexió no oficial: pot deixar de funcionar si Dexcom la canvia.",
+                            "Usa la cuenta de la app Dexcom de la persona con el sensor, no la de un seguidor, y ten al menos un seguidor configurado en Compartir: sin él, Dexcom Share no da datos. Glycosport guarda el usuario y la contraseña en el Llavero de este iPhone y solo los envía a Dexcom. Es una conexión no oficial: puede dejar de funcionar si Dexcom la cambia.",
+                            "Use the Dexcom app account of the person with the sensor, not a follower's, and keep at least one follower set up in Share: without one, Dexcom Share gives no data. Glycosport keeps the username and password in this iPhone's Keychain and sends them only to Dexcom. It is an unofficial connection: it may stop working if Dexcom changes it.")
+                    )
+                }
+                if model.sourceKind == .careLink {
                 Section("CareLink") {
                     LabeledContent(L10n.t("Sessió", "Sesión", "Session"), value: model.careLinkSession.status.description)
                     LabeledContent(L10n.t("Connexió", "Conexión", "Connection"), value: "CareLink Connect")
@@ -1634,6 +1662,7 @@ private struct SettingsView: View {
                     ))
                     .font(.plex(.footnote))
                     .foregroundStyle(.secondary)
+                }
                 }
                 Section("Garmin") {
                     LabeledContent(L10n.t("Estat", "Estado", "Status"), value: model.garminBridge.status.description)
@@ -1830,6 +1859,55 @@ private struct SwipeToDeleteControl: View {
         ))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onDeleteRequested() }
+    }
+}
+
+/// Username, password and, for Dexcom, the region of a follower cloud; the account is checked by
+/// reading once before it is kept.
+private struct CloudSourceSettings<Source: CloudSource>: View {
+    @ObservedObject var source: Source
+    let regions: [(String, String)]
+    let note: String
+    @State private var username = ""
+    @State private var password = ""
+    @State private var region = "ous"
+    @State private var working = false
+
+    var body: some View {
+        Section {
+            LabeledContent(L10n.t("Estat", "Estado", "Status"), value: source.status.description)
+            if let account = source.account, source.status != .disconnected {
+                LabeledContent(L10n.t("Compte", "Cuenta", "Account"), value: account.username)
+                Button(L10n.t("Desconnectar", "Desconectar", "Disconnect"), role: .destructive) { source.disconnect() }
+            } else {
+                TextField(L10n.t("Usuari o correu", "Usuario o correo", "Username or email"), text: $username)
+                    .textContentType(.username)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                SecureField(L10n.t("Contrasenya", "Contraseña", "Password"), text: $password)
+                    .textContentType(.password)
+                if !regions.isEmpty {
+                    Picker(L10n.t("Regió del compte", "Región de la cuenta", "Account region"), selection: $region) {
+                        ForEach(regions, id: \.0) { Text($0.1).tag($0.0) }
+                    }
+                }
+                Button(L10n.t("Connectar", "Conectar", "Connect")) {
+                    working = true
+                    Task {
+                        // LibreLinkUp answers with the account's own region when it is not Europe.
+                        if await source.signIn(username: username, password: password, region: regions.isEmpty ? "eu" : region) { password = "" }
+                        working = false
+                    }
+                }
+                .disabled(working || username.trimmingCharacters(in: .whitespaces).isEmpty || password.isEmpty)
+            }
+            if working { ProgressView() }
+            if let error = source.lastError {
+                Text(error).font(.plex(.footnote)).foregroundStyle(Theme.warning)
+            }
+        } footer: {
+            Text(note).font(.plex(.footnote))
+        }
     }
 }
 
