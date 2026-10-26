@@ -496,7 +496,7 @@ body.watch-on .mini { visibility: hidden; }
 .jump a:hover { background: var(--sheet); }
 .jump a[aria-current] { background: var(--ink); color: var(--paper); }
 .jump .full { display: none; }
-.jump.stuck { position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-sticky-nav); border-top: 0; box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 8%, transparent); }
+.jump.stuck { position: fixed; top: 0; left: 0; right: 0; width: calc(min(100%, var(--container)) - 2 * var(--gutter)); margin-inline: auto; z-index: var(--z-sticky-nav); border-top: 0; box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 8%, transparent); }
 @media print { .jump.stuck { position: static; } }
 
 /* Questions: the page answers what a careful athlete would ask, one per screen */
