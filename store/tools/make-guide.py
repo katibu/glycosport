@@ -813,7 +813,7 @@ FOOTER = f"""<footer class="letter container">
     </div>
   </footer>
   <span class="sr-only" id="copy-status" aria-live="polite"></span>
-  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 23 d'octubre de 2026", "Última actualización: 23 de octubre de 2026", "Last updated: 23 October 2026"))}
+  {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 26 d'octubre de 2026", "Última actualización: 26 de octubre de 2026", "Last updated: 26 October 2026"))}
   {policy_dialog("cookies", "cookies.html", t("Política de cookies", "Política de cookies", "Cookie policy"), t("Darrera actualització: 9 d'octubre de 2026", "Última actualización: 9 de octubre de 2026", "Last updated: 9 October 2026"))}"""
 
 DISCLAIMER = f"""<div class="disclaimer">{t(

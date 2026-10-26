@@ -11,6 +11,7 @@ import com.katibu.glycosport.core.AppLanguage
 import com.katibu.glycosport.core.GlucoseReading
 import com.katibu.glycosport.core.Preferences
 import com.katibu.glycosport.sessions.ActivityLog
+import com.katibu.glycosport.source.CloudSync
 import com.katibu.glycosport.source.ReadingRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -122,9 +123,9 @@ class GarminBridge private constructor(private val context: Context) {
         }
     }
 
-    /** The watch asked: answer with what this phone already has. */
+    /** The watch asked: answer with what this phone has, after reading the cloud when that is the source. */
     private fun answerRefresh() {
-        ReadingRepository.get(context).latest.value?.let { send(it) }
+        CloudSync.refresh(context) { ReadingRepository.get(context).latest.value?.let { send(it) } }
     }
 
     fun send(reading: GlucoseReading) {

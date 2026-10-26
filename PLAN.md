@@ -127,8 +127,9 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 - [ ] Provar Medtronic Simplera i Guardian per CareLink (cal un usuari real).
 - [x] P1 a l'iPhone (26-10-2026): LibreLinkUp i Dexcom Share com a fonts (`ios/App/Glycosport/CloudSources.swift`), triades a Ajustos → Font de la glucosa; usuari i contrasenya al Clauer; fallen amb un missatge clar.
 - [ ] P1: provar LibreLinkUp i Dexcom Share amb comptes reals (cal un usuari de Libre i un de Dexcom).
-- [ ] P1 a Android: les mateixes dues fonts, consultades quan el rellotge demana la lectura i en obrir l'app.
-- [ ] Política de privadesa: afegir que, amb LibreLinkUp o Dexcom Share, l'usuari i la contrasenya es desen al Clauer i només s'envien a Abbott o Dexcom (abans de publicar aquestes fonts).
+- [x] P1 a Android (26-10-2026): les mateixes dues fonts (`source/CloudSources.kt`), llegides quan el rellotge demana la lectura i cada 5 min amb l'app oberta; compte xifrat amb una clau de l'Android Keystore.
+- [x] Política de privadesa (26-10-2026): compte de LibreLinkUp o Dexcom Share xifrat al telèfon i enviat només a Abbott o Dexcom.
+- [ ] Google Play, Seguretat de les dades: declarar que l'app envia credencials i salut a Abbott/Dexcom quan es tria aquesta font (xifrat en trànsit, no compartit amb tercers).
 - [ ] P2: connector Nightscout, amb IOB des de `devicestatus` (cobreix AndroidAPS, Loop, Trio, xDrip i Juggluco).
 - [ ] P3: Android local (`sgv.json` de xDrip+ i Juggluco a 127.0.0.1:17580, AAPS a :28891) i lectura de notificacions d'altres apps (CamAPS FX, Dexcom).
 - [ ] Botigues: publicar l'app de l'iPhone com a entitat jurídica (App Store 5.1.1(ix)) i mantenir l'avís «no és un dispositiu mèdic; no prendre decisions de tractament amb aquesta pantalla».

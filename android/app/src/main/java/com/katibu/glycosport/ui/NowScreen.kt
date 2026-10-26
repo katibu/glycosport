@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,7 +46,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.katibu.glycosport.R
 import com.katibu.glycosport.core.FreshnessPolicy
 import com.katibu.glycosport.core.GlucoseLevel
@@ -55,7 +59,11 @@ import com.katibu.glycosport.core.ReadingFreshness
 import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.garmin.GarminBridge
+import com.katibu.glycosport.source.CloudStatus
+import com.katibu.glycosport.source.CloudSync
 import com.katibu.glycosport.source.ReadingRepository
+import com.katibu.glycosport.source.SourceKind
+import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
 
@@ -71,7 +79,16 @@ fun NowScreen() {
     val low by preferences.targetLow.collectAsStateWithLifecycle()
     val high by preferences.targetHigh.collectAsStateWithLifecycle()
     val garmin by GarminBridge.get(context).state.collectAsStateWithLifecycle()
+    val source by preferences.source.collectAsStateWithLifecycle()
+    val cloudStatus = CloudSync.source(context)?.status?.collectAsStateWithLifecycle()?.value
     val now = rememberNow()
+    // A cloud source has no notification to wake the app: read it every 5 min while this screen is open.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(source, lifecycle) {
+        if (source != SourceKind.MINIMED) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) { CloudSync.refresh(context); delay(5 * 60_000L) }
+        }
+    }
     // Recomputed when the reading or the chosen unit changes.
     val reading = remember(latest, unit) { latest?.let { preferences.displayed(it) } }
 
@@ -110,9 +127,10 @@ fun NowScreen() {
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(1.dp).background(Tokens.border))
                 TherapyRow(t("Objectiu temporal", "Objetivo temporal", "Temporary target"), "—")
                 Text(
-                    t("La notificació de MiniMed Mobile no inclou aquestes dades.",
+                    if (source == SourceKind.MINIMED) t("La notificació de MiniMed Mobile no inclou aquestes dades.",
                         "La notificación de MiniMed Mobile no incluye estos datos.",
-                        "MiniMed Mobile's notification does not include these values."),
+                        "MiniMed Mobile's notification does not include these values.")
+                    else t("${source.title} no inclou aquestes dades.", "${source.title} no incluye estos datos.", "${source.title} does not include these values."),
                     color = Tokens.tertiaryText, fontSize = 12.sp,
                 )
             }
@@ -123,7 +141,7 @@ fun NowScreen() {
                 GlucoseChart(history, low, high, now)
             }
         }
-        item { Card { DataPath(dataPathStates(context, reading, now, garmin)) } }
+        item { Card { DataPath(if (source == SourceKind.MINIMED) dataPathStates(context, reading, now, garmin) else cloudPathStates(context, source, cloudStatus, reading, now, garmin)) } }
         item {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 52.dp)
@@ -251,12 +269,7 @@ private fun dataPathStates(
         NodeState.WARNING -> NodeState.WARNING
         else -> NodeState.UNKNOWN
     }
-    val watch = if (!bluetoothOn) NodeState.BROKEN else when (garmin) {
-        GarminBridge.State.READY, GarminBridge.State.SENT -> NodeState.OK
-        GarminBridge.State.STARTING -> NodeState.WARNING
-        GarminBridge.State.NO_WATCH -> NodeState.UNKNOWN
-        GarminBridge.State.ERROR -> NodeState.BROKEN
-    }
+    val watch = watchState(bluetoothOn, garmin)
     val message = when {
         !bluetoothOn -> if (airplane)
             t("Mode avió amb el Bluetooth apagat: la bomba no pot enviar lectures a MiniMed Mobile ni el telèfon al rellotge. Activa el Bluetooth (el mode avió el permet).",
@@ -282,6 +295,71 @@ private fun dataPathStates(
             t("Bomba", "Bomba", "Pump") to pump,
             "MiniMed Mobile" to miniMed,
             t("Telèfon", "Teléfono", "Phone") to NodeState.OK,
+            "Garmin" to watch,
+        ),
+        message,
+    )
+}
+
+private fun watchState(bluetoothOn: Boolean, garmin: GarminBridge.State) = if (!bluetoothOn) NodeState.BROKEN else when (garmin) {
+    GarminBridge.State.READY, GarminBridge.State.SENT -> NodeState.OK
+    GarminBridge.State.STARTING -> NodeState.WARNING
+    GarminBridge.State.NO_WATCH -> NodeState.UNKNOWN
+    GarminBridge.State.ERROR -> NodeState.BROKEN
+}
+
+/** Sensor → follower cloud → this phone (Internet) → Garmin (Bluetooth), as on the iPhone. */
+private fun cloudPathStates(
+    context: android.content.Context,
+    source: SourceKind,
+    status: CloudStatus?,
+    reading: GlucoseReading?,
+    now: Long,
+    garmin: GarminBridge.State,
+): PathStatus {
+    val connectivity = context.getSystemService(android.net.ConnectivityManager::class.java)
+    val online = connectivity?.getNetworkCapabilities(connectivity.activeNetwork)
+        ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    val bluetoothOn = (context.getSystemService(android.content.Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)
+        ?.adapter?.isEnabled == true
+    val freshness = reading?.let { FreshnessPolicy.classify(it.sourceTimestamp, now) }
+    val signedIn = status == CloudStatus.CONNECTED || status == CloudStatus.VERIFYING
+    val cloud = when {
+        !signedIn -> NodeState.BROKEN
+        !online || reading == null -> NodeState.UNKNOWN
+        freshness == ReadingFreshness.RECENT -> NodeState.OK
+        freshness == ReadingFreshness.DELAYED -> NodeState.WARNING
+        else -> NodeState.BROKEN
+    }
+    val sensor = when (cloud) {
+        NodeState.OK -> NodeState.OK
+        NodeState.WARNING -> NodeState.WARNING
+        else -> NodeState.UNKNOWN
+    }
+    val watch = watchState(bluetoothOn, garmin)
+    val message = when {
+        !signedIn -> t("Connecta el compte de ${source.title} (Ajustos → Font de dades).",
+            "Conecta la cuenta de ${source.title} (Ajustes → Fuente de datos).",
+            "Connect the ${source.title} account (Settings → Data source).")
+        !online -> t("Sense Internet: el telèfon no pot llegir ${source.title}.",
+            "Sin Internet: el teléfono no puede leer ${source.title}.",
+            "No Internet: the phone cannot read ${source.title}.")
+        cloud == NodeState.BROKEN -> t("${source.title} no té lectures noves. Mira el sensor i l’app del sensor.",
+            "${source.title} no tiene lecturas nuevas. Mira el sensor y la app del sensor.",
+            "${source.title} has no new readings. Check the sensor and its app.")
+        !bluetoothOn -> t("El Bluetooth està apagat: el telèfon no pot enviar lectures al rellotge. Activa'l.",
+            "El Bluetooth está apagado: el teléfono no puede enviar lecturas al reloj. Actívalo.",
+            "Bluetooth is off: the phone cannot send readings to the watch. Turn it on.")
+        watch == NodeState.BROKEN -> t("Garmin Connect no està disponible en aquest telèfon.",
+            "Garmin Connect no está disponible en este teléfono.",
+            "Garmin Connect is not available on this phone.")
+        else -> null
+    }
+    return PathStatus(
+        listOf(
+            "Sensor" to sensor,
+            source.title to cloud,
+            t("Telèfon", "Teléfono", "Phone") to if (online) NodeState.OK else NodeState.BROKEN,
             "Garmin" to watch,
         ),
         message,

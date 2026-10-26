@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,6 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +41,9 @@ import com.katibu.glycosport.core.appLocale
 import com.katibu.glycosport.core.t
 import com.katibu.glycosport.garmin.GarminBridge
 import com.katibu.glycosport.source.CapturedNotification
+import com.katibu.glycosport.source.CloudStatus
+import com.katibu.glycosport.source.CloudSync
+import com.katibu.glycosport.source.SourceKind
 import com.katibu.glycosport.source.ReadingRepository
 import java.text.DateFormat
 import java.util.Date
@@ -63,6 +72,7 @@ private fun SettingsList(onOpenLog: () -> Unit) {
     val high by preferences.targetHigh.collectAsStateWithLifecycle()
     val language by preferences.language.collectAsStateWithLifecycle()
     val alias by preferences.alias.collectAsStateWithLifecycle()
+    val source by preferences.source.collectAsStateWithLifecycle()
     val access = hasNotificationAccess(context)
 
     Column(Modifier.fillMaxSize()) {
@@ -70,30 +80,39 @@ private fun SettingsList(onOpenLog: () -> Unit) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             item {
                 Section(t("Font de dades", "Fuente de datos", "Data source")) {
-                    LabeledRow("MiniMed Mobile", if (access) t("Notificació", "Notificación", "Notification") else t("Sense permís", "Sin permiso", "No permission"),
-                        valueColor = if (access) Tokens.secondaryText else Tokens.warning)
+                    PickerRow(
+                        t("Font de la glucosa", "Fuente de la glucosa", "Glucose source"),
+                        SourceKind.entries.map { it.key to it.title }, source.key,
+                    ) { preferences.setSource(SourceKind.of(it)); CloudSync.refresh(context) }
                     Divider()
-                    ActionRow(t("Accés a les notificacions", "Acceso a las notificaciones", "Notification access")) {
-                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
-                    Divider()
-                    NavigationRow(t("Registre de notificacions", "Registro de notificaciones", "Notification log"), "${captures.size}", onOpenLog)
-                    if (BuildConfig.DEBUG) {
+                    if (source == SourceKind.MINIMED) {
+                        LabeledRow("MiniMed Mobile", if (access) t("Notificació", "Notificación", "Notification") else t("Sense permís", "Sin permiso", "No permission"),
+                            valueColor = if (access) Tokens.secondaryText else Tokens.warning)
                         Divider()
-                        ActionRow(t("Notificació de prova (depuració)", "Notificación de prueba (depuración)", "Test notification (debug)")) {
-                            DebugNotification.post(context)
+                        ActionRow(t("Accés a les notificacions", "Acceso a las notificaciones", "Notification access")) {
+                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
                         Divider()
-                        ActionRow(t("Sessió de prova (depuració)", "Sesión de prueba (depuración)", "Test session (debug)")) {
-                            DebugSession.create(context)
+                        NavigationRow(t("Registre de notificacions", "Registro de notificaciones", "Notification log"), "${captures.size}", onOpenLog)
+                        if (BuildConfig.DEBUG) {
+                            Divider()
+                            ActionRow(t("Notificació de prova (depuració)", "Notificación de prueba (depuración)", "Test notification (debug)")) {
+                                DebugNotification.post(context)
+                            }
+                            Divider()
+                            ActionRow(t("Sessió de prova (depuració)", "Sesión de prueba (depuración)", "Test session (debug)")) {
+                                DebugSession.create(context)
+                            }
                         }
+                        Divider()
+                        FootnoteRow(t(
+                            "Sense Internet: Glycosport llegeix només la notificació de MiniMed Mobile en aquest telèfon i no la modifica mai.",
+                            "Sin Internet: Glycosport solo lee la notificación de MiniMed Mobile en este teléfono y nunca la modifica.",
+                            "No Internet: Glycosport only reads MiniMed Mobile's notification on this phone and never changes it.",
+                        ))
+                    } else {
+                        CloudAccountRows(source)
                     }
-                    Divider()
-                    FootnoteRow(t(
-                        "Sense Internet: Glycosport llegeix només la notificació de MiniMed Mobile en aquest telèfon i no la modifica mai. CareLink arribarà en una propera versió.",
-                        "Sin Internet: Glycosport solo lee la notificación de MiniMed Mobile en este teléfono y nunca la modifica. CareLink llegará en una próxima versión.",
-                        "No Internet: Glycosport only reads MiniMed Mobile's notification on this phone and never changes it. CareLink will come in a later version.",
-                    ))
                 }
             }
             item {
@@ -247,4 +266,80 @@ private fun shareShapes(context: Context, captures: List<CapturedNotification>) 
     val body = captures.joinToString("\n") { "${it.outcome}: ${it.maskedShape}" }
     val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body)
     context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+/** The follower-cloud account: status, sign-in with a check, and what is stored where. */
+@Composable
+private fun CloudAccountRows(kind: SourceKind) {
+    val context = LocalContext.current
+    val cloud = if (kind == SourceKind.LIBRE_LINK_UP) CloudSync.libreLinkUp(context) else CloudSync.dexcomShare(context)
+    val status by cloud.status.collectAsStateWithLifecycle()
+    val error by cloud.error.collectAsStateWithLifecycle()
+    val account by cloud.account.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var username by rememberSaveable(kind) { mutableStateOf("") }
+    var password by rememberSaveable(kind) { mutableStateOf("") }
+    var region by rememberSaveable(kind) { mutableStateOf(if (kind == SourceKind.DEXCOM_SHARE) "ous" else "eu") }
+    val working = status == CloudStatus.VERIFYING
+
+    LabeledRow(t("Estat", "Estado", "Status"), when (status) {
+        CloudStatus.DISCONNECTED -> t("No connectat", "No conectado", "Not connected")
+        CloudStatus.VERIFYING -> t("Verificant", "Verificando", "Verifying")
+        CloudStatus.CONNECTED -> t("Connectat", "Conectado", "Connected")
+        CloudStatus.EXPIRED -> t("Sessió caducada", "Sesión caducada", "Session expired")
+    })
+    Divider()
+    val signedIn = account
+    if (signedIn != null && status != CloudStatus.DISCONNECTED && !working) {
+        LabeledRow(t("Compte", "Cuenta", "Account"), signedIn.username)
+        Divider()
+        ActionRow(t("Desconnectar", "Desconectar", "Disconnect"), color = Tokens.warning) { cloud.disconnect() }
+    } else {
+        AccountField(t("Usuari o correu", "Usuario o correo", "Username or email"), username, secret = false) { username = it }
+        Divider()
+        AccountField(t("Contrasenya", "Contraseña", "Password"), password, secret = true) { password = it }
+        if (kind == SourceKind.DEXCOM_SHARE) {
+            Divider()
+            PickerRow(
+                t("Regió del compte", "Región de la cuenta", "Account region"),
+                listOf("ous" to t("Fora dels EUA", "Fuera de EE. UU.", "Outside the US"), "us" to t("EUA", "EE. UU.", "US"), "jp" to t("Japó", "Japón", "Japan")),
+                region,
+            ) { region = it }
+        }
+        Divider()
+        ActionRow(
+            if (working) t("Verificant…", "Verificando…", "Verifying…") else t("Connectar", "Conectar", "Connect"),
+            enabled = !working && username.isNotBlank() && password.isNotEmpty(),
+        ) {
+            // LibreLinkUp answers with the account's own region when it is not Europe.
+            scope.launch { if (cloud.signIn(username, password, region)) { password = ""; CloudSync.refresh(context) } }
+        }
+    }
+    error?.let { Divider(); FootnoteRow(it, Tokens.warning) }
+    Divider()
+    FootnoteRow(if (kind == SourceKind.LIBRE_LINK_UP) t(
+        "Fes servir el compte de seguidor de l’app LibreLinkUp (la persona amb el sensor t’hi ha de convidar), no el de LibreLink. Glycosport desa l’usuari i la contrasenya xifrats en aquest telèfon i només els envia a Abbott. És una connexió no oficial: pot deixar de funcionar si Abbott la canvia.",
+        "Usa la cuenta de seguidor de la app LibreLinkUp (la persona con el sensor te tiene que invitar), no la de LibreLink. Glycosport guarda el usuario y la contraseña cifrados en este teléfono y solo los envía a Abbott. Es una conexión no oficial: puede dejar de funcionar si Abbott la cambia.",
+        "Use the follower account of the LibreLinkUp app (the person with the sensor must invite you), not the LibreLink one. Glycosport keeps the username and password encrypted on this phone and sends them only to Abbott. It is an unofficial connection: it may stop working if Abbott changes it.",
+    ) else t(
+        "Fes servir el compte de l’app Dexcom de la persona amb el sensor, no el d’un seguidor, i tingues almenys un seguidor configurat a Compartir: sense, Dexcom Share no dona dades. Glycosport desa l’usuari i la contrasenya xifrats en aquest telèfon i només els envia a Dexcom. És una connexió no oficial: pot deixar de funcionar si Dexcom la canvia.",
+        "Usa la cuenta de la app Dexcom de la persona con el sensor, no la de un seguidor, y ten al menos un seguidor configurado en Compartir: sin él, Dexcom Share no da datos. Glycosport guarda el usuario y la contraseña cifrados en este teléfono y solo los envía a Dexcom. Es una conexión no oficial: puede dejar de funcionar si Dexcom la cambia.",
+        "Use the Dexcom app account of the person with the sensor, not a follower's, and keep at least one follower set up in Share: without one, Dexcom Share gives no data. Glycosport keeps the username and password encrypted on this phone and sends them only to Dexcom. It is an unofficial connection: it may stop working if Dexcom changes it.",
+    ))
+}
+
+@Composable
+private fun AccountField(label: String, value: String, secret: Boolean, onChange: (String) -> Unit) {
+    BasicTextField(
+        value = value, onValueChange = onChange, singleLine = true,
+        textStyle = TextStyle(fontFamily = PlexSans, fontSize = 17.sp, color = Tokens.text),
+        cursorBrush = SolidColor(Tokens.accent),
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Email, autoCorrectEnabled = false),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 14.dp),
+        decorationBox = { field ->
+            if (value.isEmpty()) Text(label, color = Tokens.tertiaryText, fontSize = 17.sp)
+            field()
+        },
+    )
 }

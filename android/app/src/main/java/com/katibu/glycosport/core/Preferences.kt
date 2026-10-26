@@ -1,6 +1,7 @@
 package com.katibu.glycosport.core
 
 import android.content.Context
+import com.katibu.glycosport.source.SourceKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +16,7 @@ class Preferences private constructor(context: Context) {
     private val _high = MutableStateFlow(store.getInt(HIGH, DEFAULT_HIGH))
     private val _autoSend = MutableStateFlow(store.getBoolean(AUTO_SEND, true))
     private val _alias = MutableStateFlow(store.getString(ALIAS, "") ?: "")
+    private val _source = MutableStateFlow(SourceKind.of(store.getString(SOURCE, null)))
 
     /** "system", "ca", "es" or "en". */
     val language: StateFlow<String> = _language.asStateFlow()
@@ -24,6 +26,8 @@ class Preferences private constructor(context: Context) {
     val targetHigh: StateFlow<Int> = _high.asStateFlow()
     val garminAutoSend: StateFlow<Boolean> = _autoSend.asStateFlow()
     val alias: StateFlow<String> = _alias.asStateFlow()
+    /** Where the glucose comes from: MiniMed Mobile on this phone, or a CGM follower cloud. */
+    val source: StateFlow<SourceKind> = _source.asStateFlow()
 
     fun setLanguage(value: String) = save(LANGUAGE, value).also { _language.value = value; AppLanguage.current = value }
     fun setUnit(value: String) = save(UNIT, value).also { _unit.value = value }
@@ -31,6 +35,7 @@ class Preferences private constructor(context: Context) {
     fun setTargetHigh(value: Int) = store.edit().putInt(HIGH, value).apply().also { _high.value = value }
     fun setGarminAutoSend(value: Boolean) = store.edit().putBoolean(AUTO_SEND, value).apply().also { _autoSend.value = value }
     fun setAlias(value: String) = save(ALIAS, value).also { _alias.value = value }
+    fun setSource(value: SourceKind) = save(SOURCE, value.key).also { _source.value = value }
 
     /** Applies the chosen unit ("auto" keeps what the notification showed). */
     fun displayed(reading: GlucoseReading): GlucoseReading = when (_unit.value) {
@@ -53,6 +58,7 @@ class Preferences private constructor(context: Context) {
         private const val HIGH = "chart.targetHigh"
         private const val AUTO_SEND = "garmin.autoSend"
         private const val ALIAS = "profile.alias"
+        private const val SOURCE = "glucose.source"
         private const val CLEANUP_KEPT = "sessions.cleanupKeptCount"
         const val DEFAULT_LOW = 70
         const val DEFAULT_HIGH = 180
