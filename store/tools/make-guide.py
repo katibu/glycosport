@@ -930,9 +930,9 @@ LANDING = f"""{nav("#guia", GUIDE_LINK)}
       </div>
       <div class="features wide">
         <div class="feature">{msym(MS_TRAIL, "ficon")}<h3>Data Field</h3>{t(
-          "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
-          "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
-          "Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump's temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.", "p")}</div>
+          "La glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb dos tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.",
+          "La glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con dos toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.",
+          "Glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump's temporary target when it is on. Log carbs and insulin in two taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.", "p")}</div>
         <div class="feature">{msym(MS_WATCH, "ficon")}<h3>Glance</h3>{t(
           "Consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon. Toca'l per veure glucosa, mètriques, bomba i sensor.",
           "Consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono. Tócalo para ver glucosa, métricas, bomba y sensor.",

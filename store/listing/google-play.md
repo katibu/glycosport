@@ -8,7 +8,7 @@ Glycosport
 
 Tu no afluixis: la glucosa del sensor al teu Garmin mentre entrenes.
 
-## full (3419/4000)
+## full (3418/4000)
 
 Tu no afluixis. La glucosa, a la vista. La suor, cosa teva.
 
@@ -22,7 +22,7 @@ Glycosport només llegeix. Agafa la dada que ja publiquen MiniMed Mobile, LibreL
 Amb LibreLinkUp i Dexcom Share, la lectura arriba amb uns minuts de retard: fes cas de les alarmes del sensor. Són connexions no oficials: poden deixar de funcionar si el fabricant les canvia, i llavors Glycosport ho diu clarament.
 
 AL RELLOTGE
-• Data Field: la glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.
+• Data Field: la glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb dos tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.
 • Glance: consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon.
 • Una lectura antiga no es mostra mai com a actual: de 10 a 15 minuts l'antiguitat es posa groga, i a partir de 15 surt «--».
 El Glance i el Data Field s'instal·len des de la botiga Connect IQ i funcionen en 29 rellotges Garmin: Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED i Venu 3.
@@ -56,7 +56,7 @@ Glycosport
 
 Tú no aflojes: la glucosa del sensor en tu Garmin mientras entrenas.
 
-## full (3410/4000)
+## full (3409/4000)
 
 Tú no aflojes. La glucosa, a la vista. El sudor, cosa tuya.
 
@@ -70,7 +70,7 @@ Glycosport solo lee. Toma el dato que ya publican MiniMed Mobile, LibreLinkUp o 
 Con LibreLinkUp y Dexcom Share, la lectura llega con unos minutos de retraso: haz caso de las alarmas del sensor. Son conexiones no oficiales: pueden dejar de funcionar si el fabricante las cambia, y entonces Glycosport lo dice claramente.
 
 EN EL RELOJ
-• Data Field: la glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.
+• Data Field: la glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con dos toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.
 • Glance: consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono.
 • Una lectura antigua nunca se muestra como actual: de 10 a 15 minutos la antigüedad se pone amarilla, y a partir de 15 sale «--».
 El Glance y el Data Field se instalan desde la tienda Connect IQ y funcionan en 29 relojes Garmin: Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED y Venu 3.
@@ -104,7 +104,7 @@ Glycosport
 
 Don't ease off: your sensor glucose on your Garmin while you train.
 
-## full (3302/4000)
+## full (3300/4000)
 
 Don't ease off. Glucose in sight. The sweat's on you.
 
@@ -118,7 +118,7 @@ Glycosport only reads. It takes what MiniMed Mobile, LibreLinkUp or Dexcom Share
 With LibreLinkUp and Dexcom Share, the reading arrives a few minutes late: go by the sensor's alarms. These are unofficial connections: they can stop working if the maker changes them, and Glycosport then says so clearly.
 
 ON THE WATCH
-• Data Field: glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump's temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.
+• Data Field: glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump's temporary target when it is on. Log carbs and insulin in two taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.
 • Glance: a quick look from the watch face, no activity needed. Each time you open it, it asks the phone for the reading.
 • An old reading is never shown as current: from 10 to 15 minutes its age turns yellow, and after 15 it shows "--".
 The Glance and the Data Field install from the Connect IQ store and run on 29 Garmin watches: Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED and Venu 3.
