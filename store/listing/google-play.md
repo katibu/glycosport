@@ -4,44 +4,47 @@
 
 Glycosport
 
-## short (63/80)
+## short (68/80)
 
-La glucosa del sensor al teu rellotge Garmin mentre fas esport.
+Tu no afluixis: la glucosa del sensor al teu Garmin mentre entrenes.
 
-## full (2123/4000)
+## full (3419/4000)
 
-Glycosport porta la glucosa del sensor al teu rellotge Garmin perquè la vegis d'un cop d'ull mentre corres, pedales o fas muntanya.
+Tu no afluixis. La glucosa, a la vista. La suor, cosa teva.
 
-A Android, Glycosport llegeix la notificació de l'app MiniMed Mobile al mateix telèfon, sense servidors ni comptes, i envia la lectura al rellotge. Amb aquesta font, tot funciona al telèfon, fins i tot sense cobertura.
+El teu sensor ja fa la lectura. Glycosport te la mostra al rellotge Garmin mentre entrenes, d'un cop d'ull i sense perdre el ritme. I quan acabes, la glucosa queda registrada al costat de les teves mètriques esportives: repassa què ha passat, entén millor com respon el teu cos i prepara't amb més informació per a la propera.
 
-FONTS DE GLUCOSA
-• Medtronic: la notificació de MiniMed Mobile al mateix telèfon (provat amb la MiniMed 780G)
-• FreeStyle Libre, a través de LibreLinkUp (beta)
-• Dexcom, a través de Dexcom Share (beta)
-Les fonts beta llegeixen la glucosa del núvol d'Abbott o de Dexcom amb el teu compte, i per això necessiten Internet.
+COM ARRIBA LA GLUCOSA
+Glycosport només llegeix. Agafa la dada que ja publiquen MiniMed Mobile, LibreLinkUp o Dexcom Share i la passa al rellotge a través de Garmin Connect.
+• Medtronic (provat amb la MiniMed 780G): Glycosport llegeix la notificació de MiniMed Mobile al mateix telèfon, sense passar per CareLink, i la lectura arriba al rellotge gairebé al moment. La notificació només porta glucosa i tendència.
+• FreeStyle Libre (beta): amb un compte de seguidor de LibreLinkUp; la persona amb el sensor t'hi ha de convidar.
+• Dexcom (beta): amb el compte de l'app Dexcom de la persona que porta el sensor, amb almenys un seguidor a Compartir.
+Amb LibreLinkUp i Dexcom Share, la lectura arriba amb uns minuts de retard: fes cas de les alarmes del sensor. Són connexions no oficials: poden deixar de funcionar si el fabricant les canvia, i llavors Glycosport ho diu clarament.
 
-AL TELÈFON
-• La lectura actual, amb tendència i antiguitat, en blanc dins de rang, taronja per sobre i vermell per sota o per sobre de 250 mg/dL
-• La gràfica de les últimes 24 hores
-• El camí de la dada, de la font al Garmin, amb l'estat de cada pas
-
-AL RELLOTGE GARMIN
-• Glance i Data Field amb la glucosa i la tendència durant l'activitat
-• Avís clar quan la dada és antiga, perquè mai no la confonguis amb l'actual
+AL RELLOTGE
+• Data Field: la glucosa, la tendència i l'antiguitat dins la pantalla de l'activitat, renovades cada 2 minuts, amb l'objectiu temporal de la bomba si està actiu. Anota hidrats i insulina amb tres tocs sense aturar-te: si el telèfon no és a prop, el rellotge ho guarda i ho envia després.
+• Glance: consulta ràpida des de l'esfera, sense començar cap activitat. Cada cop que l'obres demana la lectura al telèfon.
+• Una lectura antiga no es mostra mai com a actual: de 10 a 15 minuts l'antiguitat es posa groga, i a partir de 15 surt «--».
+El Glance i el Data Field s'instal·len des de la botiga Connect IQ i funcionen en 29 rellotges Garmin: Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED i Venu 3.
 
 SESSIONS
-• Cada activitat amb el Data Field queda guardada amb freqüència cardíaca, desnivell, velocitat i glucosa
-• Anota hidrats de carboni i insulina, des del telèfon o des del rellotge
-• Resposta de la glucosa als 15, 30 i 60 minuts, i comparació entre sessions
-• Exportació CSV i JSON, i importació JSON
+Cada activitat feta amb el Data Field queda desada amb freqüència cardíaca, ritme, desnivell i glucosa, la resposta fins a una hora després i les anotacions de CH i insulina. Pots comparar fins a 3 sessions, exportar-les en JSON o CSV i importar-les en un altre telèfon.
 
-PRIVACITAT
-Glycosport no té servidor: les dades queden al teu telèfon. Si tries LibreLinkUp o Dexcom Share, l'usuari i la contrasenya es desen xifrats al telèfon i només s'envien a Abbott o a Dexcom per llegir la glucosa. Sense publicitat, analítica ni seguiment.
+LES TEVES DADES, AL TEU TELÈFON
+Glycosport no té cap servidor: les teves dades no passen per mi. Amb LibreLinkUp o Dexcom Share, l'usuari i la contrasenya queden xifrats al telèfon i només s'envien a Abbott o a Dexcom. Sense publicitat, analítica ni seguiment.
 
-AVÍS
-Glycosport és informatiu i només de lectura. No és un dispositiu mèdic, no controla la bomba i no substitueix les alarmes. La bomba i el sensor són sempre la referència. No l'utilitzis per prendre decisions de tractament ni de dosis d'insulina.
+QUÈ CAL
+• Android 8.0 o posterior
+• Garmin Connect al telèfon, amb el rellotge aparellat
+• Una font de glucosa: MiniMed Mobile al mateix telèfon, un compte de seguidor de LibreLinkUp o el compte de Dexcom amb Compartir activat
+En català, castellà i anglès, amb la glucosa en mg/dL o mmol/L.
 
-Glycosport no està afiliat a Medtronic, Abbott, Dexcom ni Garmin. MiniMed és una marca de Medtronic; FreeStyle Libre i LibreLinkUp, d'Abbott; Dexcom i Dexcom Share, de Dexcom, Inc.; Garmin, de Garmin Ltd.
+ÉS SEGUR?
+Només llegeix i no controla mai la bomba. No calcula dosis i no substitueix les alarmes de la bomba ni del sensor: la bomba, el sensor i les seves alarmes són sempre la referència. Glycosport és informatiu i no és un dispositiu mèdic. No l'utilitzis per prendre decisions de tractament.
+
+Un projecte personal: tinc diabetis tipus 1 i el vaig fer per veure la glucosa durant l'activitat sense aturar-me. El faig servir amb la MiniMed 780G i un Garmin Enduro 3.
+
+MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.
 
 # es
 
@@ -49,44 +52,47 @@ Glycosport no està afiliat a Medtronic, Abbott, Dexcom ni Garmin. MiniMed és u
 
 Glycosport
 
-## short (64/80)
+## short (68/80)
 
-La glucosa del sensor en tu reloj Garmin mientras haces deporte.
+Tú no aflojes: la glucosa del sensor en tu Garmin mientras entrenas.
 
-## full (2166/4000)
+## full (3410/4000)
 
-Glycosport lleva la glucosa del sensor a tu reloj Garmin para que la veas de un vistazo mientras corres, pedaleas o haces montaña.
+Tú no aflojes. La glucosa, a la vista. El sudor, cosa tuya.
 
-En Android, Glycosport lee la notificación de la app MiniMed Mobile en el mismo teléfono, sin servidores ni cuentas, y envía la lectura al reloj. Con esta fuente, todo funciona en el teléfono, incluso sin cobertura.
+Tu sensor ya hace la lectura. Glycosport te la muestra en el reloj Garmin mientras entrenas, de un vistazo y sin perder el ritmo. Y cuando terminas, la glucosa queda registrada junto a tus métricas deportivas: repasa qué ha pasado, entiende mejor cómo responde tu cuerpo y prepárate con más información para la próxima.
 
-FUENTES DE GLUCOSA
-• Medtronic: la notificación de MiniMed Mobile en el mismo teléfono (probado con la MiniMed 780G)
-• FreeStyle Libre, a través de LibreLinkUp (beta)
-• Dexcom, a través de Dexcom Share (beta)
-Las fuentes beta leen la glucosa de la nube de Abbott o de Dexcom con tu cuenta, por lo que necesitan Internet.
+CÓMO LLEGA LA GLUCOSA
+Glycosport solo lee. Toma el dato que ya publican MiniMed Mobile, LibreLinkUp o Dexcom Share y lo pasa al reloj a través de Garmin Connect.
+• Medtronic (probado con la MiniMed 780G): Glycosport lee la notificación de MiniMed Mobile en el mismo teléfono, sin pasar por CareLink, y la lectura llega al reloj casi al momento. La notificación solo trae glucosa y tendencia.
+• FreeStyle Libre (beta): con una cuenta de seguidor de LibreLinkUp; la persona con el sensor te tiene que invitar.
+• Dexcom (beta): con la cuenta de la app Dexcom de la persona que lleva el sensor, con al menos un seguidor en Compartir.
+Con LibreLinkUp y Dexcom Share, la lectura llega con unos minutos de retraso: haz caso de las alarmas del sensor. Son conexiones no oficiales: pueden dejar de funcionar si el fabricante las cambia, y entonces Glycosport lo dice claramente.
 
-EN EL TELÉFONO
-• La lectura actual, con tendencia y antigüedad, en blanco dentro de rango, naranja por encima y rojo por debajo o por encima de 250 mg/dL
-• La gráfica de las últimas 24 horas
-• El camino del dato, de la fuente al Garmin, con el estado de cada paso
-
-EN EL RELOJ GARMIN
-• Glance y Data Field con la glucosa y la tendencia durante la actividad
-• Aviso claro cuando el dato es antiguo, para que nunca lo confundas con el actual
+EN EL RELOJ
+• Data Field: la glucosa, la tendencia y la antigüedad dentro de la pantalla de la actividad, renovadas cada 2 minutos, con el objetivo temporal de la bomba si está activo. Anota hidratos e insulina con tres toques sin parar: si el teléfono no está cerca, el reloj lo guarda y lo envía después.
+• Glance: consulta rápida desde la esfera, sin empezar ninguna actividad. Cada vez que lo abres pide la lectura al teléfono.
+• Una lectura antigua nunca se muestra como actual: de 10 a 15 minutos la antigüedad se pone amarilla, y a partir de 15 sale «--».
+El Glance y el Data Field se instalan desde la tienda Connect IQ y funcionan en 29 relojes Garmin: Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED y Venu 3.
 
 SESIONES
-• Cada actividad con el Data Field queda guardada con frecuencia cardíaca, desnivel, velocidad y glucosa
-• Anota hidratos de carbono e insulina, desde el teléfono o desde el reloj
-• Respuesta de la glucosa a los 15, 30 y 60 minutos, y comparación entre sesiones
-• Exportación CSV y JSON, e importación JSON
+Cada actividad hecha con el Data Field queda guardada con frecuencia cardiaca, ritmo, desnivel y glucosa, la respuesta hasta una hora después y las anotaciones de HC e insulina. Puedes comparar hasta 3 sesiones, exportarlas en JSON o CSV e importarlas en otro teléfono.
 
-PRIVACIDAD
-Glycosport no tiene servidor: los datos quedan en tu teléfono. Si eliges LibreLinkUp o Dexcom Share, el usuario y la contraseña se guardan cifrados en el teléfono y solo se envían a Abbott o a Dexcom para leer la glucosa. Sin publicidad, analítica ni seguimiento.
+TUS DATOS, EN TU TELÉFONO
+Glycosport no tiene ningún servidor: tus datos no pasan por mí. Con LibreLinkUp o Dexcom Share, el usuario y la contraseña quedan cifrados en el teléfono y solo se envían a Abbott o a Dexcom. Sin publicidad, analítica ni seguimiento.
 
-AVISO
-Glycosport es informativo y solo de lectura. No es un dispositivo médico, no controla la bomba y no sustituye las alarmas. La bomba y el sensor son siempre la referencia. No lo utilices para tomar decisiones de tratamiento ni de dosis de insulina.
+QUÉ NECESITAS
+• Android 8.0 o posterior
+• Garmin Connect en el teléfono, con el reloj emparejado
+• Una fuente de glucosa: MiniMed Mobile en el mismo teléfono, una cuenta de seguidor de LibreLinkUp o la cuenta de Dexcom con Compartir activado
+En catalán, castellano e inglés, con la glucosa en mg/dL o mmol/L.
 
-Glycosport no está afiliado a Medtronic, Abbott, Dexcom ni Garmin. MiniMed es una marca de Medtronic; FreeStyle Libre y LibreLinkUp, de Abbott; Dexcom y Dexcom Share, de Dexcom, Inc.; Garmin, de Garmin Ltd.
+¿ES SEGURO?
+Solo lee y nunca controla la bomba. No calcula dosis y no sustituye las alarmas de la bomba ni del sensor: la bomba, el sensor y sus alarmas son siempre la referencia. Glycosport es informativo y no es un dispositivo médico. No lo utilices para tomar decisiones de tratamiento.
+
+Un proyecto personal: tengo diabetes tipo 1 y lo hice para ver la glucosa durante la actividad sin pararme. Lo uso con la MiniMed 780G y un Garmin Enduro 3.
+
+MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.
 
 # en
 
@@ -94,41 +100,44 @@ Glycosport no está afiliado a Medtronic, Abbott, Dexcom ni Garmin. MiniMed es u
 
 Glycosport
 
-## short (57/80)
+## short (67/80)
 
-Your sensor glucose on your Garmin watch while you train.
+Don't ease off: your sensor glucose on your Garmin while you train.
 
-## full (2093/4000)
+## full (3302/4000)
 
-Glycosport puts your sensor glucose on your Garmin watch, so you can check it at a glance while you run, ride or hike.
+Don't ease off. Glucose in sight. The sweat's on you.
 
-On Android, Glycosport reads the MiniMed Mobile notification on the same phone, with no servers or accounts, and sends the reading to your watch. With this source, everything runs on the phone, even without coverage.
+Your sensor already takes the reading. Glycosport shows it on your Garmin watch while you train, at a glance and without breaking stride. And when you finish, your glucose is recorded next to your sports metrics: look back at what happened, understand better how your body responds and go into the next one better informed.
 
-GLUCOSE SOURCES
-• Medtronic: the MiniMed Mobile notification on the same phone (tested with the MiniMed 780G)
-• FreeStyle Libre, through LibreLinkUp (beta)
-• Dexcom, through Dexcom Share (beta)
-The beta sources read glucose from the Abbott or Dexcom cloud with your account, so they need an Internet connection.
+HOW GLUCOSE GETS THERE
+Glycosport only reads. It takes what MiniMed Mobile, LibreLinkUp or Dexcom Share already publish and passes it to the watch through Garmin Connect.
+• Medtronic (tested with the MiniMed 780G): Glycosport reads the MiniMed Mobile notification on the same phone, without CareLink, so the reading reaches the watch almost at once. The notification only carries glucose and trend.
+• FreeStyle Libre (beta): with a LibreLinkUp follower account; the person with the sensor must invite you.
+• Dexcom (beta): with the Dexcom app account of the person wearing the sensor, who needs at least one follower in Share.
+With LibreLinkUp and Dexcom Share, the reading arrives a few minutes late: go by the sensor's alarms. These are unofficial connections: they can stop working if the maker changes them, and Glycosport then says so clearly.
 
-ON YOUR PHONE
-• The current reading, with trend and age, white in range, orange above it and red below it or above 250 mg/dL
-• The last 24 hours chart
-• The data path, from the source to your Garmin, with the state of each step
-
-ON YOUR GARMIN WATCH
-• Glance and Data Field showing glucose and trend during your activity
-• A clear warning when a reading is old, so it is never mistaken for the current one
+ON THE WATCH
+• Data Field: glucose, trend and age inside your activity screen, refreshed every 2 minutes, plus the pump's temporary target when it is on. Log carbs and insulin in three taps without stopping: if the phone is out of reach, the watch keeps the entry and sends it later.
+• Glance: a quick look from the watch face, no activity needed. Each time you open it, it asks the phone for the reading.
+• An old reading is never shown as current: from 10 to 15 minutes its age turns yellow, and after 15 it shows "--".
+The Glance and the Data Field install from the Connect IQ store and run on 29 Garmin watches: Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED and Venu 3.
 
 SESSIONS
-• Every activity recorded with the Data Field is saved with heart rate, climb, speed and glucose
-• Log carbohydrates and insulin from the phone or the watch
-• Glucose response at 15, 30 and 60 minutes, and session comparisons
-• CSV and JSON export, and JSON import
+Every activity recorded with the Data Field is stored with heart rate, pace, elevation and glucose, the response up to an hour later, and your carb and insulin entries. Compare up to 3 sessions, export them as JSON or CSV and import them on another phone.
 
-PRIVACY
-Glycosport has no server: your data stays on your phone. If you choose LibreLinkUp or Dexcom Share, your username and password are stored encrypted on the phone and sent only to Abbott or Dexcom to read your glucose. No ads, analytics or tracking.
+YOUR DATA, ON YOUR PHONE
+Glycosport has no server: your data never passes through me. With LibreLinkUp or Dexcom Share, the username and password stay encrypted on the phone and go only to Abbott or Dexcom. No ads, analytics or tracking.
 
-NOTICE
-Glycosport is informational and read-only. It is not a medical device, does not control the pump and does not replace its alarms. The pump and sensor are always the reference. Do not use it to make treatment or insulin-dosing decisions.
+WHAT YOU NEED
+• Android 8.0 or later
+• Garmin Connect on the phone, with your watch paired
+• A glucose source: MiniMed Mobile on the same phone, a LibreLinkUp follower account or the Dexcom account with Share turned on
+In Catalan, Spanish and English, with glucose in mg/dL or mmol/L.
 
-Glycosport is not affiliated with Medtronic, Abbott, Dexcom or Garmin. MiniMed is a trademark of Medtronic; FreeStyle Libre and LibreLinkUp are trademarks of Abbott; Dexcom and Dexcom Share are trademarks of Dexcom, Inc.; Garmin is a trademark of Garmin Ltd.
+IS IT SAFE?
+It only reads and never controls the pump. It doesn't calculate doses and doesn't replace the pump's or the sensor's alarms: the pump, the sensor and their alarms are always the reference. Glycosport is informational and is not a medical device. Do not use it to make treatment decisions.
+
+A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed 780G and a Garmin Enduro 3.
+
+MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom and Garmin are trademarks of their owners. Glycosport is not affiliated with them.
