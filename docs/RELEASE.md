@@ -8,6 +8,7 @@ Objectiu actual: **TestFlight intern** a l'iPhone i **prova interna** a Google P
 | Versió | `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` a `ios/project.yml` | `versionName` / `versionCode` a `android/app/build.gradle.kts` |
 | Icona | `ios/App/Glycosport/Assets.xcassets` | `android/app/src/main/res/mipmap-*` |
 | Icona de botiga | `store/app-store-icon-1024.png` | `store/play-icon-512.png` |
+| Captures de botiga | encara no n'hi ha | `store/listing/{ca,es,en}-{1..5}-*.png`, generades amb `store/tools/play-screenshots/make.sh` (emulador `glycosport`, dades de demostració) |
 | Privacitat | `ios/App/Glycosport/PrivacyInfo.xcprivacy` | formulari «Seguretat de les dades» |
 
 Cada pujada nova necessita un número de build més alt (`CURRENT_PROJECT_VERSION` a l'iPhone, `versionCode` a Android).
