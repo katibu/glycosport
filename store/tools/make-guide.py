@@ -50,7 +50,8 @@ STORES = {
     "garmin": "https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a",   # Connect IQ store page of the Glance
 }
 # The Data Field has its own store page; the setup step links both.
-NEW_TAB = 'target="_blank" rel="noopener"'   # store pages open in their own tab, the guide stays open
+# Store pages open in their own tab, the guide stays open; screen readers hear it from #new-tab-note.
+NEW_TAB = 'target="_blank" rel="noopener" aria-describedby="new-tab-note"'
 
 
 def store_link(href, text):
@@ -156,19 +157,20 @@ def phone(platform):
         <div class="screen">
           <img class="sbar" src="{folder}/status.webp" width="{sw}" height="{sh}" alt="">
           <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
-            <div class="view" data-view="now" role="tabpanel" id="{p}-now">{screen_imgs(p, "now")}</div>
-            <div class="view" data-view="sessions" role="tabpanel" id="{p}-sessions" hidden>{screen_imgs(p, "sessions")}<button type="button" class="hot open" data-go="session"><span class="sr-only">{t("Obre la sortida", "Abre la salida", "Open the workout")}</span></button></div>
+            <div class="view" data-view="now" role="tabpanel" id="{p}-now" aria-labelledby="{p}-tab-now">{screen_imgs(p, "now")}</div>
+            <div class="view" data-view="sessions" role="tabpanel" id="{p}-sessions" aria-labelledby="{p}-tab-sessions" hidden>{screen_imgs(p, "sessions")}<button type="button" class="hot open" data-go="session"><span class="sr-only">{t("Obre la sortida", "Abre la salida", "Open the workout")}</span></button></div>
             <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions">{icon(BACK)}<span class="sr-only">{t("Torna a Sessions", "Vuelve a Sesiones", "Back to Sessions")}</span></button>{screen_imgs(p, "session")}</div>
-            <div class="view" data-view="settings" role="tabpanel" id="{p}-settings" hidden>{screen_imgs(p, "settings")}</div>
+            <div class="view" data-view="settings" role="tabpanel" id="{p}-settings" aria-labelledby="{p}-tab-settings" hidden>{screen_imgs(p, "settings")}</div>
           </div>
           <div class="tabbar">
             <div class="navimg" data-for="now">{nav_imgs(p, "now")}</div>
             <div class="navimg" data-for="sessions" hidden>{nav_imgs(p, "sessions")}</div>
             <div class="navimg" data-for="settings" hidden>{nav_imgs(p, "settings")}</div>
-            <div class="tabs" role="tablist">
-              <button type="button" role="tab" data-go="now" aria-controls="{p}-now" aria-selected="true"><span class="sr-only">{t("Ara", "Ahora", "Now")}</span></button>
-              <button type="button" role="tab" data-go="sessions" aria-controls="{p}-sessions" aria-selected="false"><span class="sr-only">{t("Sessions", "Sesiones", "Sessions")}</span></button>
-              <button type="button" role="tab" data-go="settings" aria-controls="{p}-settings" aria-selected="false"><span class="sr-only">{t("Ajustos", "Ajustes", "Settings")}</span></button>
+            <span id="{p}-tabs-label" hidden>{t("Pantalles de l’app", "Pantallas de la app", "App screens")}</span>
+            <div class="tabs" role="tablist" aria-labelledby="{p}-tabs-label">
+              <button type="button" role="tab" id="{p}-tab-now" data-go="now" aria-controls="{p}-now" aria-selected="true"><span class="sr-only">{t("Ara", "Ahora", "Now")}</span></button>
+              <button type="button" role="tab" id="{p}-tab-sessions" data-go="sessions" aria-controls="{p}-sessions" aria-selected="false" tabindex="-1"><span class="sr-only">{t("Sessions", "Sesiones", "Sessions")}</span></button>
+              <button type="button" role="tab" id="{p}-tab-settings" data-go="settings" aria-controls="{p}-settings" aria-selected="false" tabindex="-1"><span class="sr-only">{t("Ajustos", "Ajustes", "Settings")}</span></button>
             </div>
           </div>
         </div>
@@ -328,7 +330,7 @@ CSS = """/* Hallmark · shape: Conversational FAQ (draw 3c3ac0) · genre: editor
   --face-muted: #A7AFA6;
   --carbs: #C2410C;
   --glucose: #2B8AC0;
-  --high-ink: #D9480F;
+  --high-ink: #B83C0C;  /* above range, as text on paper: 5.3:1 */
   --low-ink: #D1004A;
   --band: rgba(47, 143, 78, .10);
   --terrain: #E2D8C8;
@@ -822,6 +824,7 @@ FOOTER = f"""<footer class="letter container">
     </div>
   </footer>
   <span class="sr-only" id="copy-status" aria-live="polite"></span>
+  <span id="new-tab-note" hidden>{t("S’obre en una pestanya nova", "Se abre en una pestaña nueva", "Opens in a new tab")}</span>
   {policy_dialog("privacy", "privacy-policy.html", t("Política de privadesa", "Política de privacidad", "Privacy policy"), t("Darrera actualització: 26 d'octubre de 2026", "Última actualización: 26 de octubre de 2026", "Last updated: 26 October 2026"))}
   {policy_dialog("cookies", "cookies.html", t("Política de cookies", "Política de cookies", "Cookie policy"), t("Darrera actualització: 9 d'octubre de 2026", "Última actualización: 9 de octubre de 2026", "Last updated: 9 October 2026"))}"""
 
@@ -1394,7 +1397,11 @@ PAGE_JS = """<script>
     const go = (dev, view) => {
       dev.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
       dev.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
-      dev.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
+      dev.querySelectorAll('[role="tab"]').forEach(b => {
+        const on = b.dataset.go === tabOf[view];
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;   // one tab stop for the bar; the arrows move between tabs
+      });
       const sc = dev.querySelector(".scroller");
       sc.scrollTop = 0;
       sc.classList.toggle("at-end", sc.scrollHeight <= sc.clientHeight + 2);
@@ -1430,6 +1437,16 @@ PAGE_JS = """<script>
       }
       const b = e.target.closest("[data-go]");
       if (b) go(b.closest(".device"), b.dataset.go);
+    });
+    appSec.addEventListener("keydown", e => {
+      const b = e.target.closest('[role="tab"]');
+      const step = { ArrowRight: 1, ArrowLeft: -1, Home: -9, End: 9 }[e.key];
+      if (!b || !step) return;
+      e.preventDefault();
+      const tabs = [...b.parentElement.querySelectorAll('[role="tab"]')];
+      const next = tabs[Math.max(0, Math.min(tabs.length - 1, tabs.indexOf(b) + step))];
+      go(next.closest(".device"), next.dataset.go);
+      next.focus();
     });
   }
   // Policies open in a dialog over the page (Escape, the close button or the backdrop closes it).

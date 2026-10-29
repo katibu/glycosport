@@ -26,7 +26,7 @@
   --face-muted: #A7AFA6;
   --carbs: #C2410C;
   --glucose: #2B8AC0;
-  --high-ink: #D9480F;
+  --high-ink: #B83C0C;  /* above range, as text on paper: 5.3:1 */
   --low-ink: #D1004A;
   --band: rgba(47, 143, 78, .10);
   --terrain: #E2D8C8;

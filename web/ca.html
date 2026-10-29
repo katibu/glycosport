@@ -48,8 +48,8 @@
           <p class="l l-ca soon" lang="ca">Descarrega-la</p>
           <div class="stores">
             <span class="store soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><span><small><span class="l l-ca" lang="ca">iPhone</span></small>App Store</span><span class="l l-ca soon-tag" lang="ca">aviat</span></span>
-            <a class="store" href="https://play.google.com/store/apps/details?id=com.katibu.glycosport" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><span><small><span class="l l-ca" lang="ca">Android</span></small>Google Play</span></a>
-            <a class="store" href="https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6.6 10 2.5h4l1 4.1M9 17.4l1 4.1h4l1-4.1M12 9v3l2 1.5"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span></small>Connect IQ</span></a>
+            <a class="store" href="https://play.google.com/store/apps/details?id=com.katibu.glycosport" target="_blank" rel="noopener" aria-describedby="new-tab-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><span><small><span class="l l-ca" lang="ca">Android</span></small>Google Play</span></a>
+            <a class="store" href="https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a" target="_blank" rel="noopener" aria-describedby="new-tab-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6.6 10 2.5h4l1 4.1M9 17.4l1 4.1h4l1-4.1M12 9v3l2 1.5"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span></small>Connect IQ</span></a>
           </div>
         </div>
         </div>
@@ -226,19 +226,20 @@
         <div class="screen">
           <img class="sbar" src="img/iphone/status.webp" width="540" height="73" alt="">
           <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
-            <div class="view" data-view="now" role="tabpanel" id="ios-now"><img class="l l-ca" lang="ca" src="img/iphone/ca-now.webp" width="540" height="1436" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."></div>
-            <div class="view" data-view="sessions" role="tabpanel" id="ios-sessions" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-sessions.webp" width="540" height="953" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span></span></button></div>
+            <div class="view" data-view="now" role="tabpanel" id="ios-now" aria-labelledby="ios-tab-now"><img class="l l-ca" lang="ca" src="img/iphone/ca-now.webp" width="540" height="1436" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."></div>
+            <div class="view" data-view="sessions" role="tabpanel" id="ios-sessions" aria-labelledby="ios-tab-sessions" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-sessions.webp" width="540" height="953" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span></span></button></div>
             <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span></span></button><img class="l l-ca" lang="ca" src="img/iphone/ca-session.webp" width="540" height="3854" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."></div>
-            <div class="view" data-view="settings" role="tabpanel" id="ios-settings" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-settings.webp" width="540" height="3075" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."></div>
+            <div class="view" data-view="settings" role="tabpanel" id="ios-settings" aria-labelledby="ios-tab-settings" hidden><img class="l l-ca" lang="ca" src="img/iphone/ca-settings.webp" width="540" height="3075" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."></div>
           </div>
           <div class="tabbar">
             <div class="navimg" data-for="now"><img class="l l-ca" src="img/iphone/ca-nav-now.webp" width="540" height="145" loading="lazy" decoding="async" alt=""></div>
             <div class="navimg" data-for="sessions" hidden><img class="l l-ca" src="img/iphone/ca-nav-sessions.webp" width="540" height="145" loading="lazy" decoding="async" alt=""></div>
             <div class="navimg" data-for="settings" hidden><img class="l l-ca" src="img/iphone/ca-nav-settings.webp" width="540" height="145" loading="lazy" decoding="async" alt=""></div>
-            <div class="tabs" role="tablist">
-              <button type="button" role="tab" data-go="now" aria-controls="ios-now" aria-selected="true"><span class="sr-only"><span class="l l-ca" lang="ca">Ara</span></span></button>
-              <button type="button" role="tab" data-go="sessions" aria-controls="ios-sessions" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Sessions</span></span></button>
-              <button type="button" role="tab" data-go="settings" aria-controls="ios-settings" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Ajustos</span></span></button>
+            <span id="ios-tabs-label" hidden><span class="l l-ca" lang="ca">Pantalles de l’app</span></span>
+            <div class="tabs" role="tablist" aria-labelledby="ios-tabs-label">
+              <button type="button" role="tab" id="ios-tab-now" data-go="now" aria-controls="ios-now" aria-selected="true"><span class="sr-only"><span class="l l-ca" lang="ca">Ara</span></span></button>
+              <button type="button" role="tab" id="ios-tab-sessions" data-go="sessions" aria-controls="ios-sessions" aria-selected="false" tabindex="-1"><span class="sr-only"><span class="l l-ca" lang="ca">Sessions</span></span></button>
+              <button type="button" role="tab" id="ios-tab-settings" data-go="settings" aria-controls="ios-settings" aria-selected="false" tabindex="-1"><span class="sr-only"><span class="l l-ca" lang="ca">Ajustos</span></span></button>
             </div>
           </div>
         </div>
@@ -247,19 +248,20 @@
         <div class="screen">
           <img class="sbar" src="img/app/status.webp" width="540" height="68" alt="">
           <div class="scroller" tabindex="0" role="region" aria-labelledby="app-title">
-            <div class="view" data-view="now" role="tabpanel" id="android-now"><img class="l l-ca" lang="ca" src="img/app/ca-now.webp" width="540" height="1381" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."></div>
-            <div class="view" data-view="sessions" role="tabpanel" id="android-sessions" hidden><img class="l l-ca" lang="ca" src="img/app/ca-sessions.webp" width="540" height="1007" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span></span></button></div>
+            <div class="view" data-view="now" role="tabpanel" id="android-now" aria-labelledby="android-tab-now"><img class="l l-ca" lang="ca" src="img/app/ca-now.webp" width="540" height="1381" loading="lazy" decoding="async" alt="Pantalla Ara: la glucosa del sensor, la tendència, l'antiguitat de la lectura, la corba de 24 hores i el camí de la dada."></div>
+            <div class="view" data-view="sessions" role="tabpanel" id="android-sessions" aria-labelledby="android-tab-sessions" hidden><img class="l l-ca" lang="ca" src="img/app/ca-sessions.webp" width="540" height="1007" loading="lazy" decoding="async" alt="Pantalla Sessions: les sortides desades amb durada i glucosa mitjana."><button type="button" class="hot open" data-go="session"><span class="sr-only"><span class="l l-ca" lang="ca">Obre la sortida</span></span></button></div>
             <div class="view" data-view="session" hidden><button type="button" class="back" data-go="sessions"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg><span class="sr-only"><span class="l l-ca" lang="ca">Torna a Sessions</span></span></button><img class="l l-ca" lang="ca" src="img/app/ca-session.webp" width="540" height="3655" loading="lazy" decoding="async" alt="Detall d'una sortida: dades, anotació de 20 g de CH amb el canvi de glucosa, i les corbes de glucosa, intensitat, desnivell i pols."></div>
-            <div class="view" data-view="settings" role="tabpanel" id="android-settings" hidden><img class="l l-ca" lang="ca" src="img/app/ca-settings.webp" width="540" height="2461" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."></div>
+            <div class="view" data-view="settings" role="tabpanel" id="android-settings" aria-labelledby="android-tab-settings" hidden><img class="l l-ca" lang="ca" src="img/app/ca-settings.webp" width="540" height="2461" loading="lazy" decoding="async" alt="Pantalla Ajustos: font de dades, Garmin, franja de glucosa, idioma i exportació."></div>
           </div>
           <div class="tabbar">
             <div class="navimg" data-for="now"><img class="l l-ca" src="img/app/ca-nav-now.webp" width="540" height="130" loading="lazy" decoding="async" alt=""></div>
             <div class="navimg" data-for="sessions" hidden><img class="l l-ca" src="img/app/ca-nav-sessions.webp" width="540" height="130" loading="lazy" decoding="async" alt=""></div>
             <div class="navimg" data-for="settings" hidden><img class="l l-ca" src="img/app/ca-nav-settings.webp" width="540" height="130" loading="lazy" decoding="async" alt=""></div>
-            <div class="tabs" role="tablist">
-              <button type="button" role="tab" data-go="now" aria-controls="android-now" aria-selected="true"><span class="sr-only"><span class="l l-ca" lang="ca">Ara</span></span></button>
-              <button type="button" role="tab" data-go="sessions" aria-controls="android-sessions" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Sessions</span></span></button>
-              <button type="button" role="tab" data-go="settings" aria-controls="android-settings" aria-selected="false"><span class="sr-only"><span class="l l-ca" lang="ca">Ajustos</span></span></button>
+            <span id="android-tabs-label" hidden><span class="l l-ca" lang="ca">Pantalles de l’app</span></span>
+            <div class="tabs" role="tablist" aria-labelledby="android-tabs-label">
+              <button type="button" role="tab" id="android-tab-now" data-go="now" aria-controls="android-now" aria-selected="true"><span class="sr-only"><span class="l l-ca" lang="ca">Ara</span></span></button>
+              <button type="button" role="tab" id="android-tab-sessions" data-go="sessions" aria-controls="android-sessions" aria-selected="false" tabindex="-1"><span class="sr-only"><span class="l l-ca" lang="ca">Sessions</span></span></button>
+              <button type="button" role="tab" id="android-tab-settings" data-go="settings" aria-controls="android-settings" aria-selected="false" tabindex="-1"><span class="sr-only"><span class="l l-ca" lang="ca">Ajustos</span></span></button>
             </div>
           </div>
         </div>
@@ -306,8 +308,8 @@
           <p class="l l-ca soon" lang="ca">Descarrega-la</p>
           <div class="stores">
             <span class="store soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><span><small><span class="l l-ca" lang="ca">iPhone</span></small>App Store</span><span class="l l-ca soon-tag" lang="ca">aviat</span></span>
-            <a class="store" href="https://play.google.com/store/apps/details?id=com.katibu.glycosport" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><span><small><span class="l l-ca" lang="ca">Android</span></small>Google Play</span></a>
-            <a class="store" href="https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6.6 10 2.5h4l1 4.1M9 17.4l1 4.1h4l1-4.1M12 9v3l2 1.5"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span></small>Connect IQ</span></a>
+            <a class="store" href="https://play.google.com/store/apps/details?id=com.katibu.glycosport" target="_blank" rel="noopener" aria-describedby="new-tab-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg><span><small><span class="l l-ca" lang="ca">Android</span></small>Google Play</span></a>
+            <a class="store" href="https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a" target="_blank" rel="noopener" aria-describedby="new-tab-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6.6 10 2.5h4l1 4.1M9 17.4l1 4.1h4l1-4.1M12 9v3l2 1.5"/></svg><span><small><span class="l l-ca" lang="ca">Rellotge Garmin</span></small>Connect IQ</span></a>
           </div>
         </div>
         <p class="l l-ca" lang="ca">Per configurar-la pas a pas, llegeix la <a href='#guia'>guia d’ús</a>.</p>
@@ -324,9 +326,9 @@
         <button type="button" data-os="" aria-pressed="true"><span class="l l-ca" lang="ca">Tots dos</span></button>
       </div>
       <ol class="steps">
-        <li><div><span class="l l-ca" lang="ca"><strong>Instal·la l’app Glycosport</strong> des de l’App Store (iPhone) o <a href="https://play.google.com/store/apps/details?id=com.katibu.glycosport" target="_blank" rel="noopener">Google Play</a> (Android).</span></div></li>
+        <li><div><span class="l l-ca" lang="ca"><strong>Instal·la l’app Glycosport</strong> des de l’App Store (iPhone) o <a href="https://play.google.com/store/apps/details?id=com.katibu.glycosport" target="_blank" rel="noopener" aria-describedby="new-tab-note">Google Play</a> (Android).</span></div></li>
         <li><div><span class="l l-ca" lang="ca"><strong>Aparella el rellotge a Garmin Connect.</strong></span></div></li>
-        <li><div><span class="l l-ca" lang="ca"><strong>Instal·la el <a href="https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a" target="_blank" rel="noopener">Glance</a> i el <a href="https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53" target="_blank" rel="noopener">Data Field</a></strong> des de la botiga Connect IQ (a l’app Connect IQ o a Garmin Connect). Després afegeix el Data Field a una pantalla de dades de l’activitat que facis servir.</span></div></li>
+        <li><div><span class="l l-ca" lang="ca"><strong>Instal·la el <a href="https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a" target="_blank" rel="noopener" aria-describedby="new-tab-note">Glance</a> i el <a href="https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53" target="_blank" rel="noopener" aria-describedby="new-tab-note">Data Field</a></strong> des de la botiga Connect IQ (a l’app Connect IQ o a Garmin Connect). Després afegeix el Data Field a una pantalla de dades de l’activitat que facis servir.</span></div></li>
         <li><div><span class="l l-ca" lang="ca"><strong>Connecta la font de dades.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustos → Font de la glucosa: tria CareLink, LibreLinkUp o Dexcom Share i connecta el compte.</span><span class='os-line os-android'><b>Android:</b> Ajustos → Font de dades → Font de la glucosa. Amb MiniMed Mobile, dona l’accés a les notificacions; amb LibreLinkUp o Dexcom Share, connecta el compte. En alguns mòbils cal excloure Glycosport de l’optimització de bateria.</span></span></div></li>
         <li><div><span class="l l-ca" lang="ca"><strong>Tria el rellotge.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustos → Garmin → Aparellar o canviar rellotge.</span><span class='os-line os-android'><b>Android:</b> es fa servir el de Garmin Connect.</span></span></div></li>
         <li><div><span class="l l-ca" lang="ca"><strong>Revisa unitats i franja objectiu</strong> a Ajustos.</span></div></li>
@@ -408,6 +410,7 @@
     </div>
   </footer>
   <span class="sr-only" id="copy-status" aria-live="polite"></span>
+  <span id="new-tab-note" hidden><span class="l l-ca" lang="ca">S’obre en una pestanya nova</span></span>
   <dialog class="policy" id="dlg-privacy" aria-labelledby="dlg-privacy-title">
     <div class="policy-head">
       <h2 id="dlg-privacy-title"><span class="l l-ca" lang="ca">Política de privadesa</span></h2>
@@ -723,7 +726,11 @@
     const go = (dev, view) => {
       dev.querySelectorAll(".view").forEach(v => { v.hidden = v.dataset.view !== view; });
       dev.querySelectorAll(".navimg").forEach(n => { n.hidden = n.dataset.for !== tabOf[view]; });
-      dev.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute("aria-selected", String(b.dataset.go === tabOf[view])));
+      dev.querySelectorAll('[role="tab"]').forEach(b => {
+        const on = b.dataset.go === tabOf[view];
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;   // one tab stop for the bar; the arrows move between tabs
+      });
       const sc = dev.querySelector(".scroller");
       sc.scrollTop = 0;
       sc.classList.toggle("at-end", sc.scrollHeight <= sc.clientHeight + 2);
@@ -759,6 +766,16 @@
       }
       const b = e.target.closest("[data-go]");
       if (b) go(b.closest(".device"), b.dataset.go);
+    });
+    appSec.addEventListener("keydown", e => {
+      const b = e.target.closest('[role="tab"]');
+      const step = { ArrowRight: 1, ArrowLeft: -1, Home: -9, End: 9 }[e.key];
+      if (!b || !step) return;
+      e.preventDefault();
+      const tabs = [...b.parentElement.querySelectorAll('[role="tab"]')];
+      const next = tabs[Math.max(0, Math.min(tabs.length - 1, tabs.indexOf(b) + step))];
+      go(next.closest(".device"), next.dataset.go);
+      next.focus();
     });
   }
   // Policies open in a dialog over the page (Escape, the close button or the backdrop closes it).
