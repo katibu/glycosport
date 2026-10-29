@@ -46,6 +46,12 @@ Un projecte personal: tinc diabetis tipus 1 i el vaig fer per veure la glucosa d
 
 MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.
 
+## whatsnew (285/500)
+
+<ca>
+Millores d’accessibilitat. TalkBack llegeix la glucosa en una sola frase, amb la franja i la tendència, i resumeix cada gràfica. Els interruptors, els camps i els botons +/− tenen nom. El número de glucosa es veu sencer amb el text més gran, i els textos secundaris tenen més contrast.
+</ca>
+
 # es
 
 ## name (10/30)
@@ -94,6 +100,12 @@ Un proyecto personal: tengo diabetes tipo 1 y lo hice para ver la glucosa durant
 
 MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.
 
+## whatsnew (290/500)
+
+<es-ES>
+Mejoras de accesibilidad. TalkBack lee la glucosa en una sola frase, con la franja y la tendencia, y resume cada gráfica. Los interruptores, los campos y los botones +/− tienen nombre. El número de glucosa se ve entero con el texto más grande, y los textos secundarios tienen más contraste.
+</es-ES>
+
 # en
 
 ## name (10/30)
@@ -141,3 +153,9 @@ It only reads and never controls the pump. It doesn't calculate doses and doesn'
 A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed 780G and a Garmin Enduro 3.
 
 MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom and Garmin are trademarks of their owners. Glycosport is not affiliated with them.
+
+## whatsnew (264/500)
+
+<en-US>
+Accessibility improvements. TalkBack reads the glucose as one sentence, with the range and the trend, and sums up each chart. Switches, fields and +/− buttons are named. The glucose number stays whole at the largest text size, and secondary text has more contrast.
+</en-US>
