@@ -6,7 +6,7 @@ Comú als tres idiomes:
 - URL de màrqueting: https://glycosport.yogaiabcn.org
 - URL de la política de privacitat: https://glycosport.yogaiabcn.org/privacy-policy.html
 - Copyright: 2026 Yogacoop sccl
-- Captures: `store/listing/iphone/{ca,es,en}-{1..5}-*.png` (iPhone de 6,9", 1320×2868)
+- Captures: `store/listing/iphone/{ca,es,en}-{1..5}-*.png` (1284×2778, la mida de 6,5" que demana App Store Connect)
 - Les paraules clau no porten marques d'altres (Garmin, Medtronic, Dexcom, Libre): Apple ho rebutja (norma 2.3.7).
 
 # ca

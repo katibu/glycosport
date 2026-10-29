@@ -1,5 +1,5 @@
 #!/bin/zsh
-# App Store screenshots: five 1320x2868 screens (6.9" iPhone) per language (ca, es, en) into
+# App Store screenshots: five 1284x2778 screens (the 6.5" size App Store Connect asks for) per language (ca, es, en) into
 # store/listing/iphone, taken on the simulator by the GlycosportScreenshots UI test with demo data.
 # Usage: store/tools/ios-screenshots/make.sh   (needs Xcode, XcodeGen and an "iPhone 17 Pro Max" simulator)
 set -e
@@ -35,4 +35,6 @@ for L in ca es en; do
 done
 
 xcrun simctl status_bar $SIM clear
+# The 6.9" simulator gives 1320x2868; App Store Connect wants 1284x2778: scale to 1284 wide, trim 12 px at the bottom.
+for f in $OUT/*.png; do sips --resampleWidth 1284 $f >/dev/null && sips -c 2778 1284 --cropOffset 0 0 $f >/dev/null; done
 echo "Screenshots in store/listing/iphone: {ca,es,en}-{1-now,2-chart,3-sessions,4-session,5-sources}.png"
