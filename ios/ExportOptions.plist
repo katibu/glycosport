@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Upload to App Store Connect (TestFlight). Used by docs/RELEASE.md. -->
+<!-- Upload to App Store Connect, for TestFlight and App Store review. Used by docs/RELEASE.md. -->
 <plist version="1.0">
 <dict>
 	<key>method</key>
@@ -13,7 +13,5 @@
 	<string>automatic</string>
 	<key>manageAppVersionAndBuildNumber</key>
 	<false/>
-	<key>testFlightInternalTestingOnly</key>
-	<true/>
 </dict>
 </plist>
