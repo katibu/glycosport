@@ -27,6 +27,7 @@
 		70AA2A602E4F67D2CC8B38B9 /* IBMPlexMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8EC0F52506A3F13E4AA3DE6C /* IBMPlexMono-Medium.ttf */; };
 		81C39F0A25A7F3114B9C3FC2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E35E0009190F09E80063693A /* Assets.xcassets */; };
 		82C6479DF5862E0C7B844B67 /* DataPathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB154BF3F17EE512E9DD5845 /* DataPathTests.swift */; };
+		8E0DCE7F155B51D373AE2E4A /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F54D7E8A70513AD3B86CB8 /* ScreenshotTests.swift */; };
 		8FCF603F23751199DCB1D556 /* GlucoseSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83201BDEDB0FE33D828586A1 /* GlucoseSource.swift */; };
 		92008CDE8584E859312B160E /* SessionImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E54934861615F034CBE50EF5 /* SessionImportTests.swift */; };
 		98E3896B5A37E84EF1A52347 /* ActivityAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FBB89DF52BADCADCB753163 /* ActivityAnalysis.swift */; };
@@ -47,6 +48,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		4AE7DD22F91138266FA64AFF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 979467B2D28C84ED9E168D61 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5FFC14D32F7B0DF3033137D;
+			remoteInfo = Glycosport;
+		};
 		9D113D6BAE56DC73D36FFDF7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 979467B2D28C84ED9E168D61 /* Project object */;
@@ -60,8 +68,10 @@
 		0691E02C02B492ADF4BBC620 /* CareLinkConnectLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkConnectLoginView.swift; sourceTree = "<group>"; };
 		1DDE27606781EA822D929D1B /* GlycosportTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GlycosportTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		20E35CAEC86D62FCED2E84DB /* BridgeCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeCoreTests.swift; sourceTree = "<group>"; };
+		24F54D7E8A70513AD3B86CB8 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		2E158BE9AAB00B2348E32B8D /* GlucoseRangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlucoseRangeTests.swift; sourceTree = "<group>"; };
 		2EEE2EF7CCC11382EAA12791 /* IBMPlexSansCondensed-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "IBMPlexSansCondensed-SemiBold.ttf"; sourceTree = "<group>"; };
+		32009DF0720A649C2CDA7348 /* GlycosportScreenshots.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GlycosportScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3593E8B2B847F8011E9958E9 /* CareLinkAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareLinkAPI.swift; sourceTree = "<group>"; };
 		425176DA18722640FDB8B9AC /* Glycosport.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Glycosport.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		49E91AD81FD3617D48BB071B /* GlycosportApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlycosportApp.swift; sourceTree = "<group>"; };
@@ -139,6 +149,7 @@
 			isa = PBXGroup;
 			children = (
 				425176DA18722640FDB8B9AC /* Glycosport.app */,
+				32009DF0720A649C2CDA7348 /* GlycosportScreenshots.xctest */,
 				1DDE27606781EA822D929D1B /* GlycosportTests.xctest */,
 			);
 			name = Products;
@@ -172,6 +183,14 @@
 			path = App/Glycosport;
 			sourceTree = "<group>";
 		};
+		68DF24856737E98DB8573637 /* Screenshots */ = {
+			isa = PBXGroup;
+			children = (
+				24F54D7E8A70513AD3B86CB8 /* ScreenshotTests.swift */,
+			);
+			path = Screenshots;
+			sourceTree = "<group>";
+		};
 		726D577BDCCC278FEB6AE446 /* GlycosportTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -196,6 +215,7 @@
 				33BF5856896EC92920070856 /* BridgeCore */,
 				4EB27A560207B53A9E0C6972 /* Glycosport */,
 				726D577BDCCC278FEB6AE446 /* GlycosportTests */,
+				68DF24856737E98DB8573637 /* Screenshots */,
 				4901433C130E42F8BBCE8553 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -241,6 +261,24 @@
 			productReference = 1DDE27606781EA822D929D1B /* GlycosportTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		E221725813C78C54A82794B3 /* GlycosportScreenshots */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 71719AFC4D1EDDCE00F8C5F3 /* Build configuration list for PBXNativeTarget "GlycosportScreenshots" */;
+			buildPhases = (
+				8BB2E0C7B164D39F8C2AB38C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A2CA035840DFB7CE7776E97D /* PBXTargetDependency */,
+			);
+			name = GlycosportScreenshots;
+			packageProductDependencies = (
+			);
+			productName = GlycosportScreenshots;
+			productReference = 32009DF0720A649C2CDA7348 /* GlycosportScreenshots.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -256,6 +294,10 @@
 					};
 					E0224D21B58AC60CB9F579AB = {
 						DevelopmentTeam = H4V8K4N96X;
+					};
+					E221725813C78C54A82794B3 = {
+						DevelopmentTeam = H4V8K4N96X;
+						TestTargetID = A5FFC14D32F7B0DF3033137D;
 					};
 				};
 			};
@@ -278,6 +320,7 @@
 			targets = (
 				A5FFC14D32F7B0DF3033137D /* Glycosport */,
 				E0224D21B58AC60CB9F579AB /* GlycosportTests */,
+				E221725813C78C54A82794B3 /* GlycosportScreenshots */,
 			);
 		};
 /* End PBXProject section */
@@ -343,9 +386,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8BB2E0C7B164D39F8C2AB38C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E0DCE7F155B51D373AE2E4A /* ScreenshotTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A2CA035840DFB7CE7776E97D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A5FFC14D32F7B0DF3033137D /* Glycosport */;
+			targetProxy = 4AE7DD22F91138266FA64AFF /* PBXContainerItemProxy */;
+		};
 		FCE8F90EFBCB631FD64CCD8C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A5FFC14D32F7B0DF3033137D /* Glycosport */;
@@ -361,7 +417,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/Glycosport/Glycosport.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				INFOPLIST_FILE = App/Glycosport/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Glycosport;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -413,6 +469,23 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Glycosport.app/Glycosport";
 			};
 			name = Release;
+		};
+		50AB7E03C70C4A323D50E2F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycosport.screenshots;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Glycosport;
+			};
+			name = Debug;
 		};
 		80D57B5AB46459AFDB2EED16 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -541,6 +614,23 @@
 			};
 			name = Release;
 		};
+		D0977B134CF8DD4A97026C51 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.katibu.glycosport.screenshots;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Glycosport;
+			};
+			name = Release;
+		};
 		F7B38C9B7B1826908D8CBA58 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -548,7 +638,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/Glycosport/Glycosport.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 22;
 				INFOPLIST_FILE = App/Glycosport/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Glycosport;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -584,6 +674,15 @@
 			buildConfigurations = (
 				80D57B5AB46459AFDB2EED16 /* Debug */,
 				B1BBE2DA2B0653AA19BB654A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		71719AFC4D1EDDCE00F8C5F3 /* Build configuration list for PBXNativeTarget "GlycosportScreenshots" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				50AB7E03C70C4A323D50E2F0 /* Debug */,
+				D0977B134CF8DD4A97026C51 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
