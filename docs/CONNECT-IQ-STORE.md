@@ -13,6 +13,7 @@ Glycosport té dues apps de rellotge, que es publiquen per separat a la botiga C
 | Idiomes | català, anglès, castellà | català, anglès, castellà |
 | Rellotges | 29 models (apartat 7) | 29 models (apartat 7) |
 | Paquet | `garmin/bin/GlycosportDataField.iq` | `garmin-glance/bin/GlycosportGlance.iq` |
+| Botiga | [Glycosport Data Field](https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53) | [Glycosport](https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a) |
 
 **No canviïs mai els UUID.** L'app de l'iPhone i la d'Android els tenen escrits al codi per parlar amb el rellotge. Una app amb un altre UUID no rebria cap lectura.
 

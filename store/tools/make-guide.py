@@ -47,8 +47,11 @@ def watch_list():
 STORES = {
     "apple": None,     # App Store page of the iPhone app
     "google": None,    # Google Play page of the Android app
-    "garmin": None,    # Connect IQ store page (Glance and Data Field)
+    "garmin": "https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a",   # Connect IQ store page of the Glance
 }
+# The Data Field has its own store page; the setup step links both.
+GLANCE_LINK = f'<a href="{STORES["garmin"]}">Glance</a>'
+DATAFIELD_LINK = '<a href="https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53">Data Field</a>'
 missing = [k for k, v in STORES.items() if not v]
 if missing:
     print("NOT READY TO PUBLISH: store links missing (" + ", ".join(missing) + "); buttons show as coming soon.")
@@ -1028,9 +1031,9 @@ LANDING = f"""{nav("#guia", GUIDE_LINK)}
                     "<strong>Instala la app Glycosport</strong> desde la App Store (iPhone) o Google Play (Android).",
                     "<strong>Install the Glycosport app</strong> from the App Store (iPhone) or Google Play (Android).")}</div></li>
         <li><div>{t("<strong>Aparella el rellotge a Garmin Connect.</strong>", "<strong>Empareja el reloj en Garmin Connect.</strong>", "<strong>Pair your watch in Garmin Connect.</strong>")}</div></li>
-        <li><div>{t("<strong>Instal·la el Glance i el Data Field</strong> des de la botiga Connect IQ (a l'app Connect IQ o a Garmin Connect). Després afegeix el Data Field a una pantalla de dades de l'activitat que facis servir.",
-                    "<strong>Instala el Glance y el Data Field</strong> desde la tienda Connect IQ (en la app Connect IQ o en Garmin Connect). Después añade el Data Field a una pantalla de datos de la actividad que uses.",
-                    "<strong>Install the Glance and the Data Field</strong> from the Connect IQ store (in the Connect IQ app or Garmin Connect). Then add the Data Field to a data screen of the activity you use.")}</div></li>
+        <li><div>{t("<strong>Instal·la el " + GLANCE_LINK + " i el " + DATAFIELD_LINK + "</strong> des de la botiga Connect IQ (a l'app Connect IQ o a Garmin Connect). Després afegeix el Data Field a una pantalla de dades de l'activitat que facis servir.",
+                    "<strong>Instala el " + GLANCE_LINK + " y el " + DATAFIELD_LINK + "</strong> desde la tienda Connect IQ (en la app Connect IQ o en Garmin Connect). Después añade el Data Field a una pantalla de datos de la actividad que uses.",
+                    "<strong>Install the " + GLANCE_LINK + " and the " + DATAFIELD_LINK + "</strong> from the Connect IQ store (in the Connect IQ app or Garmin Connect). Then add the Data Field to a data screen of the activity you use.")}</div></li>
         <li><div>{t("<strong>Connecta la font de dades.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustos → Font de la glucosa: tria CareLink, LibreLinkUp o Dexcom Share i connecta el compte.</span><span class='os-line os-android'><b>Android:</b> Ajustos → Font de dades → Font de la glucosa. Amb MiniMed Mobile, dona l'accés a les notificacions; amb LibreLinkUp o Dexcom Share, connecta el compte. En alguns mòbils cal excloure Glycosport de l'optimització de bateria.</span>",
                     "<strong>Conecta la fuente de datos.</strong><span class='os-line os-ios'><b>iPhone:</b> Ajustes → Fuente de la glucosa: elige CareLink, LibreLinkUp o Dexcom Share y conecta la cuenta.</span><span class='os-line os-android'><b>Android:</b> Ajustes → Fuente de datos → Fuente de la glucosa. Con MiniMed Mobile, da el acceso a las notificaciones; con LibreLinkUp o Dexcom Share, conecta la cuenta. En algunos móviles hay que excluir Glycosport de la optimización de batería.</span>",
                     "<strong>Connect the data source.</strong><span class='os-line os-ios'><b>iPhone:</b> Settings → Glucose source: choose CareLink, LibreLinkUp or Dexcom Share and connect the account.</span><span class='os-line os-android'><b>Android:</b> Settings → Data source → Glucose source. With MiniMed Mobile, grant notification access; with LibreLinkUp or Dexcom Share, connect the account. Some phones need Glycosport excluded from battery optimisation.</span>")}</div></li>
