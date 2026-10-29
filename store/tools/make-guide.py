@@ -46,7 +46,7 @@ def watch_list():
 # the download buttons render without a link and the build prints a warning.
 STORES = {
     "apple": None,     # App Store page of the iPhone app
-    "google": None,    # Google Play page of the Android app
+    "google": "https://play.google.com/store/apps/details?id=com.katibu.glycosport",   # Google Play page of the Android app
     "garmin": "https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a",   # Connect IQ store page of the Glance
 }
 # The Data Field has its own store page; the setup step links both.
@@ -214,7 +214,7 @@ HERO_SUB = f"""{t("Amb iPhone o Android. Al rellotge, el Glance per mirar&#8209;
 HERO_STATEMENT = t("Només llegeix. No controla mai la bomba.", "Solo lee. Nunca controla la bomba.", "Read only. It never controls the pump.", "p", "statement")
 HERO_TRUST = t("No calcula dosis: la bomba, el sensor i les seves alarmes són sempre la referència. Un projecte personal: tinc diabetis tipus 1 i el vaig fer per veure la glucosa durant l'activitat sense aturar-me. El faig servir amb la MiniMed&nbsp;780G i un Garmin Enduro&nbsp;3.", "No calcula dosis: la bomba, el sensor y sus alarmas son siempre la referencia. Un proyecto personal: tengo diabetes tipo 1 y lo hice para ver la glucosa durante la actividad sin pararme. Lo uso con la MiniMed&nbsp;780G y un Garmin Enduro&nbsp;3.", "It doesn't calculate doses: the pump, the sensor and their alarms are always the reference. A personal project: I have type 1 diabetes and built it to see my glucose during activity without stopping. I use it with a MiniMed&nbsp;780G and a Garmin Enduro&nbsp;3.", "p")
 HERO_JOIN = f"""<div class="download">
-          {t("Descarrega-la", "Descárgala", "Download", "p", "soon") if not missing else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores", "p", "soon")}
+          {t("Descarrega-la", "Descárgala", "Download", "p", "soon") if len(missing) < len(STORES) else t("Aviat a les botigues", "Pronto en las tiendas", "Coming soon to the stores", "p", "soon")}
           <div class="stores">
             {store_button("apple", "App Store", t("iPhone", "iPhone", "iPhone"), MS_PHONE)}
             {store_button("google", "Google Play", t("Android", "Android", "Android"), MS_PHONE)}
