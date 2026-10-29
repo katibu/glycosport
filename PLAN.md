@@ -132,7 +132,7 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 - [ ] Google Play, Seguretat de les dades: declarar que l'app envia credencials i salut a Abbott/Dexcom quan es tria aquesta font (xifrat en trànsit, no compartit amb tercers).
 - [ ] P2: connector Nightscout, amb IOB des de `devicestatus` (cobreix AndroidAPS, Loop, Trio, xDrip i Juggluco).
 - [ ] P3: Android local (`sgv.json` de xDrip+ i Juggluco a 127.0.0.1:17580, AAPS a :28891) i lectura de notificacions d'altres apps (CamAPS FX, Dexcom).
-- [ ] Botigues: publicar l'app de l'iPhone com a entitat jurídica (App Store 5.1.1(ix)) i mantenir l'avís «no és un dispositiu mèdic; no prendre decisions de tractament amb aquesta pantalla».
+- [x] Botigues: publicar l'app de l'iPhone com a entitat jurídica (App Store 5.1.1(ix); s'envia des de Yogacoop sccl) i mantenir l'avís «no és un dispositiu mèdic; no prendre decisions de tractament amb aquesta pantalla».
 
 ## Anàlisi amb IA
 
@@ -147,7 +147,9 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 
 ## Publicació oberta
 
-- [ ] Publicar l'app a l'App Store (revisió d'Apple, no només TestFlight), a Google Play (producció) i el Glance i el Data Field a la botiga Connect IQ.
+- [x] Connect IQ (29-10-2026): el [Glance](https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a) i el [Data Field](https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53) publicats.
+- [x] Google Play (29-10-2026): [publicada](https://play.google.com/store/apps/details?id=com.katibu.glycosport) a producció, versió 0.1.12 (13). Fitxa amb els textos de la web i captures noves enviades.
+- [ ] App Store: build 0.1.0 (22) enviada a revisió el 29-10-2026. Quan l'aprovin, posar-ne l'enllaç a `STORES["apple"]` i publicar la web.
 - [x] Pàgina preparada per a la publicació oberta: botons de descàrrega (App Store, Google Play, Connect IQ), passos d'instal·lació des de les botigues, enllaços directes a la guia, compatibles i problemes.
 - [ ] Posar els enllaços de les tres botigues a `STORES` de `store/tools/make-guide.py` (Connect IQ i Google Play ja hi són, 29-10-2026; falta l'App Store), regenerar i publicar la guia quan les apps siguin públiques (fins llavors els botons no porten enlloc i el generador avisa).
 - [ ] Bústia de suggeriments: decidir l'adreça o el formulari i posar-la a la guia, a l'app (Ajustos) i a les fitxes de les botigues.
