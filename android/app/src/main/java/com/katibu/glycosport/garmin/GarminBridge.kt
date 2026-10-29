@@ -54,6 +54,7 @@ class GarminBridge private constructor(private val context: Context) {
         if (!BuildConfig.DEBUG) return
         demo = true
         _state.value = State.SENT
+        _detail.value = null   // the emulator's "not installed" error can land before this call
     }
 
     /** Also called again after a failed start (Garmin Connect updating at boot, for example). */
