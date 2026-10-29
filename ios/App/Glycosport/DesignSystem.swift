@@ -14,12 +14,12 @@ enum Theme {
     static let border = adaptive(0xE4E1D8, dark: 0x222B27)
     static let text = adaptive(0x1C3128, dark: 0xE9ECE6)
     static let secondaryText = adaptive(0x4A5B51, dark: 0xA7AFA6)
-    static let tertiaryText = adaptive(0x6E7C72, dark: 0x7E8780)
+    static let tertiaryText = adaptive(0x5F6D63, dark: 0x7E8780)   // 5.2:1 on the paper
     /// Charcoal for the logo on paper.
     static let brandInk = adaptive(0x2A2E30, dark: 0xE9ECE6)
     static let accent = adaptive(0xA9603C, dark: 0xC27A56)                  // clay, darker on paper to read as text
     static let clayRed = adaptive(0xB5502F, dark: 0xC9603F)                 // glucose marks in lists
-    static let success = adaptive(0x2F8F4E, dark: 0x62B37A)
+    static let success = adaptive(0x287D44, dark: 0x62B37A)       // 5.1:1 on white, also as text
     static let broken = adaptive(0xA84A33, dark: 0xB5533C)                  // brick
     static let unknown = adaptive(0x6E675E, dark: 0x6E675E)                 // stone
     static let warning = adaptive(0x9A6412, dark: 0xE8A33D)
@@ -138,8 +138,12 @@ struct GlycosportTabBar: View {
                         Image(systemName: tab.icon(selected: isSelected))
                             .font(.system(size: 20, weight: .medium))
                             .frame(height: 24)
+                            .accessibilityHidden(true)
+                        // Shrinks instead of breaking mid-word; the large content viewer shows it in full.
                         Text(tab.title)
                             .font(.plex(.caption2, .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                     }
                     .frame(maxWidth: .infinity, minHeight: 49)
                     .background(isSelected ? Theme.clayRed.opacity(0.12) : .clear, in: Capsule())
@@ -148,6 +152,7 @@ struct GlycosportTabBar: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityShowsLargeContentViewer()
             }
         }
         .padding(5)

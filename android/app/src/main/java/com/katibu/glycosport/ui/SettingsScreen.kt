@@ -24,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -93,7 +95,7 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                             context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
                         Divider()
-                        NavigationRow(t("Registre de notificacions", "Registro de notificaciones", "Notification log"), "${captures.size}", onOpenLog)
+                        NavigationRow(t("Registre de notificacions", "Registro de notificaciones", "Notification log"), "${captures.size}", onClick = onOpenLog)
                         if (BuildConfig.DEBUG) {
                             Divider()
                             ActionRow(t("Notificació de prova (depuració)", "Notificación de prueba (depuración)", "Test notification (debug)")) {
@@ -164,7 +166,8 @@ private fun SettingsList(onOpenLog: () -> Unit) {
                         value = alias, onValueChange = preferences::setAlias, singleLine = true,
                         textStyle = TextStyle(fontFamily = PlexSans, fontSize = 17.sp, color = Tokens.text),
                         cursorBrush = SolidColor(Tokens.accent),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 14.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                            .semantics { contentDescription = t("Nom o àlies", "Nombre o alias", "Name or alias") }.padding(vertical = 14.dp),
                         decorationBox = { field ->
                             if (alias.isEmpty()) Text(t("Nom o àlies", "Nombre o alias", "Name or alias"), color = Tokens.tertiaryText, fontSize = 17.sp)
                             field()
@@ -336,7 +339,7 @@ private fun AccountField(label: String, value: String, secret: Boolean, onChange
         cursorBrush = SolidColor(Tokens.accent),
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Email, autoCorrectEnabled = false),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 14.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { contentDescription = label }.padding(vertical = 14.dp),
         decorationBox = { field ->
             if (value.isEmpty()) Text(label, color = Tokens.tertiaryText, fontSize = 17.sp)
             field()

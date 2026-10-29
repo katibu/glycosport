@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,6 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -78,7 +84,7 @@ fun ScreenTitle(title: String, onBack: (() -> Unit)? = null) {
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("Enrere", "Atrás", "Back"), tint = Tokens.accent) }
         }
-        Text(title, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        Text(title, fontFamily = PlexSans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.semantics { heading() })
     }
 }
 
@@ -86,7 +92,9 @@ fun ScreenTitle(title: String, onBack: (() -> Unit)? = null) {
 @Composable
 fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Text(title, color = Tokens.secondaryText, fontSize = 15.sp, modifier = Modifier.padding(start = 18.dp, bottom = 8.dp, top = 8.dp))
+        // A blank title is only spacing: not a heading, and silent for TalkBack.
+        Text(title, color = Tokens.secondaryText, fontSize = 15.sp, modifier = Modifier.padding(start = 18.dp, bottom = 8.dp, top = 8.dp)
+            .then(if (title.isBlank()) Modifier.clearAndSetSemantics {} else Modifier.semantics { heading() }))
         Column(
             Modifier.fillMaxWidth().background(Tokens.card, cardShape).padding(horizontal = 18.dp),
             content = content,
@@ -116,22 +124,28 @@ fun ActionRow(title: String, color: androidx.compose.ui.graphics.Color = Tokens.
 }
 
 @Composable
-fun NavigationRow(title: String, value: String, onClick: () -> Unit) {
+fun NavigationRow(title: String, value: String, state: String? = null, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick)
+            .semantics { if (state != null) stateDescription = state },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        Text("$value  ›", color = Tokens.secondaryText, fontSize = 17.sp)
+        // With a [state], the value is only a glyph (an expander's ▾); the chevron is always decorative.
+        Text(value, color = Tokens.secondaryText, fontSize = 17.sp, modifier = if (state != null) Modifier.clearAndSetSemantics {} else Modifier)
+        Text("  ›", color = Tokens.secondaryText, fontSize = 17.sp, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
 @Composable
 fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Switch(
-            checked = checked, onCheckedChange = onChange,
+            checked = checked, onCheckedChange = null,
             colors = SwitchDefaults.colors(checkedTrackColor = Tokens.switchOn, checkedThumbColor = Color.White),
         )
     }
@@ -171,11 +185,14 @@ fun StepperRow(title: String, value: String, onMinus: () -> Unit, onPlus: () -> 
         Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
         Text(value, color = Tokens.secondaryText, fontSize = 17.sp, modifier = Modifier.padding(end = 10.dp))
         Row(Modifier.background(Tokens.border, RoundedCornerShape(50))) {
-            for ((label, action) in listOf("−" to onMinus, "+" to onPlus)) {
+            for ((label, action, spoken) in listOf(
+                Triple("−", onMinus, t("Reduir $title", "Reducir $title", "Decrease $title")),
+                Triple("+", onPlus, t("Augmentar $title", "Aumentar $title", "Increase $title")),
+            )) {
                 Box(
-                    Modifier.size(width = 48.dp, height = 36.dp).clickable(role = Role.Button, onClick = action),
+                    Modifier.size(48.dp).clickable(role = Role.Button, onClick = action).semantics { contentDescription = spoken },
                     contentAlignment = Alignment.Center,
-                ) { Text(label, fontSize = 20.sp) }
+                ) { Text(label, fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics {}) }
             }
         }
     }

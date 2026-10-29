@@ -19,7 +19,8 @@ final class ScreenshotTests: XCTestCase {
         out = environment["GLYCO_OUT"] ?? NSTemporaryDirectory()
         app.launchArguments = ["-demoConnected", "-demoReading", "-demoImport", "-app.language", language]
         app.launch()
-        let now = app.staticTexts[t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose")]
+        // The reading card is one element whose spoken label starts with its title.
+        let now = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose"))).firstMatch
         XCTAssertTrue(now.waitForExistence(timeout: 10))
         shot("1-now")
 

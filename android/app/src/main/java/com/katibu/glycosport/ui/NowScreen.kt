@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -190,33 +191,55 @@ private fun Hero(reading: GlucoseReading, now: Long, low: Int, high: Int) {
         ReadingFreshness.STALE -> t("Dada antiga", "Dato antiguo", "Old reading")
         ReadingFreshness.INVALID -> t("Hora no vàlida", "Hora no válida", "Invalid time")
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            if (current) t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose") else t("Última lectura coneguda", "Última lectura conocida", "Last known reading"),
-            color = Night.secondaryText, fontSize = 15.sp, modifier = Modifier.weight(1f),
-        )
-        Text("● $label", color = if (freshness == ReadingFreshness.RECENT) Night.accent else Night.warning, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    }
-    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics {
-        contentDescription = "${reading.displayValue} ${reading.unit.label}, $label"
-    }) {
-        Text(
-            reading.displayValue,
-            fontFamily = PlexCondensed, fontWeight = FontWeight.SemiBold, fontSize = 96.sp,
-            color = valueColor,
-            textDecoration = if (current) null else TextDecoration.LineThrough,
-        )
-        Column(Modifier.padding(start = 12.dp, bottom = 14.dp)) {
-            Text(if (current) reading.trend.symbol else "—", color = valueColor, fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
-            Text(reading.unit.label, color = Night.secondaryText, fontSize = 15.sp)
-        }
-    }
     val time = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale()).format(Date(reading.sourceTimestamp * 1000))
-    Text(
-        readingAge(ageMinutes.toLong()).let { age -> t("Fa $age · mesurada a les $time", "Hace $age · medida a las $time", "$age ago · measured at $time") },
-        color = if (freshness == ReadingFreshness.RECENT) Night.text else Night.warning, fontSize = 15.sp,
-    )
-    FreshnessBar(now - reading.sourceTimestamp)
+    val ageText = readingAge(ageMinutes.toLong()).let { age -> t("Fa $age · mesurada a les $time", "Hace $age · medida a las $time", "$age ago · measured at $time") }
+    val heading = if (current) t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose") else t("Última lectura coneguda", "Última lectura conocida", "Last known reading")
+    // TalkBack reads the whole hero as one sentence; an old reading has no range or trend.
+    val spoken = if (current) {
+        val level = when (GlucoseLevel.of(reading.glucoseMgdl, low, high)) {
+            GlucoseLevel.IN_RANGE -> t("dins la franja", "dentro de la franja", "in range")
+            GlucoseLevel.HIGH -> t("per sobre de la franja", "por encima de la franja", "above range")
+            GlucoseLevel.CRITICAL -> t("crítica", "crítica", "critical")
+        }
+        "$heading: ${reading.displayValue} ${reading.unit.label}, $level, ${trendWords(reading.trend)}. $label, $ageText"
+    } else "$heading, $label: ${reading.displayValue} ${reading.unit.label}. $ageText"
+    Column(Modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                heading,
+                color = Night.secondaryText, fontSize = 15.sp, modifier = Modifier.weight(1f),
+            )
+            Text("● $label", color = if (freshness == ReadingFreshness.RECENT) Night.accent else Night.warning, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                reading.displayValue,
+                fontFamily = PlexCondensed, fontWeight = FontWeight.SemiBold, fontSize = 96.sp,
+                color = valueColor,
+                textDecoration = if (current) null else TextDecoration.LineThrough,
+            )
+            Column(Modifier.padding(start = 12.dp, bottom = 14.dp)) {
+                Text(if (current) reading.trend.symbol else "—", color = valueColor, fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
+                Text(reading.unit.label, color = Night.secondaryText, fontSize = 15.sp)
+            }
+        }
+        Text(
+            ageText,
+            color = if (freshness == ReadingFreshness.RECENT) Night.text else Night.warning, fontSize = 15.sp,
+        )
+        FreshnessBar(now - reading.sourceTimestamp)
+    }
+}
+
+private fun trendWords(trend: GlucoseReading.Trend): String = when (trend) {
+    GlucoseReading.Trend.DOUBLE_UP -> t("puja ràpid", "sube rápido", "rising fast")
+    GlucoseReading.Trend.UP -> t("puja", "sube", "rising")
+    GlucoseReading.Trend.UP_RIGHT -> t("puja lentament", "sube lentamente", "rising slowly")
+    GlucoseReading.Trend.FLAT -> t("estable", "estable", "steady")
+    GlucoseReading.Trend.DOWN_RIGHT -> t("baixa lentament", "baja lentamente", "falling slowly")
+    GlucoseReading.Trend.DOWN -> t("baixa", "baja", "falling")
+    GlucoseReading.Trend.DOUBLE_DOWN -> t("baixa ràpid", "baja rápido", "falling fast")
+    GlucoseReading.Trend.UNKNOWN -> t("tendència desconeguda", "tendencia desconocida", "trend unknown")
 }
 
 @Composable
@@ -372,7 +395,14 @@ private fun DataPath(status: PathStatus) {
     Row(Modifier.fillMaxWidth()) {
         for ((title, state) in status.nodes) {
             Column(
-                Modifier.weight(1f).semantics { contentDescription = "$title: $state" },
+                Modifier.weight(1f).clearAndSetSemantics {
+                    contentDescription = "$title: " + when (state) {
+                        NodeState.OK -> t("funciona", "funciona", "working")
+                        NodeState.WARNING -> t("amb retard", "con retraso", "delayed")
+                        NodeState.BROKEN -> t("interromput", "interrumpido", "interrupted")
+                        NodeState.UNKNOWN -> t("sense informació", "sin información", "no information")
+                    }
+                },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -404,7 +434,14 @@ private fun GlucoseChart(history: List<GlucoseReading>, low: Int, high: Int, now
     }
     val maxValue = maxOf(250, points.maxOf { it.glucoseMgdl } + 20).toFloat()
     val minValue = 40f
-    Canvas(Modifier.fillMaxWidth().height(160.dp)) {
+    val values = points.map { it.glucoseMgdl }
+    val inRange = values.count { it in low..high } * 100 / values.size
+    val summary = t(
+        "Mínim ${values.min()}, màxim ${values.max()}, darrera ${values.last()} mg/dL; $inRange % de les lectures entre $low i $high.",
+        "Mínimo ${values.min()}, máximo ${values.max()}, última ${values.last()} mg/dL; $inRange % de las lecturas entre $low y $high.",
+        "Minimum ${values.min()}, maximum ${values.max()}, latest ${values.last()} mg/dL; $inRange% of readings between $low and $high.",
+    )
+    Canvas(Modifier.fillMaxWidth().height(160.dp).semantics { contentDescription = summary }) {
         fun y(value: Float) = size.height * (1 - (value - minValue) / (maxValue - minValue))
         fun x(timestamp: Long) = size.width * ((timestamp - start).toFloat() / (24 * 3600))
         drawRect(

@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Schedule
@@ -116,7 +117,8 @@ private fun TabBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
                 .shadow(6.dp, pill, ambientColor = Color.Black.copy(alpha = 0.08f), spotColor = Color.Black.copy(alpha = 0.08f))
                 .background(Tokens.bar, pill)
                 .border(1.dp, Tokens.border, pill)
-                .padding(5.dp),
+                .padding(5.dp)
+                .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             for (tab in AppTab.entries) {

@@ -173,6 +173,9 @@ struct GlucoseHeroCard: View {
                 Text(reading.displayValue)
                     .font(.plexCondensed(size: 96))
                     .monospacedDigit()
+                    // At the largest text sizes the value shrinks rather than wrapping ("11" / "2").
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     // An old value stays visible for context but is crossed out.
                     .strikethrough(!isCurrent, color: .secondary)
                     .foregroundStyle(valueColor)
@@ -195,7 +198,26 @@ struct GlucoseHeroCard: View {
             FreshnessBar(ageSeconds: now.timeIntervalSince(reading.sourceTimestamp))
         }
         .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        // One sentence for VoiceOver instead of the glyphs ("↘", "—") and fragments.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText(isCurrent: isCurrent, freshness: freshness, ageMinutes: ageMinutes))
+    }
+
+    private func accessibilityText(isCurrent: Bool, freshness: ReadingFreshness, ageMinutes: Int) -> String {
+        let value = "\(reading.displayValue) \(reading.unitLabel)"
+        let age = L10n.t("fa ", "hace ", "") + readingAge(minutes: ageMinutes) + L10n.t("", "", " ago")
+        guard isCurrent else {
+            return L10n.t("Lectura antiga", "Lectura antigua", "Old reading") + ": \(value), \(age)."
+        }
+        let range = switch GlucoseRange.level(mgdl: reading.glucose, low: targetLow, high: targetHigh) {
+        case .inRange: L10n.t("dins la franja", "dentro de la franja", "in range")
+        case .high: L10n.t("per sobre de la franja", "por encima de la franja", "above range")
+        case .critical: reading.glucose < targetLow
+            ? L10n.t("crític: per sota de la franja", "crítico: por debajo de la franja", "critical: below range")
+            : L10n.t("crític: per sobre de \(GlucoseRange.criticalHigh) mg/dL", "crítico: por encima de \(GlucoseRange.criticalHigh) mg/dL", "critical: above \(GlucoseRange.criticalHigh) mg/dL")
+        }
+        return L10n.t("Glucosa del sensor", "Glucosa del sensor", "Sensor glucose")
+            + ": \(value), \(range), \(reading.trend.spokenLabel). \(freshness.label), \(age)."
     }
 }
 
@@ -296,6 +318,7 @@ struct DataPathView: View {
             Text(L10n.t("Camí de la dada", "Camino del dato", "Data path"))
                 .font(.plex(.subheadline))
                 .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(DataPathNode.path(for: status.source), id: \.self) { node in
                     let state = status.states[node] ?? .unknown

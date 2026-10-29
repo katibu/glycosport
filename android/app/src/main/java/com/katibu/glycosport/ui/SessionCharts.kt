@@ -42,6 +42,7 @@ import com.katibu.glycosport.sessions.Intervention
 import com.katibu.glycosport.sessions.StoredGlucose
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 /** Same series colours as the iPhone's SessionChartPalette (light variant). */
 object ChartPalette {
@@ -79,11 +80,22 @@ fun TimelineChart(
     val measurer = rememberTextMeasurer()
     val carbsIcon = rememberVectorPainter(Icons.Filled.Restaurant)
     val insulinIcon = rememberVectorPainter(Icons.Filled.Vaccines)
+    // For TalkBack: span, range of the last series (real glucose on the combined chart) and entries.
+    val values = series.last().points.map { it.second }
+    fun number(v: Float) = if (v % 1f == 0f) v.toInt().toString() else String.format(Locale.ROOT, "%.1f", v)
+    val clock = DateFormat.getTimeInstance(DateFormat.SHORT, appLocale())
+    val carbs = events.count { it.kind == Intervention.Kind.CARBOHYDRATES }
+    val summary = listOfNotNull(
+        description,
+        "${clock.format(Date(start * 1000))}–${clock.format(Date(end * 1000))}",
+        values.takeIf { it.isNotEmpty() }?.let { t("Valors de ${number(it.min())} a ${number(it.max())}", "Valores de ${number(it.min())} a ${number(it.max())}", "Values from ${number(it.min())} to ${number(it.max())}") },
+        events.takeIf { it.isNotEmpty() }?.let { t("CH: $carbs, insulina: ${it.size - carbs}", "CH: $carbs, insulina: ${it.size - carbs}", "Carbohydrates: $carbs, insulin: ${it.size - carbs}") },
+    ).joinToString(". ")
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val visibleSeconds = minOf(domainEnd - start, 2 * 3600L).coerceAtLeast(1)
         val totalWidth = maxWidth * ((domainEnd - start).toFloat() / visibleSeconds)
         Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-            Canvas(Modifier.width(totalWidth).height(height).semantics { contentDescription = description }) {
+            Canvas(Modifier.width(totalWidth).height(height).semantics { contentDescription = summary }) {
                 val labelSpace = 18.dp.toPx()
                 val plotHeight = size.height - labelSpace
                 fun x(ts: Long) = size.width * ((ts - start).toFloat() / (domainEnd - start))

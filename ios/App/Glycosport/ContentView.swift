@@ -193,6 +193,7 @@ private struct DashboardView: View {
             Text(AppTab.now.title)
                 .font(.plex(.title, .semibold))
                 .foregroundStyle(Theme.text)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             Image("LogoLockup")
                 .resizable()
@@ -332,7 +333,9 @@ private struct GlucoseHistorySection: View {
                     }
                 }
                 .frame(height: 180)
-                .accessibilityLabel(L10n.t("Corba de glucosa", "Curva de glucosa", "Glucose curve"))
+                .chartSummary(
+                    L10n.t("Corba de glucosa", "Curva de glucosa", "Glucose curve"),
+                    value: glucoseSummary(points.map(\.sample.glucose), low: targetLow, high: targetHigh))
                 HStack(spacing: 8) {
                     Text(window.start.formatted(.app(date: .abbreviated, time: .shortened)))
                     Spacer(minLength: 4)
@@ -672,7 +675,7 @@ private struct SessionDetailView: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                     }
                     .font(.plex(.footnote, .semibold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
                 } label: {
                     Label(
                         L10n.t("Variabilitat cardíaca (RMSSD/HRV)", "Variabilidad cardíaca (RMSSD/HRV)", "Heart-rate variability (RMSSD/HRV)"),
@@ -760,7 +763,7 @@ private struct SessionDetailView: View {
                         ),
                         systemImage: "drop.triangle"
                     )
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
                     if !model.isWithinCareLinkWindow(currentSummary) {
                         Text(AppModel.outsideCareLinkWindow)
                             .font(.plex(.footnote))
@@ -806,7 +809,7 @@ private struct SessionDetailView: View {
                         } else if let message = model.careLinkHistoryMessage {
                             Text(message)
                                 .font(.plex(.footnote))
-                                .foregroundStyle(model.careLinkHistoryCount > 0 ? .green : .orange)
+                                .foregroundStyle(model.careLinkHistoryCount > 0 ? Theme.success : Theme.warning)
                         }
                     }
                 }
@@ -1024,7 +1027,44 @@ private enum SessionChartPalette {
     }
 }
 
+extension View {
+    /// A chart as one VoiceOver element with a summary, instead of one per point and axis label
+    /// (and the untranslated "start/end/low/high" of the target band).
+    func chartSummary(_ label: String, value: String) -> some View {
+        accessibilityRepresentation {
+            Color.clear.accessibilityElement().accessibilityLabel(label).accessibilityValue(value)
+        }
+    }
+}
+
+/// VoiceOver summary of a glucose chart (mg/dL) instead of one element per point.
+private func glucoseSummary(_ values: [Int], low: Int, high: Int) -> String {
+    guard let last = values.last, let minimum = values.min(), let maximum = values.max() else { return "" }
+    let inRange = values.filter { $0 >= low && $0 <= high }.count * 100 / values.count
+    return L10n.t(
+        "Mínim \(minimum), màxim \(maximum), última \(last) mg/dL; \(inRange) % de les lectures dins la franja.",
+        "Mínimo \(minimum), máximo \(maximum), última \(last) mg/dL; \(inRange) % de las lecturas dentro de la franja.",
+        "Lowest \(minimum), highest \(maximum), latest \(last) mg/dL; \(inRange)% of readings in range.")
+}
+
+private func rangeSummary(_ values: [Double], unit: String) -> String {
+    guard let minimum = values.min(), let maximum = values.max() else { return "" }
+    let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1))
+    return L10n.t("Entre", "Entre", "Between") + " \(minimum.formatted(format)) "
+        + L10n.t("i", "y", "and") + " \(maximum.formatted(format)) \(unit)."
+}
+
+/// The CH and insulin entries drawn on a chart, e.g. " Entrades: CH 30 g, Insulina 1.5 U."
+private func entriesSummary(_ interventions: [SessionIntervention]) -> String {
+    guard !interventions.isEmpty else { return "" }
+    return " " + L10n.t("Entrades", "Entradas", "Entries") + ": " + interventions.map {
+        $0.kind.shortTitle + " " + String(format: "%.*f %@", $0.kind == .carbohydrates ? 0 : 1, $0.amount, $0.kind.unit)
+    }.joined(separator: ", ") + "."
+}
+
 private struct SessionCurvesSection: View {
+    @AppStorage(GlucoseRange.lowKey) private var targetLow = GlucoseRange.defaultLow
+    @AppStorage(GlucoseRange.highKey) private var targetHigh = GlucoseRange.defaultHigh
     let samples: [GarminActivitySample]
     let glucose: [StoredGlucoseSample]
     let postExerciseGlucose: [StoredGlucoseSample]
@@ -1083,6 +1123,7 @@ private struct SessionCurvesSection: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(L10n.t("Glucosa: hora posterior", "Glucosa: hora posterior", "Glucose: following hour"))
                 .font(.plex(.headline))
+                .accessibilityAddTraits(.isHeader)
             if let end = sessionEnd, !postExerciseGlucose.isEmpty {
                 Chart(postExerciseGlucose) { sample in
                     LineMark(
@@ -1095,6 +1136,9 @@ private struct SessionCurvesSection: View {
                 }
                 .chartXScale(domain: 0...60)
                 .frame(height: 130)
+                .chartSummary(
+                    L10n.t("Glucosa l’hora posterior", "Glucosa la hora posterior", "Glucose in the following hour"),
+                    value: glucoseSummary(postExerciseGlucose.map(\.glucose), low: targetLow, high: targetHigh))
                 ChartTimeFooter(start: end, end: end.addingTimeInterval(60 * 60))
             } else {
                 Text(L10n.t(
@@ -1113,6 +1157,7 @@ private struct SessionCurvesSection: View {
     private var glucoseCurve: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(L10n.t("Glucosa", "Glucosa", "Glucose")).font(.plex(.headline))
+                .accessibilityAddTraits(.isHeader)
             if let timelineDomain {
                 Chart(glucose) { sample in
                     LineMark(
@@ -1132,7 +1177,10 @@ private struct SessionCurvesSection: View {
                 .chartXVisibleDomain(length: visibleDuration)
                 .chartXAxis { timelineAxisMarks }
                 .frame(height: 150)
-                .accessibilityLabel(L10n.t("Glucosa durant la sessió", "Glucosa durante la sesión", "Glucose during the session"))
+                .chartSummary(
+                    L10n.t("Glucosa durant la sessió", "Glucosa durante la sesión", "Glucose during the session"),
+                    value: glucoseSummary(glucose.map(\.glucose), low: targetLow, high: targetHigh)
+                    + entriesSummary(interventions))
                 ChartTimeFooter(start: sessionStart, end: sessionEnd)
             }
         }
@@ -1150,6 +1198,7 @@ private struct SessionCurvesSection: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.plex(.headline))
+                .accessibilityAddTraits(.isHeader)
             if let timelineDomain {
                 Chart(samples) { sample in
                     if let point = value(sample) {
@@ -1167,7 +1216,9 @@ private struct SessionCurvesSection: View {
                 .chartXVisibleDomain(length: visibleDuration)
                 .chartXAxis { timelineAxisMarks }
                 .frame(height: 130)
-                .accessibilityLabel("\(title), \(unit)")
+                .chartSummary(
+                    title,
+                    value: rangeSummary(samples.compactMap(value), unit: unit))
                 ChartTimeFooter(start: sessionStart, end: sessionEnd)
             }
         }
@@ -1195,7 +1246,6 @@ private struct SessionCurvesSection: View {
         )
         .symbol { InterventionBadge(kind: intervention.kind) }
         .annotation(position: .bottom, spacing: 2) { InterventionAmount(intervention: intervention) }
-        .accessibilityLabel(intervention.kind.title)
     }
 
     @AxisContentBuilder
@@ -1264,6 +1314,7 @@ private struct NormalizedActivityChart: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title).font(.plex(.headline))
+                    .accessibilityAddTraits(.isHeader)
                 Text(L10n.t(
                     "L’eix vertical i l’alçada de la línia vermella representen la glucosa real en mg/dL. Intensitat, desnivell i pols estan normalitzats només per comparar quan canvien.",
                     "El eje vertical y la altura de la línea roja representan la glucosa real en mg/dL. Intensidad, desnivel y pulso están normalizados solo para comparar cuándo cambian.",
@@ -1320,7 +1371,6 @@ private struct NormalizedActivityChart: View {
                             )
                             .symbol { InterventionBadge(kind: intervention.kind) }
                             .annotation(position: .bottom, spacing: 2) { InterventionAmount(intervention: intervention) }
-                            .accessibilityLabel(eventLabel(intervention))
                         }
                     }
                     .chartYScale(domain: 40...chartUpperLimit)
@@ -1338,7 +1388,14 @@ private struct NormalizedActivityChart: View {
                     .chartXVisibleDomain(length: visibleDuration)
                     .chartXAxis { timelineAxisMarks }
                     .frame(height: 230)
-                    .accessibilityLabel(title)
+                    .chartSummary(
+                        title,
+                        value: glucoseSummary(glucoseSeries.map { Int($0.value) }, low: targetLow, high: targetHigh)
+                        + (otherPoints.isEmpty ? "" : " " + L10n.t(
+                            "També mostra intensitat, desnivell i pols, normalitzats per comparar quan canvien.",
+                            "También muestra intensidad, desnivel y pulso, normalizados para comparar cuándo cambian.",
+                            "Also shows intensity, elevation and heart rate, normalized to compare when they change."))
+                        + entriesSummary(interventions))
                     if let domain = timelineDomain,
                        domain.upperBound.timeIntervalSince(domain.lowerBound) > 2 * 60 * 60 {
                         Label(
@@ -1407,14 +1464,18 @@ private struct NormalizedActivityChart: View {
     }
 
     private var legend: some View {
-        HStack(spacing: 10) {
+        // One row when it fits, otherwise one item per line (large text sizes).
+        let items = Group {
             legendItem(L10n.t("Glucosa", "Glucosa", "Glucose"), color: SessionChartPalette.glucose, lineWidth: 3.5, dash: [])
             legendItem(L10n.t("Intensitat", "Intensidad", "Intensity"), color: SessionChartPalette.intensity, lineWidth: 2.2, dash: [])
             legendItem(L10n.t("Desnivell", "Desnivel", "Elevation"), color: SessionChartPalette.elevation, lineWidth: 2.2, dash: [8, 4])
             legendItem(L10n.t("Pols", "Pulso", "Heart rate"), color: SessionChartPalette.heartRate, lineWidth: 2.2, dash: [2, 3])
         }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { items }
+            VStack(alignment: .leading, spacing: 4) { items }
+        }
         .font(.plex(.caption2))
-        .minimumScaleFactor(0.7)
     }
 
     private var interventionLegend: some View {
@@ -1426,12 +1487,6 @@ private struct NormalizedActivityChart: View {
         }
         .font(.plex(.caption2))
         .accessibilityElement(children: .combine)
-    }
-
-    private func eventLabel(_ intervention: SessionIntervention) -> String {
-        let decimals = intervention.kind == .carbohydrates ? 0 : 1
-        return intervention.kind.shortTitle + " " +
-            String(format: "%.*f %@", decimals, intervention.amount, intervention.kind.unit)
     }
 
     private func legendItem(_ title: String, color: Color, lineWidth: CGFloat, dash: [CGFloat]) -> some View {
@@ -1447,7 +1502,7 @@ private struct NormalizedActivityChart: View {
                 )
             }
             .frame(width: 16, height: 8)
-            Text(title).lineLimit(1)
+            Text(title).fixedSize()
         }
     }
 
@@ -1532,9 +1587,11 @@ private struct ComparisonsView: View {
                                 }
                                 Spacer()
                                 Image(systemName: selected.contains(summary.startedAt) ? "checkmark.circle.fill" : "circle")
+                                    .accessibilityHidden(true)
                             }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(selected.contains(summary.startedAt) ? .isSelected : [])
                     }
                 }
                 if !selectedSummaries.isEmpty {
@@ -1711,7 +1768,7 @@ private struct SettingsView: View {
                             )
                         )
                         if let error = model.health.lastError {
-                            Text(error).font(.plex(.footnote)).foregroundStyle(.orange)
+                            Text(error).font(.plex(.footnote)).foregroundStyle(Theme.warning)
                         } else if let exportedAt = model.health.lastExportAt {
                             LabeledContent(
                                 L10n.t("Darrera glucosa desada", "Última glucosa guardada", "Last glucose saved"),
@@ -1824,7 +1881,7 @@ private struct SwipeToDeleteControl: View {
                     "Slide to delete details"
                 ))
                 .font(.plex(.footnote, .medium))
-                .foregroundStyle(.red)
+                .foregroundStyle(Theme.broken)
                 .frame(maxWidth: .infinity)
                 Circle()
                     .fill(.red)
@@ -1967,6 +2024,20 @@ extension GlucoseReading.Trend {
         case .unknown: "?"
         }
     }
+
+    /// The arrow in words, for VoiceOver.
+    var spokenLabel: String {
+        switch self {
+        case .doubleUp: L10n.t("pujant ràpid", "subiendo rápido", "rising fast")
+        case .up: L10n.t("pujant", "subiendo", "rising")
+        case .upRight: L10n.t("pujant a poc a poc", "subiendo despacio", "rising slowly")
+        case .flat: L10n.t("estable", "estable", "steady")
+        case .downRight: L10n.t("baixant a poc a poc", "bajando despacio", "falling slowly")
+        case .down: L10n.t("baixant", "bajando", "falling")
+        case .doubleDown: L10n.t("baixant ràpid", "bajando rápido", "falling fast")
+        case .unknown: L10n.t("tendència desconeguda", "tendencia desconocida", "trend unknown")
+        }
+    }
 }
 
 private struct SyncLogView: View {
@@ -1997,7 +2068,7 @@ private struct SyncLogView: View {
                             Text(event.date.formatted(.app(date: .abbreviated, time: .standard)))
                             Spacer()
                             Text(event.outcome.label)
-                                .foregroundStyle(event.outcome.isSuccess ? Color.primary : Color.orange)
+                                .foregroundStyle(event.outcome.isSuccess ? Color.primary : Theme.warning)
                         }
                         .font(.plex(.subheadline))
                         Text([
@@ -2119,7 +2190,7 @@ private struct SessionHero: View {
         ZStack(alignment: .bottomLeading) {
             Group {
                 if let photo = Self.photo(sport: summary.sport, subSport: summary.subSport) {
-                    Image(photo).resizable().scaledToFill()
+                    Image(decorative: photo).resizable().scaledToFill()
                 } else {
                     art(kind, altitudes: altitudes, heartRates: samples.compactMap(\.heartRate))
                 }
@@ -2138,7 +2209,7 @@ private struct SessionHero: View {
                 Text(title)
                     .font(.plex(.title2, .semibold))
                     .foregroundStyle(Theme.text)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Text(subtitle.uppercased())
@@ -2158,7 +2229,7 @@ private struct SessionHero: View {
     private func art(_ kind: Kind, altitudes: [Double], heartRates: [Int]) -> some View {
         switch kind {
         case .relief:
-            Image("SessionRelief")
+            Image(decorative: "SessionRelief")
                 .resizable()
                 .scaledToFill()
                 .saturation(0.85)

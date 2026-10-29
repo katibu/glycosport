@@ -24,7 +24,7 @@ object Tokens {
     val border = Color(0xFFE4E1D8)
     val text = Color(0xFF1C3128)
     val secondaryText = Color(0xFF4A5B51)
-    val tertiaryText = Color(0xFF6E7C72)
+    val tertiaryText = Color(0xFF5F6D63)    // 5.2:1 on the paper, 5.4:1 on white
     val brandInk = Color(0xFF2A2E30)          // charcoal, the logo on paper
     val accent = Color(0xFFA9603C)           // clay, darker on paper to read as text
     val success = Color(0xFF2F8F4E)          // a data-path step that works

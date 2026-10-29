@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -47,6 +48,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -186,13 +191,13 @@ private fun SessionList(onOpen: (Long) -> Unit, onCompare: () -> Unit) {
 private fun SessionRow(summary: ActivitySummary, onClick: () -> Unit, onLongClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().heightIn(min = 64.dp)
-            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick, onLongClickLabel = t("Eliminar", "Eliminar", "Delete"))
             .padding(vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(summary.activityName, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Text("›", color = Tokens.secondaryText, fontSize = 20.sp)
+            Text("›", color = Tokens.secondaryText, fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics {})
         }
         Text(dateTime(summary.startedAt), color = Tokens.secondaryText, fontSize = 15.sp)
         Text(
@@ -238,7 +243,8 @@ private fun SessionDetail(start: Long, onBack: () -> Unit) {
             // Only sessions with HRV imported before FIT import moved to the MCP server.
             if (listOf(summary.initialHRV, summary.finalHRV, summary.averageHRV).any { it != null }) item {
                 Section(" ") {
-                    NavigationRow(t("Variabilitat cardíaca (RMSSD/HRV)", "Variabilidad cardíaca (RMSSD/HRV)", "Heart-rate variability (RMSSD/HRV)"), if (showsHrv) "▾" else "") { showsHrv = !showsHrv }
+                    NavigationRow(t("Variabilitat cardíaca (RMSSD/HRV)", "Variabilidad cardíaca (RMSSD/HRV)", "Heart-rate variability (RMSSD/HRV)"), if (showsHrv) "▾" else "",
+                        state = if (showsHrv) t("desplegat", "desplegado", "expanded") else t("plegat", "plegado", "collapsed")) { showsHrv = !showsHrv }
                     if (showsHrv) {
                         fun hrv(value: Double?) = value?.let { "${it.roundToInt()} ms" } ?: t("No disponible", "No disponible", "Unavailable")
                         Divider(); LabeledRow(t("Inici", "Inicio", "Start"), hrv(summary.initialHRV))
@@ -259,7 +265,8 @@ private fun SessionDetail(start: Long, onBack: () -> Unit) {
                     BasicTextField(
                         value = name, onValueChange = { name = it }, singleLine = true,
                         textStyle = TextStyle(fontFamily = PlexSans, fontSize = 17.sp, color = Tokens.text), cursorBrush = SolidColor(Tokens.accent),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 14.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                            .semantics { contentDescription = t("Nom de la sessió", "Nombre de la sesión", "Session name") }.padding(vertical = 14.dp),
                         decorationBox = { field ->
                             if (name.isEmpty()) Text(t("Nom personalitzat", "Nombre personalizado", "Custom name"), color = Tokens.tertiaryText, fontSize = 17.sp)
                             field()
@@ -289,7 +296,7 @@ private fun SessionDetail(start: Long, onBack: () -> Unit) {
                     } else {
                         interventions.forEach { intervention ->
                             Column(
-                                Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { pendingDeletion = intervention }).padding(vertical = 10.dp),
+                                Modifier.fillMaxWidth().combinedClickable(onClick = {}, onLongClick = { pendingDeletion = intervention }, onLongClickLabel = t("Eliminar", "Eliminar", "Delete")).padding(vertical = 10.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -383,6 +390,7 @@ private fun InterventionDialog(kind: Intervention.Kind, start: Long, end: Long, 
                     onPlus = { amount = ((amount + step) * 10).roundToInt() / 10f; amount = amount.coerceIn(range) })
                 LabeledRow(t("Hora", "Hora", "Time"), time(timestamp))
                 Slider(value = fraction, onValueChange = { fraction = it },
+                    modifier = Modifier.semantics { contentDescription = t("Hora", "Hora", "Time"); stateDescription = time(timestamp) },
                     colors = SliderDefaults.colors(thumbColor = Tokens.accent, activeTrackColor = Tokens.accent))
                 Text(t("Aquesta és una anotació del que ja ha succeït; no és una recomanació terapèutica.",
                     "Esta es una anotación de lo que ya ha sucedido; no es una recomendación terapéutica.",
@@ -414,7 +422,7 @@ private fun Comparisons(onBack: () -> Unit) {
                         if (index > 0) Divider()
                         val isSelected = summary.startedAt in selected
                         Row(
-                            Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Checkbox) {
+                            Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = isSelected, role = Role.Checkbox) {
                                 selected = when {
                                     isSelected -> selected - summary.startedAt
                                     selected.size < 3 -> selected + summary.startedAt
