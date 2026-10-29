@@ -787,9 +787,9 @@ HEAD = f"""<meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
 """
 
 
@@ -1504,7 +1504,7 @@ def source(body):
     return typographic(HEAD + '<div class="page">\n  ' + body + "\n</div>\n" + RIDE_JS + PAGE_JS)
 
 
-(WEB / "site.css").write_text(CSS)   # the page styles, shared by the three languages
+(WEB / "css" / "site.css").write_text(CSS)   # the page styles, shared by the three languages
 SOURCES = {"": source(LANDING)}   # file suffix -> trilingual page
 
 
@@ -1586,7 +1586,7 @@ def language_page(lang, suffix):
         head.append(f'<meta property="og:image" content="img/og-{lang}.jpg">')
     head.append('<script type="application/ld+json">' + json.dumps(app, ensure_ascii=False) + '</script>')
     page = page.replace('<title>Glycosport</title>', f'<title>{title}</title>\n' + "\n".join(head), 1)
-    split = page.index('<link rel="stylesheet" href="site.css">') + len('<link rel="stylesheet" href="site.css">')
+    split = page.index('<link rel="stylesheet" href="css/site.css">') + len('<link rel="stylesheet" href="css/site.css">')
     return (f'<!doctype html>\n<html lang="{lang}" data-fixed-lang="{lang}">\n<head>\n{page[:split]}\n</head>\n'
             f'<body data-lang="{lang}">\n{page[split:]}\n</body>\n</html>\n')
 

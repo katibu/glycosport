@@ -2,7 +2,7 @@
 version: 2
 slug: "docs-guia-html"
 primary_target: "web/ca.html"
-related_targets: ["store/tools/make-guide.py", "web/tokens.css"]
+related_targets: ["store/tools/make-guide.py", "web/css/tokens.css"]
 ---
 
 # Web (web/ca.html, es.html, en.html)
@@ -16,7 +16,7 @@ Constraints: keep the logo, clay accent #C27A56 and IBM Plex; the relief map sta
 
 THESIS: Plain answers, real terrain. The landing page is a conversational FAQ: each section a question a careful athlete would ask, answered briefly; the guide follows at the end of the page.
 
-SYSTEM: DESIGN.md (locked by a Hallmark redesign, full depth, theme: the kept brand; `web/tokens.css` is the source of truth).
+SYSTEM: DESIGN.md (locked by a Hallmark redesign, full depth, theme: the kept brand; `web/css/tokens.css` is the source of truth).
 
 STORY: the visitor sees the watch read glucose over the terrain and the outing play beneath it, reads the honest answers (how the reading gets there and how late, what it does, what the phone shows, what it needs, why it is safe), and gets the apps from the store rows in the hero or the close; then follows the guide.
 

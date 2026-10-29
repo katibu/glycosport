@@ -114,7 +114,7 @@ components:
 
 # Design System: Glycosport
 
-Scope: the web pages in `web/`: one page per language (`ca.html`, `es.html`, `en.html`), the landing first and the guide at the end, and their policy dialogs. All built by `store/tools/make-guide.py`. The iPhone and Android apps keep their own system and are not documented here. Locked by a Hallmark redesign (full depth, theme: the kept brand); `web/tokens.css` is the source of truth for the scale and the brand colours; `web/base.css` holds the base rules and `web/site.css` the page styles, all three shared by the three languages and written by the generator (`site.css`) or the Hallmark scaffold.
+Scope: the web pages in `web/`: one page per language (`ca.html`, `es.html`, `en.html`), the landing first and the guide at the end, and their policy dialogs. All built by `store/tools/make-guide.py`. The iPhone and Android apps keep their own system and are not documented here. Locked by a Hallmark redesign (full depth, theme: the kept brand); `web/css/tokens.css` is the source of truth for the scale and the brand colours; `web/base.css` holds the base rules and `web/site.css` the page styles, all three shared by the three languages and written by the generator (`site.css`) or the Hallmark scaffold.
 
 ## Overview
 
@@ -166,7 +166,7 @@ Square frames and buttons (0 radius). Round geometry means a point on a route or
 - **Do** answer one question per screen in the landing part; long instructions belong in the guide at the end.
 - **Do** keep the map directly above the example outing on phones.
 - **Do** set every number in Plex Mono with tabular figures, and every heading in Plex Sans Condensed in sentence case.
-- **Do** take every colour, face and spacing from the tokens (`web/tokens.css` and the page `:root`).
+- **Do** take every colour, face and spacing from the tokens (`web/css/tokens.css` and the page `:root`).
 - **Do** use the product's own data colours and the watch's own words where the guide quotes the device.
 
 ### Don't:
