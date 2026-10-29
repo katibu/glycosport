@@ -50,8 +50,17 @@ STORES = {
     "garmin": "https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a",   # Connect IQ store page of the Glance
 }
 # The Data Field has its own store page; the setup step links both.
-GLANCE_LINK = f'<a href="{STORES["garmin"]}">Glance</a>'
-DATAFIELD_LINK = '<a href="https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53">Data Field</a>'
+NEW_TAB = 'target="_blank" rel="noopener"'   # store pages open in their own tab, the guide stays open
+
+
+def store_link(href, text):
+    return f'<a href="{href}" {NEW_TAB}>{text}</a>' if href else text
+
+
+GLANCE_LINK = store_link(STORES["garmin"], "Glance")
+DATAFIELD_LINK = store_link("https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53", "Data Field")
+APPSTORE_LINK = store_link(STORES["apple"], "App Store")
+PLAY_LINK = store_link(STORES["google"], "Google Play")
 missing = [k for k, v in STORES.items() if not v]
 if missing:
     print("NOT READY TO PUBLISH: store links missing (" + ", ".join(missing) + "); buttons show as coming soon.")
@@ -61,7 +70,7 @@ def store_button(key, label, hint, glyph):
     href = STORES[key]
     inner = f'{msym(glyph)}<span><small>{hint}</small>{label}</span>'
     if href:
-        return f'<a class="store" href="{href}">{inner}</a>'
+        return f'<a class="store" href="{href}" {NEW_TAB}>{inner}</a>'
     soon = t("aviat", "pronto", "soon", "span", "soon-tag")
     return f'<span class="store soon">{inner}{soon}</span>'
 
@@ -1027,9 +1036,9 @@ LANDING = f"""{nav("#guia", GUIDE_LINK)}
         <button type="button" data-os="" aria-pressed="true">{t("Tots dos", "Los dos", "Both")}</button>
       </div>
       <ol class="steps">
-        <li><div>{t("<strong>Instal·la l'app Glycosport</strong> des de l'App Store (iPhone) o Google Play (Android).",
-                    "<strong>Instala la app Glycosport</strong> desde la App Store (iPhone) o Google Play (Android).",
-                    "<strong>Install the Glycosport app</strong> from the App Store (iPhone) or Google Play (Android).")}</div></li>
+        <li><div>{t("<strong>Instal·la l'app Glycosport</strong> des de l'" + APPSTORE_LINK + " (iPhone) o " + PLAY_LINK + " (Android).",
+                    "<strong>Instala la app Glycosport</strong> desde la " + APPSTORE_LINK + " (iPhone) o " + PLAY_LINK + " (Android).",
+                    "<strong>Install the Glycosport app</strong> from the " + APPSTORE_LINK + " (iPhone) or " + PLAY_LINK + " (Android).")}</div></li>
         <li><div>{t("<strong>Aparella el rellotge a Garmin Connect.</strong>", "<strong>Empareja el reloj en Garmin Connect.</strong>", "<strong>Pair your watch in Garmin Connect.</strong>")}</div></li>
         <li><div>{t("<strong>Instal·la el " + GLANCE_LINK + " i el " + DATAFIELD_LINK + "</strong> des de la botiga Connect IQ (a l'app Connect IQ o a Garmin Connect). Després afegeix el Data Field a una pantalla de dades de l'activitat que facis servir.",
                     "<strong>Instala el " + GLANCE_LINK + " y el " + DATAFIELD_LINK + "</strong> desde la tienda Connect IQ (en la app Connect IQ o en Garmin Connect). Después añade el Data Field a una pantalla de datos de la actividad que uses.",
