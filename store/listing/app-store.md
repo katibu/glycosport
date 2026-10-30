@@ -191,6 +191,10 @@ Accessibility improvements. VoiceOver reads the glucose as one sentence, with th
 
 # Notes per a la revisió d'Apple
 
-Glycosport only shows glucose from the user's own Medtronic CareLink, LibreLinkUp or Dexcom Share account, so it needs a real account with a sensor that is uploading. We cannot provide a demo account for these third-party medical services. The attached video shows the app signed in to CareLink and sending readings to a Garmin watch. Without a source, the app opens normally and shows that no glucose source is connected. The app is informational and read-only: it does not control any device and states it is not a medical device. It has no server of its own and collects no data. It is published by Yogacoop sccl.
+Glycosport has no account or login of its own. It only shows glucose from the user's own Medtronic CareLink, LibreLinkUp or Dexcom Share account, so it needs a real account with a sensor that is uploading. We cannot provide a demo account for these third-party medical services. The attached video shows the app signed in to CareLink and sending readings to a Garmin watch. Without a source, the app opens normally and shows that no glucose source is connected. The app is informational and read-only: it does not control any device and states it is not a medical device. It has no server of its own and collects no data. It is published by Yogacoop sccl.
+
+Resposta a l'avís automàtic «submitted without a demo account» (30-10-2026), al Resolution Center:
+
+> Glycosport has no account or login of its own, so there is no demo account we can give you. The only sign-in screens are for the user's own third-party medical accounts: Medtronic CareLink, Abbott LibreLinkUp or Dexcom Share. Each one needs that company's sensor on the user's body uploading readings, and these companies do not offer test accounts. We have attached a video in App Review Information that shows the app signed in to CareLink, receiving readings and sending them to a Garmin watch. Without one of these accounts the app opens normally and shows that no glucose source is connected. Glycosport is read-only and informational, does not control any device and is not a medical device.
 
 (Cal adjuntar-hi un vídeo de l'app funcionant amb CareLink i el rellotge, i omplir la secció de contacte.)
