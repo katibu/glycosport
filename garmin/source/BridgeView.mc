@@ -361,23 +361,72 @@ class BridgeView extends WatchUi.DataField {
         var height = dc.getHeight();
         var compact = height < 70;
         var medium = height < 130;
-        if (!medium && System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_RECTANGLE) {
-            // Edge (rectangular, large fonts): a short or narrow field would put the number over
-            // the header or the arrow, so it takes the medium layout instead. Round watches keep theirs.
-            var numberHeight = Graphics.getFontAscent(Graphics.FONT_NUMBER_MEDIUM);
-            var numberRight = width * 0.43 + dc.getTextWidthInPixels(glucose, Graphics.FONT_NUMBER_MEDIUM) / 2;
-            medium = height * 0.34 - numberHeight / 2 < 16 + dc.getFontHeight(Graphics.FONT_XTINY) / 2
-                || numberRight > width * 0.72 - 20;
-        }
         var shortSide = width < height ? width : height;
         _k = !medium && shortSide > 280 ? shortSide / 280.0 : 1.0;
-        var glucoseX = compact ? width * 0.27 : width * 0.43;
-        var glucoseY = compact ? height / 2 : (medium ? height * 0.36 : height * 0.34);
-        var glucoseFont = medium ? Graphics.FONT_LARGE : Graphics.FONT_NUMBER_MEDIUM;
+        var stale = state == STATE_STALE;
+        var number = stale ? "--" : glucose;
+        var targetText = Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]);
+        // The stale badge ("128  DATA FROM 17 MIN AGO") is the longest line.
+        var ageText = stale
+            ? glucose + "  " + Lang.format(localized(Rez.Strings.StaleReadingAge), [ageMinutes])
+            : Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]);
+        var line = dc.getFontHeight(Graphics.FONT_XTINY);
+        var icon = px(18);
 
+        // Proportions drawn for the Enduro 3 (280 px). The stale badge takes the wider
+        // upper row and the temporary target moves down, so a round screen never clips it.
+        var glucoseFont = medium ? Graphics.FONT_LARGE : Graphics.FONT_NUMBER_MEDIUM;
+        var glucoseY = medium ? height * 0.36 : height * 0.34;
+        var arrowSize = medium ? 15 : px(20);
+        var glucoseX = width * 0.43;
+        var arrowX = width * 0.72;
+        var upperY = medium ? height * 0.67 : height * 0.64;
+        var lowerY = medium ? height * 0.80 : height * 0.76;
+        var actionY = medium ? height * 0.94 : height * 0.91;
+        var showTarget = true;
         var headerY = medium ? 9 : px(16);
-        // Only where it fits above the number: on small round fields the number would cover it.
-        var headerFits = headerY + dc.getFontHeight(Graphics.FONT_XTINY) / 2 <= glucoseY - Graphics.getFontAscent(glucoseFont) / 2;
+
+        if (!compact && !fitsProportions(dc, number, glucoseFont, glucoseX, glucoseY, arrowX, arrowSize, upperY, lowerY, actionY, line, icon, targetText, ageText, stale)) {
+            // Small fields or large fonts: stack the rows by their real heights instead. First the
+            // number takes the smaller font, then the temporary target goes; the age always stays.
+            // If even that does not fit, the one-row compact layout is used.
+            compact = true;
+            var gap = 3;
+            var options = medium ? [[Graphics.FONT_LARGE, true], [Graphics.FONT_LARGE, false]]
+                : [[Graphics.FONT_NUMBER_MEDIUM, true], [Graphics.FONT_LARGE, true], [Graphics.FONT_LARGE, false]];
+            for (var i = 0; i < options.size() && compact; i += 1) {
+                var font = options[i][0];
+                var withTarget = options[i][1];
+                var size = font == Graphics.FONT_LARGE ? 15 : px(20);
+                var numberHeight = Graphics.getFontAscent(font);
+                var total = numberHeight + gap + (withTarget ? line + gap : 0) + line + gap + icon;
+                var groupWidth = dc.getTextWidthInPixels(number, font) + (stale ? 0 : px(8) + 2 * size);
+                if (total > height || groupWidth > width * 0.92
+                    || (withTarget && dc.getTextWidthInPixels(targetText, Graphics.FONT_XTINY) > width * 0.92)
+                    || dc.getTextWidthInPixels(ageText, Graphics.FONT_XTINY) + 10 > width * 0.92) { continue; }
+                compact = false;
+                showTarget = withTarget;
+                glucoseFont = font;
+                arrowSize = size;
+                var top = (height - total) / 2;
+                glucoseY = top + numberHeight / 2;
+                var numberWidth = dc.getTextWidthInPixels(number, font);
+                glucoseX = (width - groupWidth) / 2 + numberWidth / 2;
+                arrowX = glucoseX + numberWidth / 2 + px(8) + size;
+                upperY = glucoseY + numberHeight / 2 + gap + line / 2;
+                lowerY = withTarget ? upperY + line + gap : upperY;
+                actionY = top + total - icon / 2;
+                headerY = top - gap - line / 2;
+            }
+        }
+        if (compact) {
+            glucoseFont = Graphics.FONT_LARGE;
+            glucoseX = width * 0.27;
+            glucoseY = height / 2;
+        }
+
+        // Only where it fits above the number: in small fields the number would cover it.
+        var headerFits = headerY - line / 2 >= 0 && headerY + line / 2 <= glucoseY - Graphics.getFontAscent(glucoseFont) / 2;
         if (!compact && headerFits) {
             // Diagnostic header: CH/insulin still queued on the watch, or the
             // time the phone last reached this field.
@@ -396,15 +445,11 @@ class BridgeView extends WatchUi.DataField {
         }
 
         // A stale value is never the main figure: it moves to the small line.
-        dc.setColor(state == STATE_STALE ? ink : valueColor, paper);
-        dc.drawText(state == STATE_STALE ? width / 2 : glucoseX, glucoseY, glucoseFont,
-            state == STATE_STALE ? "--" : glucose, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(stale ? ink : valueColor, paper);
+        dc.drawText(stale ? width / 2 : glucoseX, glucoseY, glucoseFont, number, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        if (state != STATE_STALE) {
-            var arrowX = compact ? width * 0.60 : width * 0.72;
-            var arrowY = compact ? height / 2 : glucoseY;
-            var arrowSize = compact ? 10 : (medium ? 15 : px(20));
-            GlucoseDraw.trendArrow(dc, trend, arrowX, arrowY, arrowSize, px(4), valueColor);
+        if (!stale) {
+            GlucoseDraw.trendArrow(dc, trend, compact ? width * 0.60 : arrowX, glucoseY, compact ? 10 : arrowSize, px(4), valueColor);
         }
 
         if (compact) {
@@ -416,30 +461,35 @@ class BridgeView extends WatchUi.DataField {
                 drawBadge(dc, width * 0.84, height / 2, shortAge);
             }
         } else {
-            dc.setColor(ink, paper);
-            // The stale badge ("128  DATA FROM 17 MIN AGO") is the longest line:
-            // it takes the wider upper row and the temporary target moves down,
-            // so a round screen never clips it.
-            var upperY = medium ? height * 0.67 : height * 0.64;
-            var lowerY = medium ? height * 0.80 : height * 0.76;
-            var targetY = state == STATE_STALE ? lowerY : upperY;
-            dc.drawText(width / 2, targetY, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            var ageY = state == STATE_STALE ? upperY : lowerY;
+            var ageY = stale || !showTarget ? upperY : lowerY;
+            if (showTarget) {
+                dc.setColor(ink, paper);
+                dc.drawText(width / 2, stale ? lowerY : upperY, Graphics.FONT_XTINY, targetText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
             if (state == STATE_RECENT) {
                 dc.setColor(muted, paper);
-                dc.drawText(width / 2, ageY, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            } else if (state == STATE_DELAYED) {
-                drawBadge(dc, width / 2, ageY, Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]));
+                dc.drawText(width / 2, ageY, Graphics.FONT_XTINY, ageText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             } else {
-                drawBadge(dc, width / 2, ageY, glucose + "  " + Lang.format(localized(Rez.Strings.StaleReadingAge), [ageMinutes]));
+                drawBadge(dc, width / 2, ageY, ageText);
             }
 
             // Keep actions well inside the round bezel. The whole left/right
             // halves remain tappable, while the icons sit in the safe center.
-            var actionY = medium ? height * 0.94 : height * 0.91;
             drawCarbohydrateAction(dc, width * 0.30, actionY);
             drawInsulinAction(dc, width * 0.70, actionY);
         }
+    }
+
+    // Whether the proportional layout leaves every row clear of the next one.
+    private function fitsProportions(dc, number, font, glucoseX, glucoseY, arrowX, arrowSize, upperY, lowerY, actionY, line, icon, targetText, ageText, stale) {
+        var half = Graphics.getFontAscent(font) / 2;
+        var width = dc.getWidth();
+        return glucoseY + half <= upperY - line / 2
+            && upperY + line / 2 <= lowerY - line / 2
+            && lowerY + line / 2 <= actionY - icon / 2
+            && (stale || glucoseX + dc.getTextWidthInPixels(number, font) / 2 <= arrowX - arrowSize)
+            && dc.getTextWidthInPixels(targetText, Graphics.FONT_XTINY) <= width
+            && dc.getTextWidthInPixels(ageText, Graphics.FONT_XTINY) + 10 <= width;
     }
 
     private function drawCarbohydrateAction(dc as Graphics.Dc, x, y) as Void {
