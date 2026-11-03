@@ -386,7 +386,15 @@ class BridgeView extends WatchUi.DataField {
         var showTarget = true;
         var headerY = medium ? 9 : px(16);
 
-        if (!compact && !fitsProportions(dc, number, glucoseFont, glucoseX, glucoseY, arrowX, arrowSize, upperY, lowerY, actionY, line, icon, targetText, ageText, stale)) {
+        // Whether the proportional layout leaves every row clear of the next one.
+        var half = Graphics.getFontAscent(glucoseFont) / 2;
+        var fits = glucoseY + half <= upperY - line / 2
+            && upperY + line / 2 <= lowerY - line / 2
+            && lowerY + line / 2 <= actionY - icon / 2
+            && (stale || glucoseX + dc.getTextWidthInPixels(number, glucoseFont) / 2 <= arrowX - arrowSize)
+            && dc.getTextWidthInPixels(targetText, Graphics.FONT_XTINY) <= width
+            && dc.getTextWidthInPixels(ageText, Graphics.FONT_XTINY) + 10 <= width;
+        if (!compact && !fits) {
             // Small fields or large fonts: stack the rows by their real heights instead. First the
             // number takes the smaller font, then the temporary target goes; the age always stays.
             // If even that does not fit, the one-row compact layout is used.
@@ -478,18 +486,6 @@ class BridgeView extends WatchUi.DataField {
             drawCarbohydrateAction(dc, width * 0.30, actionY);
             drawInsulinAction(dc, width * 0.70, actionY);
         }
-    }
-
-    // Whether the proportional layout leaves every row clear of the next one.
-    private function fitsProportions(dc, number, font, glucoseX, glucoseY, arrowX, arrowSize, upperY, lowerY, actionY, line, icon, targetText, ageText, stale) {
-        var half = Graphics.getFontAscent(font) / 2;
-        var width = dc.getWidth();
-        return glucoseY + half <= upperY - line / 2
-            && upperY + line / 2 <= lowerY - line / 2
-            && lowerY + line / 2 <= actionY - icon / 2
-            && (stale || glucoseX + dc.getTextWidthInPixels(number, font) / 2 <= arrowX - arrowSize)
-            && dc.getTextWidthInPixels(targetText, Graphics.FONT_XTINY) <= width
-            && dc.getTextWidthInPixels(ageText, Graphics.FONT_XTINY) + 10 <= width;
     }
 
     private function drawCarbohydrateAction(dc as Graphics.Dc, x, y) as Void {
