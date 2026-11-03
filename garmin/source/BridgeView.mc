@@ -31,6 +31,10 @@ class BridgeView extends WatchUi.DataField {
     private var interventionSending = false;
     private var sendingTs = null;
     private var sendingKind = null;
+    // The device's own field background: black on most watches, white by default on Edge.
+    private var paper = Graphics.COLOR_BLACK;
+    private var ink = Graphics.COLOR_WHITE;
+    private var muted = Graphics.COLOR_LT_GRAY;
 
     function initialize() {
         DataField.initialize();
@@ -123,7 +127,11 @@ class BridgeView extends WatchUi.DataField {
 
     function onUpdate(dc as Graphics.Dc) as Void {
         lastWidth = dc.getWidth();
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        paper = getBackgroundColor() == Graphics.COLOR_WHITE ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
+        var light = paper == Graphics.COLOR_WHITE;
+        ink = light ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE;
+        muted = light ? Graphics.COLOR_DK_GRAY : Graphics.COLOR_LT_GRAY;
+        dc.setColor(ink, paper);
         dc.clear();
         var now = Time.now().value();
         if (feedbackText != null && now <= feedbackUntil) {
@@ -133,7 +141,7 @@ class BridgeView extends WatchUi.DataField {
             }
             dc.drawText(dc.getWidth() / 2, dc.getHeight() * 0.40, Graphics.FONT_SMALL,
                 feedbackText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+            dc.setColor(muted, paper);
             dc.drawText(dc.getWidth() / 2, dc.getHeight() * 0.64, Graphics.FONT_XTINY,
                 localized(Rez.Strings.EventSaved),
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -163,14 +171,15 @@ class BridgeView extends WatchUi.DataField {
         var data = reading as Lang.Dictionary;
         // `tt` is the time left when the reading was taken; count down the minutes since.
         var tt = data["tt"] instanceof Lang.Number ? (data["tt"] as Lang.Number) - age / 60 : null;
-        drawReading(dc, GlucoseDraw.text(data), data["trend"], tt, age / 60, state, GlucoseColor.forReading(data));
+        var color = GlucoseColor.forReading(data);
+        drawReading(dc, GlucoseDraw.text(data), data["trend"], tt, age / 60, state, color == Graphics.COLOR_WHITE ? ink : color);
     }
 
     private function drawNoData(dc as Graphics.Dc) as Void {
-        dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_DK_GRAY, paper);
         dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_LARGE, "--", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         if (dc.getHeight() >= 70) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.setColor(ink, paper);
             dc.drawText(dc.getWidth() / 2, (dc.getHeight() / 2) + 24, Graphics.FONT_XTINY, localized(Rez.Strings.NoData), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
     }
@@ -180,7 +189,7 @@ class BridgeView extends WatchUi.DataField {
         var size = dc.getTextDimensions(text, Graphics.FONT_XTINY);
         var badgeWidth = size[0] + 10;
         var badgeHeight = size[1];
-        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_ORANGE, paper);
         dc.fillRoundedRectangle(x - badgeWidth / 2, y - badgeHeight / 2, badgeWidth, badgeHeight, 4);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_ORANGE);
         dc.drawText(x, y, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -292,12 +301,12 @@ class BridgeView extends WatchUi.DataField {
         var kindColor = armedKind.equals("carbohydrates")
             ? Graphics.COLOR_ORANGE
             : Graphics.COLOR_PURPLE;
-        dc.setColor(kindColor, Graphics.COLOR_BLACK);
+        dc.setColor(kindColor, paper);
         dc.drawText(width / 2, height * 0.34, Graphics.FONT_SMALL, feedbackText,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         if (height < 70) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.setColor(ink, paper);
             dc.drawText(width / 2, height * 0.72, Graphics.FONT_XTINY,
                 localized(Rez.Strings.AdjustAndConfirm),
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -305,13 +314,13 @@ class BridgeView extends WatchUi.DataField {
         }
 
         var controlsY = height * 0.72;
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.setColor(ink, paper);
         dc.drawText(width / 6, controlsY, Graphics.FONT_SMALL, "−",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_GREEN, paper);
         dc.drawText(width / 2, controlsY, Graphics.FONT_XTINY, "OK",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.setColor(ink, paper);
         dc.drawText((width * 5) / 6, controlsY, Graphics.FONT_SMALL, "+",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
@@ -371,6 +380,14 @@ class BridgeView extends WatchUi.DataField {
         var height = dc.getHeight();
         var compact = height < 70;
         var medium = height < 130;
+        if (!medium && System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_RECTANGLE) {
+            // Edge (rectangular, large fonts): a short or narrow field would put the number over
+            // the header or the arrow, so it takes the medium layout instead. Round watches keep theirs.
+            var numberHeight = Graphics.getFontAscent(Graphics.FONT_NUMBER_MEDIUM);
+            var numberRight = width * 0.43 + dc.getTextWidthInPixels(glucose, Graphics.FONT_NUMBER_MEDIUM) / 2;
+            medium = height * 0.34 - numberHeight / 2 < 16 + dc.getFontHeight(Graphics.FONT_XTINY) / 2
+                || numberRight > width * 0.72 - 20;
+        }
         var shortSide = width < height ? width : height;
         _k = !medium && shortSide > 280 ? shortSide / 280.0 : 1.0;
         var glucoseX = compact ? width * 0.27 : width * 0.43;
@@ -389,14 +406,14 @@ class BridgeView extends WatchUi.DataField {
                 var t = Time.Gregorian.info(new Time.Moment(lastPhone), Time.FORMAT_SHORT);
                 header = header + "  " + t.hour.format("%02d") + ":" + t.min.format("%02d");
             }
-            dc.setColor(pendingCount > 0 ? Graphics.COLOR_ORANGE : Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+            dc.setColor(pendingCount > 0 ? Graphics.COLOR_ORANGE : muted, paper);
             dc.drawText(width / 2, headerY, Graphics.FONT_XTINY,
                 pendingCount > 0 ? "CH/INS " + pendingCount + " >" : header,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
         // A stale value is never the main figure: it moves to the small line.
-        dc.setColor(state == STATE_STALE ? Graphics.COLOR_WHITE : valueColor, Graphics.COLOR_BLACK);
+        dc.setColor(state == STATE_STALE ? ink : valueColor, paper);
         dc.drawText(state == STATE_STALE ? width / 2 : glucoseX, glucoseY, glucoseFont,
             state == STATE_STALE ? "--" : glucose, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
@@ -410,13 +427,13 @@ class BridgeView extends WatchUi.DataField {
         if (compact) {
             var shortAge = ageMinutes.toString() + "m";
             if (state == STATE_RECENT) {
-                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+                dc.setColor(muted, paper);
                 dc.drawText(width * 0.84, height / 2, Graphics.FONT_XTINY, shortAge, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             } else {
                 drawBadge(dc, width * 0.84, height / 2, shortAge);
             }
         } else {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.setColor(ink, paper);
             // The stale badge ("128  DATA FROM 17 MIN AGO") is the longest line:
             // it takes the wider upper row and the temporary target moves down,
             // so a round screen never clips it.
@@ -426,7 +443,7 @@ class BridgeView extends WatchUi.DataField {
             dc.drawText(width / 2, targetY, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             var ageY = state == STATE_STALE ? upperY : lowerY;
             if (state == STATE_RECENT) {
-                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+                dc.setColor(muted, paper);
                 dc.drawText(width / 2, ageY, Graphics.FONT_XTINY, Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             } else if (state == STATE_DELAYED) {
                 drawBadge(dc, width / 2, ageY, Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]));
@@ -443,7 +460,7 @@ class BridgeView extends WatchUi.DataField {
     }
 
     private function drawCarbohydrateAction(dc as Graphics.Dc, x, y) as Void {
-        dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_ORANGE, paper);
         dc.setPenWidth(px(2));
         drawPlus(dc, x - px(12), y, px(4));
 
@@ -461,7 +478,7 @@ class BridgeView extends WatchUi.DataField {
     }
 
     private function drawInsulinAction(dc as Graphics.Dc, x, y) as Void {
-        dc.setColor(Graphics.COLOR_PURPLE, Graphics.COLOR_BLACK);
+        dc.setColor(Graphics.COLOR_PURPLE, paper);
         dc.setPenWidth(px(2));
         drawPlus(dc, x - px(14), y, px(4));
 
