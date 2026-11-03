@@ -34,9 +34,18 @@ WATCHES = [
 ]
 
 
-def watch_list():
+# Bike computers: the Data Field only (an Edge has no Glance).
+EDGES = [
+    ("Edge 500", ["Edge 530", "Edge 540 / 540 Solar", "Edge 550"]),
+    ("Edge 800", ["Edge 830", "Edge 840 / 840 Solar", "Edge 850"]),
+    ("Edge 1000", ["Edge 1030", "Edge 1030 Bontrager", "Edge 1030 Plus", "Edge 1040 / 1040 Solar", "Edge 1050"]),
+    ("Edge Explore, MTB", ["Edge Explore 2", "Edge MTB"]),
+]
+
+
+def watch_list(groups=WATCHES):
     rows = []
-    for family, models in WATCHES:
+    for family, models in groups:
         items = "".join(f"<li>{m}</li>" for m in models)
         rows.append(f'<div class="family"><h4>{family}</h4><ul>{items}</ul></div>')
     return "".join(rows)
@@ -990,17 +999,24 @@ LANDING = f"""{nav("#guia", GUIDE_LINK)}
             <li><strong>{t("Una d'aquestes fonts de glucosa", "Una de estas fuentes de glucosa", "One of these glucose sources")}</strong><span class="sub">{t("<span class='os-line'><b>Medtronic:</b> bomba amb MiniMed Mobile, provat amb la MiniMed 780G. A l'iPhone, un compte de CareLink on MiniMed Mobile pugi les dades; a Android, MiniMed Mobile al mateix telèfon.</span><span class='os-line'><b>FreeStyle Libre:</b> un compte de seguidor de LibreLinkUp; la persona amb el sensor t'hi ha de convidar.</span><span class='os-line'><b>Dexcom:</b> el compte de l'app Dexcom de la persona amb el sensor, amb almenys un seguidor a Compartir.</span>",
                       "<span class='os-line'><b>Medtronic:</b> bomba con MiniMed Mobile, probado con la MiniMed 780G. En el iPhone, una cuenta de CareLink donde MiniMed Mobile suba los datos; en Android, MiniMed Mobile en el mismo teléfono.</span><span class='os-line'><b>FreeStyle Libre:</b> una cuenta de seguidor de LibreLinkUp; la persona con el sensor te tiene que invitar.</span><span class='os-line'><b>Dexcom:</b> la cuenta de la app Dexcom de la persona con el sensor, con al menos un seguidor en Compartir.</span>",
                       "<span class='os-line'><b>Medtronic:</b> a pump with MiniMed Mobile, tested with the MiniMed 780G. On iPhone, a CareLink account that MiniMed Mobile uploads to; on Android, MiniMed Mobile on the same phone.</span><span class='os-line'><b>FreeStyle Libre:</b> a LibreLinkUp follower account; the person with the sensor must invite you.</span><span class='os-line'><b>Dexcom:</b> the Dexcom app account of the person with the sensor, with at least one follower in Share.</span>")}</span></li>
-            <li><strong>{t("Un telèfon: iPhone o Android", "Un teléfono: iPhone o Android", "One phone: iPhone or Android")}</strong><span class="sub">{t("<span class='os-line'><b>iPhone:</b> iOS 18.2 o posterior.</span><span class='os-line'><b>Android:</b> 8.0 o posterior.</span>",
-                      "<span class='os-line'><b>iPhone:</b> iOS 18.2 o posterior.</span><span class='os-line'><b>Android:</b> 8.0 o posterior.</span>",
-                      "<span class='os-line'><b>iPhone:</b> iOS 18.2 or later.</span><span class='os-line'><b>Android:</b> 8.0 or later.</span>")}</span></li>
+            <li><strong>{t("Un telèfon: iPhone o Android", "Un teléfono: iPhone o Android", "One phone: iPhone or Android")}</strong><span class="sub">{t("<span class='os-line'><b>iPhone:</b> iOS 18.2 o posterior; a l'iPhone Duo, plegat i desplegat.</span><span class='os-line'><b>Android:</b> 8.0 o posterior.</span>",
+                      "<span class='os-line'><b>iPhone:</b> iOS 18.2 o posterior; en el iPhone Duo, plegado y desplegado.</span><span class='os-line'><b>Android:</b> 8.0 o posterior.</span>",
+                      "<span class='os-line'><b>iPhone:</b> iOS 18.2 or later; on iPhone Duo, folded and unfolded.</span><span class='os-line'><b>Android:</b> 8.0 or later.</span>")}</span></li>
             <li><strong>Garmin Connect</strong><span class="sub">{t("al telèfon, amb el rellotge aparellat", "en el teléfono, con el reloj emparejado", "on the phone, with your watch paired")}</span></li>
           </ul>
           <div class="watches" id="rellotges">
-            <h3>{t("Rellotges Garmin compatibles", "Relojes Garmin compatibles", "Compatible Garmin watches")}</h3>
+            <h3>{t("Rellotges i Edge Garmin compatibles", "Relojes y Edge Garmin compatibles", "Compatible Garmin watches and Edge")}</h3>
             {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
             <details class="models">
               <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
               <div class="families">{watch_list()}</div>
+            </details>
+            {t("El Data Field també funciona en 13 ciclocomputadors Edge. Als Edge 530, 540 i 550, sense pantalla tàctil, mostra la glucosa però no s'hi poden registrar hidrats ni insulina.",
+               "El Data Field también funciona en 13 ciclocomputadores Edge. En los Edge 530, 540 y 550, sin pantalla táctil, muestra la glucosa pero no se pueden registrar hidratos ni insulina.",
+               "The Data Field also runs on 13 Edge bike computers. On the Edge 530, 540 and 550, which have no touchscreen, it shows glucose but carbs and insulin can't be logged.", "p")}
+            <details class="models">
+              <summary>{t("Veure els 13 Edge", "Ver los 13 Edge", "See the 13 Edge models")} <span>Edge 530–1050, Explore 2, MTB</span></summary>
+              <div class="families">{watch_list(EDGES)}</div>
             </details>
             {t("Previst: rellotges Suunto i COROS. Estic mirant si s'hi pot fer l'equivalent del Glance i del Data Field.",
                "Previsto: relojes Suunto y COROS. Estoy mirando si se puede hacer el equivalente del Glance y del Data Field.",
