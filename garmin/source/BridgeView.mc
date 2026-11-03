@@ -269,29 +269,10 @@ class BridgeView extends WatchUi.DataField {
             var pending = Storage.getValue("pendingInterventions");
             if (pending == null || !(pending instanceof Array)) { pending = []; }
             Storage.setValue("pendingInterventions", InterventionQueue.add(pending, payload));
-            incrementInterventionUseCount();
             flushPendingInterventions();
             return true;
         } catch (error) {
             return false;
-        }
-    }
-
-    private function incrementInterventionUseCount() as Void {
-        try {
-            var count = Storage.getValue("interventionUseCount");
-            if (!(count instanceof Number)) { count = 0; }
-            Storage.setValue("interventionUseCount", count + 1);
-        } catch (error) {
-        }
-    }
-
-    private function shouldShowInteractionHint() as Lang.Boolean {
-        try {
-            var count = Storage.getValue("interventionUseCount");
-            return !(count instanceof Number) || count < 3;
-        } catch (error) {
-            return true;
         }
     }
 
@@ -394,13 +375,15 @@ class BridgeView extends WatchUi.DataField {
         var glucoseY = compact ? height / 2 : (medium ? height * 0.36 : height * 0.34);
         var glucoseFont = medium ? Graphics.FONT_LARGE : Graphics.FONT_NUMBER_MEDIUM;
 
-        if (!compact) {
-            var headerY = medium ? 9 : px(16);
+        var headerY = medium ? 9 : px(16);
+        // Only where it fits above the number: on small round fields the number would cover it.
+        var headerFits = headerY + dc.getFontHeight(Graphics.FONT_XTINY) / 2 <= glucoseY - Graphics.getFontAscent(glucoseFont) / 2;
+        if (!compact && headerFits) {
             // Diagnostic header: CH/insulin still queued on the watch, or the
             // time the phone last reached this field.
             var pending = Storage.getValue("pendingInterventions");
             var pendingCount = pending instanceof Lang.Array ? pending.size() : 0;
-            var header = localized(shouldShowInteractionHint() ? Rez.Strings.TapActions : Rez.Strings.Glyco);
+            var header = localized(Rez.Strings.Glyco);
             var lastPhone = Storage.getValue("lastPhoneMessage");
             if (lastPhone instanceof Lang.Number) {
                 var t = Time.Gregorian.info(new Time.Moment(lastPhone), Time.FORMAT_SHORT);
