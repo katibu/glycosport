@@ -90,6 +90,7 @@ struct ContentView: View {
 
 private struct DashboardView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         ScrollView {
@@ -103,68 +104,20 @@ private struct DashboardView: View {
                         .background(Theme.warningGround, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
 
-                // Order: current value, therapy, 24 h chart, data path.
-                TimelineView(.periodic(from: .now, by: 30)) { context in
-                    VStack(alignment: .leading, spacing: 14) {
-                        if let reading = model.reading {
-                            GlucoseHeroCard(reading: reading, now: context.date)
-                            if model.connectivity.isOnline, model.careLinkSession.status == .connected,
-                               let upload = model.careLinkMetrics?.lastMedicalDeviceUpdate,
-                               context.date.timeIntervalSince(upload) > 15 * 60 {
-                                UploadGapNotice(lastUpload: upload)
-                            }
-                            if model.sourceName != model.sourceKind.title {
-                                Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
-                                    .font(.plex(.footnote))
-                                    .foregroundStyle(Theme.warning)
-                            }
-                        } else {
-                            Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
-                                .foregroundStyle(Theme.secondaryText)
-                        }
+                // Order: current value, therapy, 24 h chart, data path. On a wide screen (an open
+                // iPhone Duo) the value and therapy stay on the left, the chart and path on the right.
+                if horizontalSizeClass == .regular {
+                    HStack(alignment: .top, spacing: 16) {
+                        VStack(spacing: 16) { readingCard; therapyCard; actions }
+                        VStack(spacing: 16) { historyCard; dataPathCard }
                     }
-                    .glycosportInstrument()
+                } else {
+                    readingCard
+                    therapyCard
+                    historyCard
+                    dataPathCard
+                    actions
                 }
-
-                VStack(spacing: 12) {
-                    therapyRow(
-                        L10n.t("Insulina activa", "Insulina activa", "Active insulin"),
-                        value: model.careLinkMetrics?.activeInsulin.map { String(format: "%.1f U", $0) } ?? "—"
-                    )
-                    Theme.border.frame(height: 1)
-                    therapyRow(
-                        L10n.t("Objectiu temporal", "Objetivo temporal", "Temporary target"),
-                        value: temporaryTargetDescription(model.careLinkMetrics?.temporaryTargetMinutes)
-                    )
-                }
-                .glycosportCard()
-
-                VStack(alignment: .leading, spacing: 10) {
-                    GlucoseHistorySection(
-                        careLinkHistory: model.readingHistory,
-                        log: model.activityLog
-                    )
-                }
-                .glycosportCard()
-
-                TimelineView(.periodic(from: .now, by: 30)) { context in
-                    DataPathView(status: DataPathStatus.evaluate(
-                        reading: model.reading,
-                        lastUpload: model.careLinkMetrics?.lastMedicalDeviceUpdate,
-                        pumpInRange: model.careLinkMetrics?.medicalDeviceInRange,
-                        isOnline: model.connectivity.isOnline,
-                        careLinkStatus: model.sourceStatus,
-                        lastSyncFailed: model.syncLog.events.last(where: { $0.outcome != .note }).map {
-                            $0.outcome == .failed || $0.outcome == .offline
-                        } ?? false,
-                        garminStatus: model.garminBridge.status,
-                        source: model.sourceKind,
-                        now: context.date
-                    ))
-                    .glycosportCard()
-                }
-
-                actions
 
                 if let error = model.lastError ?? model.garminBridge.lastError {
                     Text(error)
@@ -185,6 +138,74 @@ private struct DashboardView: View {
         .scrollIndicators(.hidden)
         .background(Theme.background.ignoresSafeArea())
         .sensoryFeedback(.success, trigger: model.garminBridge.lastSentAt)
+    }
+
+    private var readingCard: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            VStack(alignment: .leading, spacing: 14) {
+                if let reading = model.reading {
+                    GlucoseHeroCard(reading: reading, now: context.date)
+                    if model.connectivity.isOnline, model.careLinkSession.status == .connected,
+                       let upload = model.careLinkMetrics?.lastMedicalDeviceUpdate,
+                       context.date.timeIntervalSince(upload) > 15 * 60 {
+                        UploadGapNotice(lastUpload: upload)
+                    }
+                    if model.sourceName != model.sourceKind.title {
+                        Text(L10n.t("Font", "Fuente", "Source") + ": " + model.sourceName)
+                            .font(.plex(.footnote))
+                            .foregroundStyle(Theme.warning)
+                    }
+                } else {
+                    Text(L10n.t("Encara no hi ha cap lectura.", "Todavía no hay ninguna lectura.", "There is no reading yet."))
+                        .foregroundStyle(Theme.secondaryText)
+                }
+            }
+            .glycosportInstrument()
+        }
+    }
+
+    private var therapyCard: some View {
+        VStack(spacing: 12) {
+            therapyRow(
+                L10n.t("Insulina activa", "Insulina activa", "Active insulin"),
+                value: model.careLinkMetrics?.activeInsulin.map { String(format: "%.1f U", $0) } ?? "—"
+            )
+            Theme.border.frame(height: 1)
+            therapyRow(
+                L10n.t("Objectiu temporal", "Objetivo temporal", "Temporary target"),
+                value: temporaryTargetDescription(model.careLinkMetrics?.temporaryTargetMinutes)
+            )
+        }
+        .glycosportCard()
+    }
+
+    private var historyCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            GlucoseHistorySection(
+                careLinkHistory: model.readingHistory,
+                log: model.activityLog
+            )
+        }
+        .glycosportCard()
+    }
+
+    private var dataPathCard: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            DataPathView(status: DataPathStatus.evaluate(
+                reading: model.reading,
+                lastUpload: model.careLinkMetrics?.lastMedicalDeviceUpdate,
+                pumpInRange: model.careLinkMetrics?.medicalDeviceInRange,
+                isOnline: model.connectivity.isOnline,
+                careLinkStatus: model.sourceStatus,
+                lastSyncFailed: model.syncLog.events.last(where: { $0.outcome != .note }).map {
+                    $0.outcome == .failed || $0.outcome == .offline
+                } ?? false,
+                garminStatus: model.garminBridge.status,
+                source: model.sourceKind,
+                now: context.date
+            ))
+            .glycosportCard()
+        }
     }
 
     private var header: some View {

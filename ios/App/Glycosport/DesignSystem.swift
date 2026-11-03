@@ -67,8 +67,27 @@ extension View {
             .scrollContentBackground(.hidden)
             // Lists did not leave room for the custom tab bar: their last row ended up under it.
             .contentMargins(.bottom, 56, for: .scrollContent)
+            .modifier(ReadableWidth())
             .background(Theme.background.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// On a wide screen (an open iPhone Duo) rows keep a readable width, centred, instead of running edge to edge.
+/// Narrower screens keep the list's own margins.
+private struct ReadableWidth: ViewModifier {
+    static let maxWidth: CGFloat = 640
+    @State private var margin: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        Group {
+            if margin > 0 {
+                content.contentMargins(.horizontal, margin, for: .scrollContent)
+            } else {
+                content
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { max(0, ($0.size.width - Self.maxWidth) / 2) } action: { margin = $0 }
     }
 }
 
@@ -159,6 +178,7 @@ struct GlycosportTabBar: View {
         .background(Theme.bar, in: Capsule())
         .overlay(Capsule().strokeBorder(Theme.border, lineWidth: 1))
         .shadow(color: .black.opacity(0.08), radius: 10, y: 3)
+        .frame(maxWidth: 560)   // an open iPhone Duo: three tabs, not a bar across the whole screen
         .padding(.horizontal, 12)
         .padding(.bottom, 4)
     }

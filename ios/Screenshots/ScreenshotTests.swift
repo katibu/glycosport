@@ -46,12 +46,14 @@ final class ScreenshotTests: XCTestCase {
 
     /// Drags the page slowly until `element` starts at `fraction` of the screen height.
     private func scroll(toTop element: XCUIElement, at fraction: CGFloat) {
-        let height = app.frame.height
+        // The window, not the app: on an open iPhone Duo the app's frame is still the outer display's.
+        let pane = app.windows.firstMatch
+        let height = pane.frame.height
         for _ in 0..<12 {
             let delta = element.exists && element.frame.minY > 0 ? element.frame.minY - height * fraction : height * 0.5
             if abs(delta) < 20 { break }
             let step = max(-height * 0.4, min(height * 0.4, delta))
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let start = pane.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             let end = start.withOffset(CGVector(dx: 0, dy: -step))
             start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.4)
         }
@@ -61,5 +63,11 @@ final class ScreenshotTests: XCTestCase {
         sleep(1)
         let png = XCUIScreen.main.screenshot().pngRepresentation
         try? png.write(to: URL(fileURLWithPath: out).appendingPathComponent("\(language)-\(name).png"))
+        // An open iPhone Duo's inner display is out of XCUIScreen's reach: make.sh captures it while a marker file waits.
+        if ProcessInfo.processInfo.environment["GLYCO_INNER"]?.isEmpty == false {
+            let marker = URL(fileURLWithPath: out).appendingPathComponent("\(language)-\(name).wait")
+            FileManager.default.createFile(atPath: marker.path, contents: nil)
+            for _ in 0..<30 where FileManager.default.fileExists(atPath: marker.path) { sleep(1) }
+        }
     }
 }
