@@ -370,6 +370,8 @@ class BridgeView extends WatchUi.DataField {
         var ageText = stale
             ? glucose + "  " + Lang.format(localized(Rez.Strings.StaleReadingAge), [ageMinutes])
             : Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]);
+        // Where the long badge does not fit: "128  20 MIN AGO", then "128  20m".
+        var shortAgeText = stale ? glucose + "  " + Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]) : ageText;
         var line = dc.getFontHeight(Graphics.FONT_XTINY);
         var icon = px(18);
 
@@ -409,6 +411,8 @@ class BridgeView extends WatchUi.DataField {
                 var numberHeight = Graphics.getFontAscent(font);
                 var total = numberHeight + gap + (withTarget ? line + gap : 0) + line + gap + icon;
                 var groupWidth = dc.getTextWidthInPixels(number, font) + (stale ? 0 : px(8) + 2 * size);
+                if (dc.getTextWidthInPixels(ageText, Graphics.FONT_XTINY) + 10 > width * 0.92) { ageText = shortAgeText; }
+                if (stale && dc.getTextWidthInPixels(ageText, Graphics.FONT_XTINY) + 10 > width * 0.92) { ageText = glucose + "  " + ageMinutes + "m"; }
                 if (total > height || groupWidth > width * 0.92
                     || (withTarget && dc.getTextWidthInPixels(targetText, Graphics.FONT_XTINY) > width * 0.92)
                     || dc.getTextWidthInPixels(ageText, Graphics.FONT_XTINY) + 10 > width * 0.92) { continue; }
