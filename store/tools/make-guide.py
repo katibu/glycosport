@@ -826,6 +826,7 @@ FOOTER = f"""<footer class="letter container">
     <div class="colophon">
       <a href="privacy-policy.html">{t("Política de privadesa", "Política de privacidad", "Privacy policy")}</a>
       <a href="cookies.html">{t("Política de cookies", "Política de cookies", "Cookie policy")}</a>
+      <a href="terms.html" hreflang="en">{t("Condicions del servei (en anglès)", "Condiciones del servicio (en inglés)", "Terms of Service")}</a>
       <span>{t("MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.",
                "MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.",
                "MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom and Garmin are trademarks of their owners. Glycosport is not affiliated with them.")}</span>
@@ -1661,7 +1662,7 @@ if SITE_URL:
     base = SITE_URL.rstrip("/")
     urls = "".join(
         f"<url><loc>{base}/{c}{sx}.html</loc>" + "".join(f'<xhtml:link rel="alternate" hreflang="{o}" href="{base}/{o}{sx}.html"/>' for o in LANGS) + "</url>"
-        for sx in SOURCES for c in LANGS) + f"<url><loc>{base}/privacy-policy.html</loc></url><url><loc>{base}/cookies.html</loc></url>"
+        for sx in SOURCES for c in LANGS) + f"<url><loc>{base}/privacy-policy.html</loc></url><url><loc>{base}/cookies.html</loc></url><url><loc>{base}/terms.html</loc></url>"
     (WEB / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + urls + "</urlset>\n")
 else:
     print("SEO: SITE_URL is not set: canonical, hreflang, og:url and sitemap.xml are left out.")
