@@ -21,8 +21,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Bump versionCode for every upload to Google Play.
-        versionCode = 14
-        versionName = "0.1.13"
+        versionCode = 15
+        versionName = "0.1.14"
     }
 
     signingConfigs {
@@ -38,8 +38,10 @@ android {
 
     buildTypes {
         release {
-            // Kept off while testing: the Garmin SDK is not verified with R8.
-            isMinifyEnabled = false
+            // R8 shrinks and obfuscates (Play asks for it); proguard-rules.pro keeps the Garmin SDK as it is.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload")
         }
     }
