@@ -54,7 +54,7 @@ def watch_list(groups=WATCHES):
 # Store pages. The guide is published once the apps are public; until these are set,
 # the download buttons render without a link and the build prints a warning.
 STORES = {
-    "apple": None,     # App Store page of the iPhone app
+    "apple": "https://apps.apple.com/app/id6817328267",    # App Store page of the iPhone app
     "google": "https://play.google.com/store/apps/details?id=com.katibu.glycosport",   # Google Play page of the Android app
     "garmin": "https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a",   # Connect IQ store page of the Glance
 }
@@ -1056,7 +1056,7 @@ LANDING = f"""{nav("#guia", GUIDE_LINK)}
         <button type="button" data-os="" aria-pressed="true">{t("Tots dos", "Los dos", "Both")}</button>
       </div>
       <ol class="steps">
-        <li><div>{t("<strong>Instal·la l'app Glycosport</strong> des de l'" + APPSTORE_LINK + " (iPhone) o " + PLAY_LINK + " (Android).",
+        <li><div>{t("<strong>Instal·la l'app Glycosport</strong> des de l’" + APPSTORE_LINK + " (iPhone) o " + PLAY_LINK + " (Android).",
                     "<strong>Instala la app Glycosport</strong> desde la " + APPSTORE_LINK + " (iPhone) o " + PLAY_LINK + " (Android).",
                     "<strong>Install the Glycosport app</strong> from the " + APPSTORE_LINK + " (iPhone) or " + PLAY_LINK + " (Android).")}</div></li>
         <li><div>{t("<strong>Aparella el rellotge a Garmin Connect.</strong>", "<strong>Empareja el reloj en Garmin Connect.</strong>", "<strong>Pair your watch in Garmin Connect.</strong>")}</div></li>

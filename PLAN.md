@@ -149,9 +149,9 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 
 - [x] Connect IQ (29-10-2026): el [Glance](https://apps.garmin.com/apps/add1f749-4db7-46ca-8d2a-78a7886d686a) i el [Data Field](https://apps.garmin.com/apps/1002fcd5-1165-4dee-a6b4-d09109d43e53) publicats.
 - [x] Google Play (29-10-2026): [publicada](https://play.google.com/store/apps/details?id=com.katibu.glycosport) a producció, versió 0.1.12 (13). Fitxa amb els textos de la web i captures noves enviades.
-- [ ] Google Play 0.1.13 (14), amb les millores d'accessibilitat: paquet fet, falta pujar-lo (notes de la versió a `store/listing/google-play.md`).
-- [ ] App Store: build 0.1.0 (22) enviada a revisió el 29-10-2026. Quan l'aprovin, posar-ne l'enllaç a `STORES["apple"]` i publicar la web.
-- [ ] App Store 0.1.1 (23), amb les millores d'accessibilitat: IPA feta, pujar-la quan Apple aprovi la 0.1.0 (novetats a `store/listing/app-store.md`).
+- [ ] Google Play 0.1.14 (15), amb les millores d'accessibilitat i R8: paquet fet, falta pujar-lo (notes de la versió a `store/listing/google-play.md`).
+- [x] App Store: 0.1.0 (22) [aprovada](https://apps.apple.com/app/id6817328267) el 15-11-2026, després de contestar l'avís automàtic del compte de prova. Enllaç a `STORES["apple"]` i web regenerada.
+- [ ] App Store 0.1.1 (24), amb les millores d'accessibilitat i el disseny de l'iPhone Duo: la build ja és a App Store Connect. Crear la versió 0.1.1, triar-hi la build 24, posar-hi les novetats de `store/listing/app-store.md` i pujar les captures del Duo amb `store/tools/ios-screenshots/upload.py`.
 - [x] Pàgina preparada per a la publicació oberta: botons de descàrrega (App Store, Google Play, Connect IQ), passos d'instal·lació des de les botigues, enllaços directes a la guia, compatibles i problemes.
-- [ ] Posar els enllaços de les tres botigues a `STORES` de `store/tools/make-guide.py` (Connect IQ i Google Play ja hi són, 29-10-2026; falta l'App Store), regenerar i publicar la guia quan les apps siguin públiques (fins llavors els botons no porten enlloc i el generador avisa).
+- [x] Enllaços de les tres botigues a `STORES` de `store/tools/make-guide.py` (Connect IQ i Google Play el 29-10-2026, App Store el 15-11-2026) i guia regenerada.
 - [ ] Bústia de suggeriments: decidir l'adreça o el formulari i posar-la a la guia, a l'app (Ajustos) i a les fitxes de les botigues.
