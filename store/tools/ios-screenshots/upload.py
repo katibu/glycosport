@@ -3,6 +3,10 @@
 
     python3 store/tools/ios-screenshots/upload.py --issuer <Issuer ID> [--key-id DB7SVCA2G9] FOLDER DISPLAY_TYPE
     python3 store/tools/ios-screenshots/upload.py --issuer <Issuer ID> --list      # display types the version already has
+    python3 store/tools/ios-screenshots/upload.py --issuer <Issuer ID> store/listing/iphone-duo-open,store/listing/iphone-duo IPHONE_DUO
+
+IPHONE_DUO has no screenshot set: it goes through the asset library (API 4.6), one image per file, placed in the order
+given (folders separated by commas). The screenshots must have no alpha channel.
 
 FOLDER holds {ca,es,en}-*.png (store/listing/iphone-duo, ...); they go to the editable iOS version in name order.
 The key is ~/.appstoreconnect/private_keys/AuthKey_<key id>.p8 (App Manager role). Standard library and openssl only.
@@ -84,6 +88,26 @@ def upload(c, set_id, png):
         "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
 
 
+def upload_duo(c, loc_id, files):
+    """Each file into the app's asset library, then placed as an iPhone Duo screenshot of this localization."""
+    app_id = c.call("GET", f"/apps?filter[bundleId]={BUNDLE}")["data"][0]["id"]
+    for f in files:
+        data = f.read_bytes()
+        image = c.call("POST", "/appAssetLibraryImages", {"data": {"type": "appAssetLibraryImages",
+            "attributes": {"category": "APP_SCREENSHOTS_AND_PREVIEWS", "fileName": f.name, "fileSize": len(data)},
+            "relationships": {"assetLibrary": {"data": {"type": "appAssetLibraries", "id": app_id}}}}})["data"]
+        for op in image["attributes"]["uploadOperations"]:
+            part = data[op["offset"]:op["offset"] + op["length"]]
+            urllib.request.urlopen(urllib.request.Request(op["url"], method=op["method"], data=part,
+                headers={h["name"]: h["value"] for h in op["requestHeaders"]})).read()
+        c.call("PATCH", f"/appAssetLibraryImages/{image['id']}", {"data": {"type": "appAssetLibraryImages",
+            "id": image["id"], "attributes": {"uploaded": True}}})
+        c.call("POST", "/appAssetLibraryPlacements", {"data": {"type": "appAssetLibraryPlacements",
+            "attributes": {"placementType": "APP_SCREENSHOT", "placementGroup": "IPHONE_DUO_PROFILE"},
+            "relationships": {"image": {"data": {"type": "appAssetLibraryImages", "id": image["id"]}},
+                              "appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc_id}}}}})
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--issuer", required=True)
@@ -105,11 +129,17 @@ def main():
     if not (a.folder and a.display_type):
         p.error("FOLDER and DISPLAY_TYPE are needed unless --list")
     for lang, locale in LOCALES.items():
-        pngs = sorted(Path(a.folder).glob(f"{lang}-*.png"))
+        pngs = [f for folder in a.folder.split(",") for f in sorted(Path(folder).glob(f"{lang}-*"))
+                if f.suffix in (".png", ".jpg")]
         if not pngs or locale not in locs:
             print(f"{locale}: skipped ({'no localization' if pngs else 'no screenshots'})")
             continue
         loc_id = locs[locale]["id"]
+        if a.display_type == "IPHONE_DUO":
+            # shortcut: adds to what the version already has, so run it once on a fresh version; delete in App Store Connect to redo.
+            upload_duo(c, loc_id, pngs)
+            print(f"{locale}: {len(pngs)} iPhone Duo screenshots")
+            continue
         sets = c.call("GET", f"/appStoreVersionLocalizations/{loc_id}/appScreenshotSets?filter[screenshotDisplayType]={a.display_type}")["data"]
         if sets:
             set_id = sets[0]["id"]
