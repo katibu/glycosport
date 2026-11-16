@@ -65,9 +65,9 @@ Un projecte personal: tinc diabetis tipus 1 i el vaig fer per veure la glucosa d
 
 MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom i Garmin són marques dels seus propietaris. Glycosport no hi està afiliat.
 
-## whatsnew (230/4000)
+## whatsnew (336/4000)
 
-Millores d’accessibilitat. VoiceOver llegeix la glucosa en una sola frase, amb la franja i la tendència, i resumeix cada gràfica. El número de glucosa es veu sencer amb el text més gran, i els textos secundaris tenen més contrast.
+Preparada per a l’iPhone Duo: desplegat, la pantalla Ara mostra la glucosa i la gràfica en dues columnes. Millores d’accessibilitat. VoiceOver llegeix la glucosa en una sola frase, amb la franja i la tendència, i resumeix cada gràfica. El número de glucosa es veu sencer amb el text més gran, i els textos secundaris tenen més contrast.
 
 # es
 
@@ -125,9 +125,9 @@ Un proyecto personal: tengo diabetes tipo 1 y lo hice para ver la glucosa durant
 
 MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom y Garmin son marcas de sus propietarios. Glycosport no está afiliado a ellos.
 
-## whatsnew (228/4000)
+## whatsnew (337/4000)
 
-Mejoras de accesibilidad. VoiceOver lee la glucosa en una sola frase, con la franja y la tendencia, y resume cada gráfica. El número de glucosa se ve entero con el texto más grande, y los textos secundarios tienen más contraste.
+Preparada para el iPhone Duo: desplegado, la pantalla Ahora muestra la glucosa y la gráfica en dos columnas. Mejoras de accesibilidad. VoiceOver lee la glucosa en una sola frase, con la franja y la tendencia, y resume cada gráfica. El número de glucosa se ve entero con el texto más grande, y los textos secundarios tienen más contraste.
 
 # en
 
@@ -185,9 +185,9 @@ A personal project: I have type 1 diabetes and built it to see my glucose during
 
 MiniMed, CareLink, FreeStyle Libre, LibreLinkUp, Dexcom and Garmin are trademarks of their owners. Glycosport is not affiliated with them.
 
-## whatsnew (221/4000)
+## whatsnew (310/4000)
 
-Accessibility improvements. VoiceOver reads the glucose as one sentence, with the range and the trend, and sums up each chart. The glucose number stays whole at the largest text size, and secondary text has more contrast.
+Ready for iPhone Duo: unfolded, the Now screen shows glucose and the chart side by side. Accessibility improvements. VoiceOver reads the glucose as one sentence, with the range and the trend, and sums up each chart. The glucose number stays whole at the largest text size, and secondary text has more contrast.
 
 # Notes per a la revisió d'Apple
 
