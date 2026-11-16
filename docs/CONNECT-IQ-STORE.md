@@ -233,7 +233,7 @@ Captures a fer:
 - **Data Field:** la lectura d'exemple i la pantalla d'anotar CH. Per a aquesta última, toca el camp amb el ratolí. Si el simulador no respon al toc, inicia abans una activitat des del menú **Simulation**.
 - **Glance:** les pàgines de glucosa, mètriques, bomba i sensor (toca per passar de pàgina).
 
-Captures actuals del Data Field (`store/connect-iq/screenshots/`): Enduro 3 i fēnix 8, amb una lectura recent i una de fa 20 minuts, i Edge 840. Per a la lectura antiga, fes una còpia de `garmin/` i `garmin-shared/` i canvia el `ts` de `SampleReading.mc` a `now - 1200`. L'hero del Data Field porta la captura del fēnix 8.
+Captures actuals del Data Field (`store/connect-iq/screenshots/`): Enduro 3 i fēnix 8, amb una lectura recent i una de fa 20 minuts, i Edge 840. Per a la lectura antiga, fes una còpia de `garmin/` i `garmin-shared/` i canvia el `ts` de `SampleReading.mc` a `now - 1200`. L'hero del Data Field porta la captura del fēnix 8. Cada captura va dins de la imatge de l'aparell del simulador (`Devices/<model>/<model>.png`), a la posició de pantalla que dona el seu `simulator.json`.
 
 Fes-les com a mínim en un rellotge de pantalla MIP (Enduro 3 o Fenix 7) i en un d'AMOLED (Forerunner 965 o Venu 3). Aprofita-ho per comprovar que tot cap bé a la pantalla gran. Les pàgines del Glance s'escalen des del disseny de l'Enduro 3, i no s'han revisat visualment en pantalles de 390 a 454 px.
 
