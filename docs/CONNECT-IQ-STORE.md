@@ -233,6 +233,8 @@ Captures a fer:
 - **Data Field:** la lectura d'exemple i la pantalla d'anotar CH. Per a aquesta última, toca el camp amb el ratolí. Si el simulador no respon al toc, inicia abans una activitat des del menú **Simulation**.
 - **Glance:** les pàgines de glucosa, mètriques, bomba i sensor (toca per passar de pàgina).
 
+Captures actuals del Data Field (`store/connect-iq/screenshots/`): Enduro 3 i fēnix 8, amb una lectura recent i una de fa 20 minuts, i Edge 840. Per a la lectura antiga, fes una còpia de `garmin/` i `garmin-shared/` i canvia el `ts` de `SampleReading.mc` a `now - 1200`. L'hero del Data Field porta la captura del fēnix 8.
+
 Fes-les com a mínim en un rellotge de pantalla MIP (Enduro 3 o Fenix 7) i en un d'AMOLED (Forerunner 965 o Venu 3). Aprofita-ho per comprovar que tot cap bé a la pantalla gran. Les pàgines del Glance s'escalen des del disseny de l'Enduro 3, i no s'han revisat visualment en pantalles de 390 a 454 px.
 
 ## 7. Rellotges
@@ -245,6 +247,8 @@ Les dues apps declaren 29 rellotges rodons, tots amb l'API necessària:
 - **Forerunner:** 255, 255 Music, 255S, 255S Music, 265, 265S, 955, 965, 970
 - **Instinct:** Instinct 3 AMOLED (45 i 50 mm)
 - **Venu:** Venu 3 i 3S
+
+El Data Field també funciona en 13 Edge: 530, 540, 550, 830, 840, 850, 1030, 1030 Bontrager, 1030 Plus, 1040, 1050, Explore 2 i MTB. El Glance no, perquè els Edge no tenen glances. Els Edge 530, 540 i 550 no tenen pantalla tàctil: hi surt la glucosa, però no s'hi poden anotar CH ni insulina.
 
 L'Instinct 3 Solar queda fora: té una pantalla de 176 px amb una finestreta secundària, i caldria un disseny propi.
 
