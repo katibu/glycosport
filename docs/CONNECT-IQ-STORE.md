@@ -239,10 +239,10 @@ Fes-les com a mínim en un rellotge de pantalla MIP (Enduro 3 o Fenix 7) i en un
 
 ## 7. Rellotges
 
-Les dues apps declaren 29 rellotges rodons, tots amb l'API necessària:
+Les dues apps declaren 36 rellotges rodons, tots amb l'API necessària:
 
 - **Enduro:** Enduro 3
-- **Fenix:** Fenix 7, 7 Pro, 7S, 7S Pro, 7X, 7X Pro, Fenix 8 (43 i 47 mm), Fenix 8 Pro 47 mm, Fenix 8 Solar (47 i 51 mm), Fenix E
+- **Fenix:** Fenix 7, 7 Pro, 7S, 7S Pro, 7X, 7X Pro, Fenix 8 (43 i 47 mm), Fenix 8 Pro 47 mm, Fenix 8 Solar (47 i 51 mm), Fenix 9 (43 i 47 mm), Fenix 9 Pro (43, 47 i 51 mm), Fenix 9 Pro Solar (47 i 51 mm), Fenix E
 - **Epix:** Epix Pro (42, 47 i 51 mm)
 - **Forerunner:** 255, 255 Music, 255S, 255S Music, 265, 265S, 955, 965, 970
 - **Instinct:** Instinct 3 AMOLED (45 i 50 mm)
