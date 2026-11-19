@@ -26,3 +26,6 @@ CIQ_LOG.*
 
 # Strix security scan output
 strix_runs/
+
+# Signed packages ready to upload (App Store, Google Play, Connect IQ)
+release/
