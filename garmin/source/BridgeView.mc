@@ -1,5 +1,6 @@
 using Toybox.Graphics;
 using Toybox.Lang;
+using Toybox.Math;
 using Toybox.Activity;
 using Toybox.Application.Storage;
 using Toybox.Application.Properties;
@@ -172,7 +173,115 @@ class BridgeView extends WatchUi.DataField {
         // `tt` is the time left when the reading was taken; count down the minutes since.
         var tt = data["tt"] instanceof Lang.Number ? (data["tt"] as Lang.Number) - age / 60 : null;
         var color = GlucoseColor.forReading(data);
-        drawReading(dc, GlucoseDraw.text(data), data["trend"], tt, age / 60, state, color == Graphics.COLOR_WHITE ? ink : color);
+        var valueColor = color == Graphics.COLOR_WHITE ? ink : color;
+        // Edge: read from further away, so its own bolder layout; fields too small for it keep the watch layout.
+        var iob = data["iob"] instanceof Lang.Float || data["iob"] instanceof Lang.Number ? data["iob"] : null;
+        if (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_RECTANGLE
+            && drawEdgeReading(dc, GlucoseDraw.text(data), data["trend"], tt, iob, age / 60, state, valueColor)) {
+            return;
+        }
+        drawReading(dc, GlucoseDraw.text(data), data["trend"], tt, age / 60, state, valueColor);
+    }
+
+    // Edge layout, after cyclists' feedback: the biggest bold number that fits, solid arrows like Garmin's
+    // ascent/descent fields, one info line (age | IOB, or the temporary target without IOB) and larger
+    // CH/insulin buttons at the edges. Returns false when the field is too small for it.
+    private function drawEdgeReading(dc as Graphics.Dc, glucose, trend, temporaryTarget, iob, ageMinutes, state, valueColor) as Lang.Boolean {
+        var width = dc.getWidth();
+        var height = dc.getHeight();
+        var stale = state == STATE_STALE;
+        var number = stale ? "--" : glucose;
+        var extra = iob != null
+            ? "IOB " + iob.toFloat().format("%.2f") + " U"
+            : Lang.format(localized(Rez.Strings.TemporaryTarget), [temporaryTargetText(temporaryTarget)]);
+        var age = Lang.format(localized(Rez.Strings.ReadingAge), [ageMinutes]);
+        // Longest first; a stale reading keeps its value in the info line.
+        var infos = stale
+            ? [glucose + "  " + Lang.format(localized(Rez.Strings.StaleReadingAge), [ageMinutes]), glucose + "  " + age, glucose + "  " + ageMinutes + "m"]
+            : [age + "  |  " + extra, age, ageMinutes + "m"];
+        _k = width / 240.0 < 1.3 ? 1.3 : width / 240.0;
+        var iconZone = px(34);   // width kept free for each button
+        var iconHeight = px(18);
+        var gap = px(3);
+        var numberFonts = [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD];
+        var infoFonts = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        // The whole info line first (a smaller font before a shorter text), then the biggest number that fits.
+        for (var i = 0; i < infos.size(); i += 1) {
+        for (var n = 0; n < numberFonts.size(); n += 1) {
+            var font = numberFonts[n];
+            var numberHeight = Graphics.getFontAscent(font);
+            var size = numberHeight * 0.36;
+            var numberWidth = dc.getTextWidthInPixels(number, font);
+            var groupWidth = numberWidth + (stale ? 0 : px(10) + size * 2.4);
+            if (groupWidth > width * 0.94) { continue; }
+            for (var f = 0; f < infoFonts.size(); f += 1) {
+                var infoFont = infoFonts[f];
+                var line = Graphics.getFontAscent(infoFont) + px(2);
+                var total = numberHeight + gap + (line > iconHeight ? line : iconHeight);
+                if (total > height * 0.96) { continue; }
+                if (dc.getTextWidthInPixels(infos[i], infoFont) + px(6) > width - 2 * iconZone) { continue; }
+                var info = infos[i];
+
+                var top = (height - total) / 2;
+                var numberY = top + numberHeight / 2;
+                var rowY = top + numberHeight + gap + (line > iconHeight ? line : iconHeight) / 2;
+                var numberX = (width - groupWidth) / 2 + numberWidth / 2;
+                dc.setColor(stale ? ink : valueColor, paper);
+                dc.drawText(stale ? width / 2 : numberX, numberY, font, number, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                if (!stale) {
+                    solidArrow(dc, trend, numberX + numberWidth / 2 + px(10) + size * 1.2, numberY, size, valueColor);
+                }
+                if (state == STATE_RECENT) {
+                    dc.setColor(ink, paper);
+                    dc.drawText(width / 2, rowY, infoFont, info, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                } else {
+                    var box = dc.getTextDimensions(info, infoFont);
+                    dc.setColor(Graphics.COLOR_ORANGE, paper);
+                    dc.fillRoundedRectangle(width / 2 - box[0] / 2 - px(3), rowY - box[1] / 2, box[0] + px(6), box[1], px(3));
+                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                    dc.drawText(width / 2, rowY, infoFont, info, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                }
+                // At the edges, where the whole left/right halves are already the tap targets.
+                drawCarbohydrateAction(dc, px(17), rowY);
+                drawInsulinAction(dc, width - px(14), rowY);
+                return true;
+            }
+        }
+        }
+        return false;
+    }
+
+    // A filled arrow like the ascent/descent icons of Garmin's own fields; `size` is half its length.
+    private function solidArrow(dc as Graphics.Dc, trend, x, y, size, color) as Void {
+        var angle = 1.5708;   // flat, pointing right
+        var count = 1;
+        if (trend != null) {
+            if (trend.equals("down") || trend.equals("doubleDown")) { angle = 0.0; }
+            if (trend.equals("up") || trend.equals("doubleUp")) { angle = 3.1416; }
+            if (trend.equals("downRight")) { angle = 0.7854; }
+            if (trend.equals("upRight")) { angle = 2.3562; }
+            if (trend.equals("doubleDown") || trend.equals("doubleUp")) { count = 2; }
+        }
+        var shaft = size * 0.22;
+        var headHalf = size * 0.55;
+        var headLength = size * 0.9;
+        // The arrow pointing down, then turned: x' = x cos a + y sin a, y' = -x sin a + y cos a.
+        var shape = [[-shaft, -size], [shaft, -size], [shaft, size - headLength], [headHalf, size - headLength],
+                     [0, size], [-headHalf, size - headLength], [-shaft, size - headLength]];
+        var cos = Math.cos(angle);
+        var sin = Math.sin(angle);
+        var offset = count == 2 ? headHalf + px(2) : 0;
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        for (var a = 0; a < count; a += 1) {
+            var cx = x + (count == 2 ? (a == 0 ? -offset : offset) : 0);
+            var points = [];
+            for (var i = 0; i < shape.size(); i += 1) {
+                var px0 = shape[i][0];
+                var py0 = shape[i][1];
+                points.add([cx + px0 * cos + py0 * sin, y - px0 * sin + py0 * cos]);
+            }
+            dc.fillPolygon(points);
+        }
     }
 
     private function drawNoData(dc as Graphics.Dc) as Void {
