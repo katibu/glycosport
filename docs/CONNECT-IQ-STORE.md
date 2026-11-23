@@ -248,7 +248,7 @@ Les dues apps declaren 36 rellotges rodons, tots amb l'API necessària:
 - **Instinct:** Instinct 3 AMOLED (45 i 50 mm)
 - **Venu:** Venu 3 i 3S
 
-El Data Field també funciona en 13 Edge: 530, 540, 550, 830, 840, 850, 1030, 1030 Bontrager, 1030 Plus, 1040, 1050, Explore 2 i MTB. El Glance no, perquè els Edge no tenen glances. Els Edge 530, 540 i 550 no tenen pantalla tàctil: hi surt la glucosa, però no s'hi poden anotar CH ni insulina.
+El Data Field també funciona en 14 Edge: 530, 540, 550, 830, 840, 850, 1030, 1030 Bontrager, 1030 Plus, 1040, 1050, 1060, Explore 2 i MTB. El Glance no, perquè els Edge no tenen glances. Els Edge 530, 540 i 550 no tenen pantalla tàctil: hi surt la glucosa, però no s'hi poden anotar CH ni insulina.
 
 L'Instinct 3 Solar queda fora: té una pantalla de 176 px amb una finestreta secundària, i caldria un disseny propi.
 
