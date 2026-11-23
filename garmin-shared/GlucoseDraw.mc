@@ -38,14 +38,16 @@ module GlucoseDraw {
             dc.drawLine(endX, endY, endX - head * 1.3, endY - direction * head * 0.3);
             dc.drawLine(endX, endY, endX - head * 0.3, endY - direction * head * 1.3);
         } else {
+            // A fast change is two whole arrows side by side (↓↓), narrower than the diagonal arrow.
+            var tip = doubleArrow ? head * 0.75 : head;
+            var offset = doubleArrow ? tip + pen * 1.5 : 0;
             var endY = y + direction * size;
-            dc.drawLine(x, y - direction * size, x, endY);
-            dc.drawLine(x, endY, x - head, endY - direction * head);
-            dc.drawLine(x, endY, x + head, endY - direction * head);
-            if (doubleArrow) {
-                var secondY = endY - direction * size * 0.5;
-                dc.drawLine(x, secondY, x - head, secondY - direction * head);
-                dc.drawLine(x, secondY, x + head, secondY - direction * head);
+            // The first arrow stays where a single one goes, so it keeps the same gap to the number.
+            for (var i = 0; i <= (doubleArrow ? 2 : 0); i += 2) {
+                var ax = x + i * offset;
+                dc.drawLine(ax, y - direction * size, ax, endY);
+                dc.drawLine(ax, endY, ax - tip, endY - direction * tip);
+                dc.drawLine(ax, endY, ax + tip, endY - direction * tip);
             }
         }
         dc.setPenWidth(1);
