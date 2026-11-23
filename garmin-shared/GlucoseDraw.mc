@@ -42,8 +42,8 @@ module GlucoseDraw {
             var tip = doubleArrow ? head * 0.75 : head;
             var offset = doubleArrow ? tip + pen * 1.5 : 0;
             var endY = y + direction * size;
-            // The first arrow stays where a single one goes, so it keeps the same gap to the number.
-            for (var i = 0; i <= (doubleArrow ? 2 : 0); i += 2) {
+            // Centred on x, so the pair is no wider than the diagonal arrow (the glance has little room on its right).
+            for (var i = doubleArrow ? -1 : 0; i <= (doubleArrow ? 1 : 0); i += 2) {
                 var ax = x + i * offset;
                 dc.drawLine(ax, y - direction * size, ax, endY);
                 dc.drawLine(ax, endY, ax - tip, endY - direction * tip);

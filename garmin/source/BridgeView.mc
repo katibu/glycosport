@@ -461,7 +461,9 @@ class BridgeView extends WatchUi.DataField {
         dc.drawText(stale ? width / 2 : glucoseX, glucoseY, glucoseFont, number, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         if (!stale) {
-            GlucoseDraw.trendArrow(dc, trend, compact ? width * 0.60 : arrowX, glucoseY, compact ? 10 : arrowSize, px(4), valueColor);
+            // Two arrows reach further left than one: move the pair right so it keeps its gap to the number.
+            var pairShift = (trend instanceof Lang.String && trend.find("double") != null) ? (compact ? 10 : arrowSize) * 0.35 : 0;
+            GlucoseDraw.trendArrow(dc, trend, (compact ? width * 0.60 : arrowX) + pairShift, glucoseY, compact ? 10 : arrowSize, px(4), valueColor);
         }
 
         if (compact) {
