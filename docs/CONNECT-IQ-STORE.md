@@ -77,7 +77,11 @@ Tots dos textos deixen clar que:
 > • Mostra l'objectiu temporal de la bomba quan és actiu. És un paràmetre de MiniMed Mobile, i per tant només surt amb Medtronic.
 > • Envia al telèfon la freqüència cardíaca, el desnivell, la velocitat i la posició de l'activitat, perquè l'app Glycosport en guardi la sessió amb la glucosa.
 >
-> Necessita l'app Glycosport al telèfon (iPhone o Android) i l'app Garmin Connect. Les lectures arriben de Medtronic (provat amb la MiniMed 780G): a l'iPhone, del teu compte de CareLink; a Android, de la notificació de MiniMed Mobile al mateix telèfon. En beta, també de FreeStyle Libre (LibreLinkUp) i de Dexcom (Dexcom Share), a l'iPhone i a Android.
+> Necessita l'app Glycosport al telèfon i l'app Garmin Connect.
+> iPhone: https://apps.apple.com/app/id6817328267
+> Android: https://play.google.com/store/apps/details?id=com.katibu.glycosport
+>
+> Les lectures arriben de Medtronic (provat amb la MiniMed 780G): a l'iPhone, del teu compte de CareLink; a Android, de la notificació de MiniMed Mobile al mateix telèfon. En beta, també de FreeStyle Libre (LibreLinkUp) i de Dexcom (Dexcom Share), a l'iPhone i a Android.
 >
 > Informatiu i només de lectura. No és un dispositiu mèdic, no controla la bomba i no substitueix les seves alarmes. No l'utilitzis per prendre decisions de tractament ni de dosis d'insulina.
 >
@@ -98,7 +102,11 @@ Tots dos textos deixen clar que:
 > • Muestra el objetivo temporal de la bomba cuando está activo. Es un parámetro de MiniMed Mobile, por lo que solo aparece con Medtronic.
 > • Envía al teléfono la frecuencia cardíaca, el desnivel, la velocidad y la posición de la actividad, para que la app Glycosport guarde la sesión con la glucosa.
 >
-> Necesita la app Glycosport en el teléfono (iPhone o Android) y la app Garmin Connect. Las lecturas llegan de Medtronic (probado con la MiniMed 780G): en iPhone, de tu cuenta de CareLink; en Android, de la notificación de MiniMed Mobile en el mismo teléfono. En beta, también de FreeStyle Libre (LibreLinkUp) y de Dexcom (Dexcom Share), en iPhone y en Android.
+> Necesita la app Glycosport en el teléfono y la app Garmin Connect.
+> iPhone: https://apps.apple.com/app/id6817328267
+> Android: https://play.google.com/store/apps/details?id=com.katibu.glycosport
+>
+> Las lecturas llegan de Medtronic (probado con la MiniMed 780G): en iPhone, de tu cuenta de CareLink; en Android, de la notificación de MiniMed Mobile en el mismo teléfono. En beta, también de FreeStyle Libre (LibreLinkUp) y de Dexcom (Dexcom Share), en iPhone y en Android.
 >
 > Informativo y solo de lectura. No es un dispositivo médico, no controla la bomba y no sustituye sus alarmas. No lo utilices para tomar decisiones de tratamiento ni de dosis de insulina.
 >
@@ -119,7 +127,11 @@ Tots dos textos deixen clar que:
 > • Shows the pump's temporary target when it is active. It is a MiniMed Mobile setting, so it appears with Medtronic only.
 > • Sends heart rate, climb, speed and position to the phone, so the Glycosport app saves the session together with glucose.
 >
-> Requires the Glycosport app on your phone (iPhone or Android) and the Garmin Connect app. Readings come from Medtronic (tested with the MiniMed 780G): on iPhone, from your CareLink account; on Android, from the MiniMed Mobile notification on the same phone. In beta, also from FreeStyle Libre (LibreLinkUp) and Dexcom (Dexcom Share), on iPhone and Android.
+> Requires the Glycosport app on your phone and the Garmin Connect app.
+> iPhone: https://apps.apple.com/app/id6817328267
+> Android: https://play.google.com/store/apps/details?id=com.katibu.glycosport
+>
+> Readings come from Medtronic (tested with the MiniMed 780G): on iPhone, from your CareLink account; on Android, from the MiniMed Mobile notification on the same phone. In beta, also from FreeStyle Libre (LibreLinkUp) and Dexcom (Dexcom Share), on iPhone and Android.
 >
 > Informational and read-only. Not a medical device; it does not control the pump or replace its alarms. Do not use it to make treatment or insulin-dosing decisions.
 >
@@ -146,7 +158,11 @@ Tots dos textos deixen clar que:
 >
 > Les pàgines de mètriques, bomba i sensor fan servir dades de CareLink, i per tant només s'omplen amb l'iPhone i CareLink. Amb MiniMed Mobile, LibreLinkUp o Dexcom Share es mostren la glucosa i la tendència.
 >
-> Necessita l'app Glycosport al telèfon (iPhone o Android) i l'app Garmin Connect. Les lectures arriben de Medtronic (provat amb la MiniMed 780G): a l'iPhone, del teu compte de CareLink; a Android, de la notificació de MiniMed Mobile al mateix telèfon. En beta, també de FreeStyle Libre (LibreLinkUp) i de Dexcom (Dexcom Share), a l'iPhone i a Android.
+> Necessita l'app Glycosport al telèfon i l'app Garmin Connect.
+> iPhone: https://apps.apple.com/app/id6817328267
+> Android: https://play.google.com/store/apps/details?id=com.katibu.glycosport
+>
+> Les lectures arriben de Medtronic (provat amb la MiniMed 780G): a l'iPhone, del teu compte de CareLink; a Android, de la notificació de MiniMed Mobile al mateix telèfon. En beta, també de FreeStyle Libre (LibreLinkUp) i de Dexcom (Dexcom Share), a l'iPhone i a Android.
 >
 > Informatiu i només de lectura. No és un dispositiu mèdic, no controla la bomba i no substitueix les seves alarmes. No l'utilitzis per prendre decisions de tractament ni de dosis d'insulina.
 >
@@ -171,7 +187,11 @@ Tots dos textos deixen clar que:
 >
 > Las páginas de métricas, bomba y sensor usan datos de CareLink, por lo que solo se rellenan con iPhone y CareLink. Con MiniMed Mobile, LibreLinkUp o Dexcom Share se muestran la glucosa y la tendencia.
 >
-> Necesita la app Glycosport en el teléfono (iPhone o Android) y la app Garmin Connect. Las lecturas llegan de Medtronic (probado con la MiniMed 780G): en iPhone, de tu cuenta de CareLink; en Android, de la notificación de MiniMed Mobile en el mismo teléfono. En beta, también de FreeStyle Libre (LibreLinkUp) y de Dexcom (Dexcom Share), en iPhone y en Android.
+> Necesita la app Glycosport en el teléfono y la app Garmin Connect.
+> iPhone: https://apps.apple.com/app/id6817328267
+> Android: https://play.google.com/store/apps/details?id=com.katibu.glycosport
+>
+> Las lecturas llegan de Medtronic (probado con la MiniMed 780G): en iPhone, de tu cuenta de CareLink; en Android, de la notificación de MiniMed Mobile en el mismo teléfono. En beta, también de FreeStyle Libre (LibreLinkUp) y de Dexcom (Dexcom Share), en iPhone y en Android.
 >
 > Informativo y solo de lectura. No es un dispositivo médico, no controla la bomba y no sustituye sus alarmas. No lo utilices para tomar decisiones de tratamiento ni de dosis de insulina.
 >
@@ -196,7 +216,11 @@ Tots dos textos deixen clar que:
 >
 > The metrics, pump and sensor pages use CareLink data, so they are filled only on iPhone with CareLink. With MiniMed Mobile, LibreLinkUp or Dexcom Share they show glucose and trend.
 >
-> Requires the Glycosport app on your phone (iPhone or Android) and the Garmin Connect app. Readings come from Medtronic (tested with the MiniMed 780G): on iPhone, from your CareLink account; on Android, from the MiniMed Mobile notification on the same phone. In beta, also from FreeStyle Libre (LibreLinkUp) and Dexcom (Dexcom Share), on iPhone and Android.
+> Requires the Glycosport app on your phone and the Garmin Connect app.
+> iPhone: https://apps.apple.com/app/id6817328267
+> Android: https://play.google.com/store/apps/details?id=com.katibu.glycosport
+>
+> Readings come from Medtronic (tested with the MiniMed 780G): on iPhone, from your CareLink account; on Android, from the MiniMed Mobile notification on the same phone. In beta, also from FreeStyle Libre (LibreLinkUp) and Dexcom (Dexcom Share), on iPhone and Android.
 >
 > Informational and read-only. Not a medical device; it does not control the pump or replace its alarms. Do not use it to make treatment or insulin-dosing decisions.
 >
