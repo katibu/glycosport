@@ -25,7 +25,8 @@ def t(ca, es, en, tag="span", cls=""):
 WATCHES = [
     ("Enduro", ["Enduro 3"]),
     ("fēnix", ["fēnix 7 / 7S / 7X", "fēnix 7 Pro / 7S Pro / 7X Pro", "fēnix 8 (43/47 mm)", "fēnix 8 Pro 47 mm",
-               "fēnix 8 Solar (47/51 mm)", "fēnix E"]),
+               "fēnix 8 Solar (47/51 mm)", "fēnix 9 (43/47 mm)", "fēnix 9 Pro (43/47/51 mm)",
+               "fēnix 9 Pro Solar (47/51 mm)", "fēnix E"]),
     ("epix", ["epix Pro (42/47/51 mm)"]),
     ("Forerunner", ["Forerunner 255 / 255S", "Forerunner 255 Music / 255S Music", "Forerunner 265 / 265S",
                     "Forerunner 955", "Forerunner 965", "Forerunner 970"]),
@@ -38,7 +39,7 @@ WATCHES = [
 EDGES = [
     ("Edge 500", ["Edge 530", "Edge 540 / 540 Solar", "Edge 550"]),
     ("Edge 800", ["Edge 830", "Edge 840 / 840 Solar", "Edge 850"]),
-    ("Edge 1000", ["Edge 1030", "Edge 1030 Bontrager", "Edge 1030 Plus", "Edge 1040 / 1040 Solar", "Edge 1050"]),
+    ("Edge 1000", ["Edge 1030", "Edge 1030 Bontrager", "Edge 1030 Plus", "Edge 1040 / 1040 Solar", "Edge 1050", "Edge 1060"]),
     ("Edge Explore, MTB", ["Edge Explore 2", "Edge MTB"]),
 ]
 
@@ -1007,16 +1008,16 @@ LANDING = f"""{nav("#guia", GUIDE_LINK)}
           </ul>
           <div class="watches" id="rellotges">
             <h3>{t("Rellotges i Edge Garmin compatibles", "Relojes y Edge Garmin compatibles", "Compatible Garmin watches and Edge")}</h3>
-            {t("El Glance i el Data Field funcionen en aquests 29 models.", "El Glance y el Data Field funcionan en estos 29 modelos.", "The Glance and the Data Field run on these 29 models.", "p")}
+            {t("El Glance i el Data Field funcionen en aquests 36 models.", "El Glance y el Data Field funcionan en estos 36 modelos.", "The Glance and the Data Field run on these 36 models.", "p")}
             <details class="models">
-              <summary>{t("Veure els 29 models", "Ver los 29 modelos", "See the 29 models")} <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
+              <summary>{t("Veure els 36 models", "Ver los 36 modelos", "See the 36 models")} <span>Enduro, fēnix, epix, Forerunner, Instinct 3 AMOLED, Venu 3</span></summary>
               <div class="families">{watch_list()}</div>
             </details>
-            {t("El Data Field també funciona en 13 ciclocomputadors Edge. Als Edge 530, 540 i 550, sense pantalla tàctil, mostra la glucosa però no s'hi poden registrar hidrats ni insulina.",
-               "El Data Field también funciona en 13 ciclocomputadores Edge. En los Edge 530, 540 y 550, sin pantalla táctil, muestra la glucosa pero no se pueden registrar hidratos ni insulina.",
-               "The Data Field also runs on 13 Edge bike computers. On the Edge 530, 540 and 550, which have no touchscreen, it shows glucose but carbs and insulin can't be logged.", "p")}
+            {t("El Data Field també funciona en 14 ciclocomputadors Edge. Als Edge 530, 540 i 550, sense pantalla tàctil, mostra la glucosa però no s'hi poden registrar hidrats ni insulina.",
+               "El Data Field también funciona en 14 ciclocomputadores Edge. En los Edge 530, 540 y 550, sin pantalla táctil, muestra la glucosa pero no se pueden registrar hidratos ni insulina.",
+               "The Data Field also runs on 14 Edge bike computers. On the Edge 530, 540 and 550, which have no touchscreen, it shows glucose but carbs and insulin can't be logged.", "p")}
             <details class="models">
-              <summary>{t("Veure els 13 Edge", "Ver los 13 Edge", "See the 13 Edge models")} <span>Edge 530–1050, Explore 2, MTB</span></summary>
+              <summary>{t("Veure els 14 Edge", "Ver los 14 Edge", "See the 14 Edge models")} <span>Edge 530–1060, Explore 2, MTB</span></summary>
               <div class="families">{watch_list(EDGES)}</div>
             </details>
             {t("Previst: rellotges Suunto i COROS. Estic mirant si s'hi pot fer l'equivalent del Glance i del Data Field.",
