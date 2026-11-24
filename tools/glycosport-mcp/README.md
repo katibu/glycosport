@@ -18,7 +18,9 @@ Només descriu el que ha passat: no recomana dosis ni tractament.
   ⚙ → **Exporta l'original** (descarrega un .zip). Desa'ls a la mateixa carpeta que
   l'exportació de Glycosport, o a la carpeta que indiquis a `GLYCOSPORT_FIT`.
 
-No cal instal·lar cap paquet: són dos fitxers, `server.py` i `fit.py`.
+No cal instal·lar cap paquet: són tres fitxers, `server.py`, `fit.py` i `garmin.py`.
+Amb la teva clau personal de Garmin (més avall) l'MCP baixa els FIT sol i llegeix les
+dades diàries; sense clau, funciona igual amb els fitxers que hi desis a mà.
 
 ## On és la teva exportació
 
@@ -78,6 +80,7 @@ claude mcp add glycosport --env GLYCOSPORT_EXPORT=$HOME/Downloads -- python3 /Us
 | `sessio` | El mateix que `resposta_glucosa`, més la corba de glucosa minut a minut fins una hora després. |
 | `compara_sessions` | Glucosa i esforç de diverses sessions alhora (per id o les últimes N). |
 | `carrega_entrenament` | Càrrega diària (TRIMP, calculada amb la freqüència cardíaca) i la seva evolució: forma física (CTL, 42 dies), fatiga (ATL, 7 dies) i equilibri (TSB). |
+| `dades_diaries` | Amb la clau personal de Garmin: per dia, hores i puntuació de son, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. Fins a 31 dies. |
 | `patrons` | Entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat, la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. |
 
 A `resposta_glucosa`, `sessio` i `compara_sessions`, el bloc **esforç** inclou la FC
@@ -97,13 +100,50 @@ Franja en rang: 70–180 mg/dL.
 - «Amb quina glucosa d'inici he tingut menys hipoglucèmies?»
 - «Com està la meva càrrega d'entrenament aquest mes? Les sessions amb més TRIMP per hora baixen més la glucosa?»
 
-No es connecta al compte de Garmin Connect: des del març del 2026 Garmin bloqueja
-els programes no oficials que hi entren. Les dades de Garmin arriben pels fitxers FIT
-que tu descarregues.
+## La teva clau personal de Garmin (opcional)
+
+Des de l'octubre del 2026 Garmin dona a cada usuari una clau personal, gratuïta i
+només de lectura, per a les seves pròpies dades. Amb la clau desada, l'MCP:
+
+- baixa sol els fitxers de les activitats dels últims 30 dies a la carpeta dels FIT
+  (com a molt un cop per hora, quan fas servir una eina; els que ja hi són no es
+  tornen a demanar);
+- et dona l'eina `dades_diaries` (son, HRV nocturna, FC en repòs, estrès, Body Battery).
+
+1. Crea la clau: entra a Garmin Connect al web i segueix els
+   [passos de Garmin](https://developer.garmin.com/gc-developer-program/personal/personal-api/)
+   (Personal API Key → Create Key). Garmin te la mostra una sola vegada. Llegeix les
+   condicions que acceptes: la clau és només per a tu i per a eines que fas servir tu.
+2. Desa-la en un fitxer que només contingui la clau. Al Mac, amb la clau copiada:
+
+```bash
+mkdir -p ~/.config/garmin && pbpaste > ~/.config/garmin/connect-personal-api-key && chmod 600 ~/.config/garmin/connect-personal-api-key
+```
+
+3. Ja està: la propera vegada que facis una pregunta, l'MCP baixa les activitats.
+   Si vols baixar-les a mà, més dies enrere o veure què porta cada fitxer:
+
+```bash
+python3 garmin.py 90
+```
+
+Per a cada activitat diu què en llegeix l'MCP: registres, intervals R-R i resum. Per
+veure el mateix d'un fitxer que has exportat a mà: `python3 garmin.py fitxer.zip`.
+
+La clau és com una contrasenya: no l'escriguis a cap conversa amb l'assistent ni la
+posis a `claude_desktop_config.json`. El servidor la llegeix del fitxer i l'envia
+únicament a Garmin. La clau caduca (30 dies a un any, tu tries) i es pot esborrar a
+Garmin Connect quan vulguis; quan caduca o l'esborres, l'MCP continua amb els fitxers
+que ja té. Per tornar a no connectar-se a Garmin, esborra el fitxer de la clau.
+
+La glucosa no és al FIT: el Data Field no hi escriu res. Sempre surt de l'exportació
+de Glycosport.
 
 ## Privadesa
 
-El servidor funciona a l'ordinador i només llegeix el fitxer que hi has desat. Quan
+El servidor funciona a l'ordinador i llegeix els fitxers que hi has desat. Només si
+hi ha una clau personal de Garmin es connecta a Garmin, i a ningú més, per llegir les
+teves activitats i dades diàries. Quan
 l'assistent fa servir una eina, el resultat (amb valors de glucosa) s'envia al
 servei d'IA amb què parles, com qualsevol altra cosa que escrius a la conversa.
 

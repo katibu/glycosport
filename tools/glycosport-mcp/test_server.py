@@ -40,6 +40,9 @@ rr = [600 + (k % 3) * 10 for k in range(400)]
 (folder / "tirada.fit").write_bytes(fit_bytes(datetime(2026, 10, 1, 8, 1, tzinfo=timezone.utc), 60, 140, 18, 3.0, 200, rr))
 (folder / "altra.fit").write_bytes(fit_bytes(datetime(2026, 9, 28, 18, 0, tzinfo=timezone.utc), 30, 130, 22, 2.5, 180, rr))
 os.environ.update(GLYCOSPORT_EXPORT=str(folder), GLYCOSPORT_FC_MAX="190", GLYCOSPORT_FC_REPOS="55")
+import garmin
+garmin.KEY_FILE = folder / "no-key"   # the tests never read a real key or call Garmin
+os.environ.pop("GARMIN_PERSONAL_API_KEY", None)
 import server
 
 r = server.tool_response({"id": "2026-10-01T08:00:00Z"})
@@ -93,4 +96,40 @@ a = server.tool_response({"id": "2026-10-01T08:00:00Z"})
 assert (a["glucosa_inici"], a["glucosa_minima"], a["glucosa_final"]) == (160, 64, 100), a
 assert a["anotacions"][0]["glucosa"] == 68, a["anotacions"]
 assert a["esport"] == "córrer" and a["esforç"]["fitxer_fit"] in ("tirada.fit", "tirada.zip"), a
+
+# Garmin Personal API (stubbed): the server downloads new activities itself, the key only goes to
+# the token call (once), and a file already there is not downloaded again.
+calls = []
+def fake_request(path, authorization, method="GET", accept="application/json"):
+    calls.append((path.split("?")[0], authorization))
+    if path.endswith("/token"):
+        return b"jwt\n"
+    if "search/activities" in path:
+        return json.dumps([{"activityId": 123}]).encode()
+    if "dailysummaries" in path:
+        return json.dumps({"data": [{"calendarDate": "2026-10-01", "heartRate": {"restingValue": 48},
+                                     "stress": {"avgLevel": 30}, "bodyBattery": {"minValue": 20, "maxValue": 90}}]}).encode()
+    if "sleep-service" in path:
+        return json.dumps([{"calendarDate": "2026-10-01", "sleepTimeSeconds": 27000, "sleepScores": {"overall": {"value": 80}}}]).encode()
+    if "hrv-service" in path:
+        return json.dumps({"hrvSummaries": [{"calendarDate": "2026-10-02", "lastNightAvg": 55, "status": "BALANCED"}]}).encode()
+    return (folder / "tirada.zip").read_bytes()
+garmin.request = fake_request
+api_folder = Path(tempfile.mkdtemp())
+os.environ.update(GLYCOSPORT_FIT=str(api_folder), GARMIN_PERSONAL_API_KEY="k")
+server._synced = 0
+assert not list(api_folder.glob("*.zip"))
+assert [s["font"] for s in server.tool_list({})["sessions"]] == ["Glycosport + FIT"] and (api_folder / "garmin-123.zip").exists()
+garmin.download(30)
+assert [c for c in calls if c[1] == "ApiKey k"] == [("/personalapitoken-service/personal-api/personal-api-key/token", "ApiKey k")]
+assert server.tool_daily({"dies": 400})["dies"] == [
+    {"dia": "2026-10-01", "fc_repos": 48, "estres_mitja": 30, "body_battery_min": 20, "body_battery_max": 90,
+     "son_hores": 7.5, "son_puntuacio": 80},
+    {"dia": "2026-10-02", "hrv_nit_ms": 55, "hrv_estat": "BALANCED"}]
+assert sum(c == ("/download-service/files/activity/123", "Bearer jwt") for c in calls) == 1, calls
+line = garmin.describe((api_folder / "garmin-123.zip").read_bytes())[0]
+assert "361 registres" in line and "fc" in line and "400 intervals R-R" in line, line
+with zipfile.ZipFile(api_folder / "gpx.zip", "w") as z:   # an activity uploaded as GPX has no FIT inside
+    z.writestr("123.gpx", "<gpx/>")
+assert garmin.describe((api_folder / "gpx.zip").read_bytes()) == ["sense fitxer FIT"]
 print("ok")

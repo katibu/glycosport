@@ -3,7 +3,8 @@
 
 Reads the JSON that Glycosport exports (Settings → Export sessions → full JSON)
 and, optionally, Garmin activity FIT files (Garmin Connect → activity → Export
-original). It describes how glucose responded to each session alongside effort,
+original). With a Garmin personal API key (see garmin.py) it downloads those files
+itself and reads the daily data (sleep, HRV, stress, Body Battery). It describes how glucose responded to each session alongside effort,
 heart rate, temperature, power and HRV. It never suggests doses or treatment.
 
 No dependencies: plain Python 3.9+, MCP over stdio (newline-delimited JSON-RPC).
@@ -14,14 +15,17 @@ Environment:
   GLYCOSPORT_FC_MAX   maximum heart rate (default: highest value seen in the data)
   GLYCOSPORT_FC_REPOS resting heart rate (default 60)
 """
+import contextlib
 import json
 import math
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import fit
+import garmin
 
 LOW, HIGH = 70, 180
 AFTER = timedelta(hours=1)
@@ -94,6 +98,23 @@ def fit_activities(folder):
     return out
 
 
+_synced = 0.0
+
+
+def sync_garmin():
+    """New Garmin activities into the FIT folder, at most once an hour. Never fails a tool:
+    without a key or a connection the files already there are used."""
+    global _synced
+    if time.time() - _synced < 3600:
+        return
+    _synced = time.time()
+    try:
+        with contextlib.redirect_stdout(sys.stderr):   # stdout is the MCP channel
+            garmin.download(30)
+    except Exception:
+        pass
+
+
 def load():
     path = export_path()
     data = json.loads(path.read_text())
@@ -103,6 +124,7 @@ def load():
                for s in map(long_keys, data.get("activitySamples", []))]
     events = [dict(e, _t=parse(e["timestamp"]), _start=parse(e["sessionStart"]))
               for e in map(long_keys, data.get("interventions", []))]
+    sync_garmin()
     fits = fit_activities(Path(os.environ.get("GLYCOSPORT_FIT", str(path.parent))).expanduser())
     fits = list({f["start"]: f for f in fits}.values())   # the same activity as .zip and .fit counts once
 
@@ -459,6 +481,12 @@ def tool_patterns(args):
     }
 
 
+def tool_daily(args):
+    until = date.today()
+    since = until - timedelta(days=max(1, min(int(args.get("dies", 14)), 31)) - 1)
+    return {"font": "Garmin Connect (clau personal)", "dies": garmin.daily(since, until)}
+
+
 NOTE = "Només descriptiu: no recomana dosis ni tractament. Glucosa en mg/dL; franja 70–180."
 ID = {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "Id de la sessió (hora d'inici ISO)"}}}
 TOOLS = {
@@ -477,6 +505,8 @@ TOOLS = {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies a retornar (per defecte 42)"}}}),
     "patrons": (tool_patterns, "Patrons entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat (TRIMP/h), la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. " + NOTE, {
         "type": "object", "properties": {"minuts_minims": {"type": "integer", "description": "Durada mínima de les sessions (per defecte 20)"}}}),
+    "dades_diaries": (tool_daily, "Dades diàries de Garmin Connect (cal la clau personal de Garmin): hores i puntuació de son, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. " + NOTE, {
+        "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 14, màxim 31)"}}}),
 }
 
 
@@ -489,7 +519,7 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.2.0"},
+                "serverInfo": {"name": "glycosport", "version": "0.3.0"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}
