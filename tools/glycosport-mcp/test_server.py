@@ -1,6 +1,6 @@
 """Smallest check that fails if the analysis breaks: python3 test_server.py"""
 import json, os, struct, tempfile
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 EPOCH = datetime(1989, 12, 31, tzinfo=timezone.utc)
@@ -110,7 +110,8 @@ def fake_request(path, authorization, method="GET", accept="application/json"):
         return json.dumps({"data": [{"calendarDate": "2026-10-01", "heartRate": {"restingValue": 48},
                                      "stress": {"avgLevel": 30}, "bodyBattery": {"minValue": 20, "maxValue": 90}}]}).encode()
     if "sleep-service" in path:
-        return json.dumps([{"calendarDate": "2026-10-01", "sleepTimeSeconds": 27000, "sleepScores": {"overall": {"value": 80}}}]).encode()
+        return json.dumps([{"calendarDate": "2026-10-01", "sleepTimeSeconds": 27000, "sleepScores": {"overall": {"value": 80}}},
+                           {"calendarDate": None}]).encode()   # what Garmin sends for a night with no sleep data
     if "hrv-service" in path:
         return json.dumps({"hrvSummaries": [{"calendarDate": "2026-10-02", "lastNightAvg": 55, "status": "BALANCED"}]}).encode()
     return (folder / "tirada.zip").read_bytes()
@@ -126,6 +127,19 @@ assert server.tool_daily({"dies": 400})["dies"] == [
     {"dia": "2026-10-01", "fc_repos": 48, "estres_mitja": 30, "body_battery_min": 20, "body_battery_max": 90,
      "son_hores": 7.5, "son_puntuacio": 80},
     {"dia": "2026-10-02", "hrv_nit_ms": 55, "hrv_estat": "BALANCED"}]
+
+# The night before goes with the session and into the patterns (one Garmin call covers the month).
+assert "nit_abans_garmin" not in r   # asked before there was a key
+server._days_failed = 0
+garmin.date = type("Today", (date,), {"today": classmethod(lambda cls: cls(2026, 10, 20))})
+server.date = garmin.date
+before = len(calls)
+night = server.tool_response({"id": "2026-10-01T08:00:00Z"})["nit_abans_garmin"]
+assert night == {"son_hores": 7.5, "son_puntuacio": 80, "fc_repos": 48}, night
+p = server.tool_patterns({})
+assert p["per_son_nit_abans"] == {"≥7 h": {"sessions": 1, "amb_hipoglucemia": 1, "canvi_per_hora_mitja": -60}}, p["per_son_nit_abans"]
+assert p["sessions"][0]["son_hores"] == 7.5 and "son_puntuacio" in p["correlacio_amb_canvi_per_hora"]
+assert len(calls) - before == 3, calls[before:]   # daily summaries, sleep and HRV, once
 assert sum(c == ("/download-service/files/activity/123", "Bearer jwt") for c in calls) == 1, calls
 line = garmin.describe((api_folder / "garmin-123.zip").read_bytes())[0]
 assert "361 registres" in line and "fc" in line and "400 intervals R-R" in line, line

@@ -98,6 +98,7 @@ Franja en rang: 70–180 mg/dL.
 - «Compara les cinc últimes sessions: glucosa d'inici, mínim i temps en rang.»
 - «Després dels CH que he anotat, quant ha pujat la glucosa als 30 minuts?»
 - «Amb quina glucosa d'inici he tingut menys hipoglucèmies?»
+- «Quan dormo menys de 7 hores, em baixa més la glucosa a les sessions?»
 - «Com està la meva càrrega d'entrenament aquest mes? Les sessions amb més TRIMP per hora baixen més la glucosa?»
 
 ## La teva clau personal de Garmin (opcional)
@@ -108,7 +109,12 @@ només de lectura, per a les seves pròpies dades. Amb la clau desada, l'MCP:
 - baixa sol els fitxers de les activitats dels últims 30 dies a la carpeta dels FIT
   (com a molt un cop per hora, quan fas servir una eina; els que ja hi són no es
   tornen a demanar);
-- et dona l'eina `dades_diaries` (son, HRV nocturna, FC en repòs, estrès, Body Battery).
+- et dona l'eina `dades_diaries` (son, HRV nocturna, FC en repòs, estrès, Body Battery);
+- afegeix a cada sessió la **nit abans** (hores i puntuació de son, HRV nocturna i FC
+  en repòs) i la fa servir a `patrons`: glucosa per hora segons aquests valors, i
+  sessions i hipoglucèmies per hores de son. Garmin arxiva cada nit al dia en què et
+  despertes, o sigui que és el son del mateix dia de la sessió. Només per a sessions
+  de l'últim any.
 
 1. Crea la clau: entra a Garmin Connect al web i segueix els
    [passos de Garmin](https://developer.garmin.com/gc-developer-program/personal/personal-api/)

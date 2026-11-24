@@ -96,6 +96,8 @@ def daily(since, until):
         days[row["calendarDate"]] = {"fc_repos": heart.get("restingValue"), "estres_mitja": stress.get("avgLevel"),
                                      "body_battery_min": battery.get("minValue"), "body_battery_max": battery.get("maxValue")}
     for row in get(f"/sleep-service/sleep/dailySleepSummariesByDate?startDate={since}&endDate={until}") or []:
+        if not row.get("calendarDate"):   # a night without sleep data comes back as a row with no date
+            continue
         seconds = row.get("sleepTimeSeconds")
         days.setdefault(row["calendarDate"], {}).update(
             son_hores=round(seconds / 3600, 1) if seconds else None,
