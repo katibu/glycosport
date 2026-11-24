@@ -234,6 +234,27 @@ with contextlib.redirect_stdout(io.StringIO()) as printed:
 assert pages == [0, 99] and "100 activitats" in printed.getvalue() and len(list(Path(os.environ["GLYCOSPORT_FIT"]).glob("*.zip"))) == 100
 garmin.request = working
 
+# Every export in the folder is added up: an older one keeps what a newer one has dropped.
+both = Path(tempfile.mkdtemp())
+older = dict(export, interventions=[])
+newer = {"version": 5,
+         "sessions": [dict(export["sessions"][0], name="Tirada (corregida)"),
+                      {"name": "Nova", "startedAt": "2026-11-01T08:00:00Z", "endedAt": "2026-11-01T09:00:00Z", "durationMinutes": 60}],
+         "glucoseSamples": [{"timestamp": "2026-10-01T08:15:00Z", "glucose": 141}, {"timestamp": "2026-11-01T08:30:00Z", "glucose": 120}],
+         "activitySamples": [], "interventions": export["interventions"]}
+(both / "glycosport-sessions.json").write_text(json.dumps(older)); os.utime(both / "glycosport-sessions.json", (1, 1))
+(both / "glycosport-sessions 2.json").write_text(json.dumps(newer))
+(both / "glycosport-sessions-trencat.json").write_text("{not json")
+os.environ.update(GLYCOSPORT_EXPORT=str(both), GLYCOSPORT_FIT=str(both))
+path, merged, glucose = server.load()
+assert path.name == "glycosport-sessions-trencat.json" or path.name == "glycosport-sessions 2.json"
+assert [s["name"] for s in merged] == ["Nova", "Tirada (corregida)"], [s["name"] for s in merged]
+assert len(glucose) == 9 and dict(glucose)[server.parse("2026-10-01T08:15:00Z")] == 141   # 8 old + 1 new, the shared one from the newest
+assert len(merged[1]["events"]) == 1 and len(merged[1]["samples"]) == 1
+assert server.tool_response({"id": "2026-10-01T08:00:00Z"})["glucosa_minima"] == 64   # the old export's glucose still counts
+assert server.tool_list({})["fitxers_d_exportacio"] == 3
+os.environ["GLYCOSPORT_EXPORT"] = str(folder / "glycosport-sessions.json")
+
 tools = server.handle({"method": "tools/list"})["tools"]
 assert len(tools) == 10 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
 print("ok")

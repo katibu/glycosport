@@ -26,11 +26,14 @@ dades diàries; sense clau, funciona igual amb els fitxers que hi desis a mà.
 
 El servidor llegeix la variable `GLYCOSPORT_EXPORT`:
 
-- Si és una **carpeta**, fa servir l'últim fitxer `glycosport-sessions*.json` que
-  hi trobi. Per defecte és `~/Downloads`.
-- Si és un **fitxer**, fa servir aquell.
+- Si és una **carpeta**, suma tots els fitxers `glycosport-sessions*.json` que hi
+  trobi. Per defecte és `~/Downloads`.
+- Si és un **fitxer**, fa servir només aquell.
 
-Quan exportis de nou, només cal desar el fitxer nou a la mateixa carpeta.
+Quan exportis de nou, desa el fitxer nou a la mateixa carpeta i **no esborris els
+vells**: l'app només conserva el detall de la glucosa d'uns mesos, així que una
+exportació antiga té sessions que una de nova ja no porta. Quan dos fitxers tenen la
+mateixa lectura o sessió, compta la del més recent.
 
 Altres variables (opcionals):
 

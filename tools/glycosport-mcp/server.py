@@ -10,7 +10,7 @@ heart rate, temperature, power and HRV. It never suggests doses or treatment.
 No dependencies: plain Python 3.9+, MCP over stdio (newline-delimited JSON-RPC).
 
 Environment:
-  GLYCOSPORT_EXPORT   .json export or folder (newest glycosport-sessions*.json); default ~/Downloads
+  GLYCOSPORT_EXPORT   .json export, or folder (every glycosport-sessions*.json added up); default ~/Downloads
   GLYCOSPORT_FIT      folder with .fit/.zip activity files; default: the export's folder
   GLYCOSPORT_FC_MAX   maximum heart rate (default: highest value seen in the data)
   GLYCOSPORT_FC_REPOS resting heart rate (default 60)
@@ -64,14 +64,54 @@ def r1(x):
 
 # --- Data ------------------------------------------------------------------
 
-def export_path():
+def export_paths():
+    """The export files, oldest first: the one named, or every glycosport-sessions*.json in the folder."""
     path = Path(os.environ.get("GLYCOSPORT_EXPORT", "~/Downloads")).expanduser()
     if path.is_dir():
         files = sorted(path.glob("glycosport-sessions*.json"), key=lambda p: p.stat().st_mtime)
         if not files:
             raise FileNotFoundError(f"No hi ha cap glycosport-sessions*.json a {path}")
-        return files[-1]
-    return path
+        return files
+    return [path]
+
+
+_export_cache = {}
+
+
+def read_export(path):
+    """One export's readings, samples, annotations and sessions, each keyed by what makes it the
+    same row in another export. Parsed once per file version."""
+    key = (str(path), path.stat().st_mtime)
+    if key not in _export_cache:
+        data = json.loads(path.read_text())
+        glucose = {parse(g["timestamp"]): g["glucose"] for g in map(long_keys, data.get("glucoseSamples", []))}
+        samples, events = {}, {}
+        for s in map(long_keys, data.get("activitySamples", [])):
+            start = parse(s["startTimestamp"]) if s.get("startTimestamp") else None
+            samples[(parse(s["timestamp"]), start)] = dict(s, _t=parse(s["timestamp"]), _start=start)
+        for e in map(long_keys, data.get("interventions", [])):
+            events[(parse(e["timestamp"]), e.get("kind"), e.get("amount"))] = dict(
+                e, _t=parse(e["timestamp"]), _start=parse(e["sessionStart"]))
+        _export_cache[key] = glucose, samples, events, {parse(s["startedAt"]): s for s in data.get("sessions", [])}
+    return _export_cache[key]
+
+
+def read_exports(paths):
+    """Every export added up. The app keeps the detail of a few months only, so an older export holds
+    what a newer one has dropped; where two files have the same reading or session, the newest wins."""
+    total, read = ({}, {}, {}, {}), 0
+    for path in paths:
+        try:
+            parts = read_export(path)
+        except (OSError, ValueError, KeyError):
+            continue   # one unreadable file must not hide the others
+        read += 1
+        for kept, part in zip(total, parts):
+            kept.update(part)
+    if not read:
+        raise ValueError(f"No s'ha pogut llegir cap exportació de Glycosport ({paths[-1].name}).")
+    glucose, samples, events, sessions = total
+    return sorted(glucose.items()), list(samples.values()), list(events.values()), list(sessions.values())
 
 
 _fit_cache = {}
@@ -137,20 +177,14 @@ def sync_garmin():
 
 
 def load():
-    path = export_path()
-    data = json.loads(path.read_text())
-    glucose = sorted(((parse(g["timestamp"]), g["glucose"]) for g in map(long_keys, data.get("glucoseSamples", []))),
-                     key=lambda g: g[0])
-    samples = [dict(s, _t=parse(s["timestamp"]), _start=parse(s["startTimestamp"]) if s.get("startTimestamp") else None)
-               for s in map(long_keys, data.get("activitySamples", []))]
-    events = [dict(e, _t=parse(e["timestamp"]), _start=parse(e["sessionStart"]))
-              for e in map(long_keys, data.get("interventions", []))]
+    path = export_paths()[-1]
+    glucose, samples, events, exported = read_exports(export_paths())
     sync_garmin()
     fits = fit_activities(Path(os.environ.get("GLYCOSPORT_FIT", str(path.parent))).expanduser())
     fits = list({f["start"]: f for f in fits}.values())   # the same activity as .zip and .fit counts once
 
     sessions = []
-    for s in data.get("sessions", []):
+    for s in exported:
         start = parse(s["startedAt"])
         end = parse(s["endedAt"]) if s.get("endedAt") else start + timedelta(minutes=s.get("durationMinutes", 0))
         match = next((f for f in fits if abs(f["start"] - start) <= MATCH), None)
@@ -476,7 +510,8 @@ def tool_list(args):
              "anotacions": len(s["events"])}
             for s in sessions if (not since or s["start"] >= since) and (not until or s["start"] <= until)]
     notes = [stale(glucose, max(s["start"] for s in sessions)) if sessions else None, _garmin_errors.get("baixada")]
-    return {"exportacio": str(path), **({"avisos": [n for n in notes if n]} if any(notes) else {}),
+    return {"exportacio": str(path), "fitxers_d_exportacio": len(export_paths()),
+            **({"avisos": [n for n in notes if n]} if any(notes) else {}),
             "sessions": rows[: int(args.get("limit", 50))]}
 
 
@@ -676,7 +711,7 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.5.0"},
+                "serverInfo": {"name": "glycosport", "version": "0.5.1"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}
