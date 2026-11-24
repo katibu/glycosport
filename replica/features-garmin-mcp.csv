@@ -1,0 +1,40 @@
+feature,area,priority,original,clone,notes
+Cercar i llistar activitats,activitats,must,yes,yes,llista_sessions (per dates; sense filtre per tipus)
+Resum d'una activitat,activitats,must,yes,yes,resposta_glucosa i sessio
+Comparar activitats,activitats,must,yes,yes,compara_sessions
+Anàlisi d'una activitat: parcials per km i zones,activitats,should,yes,partial,zones i desacoblament sí; parcials per km i voltes no
+Totals per setmana o mes (distància temps ritme),activitats,should,yes,yes,totals (sense ritme mitjà)
+Millors marques (5 km 10 km),activitats,could,yes,no,original: get_personal_bests
+Entrenament estructurat associat a l'activitat,activitats,could,yes,no,original: get_activity_workouts
+Resums d'activitat de benestar,activitats,could,yes,no,original: get_wellness_activity_summaries
+Son d'una nit amb fases,recuperació,must,yes,yes,dades_diaries
+Son per intervals de dates,recuperació,must,yes,yes,dades_diaries (fins a 31 dies)
+HRV nocturna i resums,recuperació,must,yes,yes,dades_diaries
+Estat d'avui per entrenar,recuperació,should,yes,yes,estat_avui; descriu sense recomanar
+Estrès i Body Battery,recuperació,should,yes,yes,dades_diaries
+Resums diaris,recuperació,should,yes,yes,dades_diaries
+Passos,recuperació,could,yes,yes,dades_diaries
+SpO2,recuperació,could,yes,partial,spo2_nit sense comprovar amb dades reals
+Freqüència cardíaca del dia,recuperació,should,yes,partial,només la FC en repòs
+Tendències de mesos (FC en repòs HRV son),recuperació,should,yes,yes,tendencies (fins a 12 mesos)
+Efecte del son i la recuperació en el rendiment,recuperació,must,yes,partial,patrons el creua amb la glucosa i no amb el ritme
+Pes i objectius de pes,cos,could,yes,no,
+Edat de forma física,cos,could,yes,no,
+Hidratació,cos,could,yes,no,
+Registre de nutrició de Garmin,cos,could,yes,no,els CH s'anoten amb Glycosport al rellotge
+Cicle menstrual,cos,could,yes,no,pot afectar la glucosa; a valorar
+Perfil de l'usuari,cos,could,yes,partial,FC màxima i en repòs de Garmin
+Clau oficial de Garmin sense contrasenya,plataforma,must,yes,yes,garmin.py
+Només lectura,plataforma,must,yes,yes,readOnlyHint a totes les eines
+Instal·lació d'un clic a Claude Desktop amb la clau al clauer del sistema,plataforma,should,yes,no,el nostre: clonar el repositori i registrar-lo a mà; clau en un fitxer 600
+Arrencar amb una sola ordre sense clonar res,plataforma,should,yes,no,no hi ha paquet publicat
+Sempre al dia sense sincronitzar,plataforma,should,yes,partial,Garmin sí (cada hora); la glucosa demana exportar a mà
+Documentat per a molts clients (Codex Gemini Cursor VS Code),plataforma,should,yes,partial,funciona amb qualsevol client local; documentat per a Claude Desktop i Claude Code
+Preguntes preparades (5 prompts),plataforma,could,yes,no,
+Versió al núvol per al mòbil i el web,plataforma,could,yes,skip,al Cloudflare de cada usuari; fora d'abast ara
+Glucosa de cada sessió creuada amb esforç i son,glucosa,must,no,yes,la raó d'existir
+Càrrega d'entrenament CTL ATL TSB i salt de càrrega,càlcul,should,no,yes,carrega_entrenament
+VO2 màx,càlcul,could,no,yes,vo2max
+Corba de potència,càlcul,could,no,yes,corba_potencia
+Estat de les dades: què s'ha llegit i d'on,plataforma,should,no,yes,estat_dades
+Fitxers FIT desats al disc i exportacions sumades,plataforma,could,no,yes,

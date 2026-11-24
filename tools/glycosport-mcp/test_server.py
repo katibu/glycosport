@@ -256,6 +256,21 @@ assert len(glucose) == 9 and dict(glucose)[server.parse("2026-10-01T08:15:00Z")]
 assert len(merged[1]["events"]) == 1 and len(merged[1]["samples"]) == 1
 assert server.tool_response({"id": "2026-10-01T08:00:00Z"})["glucosa_minima"] == 64   # the old export's glucose still counts
 assert server.tool_list({})["fitxers_d_exportacio"] == 3
+
+# Totals by month or week from the sessions, and months of Garmin's daily data in 31-day pieces.
+months = {p["periode"]: p for p in server.tool_totals({})["periodes"]}
+assert sorted(months) == ["2026-10", "2026-11"], months
+october = months["2026-10"]
+assert (october["sessions"], october["hores"], october["km"], october["desnivell_m"]) == (1, 1.0, 10.0, 120), october
+assert (october["amb_glucosa"], october["amb_hipoglucemia"], october["esports"]) == (1, 1, {"córrer": 1}), october
+assert months["2026-11"]["amb_hipoglucemia"] == 0 and months["2026-11"]["km"] == 0
+assert [p["periode"] for p in server.tool_totals({"per": "setmana"})["periodes"]] == ["2026-S40", "2026-S44"]
+server._days.clear()
+before = len(calls)
+trend = server.tool_trends({"mesos": 2})["periodes"]
+assert trend == [{"periode": "2026-10", "dies": 2, "son_hores": 7.5, "son_puntuacio": 80, "hrv_nit_ms": 55.0, "fc_repos": 48.0, "estres_mitja": 30.0, "passos": 5000.0}], trend
+assert len(calls) - before == 9, len(calls) - before   # 63 days: three pieces of at most 31 days, three calls each
+assert server.tool_trends({"mesos": 2, "per": "setmana"})["periodes"][0]["periode"] == "2026-S40"
 os.environ["GLYCOSPORT_EXPORT"] = str(folder / "glycosport-sessions.json")
 
 # Heart rate settings come from Garmin unless they are set by hand, and the status tool says what was read.
@@ -277,5 +292,5 @@ assert "CTL" in server.tool_load({})["com_llegir"]
 os.environ.update(GLYCOSPORT_EXPORT=str(folder / "glycosport-sessions.json"), GLYCOSPORT_FC_MAX="190", GLYCOSPORT_FC_REPOS="55")
 
 tools = server.handle({"method": "tools/list"})["tools"]
-assert len(tools) == 11 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
+assert len(tools) == 13 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
 print("ok")

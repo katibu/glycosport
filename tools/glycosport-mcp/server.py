@@ -398,6 +398,39 @@ def garmin_day(day):
     return _days.get(day, {})
 
 
+def garmin_range(since, until):
+    """Garmin's daily rows by local date from since to until, asked for in pieces of 31 days
+    (Garmin's limit) and kept in memory for the days that are over."""
+    rows, end = {}, until
+    while end >= since:
+        start = max(since, end - timedelta(days=30))
+        span = [start + timedelta(days=k) for k in range((end - start).days + 1)]
+        if any(d not in _days for d in span):
+            fresh = {row["dia"]: row for row in garmin.daily(start, end)}
+            for d in span:
+                rows[d] = fresh.get(d.isoformat(), {})
+                if d < date.today():
+                    _days[d] = rows[d]
+        else:
+            rows.update({d: _days[d] for d in span})
+        end = start - timedelta(days=1)
+    return rows
+
+
+def period(day, per):
+    """The month, or the week from Monday to Sunday, a date falls in, as a label that sorts."""
+    if per == "setmana":
+        year, week, _ = day.isocalendar()
+        return f"{year}-S{week:02d}"
+    return f"{day:%Y-%m}"
+
+
+def span_of(args, most):
+    """(week or month, first day) asked for by a tool: `per` and `mesos`."""
+    months = max(1, min(int(args.get("mesos", 6)), most))
+    return ("setmana" if args.get("per") == "setmana" else "mes"), date.today() - timedelta(days=31 * months)
+
+
 def response(session, glucose, hr_max):
     start, end = session["start"], session["end"]
     out = {"sessio": session["id"], "nom": session["name"], "minuts": session["minutes"], "esport": sport_of(session)}
@@ -691,6 +724,55 @@ def tool_status(args):
     }
 
 
+def tool_totals(args):
+    _, sessions, glucose = load()
+    hr_max, _ = max_heart_rate(sessions)
+    per, since = span_of(args, 24)
+    groups = {}
+    for s in sessions:
+        day = s["start"].astimezone().date()
+        if day < since:
+            continue
+        g = groups.setdefault(period(day, per), {"sessions": 0, "hores": 0.0, "km": 0.0, "desnivell_m": 0.0, "carrega": 0.0,
+                                                 "amb_glucosa": 0, "amb_hipoglucemia": 0, "esports": {}})
+        last = max(s["samples"], key=lambda x: x["_t"], default={})
+        summary = s["fit"]["summary"] if s["fit"] else {}
+        series = heart_series(s)
+        sport = sport_of(s) or "sense esport"
+        g["sessions"] += 1
+        g["hores"] += s["minutes"] / 60
+        g["km"] += (summary.get("distancia_m") or last.get("distance") or 0) / 1000
+        g["desnivell_m"] += summary.get("desnivell_m") or last.get("totalAscent") or 0
+        g["carrega"] += trimp(series, hr_max, rest_heart_rate()) if series and hr_max else 0
+        g["amb_glucosa"] += bool(window(glucose, s["start"], s["end"]) or nearest(glucose, s["start"]))
+        g["amb_hipoglucemia"] += bool(lows(window(glucose, s["start"], s["end"] + AFTER)))
+        g["esports"][sport] = g["esports"].get(sport, 0) + 1
+    return {"per": per,
+            "com_llegir": "Sumes de cada període. Càrrega és el TRIMP sumat (només sessions amb freqüència cardíaca). Amb hipoglucèmia: sessions amb glucosa per sota de 70 durant la sessió o l'hora següent. El període en curs és parcial.",
+            "periodes": [dict(periode=label, **{k: round(v, 1) if isinstance(v, float) else v for k, v in g.items()})
+                         for label, g in sorted(groups.items())]}
+
+
+def tool_trends(args):
+    per, since = span_of(args, 12)
+    groups = {}
+    for day, row in garmin_range(since, date.today()).items():
+        if row:
+            groups.setdefault(period(day, per), []).append(row)
+    keys = ("son_hores", "son_puntuacio", "hrv_nit_ms", "fc_repos", "estres_mitja", "passos")
+    periods = []
+    for label, rows in sorted(groups.items()):
+        out = {"periode": label, "dies": len(rows)}
+        for key in keys:
+            values = [r[key] for r in rows if r.get(key) is not None]
+            if values:
+                out[key] = round(sum(values) / len(values), 1)
+        periods.append(out)
+    return {"font": "Garmin Connect (clau personal)", "per": per,
+            "com_llegir": "Mitjana de cada període; «dies» és quants dies tenen dades de Garmin. El període en curs és parcial.",
+            "periodes": periods}
+
+
 def tool_vo2max(args):
     until = date.today()
     rows = garmin.vo2max(until - timedelta(days=max(1, min(int(args.get("dies", 365)), 365))), until)
@@ -760,6 +842,14 @@ TOOLS = {
         "type": "object", "properties": {}}),
     "vo2max": (tool_vo2max, "Evolució del VO2 màx que calcula Garmin (cal la clau personal de Garmin), un valor per dia en què s'ha actualitzat. " + NOTE, {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 365, màxim 365)"}}}),
+    "totals": (tool_totals, "Totals per mes o per setmana: sessions, hores, quilòmetres, desnivell, càrrega, esports, i quantes sessions tenen glucosa i quantes una hipoglucèmia. " + NOTE, {
+        "type": "object", "properties": {
+            "per": {"type": "string", "enum": ["mes", "setmana"], "description": "Agrupar per mes (per defecte) o per setmana"},
+            "mesos": {"type": "integer", "description": "Mesos enrere (per defecte 6, màxim 24)"}}}),
+    "tendencies": (tool_trends, "Tendències de mesos amb les dades diàries de Garmin (cal la clau personal de Garmin): mitjana per mes o per setmana de les hores i la puntuació de son, l'HRV nocturna, la FC en repòs, l'estrès i els passos. " + NOTE, {
+        "type": "object", "properties": {
+            "per": {"type": "string", "enum": ["mes", "setmana"], "description": "Agrupar per mes (per defecte) o per setmana"},
+            "mesos": {"type": "integer", "description": "Mesos enrere (per defecte 6, màxim 12)"}}}),
     "estat_dades": (tool_status, "Què ha llegit el servidor i d'on: cada exportació de Glycosport i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. Per quan falta alguna dada. " + NOTE, {
         "type": "object", "properties": {}}),
     "corba_potencia": (tool_curve, "Millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els fitxers FIT amb potència, i en quina sessió. " + NOTE, {
@@ -776,7 +866,7 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.6.0"},
+                "serverInfo": {"name": "glycosport", "version": "0.7.0"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}

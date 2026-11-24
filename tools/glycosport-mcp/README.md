@@ -86,6 +86,8 @@ claude mcp add glycosport --env GLYCOSPORT_EXPORT=$HOME/Downloads -- python3 /Us
 | `dades_diaries` | Amb la clau personal de Garmin: per dia, hores i puntuació de son, son profund i REM, minuts despert, SpO2 de la nit, HRV nocturna i el seu estat, FC en repòs, respiració, estrès mitjà, Body Battery mínim i màxim, passos i minuts d'intensitat. Fins a 31 dies. |
 | `estat_avui` | Amb la clau: l'HRV nocturna, el son i la FC en repòs d'avui al costat de la teva mitjana, mínim i màxim dels últims 30 dies, i la càrrega d'avui amb el salt de càrrega. No diu què has de fer. |
 | `vo2max` | Amb la clau: l'evolució del VO2 màx que calcula Garmin, fins a un any. |
+| `totals` | Totals per mes o per setmana: sessions, hores, quilòmetres, desnivell, càrrega i esports, i quantes sessions tenen glucosa i quantes una hipoglucèmia. Fins a 24 mesos. |
+| `tendencies` | Amb la clau: mitjana per mes o per setmana de les hores i la puntuació de son, l'HRV nocturna, la FC en repòs, l'estrès i els passos. Fins a 12 mesos. |
 | `estat_dades` | Què ha llegit el servidor i d'on: cada exportació i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. És on mirar quan falta alguna dada. |
 | `corba_potencia` | La millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els FIT amb potència, i en quina sessió. Cal un mesurador de potència. |
 | `patrons` | Entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat, la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. |
@@ -113,6 +115,8 @@ Franja en rang: 70–180 mg/dL.
 - «Després dels CH que he anotat, quant ha pujat la glucosa als 30 minuts?»
 - «Amb quina glucosa d'inici he tingut menys hipoglucèmies?»
 - «Quan dormo menys de 7 hores, em baixa més la glucosa a les sessions?»
+- «Quantes hores i quilòmetres he fet cada mes, i en quants hi ha hagut hipoglucèmies?»
+- «Com han canviat el meu son i la meva HRV des de l'estiu?»
 - «Quines dades tens meves i fins quan?»
 - «Com estic avui respecte del meu habitual?»
 - «Com ha evolucionat el meu VO2 màx aquest any?»
