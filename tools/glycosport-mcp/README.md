@@ -80,7 +80,7 @@ claude mcp add glycosport --env GLYCOSPORT_EXPORT=$HOME/Downloads -- python3 /Us
 | `sessio` | El mateix que `resposta_glucosa`, més la corba de glucosa minut a minut fins una hora després. |
 | `compara_sessions` | Glucosa i esforç de diverses sessions alhora (per id o les últimes N). |
 | `carrega_entrenament` | Càrrega diària (TRIMP, calculada amb la freqüència cardíaca) i la seva evolució: forma física (CTL, 42 dies), fatiga (ATL, 7 dies) i equilibri (TSB). També el salt de càrrega: els últims 7 dies respecte de la mitjana setmanal de les 4 setmanes anteriors. |
-| `dades_diaries` | Amb la clau personal de Garmin: per dia, hores i puntuació de son, son profund i REM, minuts despert, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. Fins a 31 dies. |
+| `dades_diaries` | Amb la clau personal de Garmin: per dia, hores i puntuació de son, son profund i REM, minuts despert, SpO2 de la nit, HRV nocturna i el seu estat, FC en repòs, respiració, estrès mitjà, Body Battery mínim i màxim, passos i minuts d'intensitat. Fins a 31 dies. |
 | `estat_avui` | Amb la clau: l'HRV nocturna, el son i la FC en repòs d'avui al costat de la teva mitjana, mínim i màxim dels últims 30 dies, i la càrrega d'avui amb el salt de càrrega. No diu què has de fer. |
 | `vo2max` | Amb la clau: l'evolució del VO2 màx que calcula Garmin, fins a un any. |
 | `corba_potencia` | La millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els FIT amb potència, i en quina sessió. Cal un mesurador de potència. |
@@ -91,6 +91,10 @@ mitjana i màxima, els minuts per zona (percentatge de la FC màxima, com Garmin
 TRIMP i la temperatura. Quan hi ha FIT, també hi afegeix la potència, el desacoblament
 aeròbic (quant cau el ritme o la potència per batec de la primera a la segona
 meitat), l'HRV (RMSSD inicial, final i mitjana) i l'efecte d'entrenament de Garmin.
+
+Quan falta alguna cosa, les eines ho diuen: si l'exportació de Glycosport té la glucosa
+més vella que les sessions («exporta de nou des de l'app»), o si Garmin no respon, talla
+per massa peticions o ja no accepta la clau.
 
 Totes les eines només llegeixen i estan marcades així per al client (`readOnlyHint`). L'únic
 que el servidor escriu són els fitxers FIT que baixa a la carpeta.
@@ -129,17 +133,19 @@ només de lectura, per a les seves pròpies dades. Amb la clau desada, l'MCP:
    [passos de Garmin](https://developer.garmin.com/gc-developer-program/personal/personal-api/)
    (Personal API Key → Create Key). Garmin te la mostra una sola vegada. Llegeix les
    condicions que acceptes: la clau és només per a tu i per a eines que fas servir tu.
-2. Desa-la en un fitxer que només contingui la clau. Al Mac, amb la clau copiada:
+2. Desa-la amb aquesta ordre. S'obre una finestra: enganxa-hi la clau i prem Desa.
+   Es comprova amb Garmin abans de desar-la, i no queda escrita al terminal ni al
+   seu historial.
 
 ```bash
-mkdir -p ~/.config/garmin && pbpaste > ~/.config/garmin/connect-personal-api-key && chmod 600 ~/.config/garmin/connect-personal-api-key
+python3 garmin.py clau
 ```
 
 3. Ja està: la propera vegada que facis una pregunta, l'MCP baixa les activitats.
-   Si vols baixar-les a mà, més dies enrere o veure què porta cada fitxer:
+   Per baixar-ne més dies enrere o veure què porta cada fitxer:
 
 ```bash
-python3 garmin.py 90
+python3 garmin.py 365
 ```
 
 Per a cada activitat diu què en llegeix l'MCP: registres, intervals R-R i resum. Per

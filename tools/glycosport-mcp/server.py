@@ -21,6 +21,7 @@ import math
 import os
 import sys
 import time
+import urllib.error
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -99,6 +100,23 @@ def fit_activities(folder):
 
 
 _synced = 0.0
+_garmin_errors = {}   # what failed ("baixada", "nit") -> a note for the user, until it works again
+
+
+def garmin_problem(error):
+    code = error.code if isinstance(error, urllib.error.HTTPError) else None
+    if code == 429:
+        return "Garmin ha tallat per massa peticions; torna-ho a provar d'aquí a un minut."
+    if code in (401, 403):
+        return "Garmin no accepta la clau (caducada o esborrada): desa'n una de nova amb `python3 garmin.py clau`."
+    return f"Garmin no ha respost ({error})."
+
+
+def stale(glucose, moment):
+    """A note when the export's glucose ends before this moment."""
+    if glucose and moment > glucose[-1][0]:
+        return (f"L'exportació de Glycosport només té glucosa fins al {glucose[-1][0].astimezone():%Y-%m-%d}: "
+                "exporta de nou des de l'app (Ajustos → Exportar sessions → JSON complet).")
 
 
 def sync_garmin():
@@ -111,8 +129,11 @@ def sync_garmin():
     try:
         with contextlib.redirect_stdout(sys.stderr):   # stdout is the MCP channel
             garmin.download(30)
-    except Exception:
-        pass
+        _garmin_errors.pop("baixada", None)
+    except RuntimeError:
+        pass   # no key: the files are saved by hand
+    except Exception as error:
+        _garmin_errors["baixada"] = "Les activitats noves de Garmin no s'han pogut baixar. " + garmin_problem(error)
 
 
 def load():
@@ -306,9 +327,13 @@ def garmin_day(day):
                 d = first + timedelta(days=k)
                 if d < date.today():
                     _days.setdefault(d, rows.get(d.isoformat(), {}))
+            _garmin_errors.pop("nit", None)
             return rows.get(day.isoformat(), {})
-        except Exception:
+        except RuntimeError:
+            return {}   # no key
+        except Exception as error:
             _days_failed = time.time()
+            _garmin_errors["nit"] = "Sense les dades de la nit abans. " + garmin_problem(error)
             return {}
     return _days.get(day, {})
 
@@ -320,6 +345,8 @@ def response(session, glucose, hr_max):
     night = garmin_day(start.astimezone().date())   # the computer's time zone stands for the user's
     if any(night.get(k) is not None for k in NIGHT):
         out["nit_abans_garmin"] = {k: night[k] for k in NIGHT if night.get(k) is not None}
+    elif "nit" in _garmin_errors:
+        out["avis_garmin"] = _garmin_errors["nit"]
     if not session["fit"] and session["samples"]:
         last = max(session["samples"], key=lambda x: x["_t"])
         if (last.get("distance") or 0) >= 50:
@@ -333,7 +360,7 @@ def response(session, glucose, hr_max):
     if first and first not in during:
         during = [first] + during  # the reading in force when the session started
     if not during:
-        out["avis"] = "No hi ha glucosa registrada durant aquesta sessió."
+        out["avis"] = " ".join(filter(None, ["No hi ha glucosa registrada durant aquesta sessió.", stale(glucose, start)]))
         return out
     after = window(glucose, end, end + AFTER)
     low_t, low_g = min(during, key=lambda p: p[1])
@@ -441,14 +468,16 @@ def pearson(xs, ys):
 # --- Tools -----------------------------------------------------------------
 
 def tool_list(args):
-    path, sessions, _ = load()
+    path, sessions, glucose = load()
     since = parse(args["des_de"] + ("" if "T" in args["des_de"] else "T00:00:00Z")) if args.get("des_de") else None
     until = parse(args["fins"] + ("" if "T" in args["fins"] else "T23:59:59Z")) if args.get("fins") else None
     rows = [{"id": s["id"], "nom": s["name"], "minuts": s["minutes"], "esport": sport_of(s),
              "font": "Glycosport + FIT" if s["fit"] and s["samples"] else ("FIT" if s["fit"] else "Glycosport"),
              "anotacions": len(s["events"])}
             for s in sessions if (not since or s["start"] >= since) and (not until or s["start"] <= until)]
-    return {"exportacio": str(path), "sessions": rows[: int(args.get("limit", 50))]}
+    notes = [stale(glucose, max(s["start"] for s in sessions)) if sessions else None, _garmin_errors.get("baixada")]
+    return {"exportacio": str(path), **({"avisos": [n for n in notes if n]} if any(notes) else {}),
+            "sessions": rows[: int(args.get("limit", 50))]}
 
 
 def tool_response(args):
@@ -512,12 +541,13 @@ def tool_load(args):
 def tool_patterns(args):
     _, sessions, glucose = load()
     hr_max, _ = max_heart_rate(sessions)
-    rows = []
+    rows, missing = [], 0
     for s in sessions:
         if s["minutes"] < int(args.get("minuts_minims", 20)):
             continue
         r = response(s, glucose, hr_max)
         if "glucosa_inici" not in r:
+            missing += 1
             continue
         e = r["esforç"]
         hours = max(s["minutes"], 1) / 60
@@ -544,6 +574,8 @@ def tool_patterns(args):
 
     return {
         "sessions_analitzades": len(rows),
+        "sessions_sense_glucosa": missing,
+        **({"avis": stale(glucose, max(s["start"] for s in sessions))} if sessions and stale(glucose, max(s["start"] for s in sessions)) else {}),
         "per_glucosa_inicial": bands("glucosa_inici", (("<120", 0, 120), ("120–160", 120, 160), (">160", 160, 999))),
         "per_son_nit_abans": bands("son_hores", (("<6 h", 0, 6), ("6–7 h", 6, 7), ("≥7 h", 7, 99))),
         "correlacio_amb_canvi_per_hora": {k: pearson([x[k] for x in rows], change)
@@ -624,7 +656,7 @@ TOOLS = {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies a retornar (per defecte 42)"}}}),
     "patrons": (tool_patterns, "Patrons entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat (TRIMP/h), la FC, la temperatura, l'HRV i els CH per hora, i, amb la clau de Garmin, segons el son, l'HRV nocturna i la FC en repòs de la nit abans; hipoglucèmies per franja de glucosa inicial i per hores de son. " + NOTE, {
         "type": "object", "properties": {"minuts_minims": {"type": "integer", "description": "Durada mínima de les sessions (per defecte 20)"}}}),
-    "dades_diaries": (tool_daily, "Dades diàries de Garmin Connect (cal la clau personal de Garmin): hores i puntuació de son, son profund i REM, minuts despert, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. " + NOTE, {
+    "dades_diaries": (tool_daily, "Dades diàries de Garmin Connect (cal la clau personal de Garmin): hores i puntuació de son, son profund i REM, minuts despert, SpO2 de la nit, HRV nocturna i el seu estat, FC en repòs, respiració mitjana, estrès mitjà, Body Battery mínim i màxim, passos i minuts d'intensitat. " + NOTE, {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 14, màxim 31)"}}}),
     "estat_avui": (tool_today, "Avui respecte dels teus últims 30 dies (cal la clau personal de Garmin): HRV nocturna, hores i puntuació de son i FC en repòs, cadascuna amb la mitjana, el mínim i el màxim propis; i la càrrega d'avui (CTL, ATL, TSB) amb el salt de càrrega de la setmana. " + NOTE, {
         "type": "object", "properties": {}}),
@@ -644,7 +676,7 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.4.0"},
+                "serverInfo": {"name": "glycosport", "version": "0.5.0"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}

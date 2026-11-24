@@ -108,7 +108,9 @@ def fake_request(path, authorization, method="GET", accept="application/json"):
         return json.dumps([{"activityId": 123}]).encode()
     if "dailysummaries" in path:
         return json.dumps({"data": [{"calendarDate": "2026-10-01", "heartRate": {"restingValue": 48},
-                                     "stress": {"avgLevel": 30}, "bodyBattery": {"minValue": 20, "maxValue": 90}}]}).encode()
+                                     "stress": {"avgLevel": 30}, "bodyBattery": {"minValue": 20, "maxValue": 90},
+                                     "respiration": {"avgValue": 13}, "movement": {"steps": {"value": 5000}},
+                                     "intensityMinutes": {"moderate": 10, "vigorous": 0}, "pulseOx": {}}]}).encode()
     if "sleep-service" in path:
         return json.dumps([{"calendarDate": "2026-10-01", "sleepTimeSeconds": 27000, "sleepScores": {"overall": {"value": 80}},
                             "deepSleepSeconds": 5400, "remSleepSeconds": 7200, "awakeSleepSeconds": 600},
@@ -119,6 +121,7 @@ def fake_request(path, authorization, method="GET", accept="application/json"):
     if "hrv-service" in path:
         return json.dumps({"hrvSummaries": [{"calendarDate": "2026-10-02", "lastNightAvg": 55, "status": "BALANCED"}]}).encode()
     return (folder / "tirada.zip").read_bytes()
+real_request = garmin.request
 garmin.request = fake_request
 api_folder = Path(tempfile.mkdtemp())
 os.environ.update(GLYCOSPORT_FIT=str(api_folder), GARMIN_PERSONAL_API_KEY="k")
@@ -129,6 +132,7 @@ garmin.download(30)
 assert [c for c in calls if c[1] == "ApiKey k"] == [("/personalapitoken-service/personal-api/personal-api-key/token", "ApiKey k")]
 assert server.tool_daily({"dies": 400})["dies"] == [
     {"dia": "2026-10-01", "fc_repos": 48, "estres_mitja": 30, "body_battery_min": 20, "body_battery_max": 90,
+     "respiracio_mitjana": 13, "passos": 5000, "minuts_moderats": 10, "minuts_vigorosos": 0,
      "son_hores": 7.5, "son_profund_h": 1.5, "son_rem_h": 2.0, "despert_min": 10, "son_puntuacio": 80},
     {"dia": "2026-10-02", "hrv_nit_ms": 55, "hrv_estat": "BALANCED"}]
 
@@ -168,6 +172,68 @@ c = server.tool_curve({})
 assert c["corba"][0] == {"durada": "5 s", "potencia_w": 200, "sessio": "2026-10-01T08:00:00Z"} and c["corba"][-1]["durada"] == "60 min", c
 gappy = [{"t": datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=s), "potencia": w} for s, w in [(0, 300), (5, 300), (65, 100), (66, 100)]]
 assert server.power_curve(gappy) == {5: 300.0, 30: 150.0, 60: 75.0}, server.power_curve(gappy)   # 15 s at 300 W, then 50 s stopped: 4500 J
+
+# Glucose older than the sessions, Garmin failing, the key window and long histories.
+os.environ["GLYCOSPORT_EXPORT"] = str(folder / "glycosport-sessions.json")
+listed = server.tool_list({})
+assert "avisos" not in listed, listed   # the export's glucose reaches past the last session
+late = dict(export, sessions=export["sessions"] + [{"name": "Nova", "startedAt": "2026-10-10T08:00:00Z", "endedAt": "2026-10-10T09:00:00Z", "durationMinutes": 60}])
+(folder / "glycosport-sessions.json").write_text(json.dumps(late))
+assert "fins al 2026-10-01" in server.tool_list({})["avisos"][0]
+new = server.tool_response({"id": "2026-10-10T08:00:00Z"})
+assert "No hi ha glucosa" in new["avis"] and "exporta de nou" in new["avis"], new
+assert server.tool_patterns({})["sessions_sense_glucosa"] == 1 and "avis" in server.tool_patterns({})
+
+import io, contextlib, urllib.error
+def limited(*a, **k):
+    raise urllib.error.HTTPError("u", 429, "Too Many Requests", {}, io.BytesIO(b"{}"))
+working, garmin.request = garmin.request, limited
+server._days.clear(); server._days_failed = 0
+assert "massa peticions" in server.tool_response({"id": "2026-10-01T08:00:00Z"})["avis_garmin"]
+garmin.request = working
+server._days_failed = 0
+assert "avis_garmin" not in server.tool_response({"id": "2026-10-01T08:00:00Z"})
+
+# request() waits as long as Garmin says after a 429 and asks again.
+answers = [urllib.error.HTTPError("u", 429, "Too Many Requests", {}, io.BytesIO(b'{"retryInSeconds":7}')), io.BytesIO(b"fine")]
+naps = []
+def fake_open(call, timeout):
+    answer = answers.pop(0)
+    if isinstance(answer, Exception):
+        raise answer
+    return contextlib.closing(answer)
+garmin.urllib.request.urlopen, garmin.time.sleep = fake_open, naps.append
+assert real_request("/x", "Bearer t") == b"fine" and naps == [7.0], naps
+
+# The key is saved only once Garmin accepts it, readable by the user alone.
+garmin.KEY_FILE = folder / "config" / "key"
+def refuse(*a, **k):
+    raise urllib.error.HTTPError("u", 401, "Unauthorized", {}, io.BytesIO(b""))
+garmin.request = refuse
+for bad in ("  ", "wrong"):
+    try:
+        garmin.save_key(bad); raise AssertionError("saved a bad key")
+    except RuntimeError:
+        assert not garmin.KEY_FILE.exists()
+garmin.request = working
+with contextlib.redirect_stdout(io.StringIO()):
+    garmin.save_key(" abc\n")
+assert garmin.KEY_FILE.read_text() == "abc" and garmin.KEY_FILE.stat().st_mode & 0o777 == 0o600
+
+# A history longer than one page of 99 activities is read to the end.
+pages = []
+def paged(path, authorization, method="GET", accept="application/json"):
+    if "search/activities" in path:
+        start = int(path.split("start=")[1]); pages.append(start)
+        return json.dumps([{"activityId": 1000 + start + k} for k in range(99 if start == 0 else 1)]).encode()
+    return working(path, authorization, method, accept)
+garmin.request = paged
+os.environ["GLYCOSPORT_FIT"] = tempfile.mkdtemp()
+with contextlib.redirect_stdout(io.StringIO()) as printed:
+    garmin.download(400)
+assert pages == [0, 99] and "100 activitats" in printed.getvalue() and len(list(Path(os.environ["GLYCOSPORT_FIT"]).glob("*.zip"))) == 100
+garmin.request = working
+
 tools = server.handle({"method": "tools/list"})["tools"]
 assert len(tools) == 10 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
 print("ok")

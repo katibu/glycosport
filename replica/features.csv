@@ -14,15 +14,15 @@ Estat d'avui respecte de la línia base (HRV son FC en repòs i TSB),càlcul,sho
 Avís de salt de càrrega respecte de l'habitual,càlcul,should,yes,yes,salt_de_carrega a carrega_entrenament i estat_avui
 Corba de potència (millor potència per durada),càlcul,should,yes,yes,corba_potencia; provada només amb FIT fabricats
 Estrès i Body Battery del dia,recuperació,should,yes,yes,dades_diaries (mitjana i mínim i màxim)
-Historial llarg de Garmin,plataforma,should,yes,partial,garmin.py N dies amb un màxim de 99 activitats; falta paginar
+Historial llarg de Garmin,plataforma,should,yes,yes,garmin.py pagina de 99 en 99 i espera als 429
 Etiqueta de només lectura a cada eina,plataforma,should,yes,yes,readOnlyHint a totes
 Voltes de l'activitat,activitats,could,yes,no,missatge lap del FIT
 Cadència,activitats,could,yes,partial,fit.py la llegeix però l'esforç no la mostra
 Corba de ritme,càlcul,could,yes,no,original: get_pace_curve; l'usuari actual va en bici i a peu
 Rècords personals,càlcul,could,yes,no,
-Respiració i SpO2,recuperació,could,yes,no,ja venen a dailysummaries
+Respiració i SpO2,recuperació,could,yes,yes,dades_diaries: respiracio_mitjana i spo2_nit (SpO2 sense comprovar amb dades reals)
 Pes i composició corporal,cos,could,yes,no,API personal: weight-service
-Passos i minuts d'intensitat,recuperació,could,yes,no,ja venen a dailysummaries
+Passos i minuts d'intensitat,recuperació,could,yes,yes,dades_diaries: passos minuts_moderats minuts_vigorosos
 Tendències i anomalies,càlcul,could,yes,no,
 Temps meteorològic,context,could,yes,partial,tenim la temperatura del FIT quan el dispositiu la desa
 Enviar un entrenament al rellotge,escriptura,could,yes,skip,cal la Training API (nivell d'empresa de Garmin)
