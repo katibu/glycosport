@@ -159,6 +159,13 @@ def daily(since, until):
     return [dict(dia=day, **{k: v for k, v in values.items() if v is not None}) for day, values in sorted(days.items())]
 
 
+def heart_settings():
+    """The maximum and resting heart rate set in Garmin Connect (the default sport's zones)."""
+    rows = get("/biometric-service/heartRateZones/v2") or []
+    row = next((r for r in rows if r.get("sport") == "DEFAULT"), rows[0] if rows else {})
+    return {"fc_maxima": row.get("maxHeartRateUsed"), "fc_repos": row.get("restingHeartRateUsed")}
+
+
 def vo2max(since, until):
     """Garmin's VO2 max estimates, one row per day it was updated (a year fits in one call)."""
     rows = []

@@ -118,6 +118,9 @@ def fake_request(path, authorization, method="GET", accept="application/json"):
     if "maxmet" in path:
         return json.dumps([{"generic": {"calendarDate": "2026-10-03", "vo2MaxPreciseValue": 35.1}, "cycling": None},
                            {"generic": {"calendarDate": "2026-08-19", "vo2MaxPreciseValue": 34.3}, "cycling": None}]).encode()
+    if "heartRateZones" in path:
+        return json.dumps([{"sport": "CYCLING", "maxHeartRateUsed": 170, "restingHeartRateUsed": 50},
+                           {"sport": "DEFAULT", "maxHeartRateUsed": 176, "restingHeartRateUsed": 57}]).encode()
     if "hrv-service" in path:
         return json.dumps({"hrvSummaries": [{"calendarDate": "2026-10-02", "lastNightAvg": 55, "status": "BALANCED"}]}).encode()
     return (folder / "tirada.zip").read_bytes()
@@ -255,6 +258,24 @@ assert server.tool_response({"id": "2026-10-01T08:00:00Z"})["glucosa_minima"] ==
 assert server.tool_list({})["fitxers_d_exportacio"] == 3
 os.environ["GLYCOSPORT_EXPORT"] = str(folder / "glycosport-sessions.json")
 
+# Heart rate settings come from Garmin unless they are set by hand, and the status tool says what was read.
+assert server.max_heart_rate([]) == (190.0, "configurada") and server.rest_heart() == (55.0, "configurada")
+del os.environ["GLYCOSPORT_FC_MAX"], os.environ["GLYCOSPORT_FC_REPOS"]
+server._heart[:] = [{}, 0.0, 0.0]
+assert server.max_heart_rate([]) == (176.0, "Garmin Connect") and server.rest_heart() == (57.0, "Garmin Connect")
+garmin.request = refuse
+server._heart[:] = [{}, 0.0, 0.0]
+assert server.max_heart_rate([]) == (None, None) and server.rest_heart() == (60.0, "per defecte")
+garmin.request = working
+server._heart[:] = [{}, 0.0, 0.0]
+os.environ.update(GLYCOSPORT_EXPORT=str(both), GLYCOSPORT_FIT=str(both), GARMIN_PERSONAL_API_KEY="k")
+status = server.tool_status({})
+assert [f.get("lectures_glucosa") for f in status["exportacions"]] == [8, 2, None] and "avis" in status["exportacions"][2], status["exportacions"]
+assert status["glucosa"]["lectures"] == 9 and status["sessions"]["total"] == 2 and status["garmin"]["clau"] == "acceptada per Garmin", status
+assert status["frequencia_cardiaca"] == {"maxima": 176.0, "maxima_origen": "Garmin Connect", "repos": 57.0, "repos_origen": "Garmin Connect"}
+assert "CTL" in server.tool_load({})["com_llegir"]
+os.environ.update(GLYCOSPORT_EXPORT=str(folder / "glycosport-sessions.json"), GLYCOSPORT_FC_MAX="190", GLYCOSPORT_FC_REPOS="55")
+
 tools = server.handle({"method": "tools/list"})["tools"]
-assert len(tools) == 10 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
+assert len(tools) == 11 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
 print("ok")

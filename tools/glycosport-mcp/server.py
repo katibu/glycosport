@@ -12,8 +12,8 @@ No dependencies: plain Python 3.9+, MCP over stdio (newline-delimited JSON-RPC).
 Environment:
   GLYCOSPORT_EXPORT   .json export, or folder (every glycosport-sessions*.json added up); default ~/Downloads
   GLYCOSPORT_FIT      folder with .fit/.zip activity files; default: the export's folder
-  GLYCOSPORT_FC_MAX   maximum heart rate (default: highest value seen in the data)
-  GLYCOSPORT_FC_REPOS resting heart rate (default 60)
+  GLYCOSPORT_FC_MAX   maximum heart rate (default: the one set in Garmin Connect, else the highest seen)
+  GLYCOSPORT_FC_REPOS resting heart rate (default: the one set in Garmin Connect, else 60)
 """
 import contextlib
 import json
@@ -219,15 +219,41 @@ def heart_series(session):
     return [(s["_t"], s["heartRate"]) for s in session["samples"] if s.get("heartRate")]
 
 
+_heart = [{}, 0.0, 0.0]   # Garmin's heart settings, when they were asked for, and how long they hold
+
+
+def garmin_heart():
+    """Maximum and resting heart rate as set in Garmin Connect, asked for every 6 h at most.
+    Empty without a key or a connection (asked again after a minute)."""
+    if time.time() - _heart[1] > _heart[2]:
+        try:
+            _heart[:] = [garmin.heart_settings(), time.time(), 6 * 3600]
+        except Exception:
+            _heart[:] = [{}, time.time(), 60]
+    return _heart[0]
+
+
 def max_heart_rate(sessions):
+    # shortcut: zones stay at 50-60-70-80-90 % of the maximum, Garmin's default; read the zone floors
+    # from the same call if someone sets their own
     if os.environ.get("GLYCOSPORT_FC_MAX"):
         return float(os.environ["GLYCOSPORT_FC_MAX"]), "configurada"
+    if garmin_heart().get("fc_maxima"):
+        return float(garmin_heart()["fc_maxima"]), "Garmin Connect"
     seen = [bpm for s in sessions for _, bpm in heart_series(s)]
     return (float(max(seen)), "la més alta registrada") if seen else (None, None)
 
 
+def rest_heart():
+    if os.environ.get("GLYCOSPORT_FC_REPOS"):
+        return float(os.environ["GLYCOSPORT_FC_REPOS"]), "configurada"
+    if garmin_heart().get("fc_repos"):
+        return float(garmin_heart()["fc_repos"]), "Garmin Connect"
+    return 60.0, "per defecte"
+
+
 def rest_heart_rate():
-    return float(os.environ.get("GLYCOSPORT_FC_REPOS", 60))
+    return rest_heart()[0]
 
 
 def trimp(series, hr_max, hr_rest):
@@ -519,7 +545,7 @@ def tool_response(args):
     _, sessions, glucose = load()
     hr_max, source = max_heart_rate(sessions)
     out = response(find(sessions, args["id"]), glucose, hr_max)
-    out["fc_maxima_usada"] = {"valor": hr_max, "origen": source, "fc_repos": rest_heart_rate()}
+    out["fc_maxima_usada"] = {"valor": hr_max, "origen": source, "fc_repos": rest_heart()[0], "fc_repos_origen": rest_heart()[1]}
     return out
 
 
@@ -567,7 +593,8 @@ def tool_load(args):
                      "fatiga_atl": round(atl, 1), "equilibri_tsb": round(form, 1)})
         day += timedelta(days=1)
     return {"metode": "TRIMP de Banister amb la freqüència cardíaca; CTL 42 dies, ATL 7 dies, TSB = CTL − ATL del dia anterior.",
-            "fc_maxima": {"valor": hr_max, "origen": source}, "fc_repos": rest_heart_rate(),
+            "fc_maxima": {"valor": hr_max, "origen": source}, "fc_repos": rest_heart()[0], "fc_repos_origen": rest_heart()[1],
+            "com_llegir": "Càrrega: l'esforç del dia, que puja amb l'estona i amb la freqüència cardíaca (TRIMP). Forma física (CTL): la càrrega mitjana dels últims 42 dies, el que el cos està acostumat a fer. Fatiga (ATL): la mitjana dels últims 7 dies. Equilibri (TSB): forma física menys fatiga del dia anterior; en negatiu, l'última setmana ha estat més dura que el teu habitual.",
             "avis": "Només compta les sessions que hi ha a Glycosport o als FIT de la carpeta.",
             "salt_de_carrega": dict(load_jump(days, today), com_llegir="Ràtio entre la càrrega dels últims 7 dies i la mitjana setmanal de les 4 setmanes anteriors: 1 és l'habitual."),
             "dies": rows[-int(args.get("dies", 42)):]}
@@ -626,6 +653,42 @@ def tool_daily(args):
     until = date.today()
     since = until - timedelta(days=max(1, min(int(args.get("dies", 14)), 31)) - 1)
     return {"font": "Garmin Connect (clau personal)", "dies": garmin.daily(since, until)}
+
+
+def tool_status(args):
+    files = []
+    for path in export_paths():
+        try:
+            readings, _, _, exported = read_export(path)
+            files.append({"fitxer": path.name, "sessions": len(exported), "lectures_glucosa": len(readings),
+                          "glucosa_fins": iso(max(readings)) if readings else None})
+        except (OSError, ValueError, KeyError):
+            files.append({"fitxer": path.name, "avis": "No s'ha pogut llegir; no compta."})
+    path, sessions, glucose = load()
+    try:
+        garmin.token()
+        key = "acceptada per Garmin"
+    except RuntimeError:
+        key = "no n'hi ha (per desar-la: python3 garmin.py clau)"
+    except Exception as error:
+        key = garmin_problem(error)
+    hr_max, hr_source = max_heart_rate(sessions)
+    both = sum(1 for s in sessions if s["fit"] and s["samples"])
+    only_fit = sum(1 for s in sessions if s["fit"] and not s["samples"])
+    notes = [stale(glucose, max(s["start"] for s in sessions)) if sessions else None, *_garmin_errors.values()]
+    return {
+        "exportacions": files,
+        "glucosa": {"lectures": len(glucose), "des_de": iso(glucose[0][0]) if glucose else None,
+                    "fins": iso(glucose[-1][0]) if glucose else None},
+        "sessions": {"total": len(sessions), "glycosport_i_fit": both, "nomes_fit": only_fit,
+                     "nomes_glycosport": len(sessions) - both - only_fit,
+                     "sense_glucosa": sum(1 for s in sessions if not window(glucose, s["start"], s["end"]) and not nearest(glucose, s["start"]))},
+        "garmin": {"clau": key, "ultima_baixada": iso(datetime.fromtimestamp(_synced, timezone.utc)) if _synced else None,
+                   "carpeta_fit": os.environ.get("GLYCOSPORT_FIT", str(path.parent))},
+        "frequencia_cardiaca": {"maxima": hr_max, "maxima_origen": hr_source,
+                                "repos": rest_heart()[0], "repos_origen": rest_heart()[1]},
+        "avisos": [n for n in notes if n],
+    }
 
 
 def tool_vo2max(args):
@@ -697,6 +760,8 @@ TOOLS = {
         "type": "object", "properties": {}}),
     "vo2max": (tool_vo2max, "Evolució del VO2 màx que calcula Garmin (cal la clau personal de Garmin), un valor per dia en què s'ha actualitzat. " + NOTE, {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 365, màxim 365)"}}}),
+    "estat_dades": (tool_status, "Què ha llegit el servidor i d'on: cada exportació de Glycosport i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. Per quan falta alguna dada. " + NOTE, {
+        "type": "object", "properties": {}}),
     "corba_potencia": (tool_curve, "Millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els fitxers FIT amb potència, i en quina sessió. " + NOTE, {
         "type": "object", "properties": {}}),
 }
@@ -711,7 +776,7 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.5.1"},
+                "serverInfo": {"name": "glycosport", "version": "0.6.0"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}

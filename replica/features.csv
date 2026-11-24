@@ -35,3 +35,11 @@ Comprovació d'objectius de cursa,càlcul,could,yes,skip,és entrenament guiat
 Registre de menjar i objectius de nutrició,escriptura,could,yes,skip,els CH s'anoten al rellotge amb Glycosport
 Calendari Hevy TrainingPeaks ClassPass,escriptura,could,yes,skip,integracions d'altres productes
 Panell d'analítica web,plataforma,could,yes,skip,la interfície és la conversa
+Glucosa creuada amb cada sessió i amb el son,glucosa,must,no,yes,la raó d'existir; resposta_glucosa i patrons
+Només descriu: no canvia plans ni recomana,plataforma,must,no,yes,fixes.md: decidir un mateix (2 missatges)
+Dades a l'ordinador de l'usuari sense compte ni subscripció,plataforma,must,no,yes,fixes.md: preu i cobraments (8 missatges en 2 fonts)
+Eina d'estat de les dades: què s'ha llegit i d'on,plataforma,should,no,yes,estat_dades
+FC en repòs i zones llegides de Garmin sense configurar res,càlcul,should,no,yes,FC màxima i en repòs de Garmin Connect; zones pròpies no
+Cada sigla explicada allà on surt,plataforma,should,no,yes,com_llegir a carrega_entrenament patrons i estat_avui
+Càrrega estimada sense pulsòmetre,càlcul,could,no,no,fixes.md #4
+Afegir a mà el que el rellotge no ha vist,activitats,could,no,no,fixes.md #6; prim
