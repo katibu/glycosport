@@ -1,6 +1,6 @@
 """Smallest check that fails if the analysis breaks: python3 test_server.py"""
 import json, os, struct, tempfile
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 EPOCH = datetime(1989, 12, 31, tzinfo=timezone.utc)
@@ -110,8 +110,12 @@ def fake_request(path, authorization, method="GET", accept="application/json"):
         return json.dumps({"data": [{"calendarDate": "2026-10-01", "heartRate": {"restingValue": 48},
                                      "stress": {"avgLevel": 30}, "bodyBattery": {"minValue": 20, "maxValue": 90}}]}).encode()
     if "sleep-service" in path:
-        return json.dumps([{"calendarDate": "2026-10-01", "sleepTimeSeconds": 27000, "sleepScores": {"overall": {"value": 80}}},
+        return json.dumps([{"calendarDate": "2026-10-01", "sleepTimeSeconds": 27000, "sleepScores": {"overall": {"value": 80}},
+                            "deepSleepSeconds": 5400, "remSleepSeconds": 7200, "awakeSleepSeconds": 600},
                            {"calendarDate": None}]).encode()   # what Garmin sends for a night with no sleep data
+    if "maxmet" in path:
+        return json.dumps([{"generic": {"calendarDate": "2026-10-03", "vo2MaxPreciseValue": 35.1}, "cycling": None},
+                           {"generic": {"calendarDate": "2026-08-19", "vo2MaxPreciseValue": 34.3}, "cycling": None}]).encode()
     if "hrv-service" in path:
         return json.dumps({"hrvSummaries": [{"calendarDate": "2026-10-02", "lastNightAvg": 55, "status": "BALANCED"}]}).encode()
     return (folder / "tirada.zip").read_bytes()
@@ -125,7 +129,7 @@ garmin.download(30)
 assert [c for c in calls if c[1] == "ApiKey k"] == [("/personalapitoken-service/personal-api/personal-api-key/token", "ApiKey k")]
 assert server.tool_daily({"dies": 400})["dies"] == [
     {"dia": "2026-10-01", "fc_repos": 48, "estres_mitja": 30, "body_battery_min": 20, "body_battery_max": 90,
-     "son_hores": 7.5, "son_puntuacio": 80},
+     "son_hores": 7.5, "son_profund_h": 1.5, "son_rem_h": 2.0, "despert_min": 10, "son_puntuacio": 80},
     {"dia": "2026-10-02", "hrv_nit_ms": 55, "hrv_estat": "BALANCED"}]
 
 # The night before goes with the session and into the patterns (one Garmin call covers the month).
@@ -146,4 +150,24 @@ assert "361 registres" in line and "fc" in line and "400 intervals R-R" in line,
 with zipfile.ZipFile(api_folder / "gpx.zip", "w") as z:   # an activity uploaded as GPX has no FIT inside
     z.writestr("123.gpx", "<gpx/>")
 assert garmin.describe((api_folder / "gpx.zip").read_bytes()) == ["sense fitxer FIT"]
+
+# What the public pages of other training MCPs offer and fits glucose: VO2 max, today against the
+# person's own weeks, the load jump, the power curve, and every tool marked read-only.
+v = server.tool_vo2max({})
+assert [x["vo2max"] for x in v["valors"]] == [34.3, 35.1] and v["canvi"] == 0.8, v
+days = [{"dia": f"2026-10-{d:02d}", "hrv_nit_ms": 40} for d in range(1, 9)] + [{"dia": "2026-10-20", "hrv_nit_ms": 30}]
+assert server.baseline(days, "2026-10-20", "hrv_nit_ms") == {"avui": 30, "mitjana": 40.0, "minim": 40, "maxim": 40, "dies": 8, "diferencia_pct": -25}
+assert server.baseline(days[-3:], "2026-10-20", "hrv_nit_ms") == {"avui": 30} and server.baseline(days, "2026-10-21", "hrv_nit_ms") is None
+t = server.tool_today({})
+assert t["dia"] == "2026-10-20" and "avis" in t and "tsb" in str(t["carrega"]), t
+today = date(2026, 10, 20)
+jump = server.load_jump({today: 70.0, today - timedelta(days=10): 40.0, today - timedelta(days=40): 999.0}, today)
+assert jump == {"ultims_7_dies": 70, "mitjana_setmanal_4_setmanes_abans": 10, "ratio": 7.0}, jump
+assert load["salt_de_carrega"]["ratio"] is None
+c = server.tool_curve({})
+assert c["corba"][0] == {"durada": "5 s", "potencia_w": 200, "sessio": "2026-10-01T08:00:00Z"} and c["corba"][-1]["durada"] == "60 min", c
+gappy = [{"t": datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=s), "potencia": w} for s, w in [(0, 300), (5, 300), (65, 100), (66, 100)]]
+assert server.power_curve(gappy) == {5: 300.0, 30: 150.0, 60: 75.0}, server.power_curve(gappy)   # 15 s at 300 W, then 50 s stopped: 4500 J
+tools = server.handle({"method": "tools/list"})["tools"]
+assert len(tools) == 10 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
 print("ok")

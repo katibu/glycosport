@@ -98,13 +98,27 @@ def daily(since, until):
     for row in get(f"/sleep-service/sleep/dailySleepSummariesByDate?startDate={since}&endDate={until}") or []:
         if not row.get("calendarDate"):   # a night without sleep data comes back as a row with no date
             continue
-        seconds = row.get("sleepTimeSeconds")
+        hours = lambda name: round(row[name] / 3600, 1) if row.get(name) else None
+        awake = row.get("awakeSleepSeconds")
         days.setdefault(row["calendarDate"], {}).update(
-            son_hores=round(seconds / 3600, 1) if seconds else None,
+            son_hores=hours("sleepTimeSeconds"), son_profund_h=hours("deepSleepSeconds"), son_rem_h=hours("remSleepSeconds"),
+            despert_min=round(awake / 60) if awake is not None else None,
             son_puntuacio=((row.get("sleepScores") or {}).get("overall") or {}).get("value"))
     for row in (get(f"/hrv-service/hrv/daily/{since}/{until}") or {}).get("hrvSummaries", []):
         days.setdefault(row["calendarDate"], {}).update(hrv_nit_ms=row.get("lastNightAvg"), hrv_estat=row.get("status"))
     return [dict(dia=day, **values) for day, values in sorted(days.items())]
+
+
+def vo2max(since, until):
+    """Garmin's VO2 max estimates, one row per day it was updated (a year fits in one call)."""
+    rows = []
+    for row in get(f"/metrics-service/metrics/maxmet/daily/{since}/{until}") or []:
+        generic, cycling = row.get("generic") or {}, row.get("cycling") or {}
+        day = generic.get("calendarDate") or cycling.get("calendarDate")
+        if day:
+            rows.append({"dia": day, "vo2max": generic.get("vo2MaxPreciseValue") or generic.get("vo2MaxValue"),
+                         "vo2max_ciclisme": cycling.get("vo2MaxPreciseValue") or cycling.get("vo2MaxValue")})
+    return sorted(rows, key=lambda r: r["dia"])
 
 
 if __name__ == "__main__":

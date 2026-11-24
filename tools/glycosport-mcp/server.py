@@ -389,6 +389,43 @@ def daily_load(sessions, hr_max):
     return days
 
 
+def load_jump(days, today):
+    """The last 7 days of load against the weekly mean of the 4 weeks before them."""
+    span = lambda first, last: sum(days.get(today - timedelta(days=k), 0.0) for k in range(first, last))
+    week, usual = span(0, 7), span(7, 35) / 4
+    return {"ultims_7_dies": round(week), "mitjana_setmanal_4_setmanes_abans": round(usual),
+            "ratio": round(week / usual, 2) if usual else None}
+
+
+CURVE = ((5, "5 s"), (30, "30 s"), (60, "1 min"), (300, "5 min"), (1200, "20 min"), (3600, "60 min"))
+
+
+def power_curve(records):
+    """Best mean power per duration in one activity, over elapsed time. Each reading holds until the
+    next one, for 10 s at most; the rest of a longer gap counts as stopped (0 W)."""
+    rows = [r for r in records if r.get("potencia") is not None]
+    total = [0.0]   # running sum of one value per second
+    for now, after in zip(rows, rows[1:] + [None]):
+        gap = round((after["t"] - now["t"]).total_seconds()) if after else 1
+        for k in range(max(gap, 1)):
+            total.append(total[-1] + (now["potencia"] if k < 10 else 0.0))
+    return {seconds: max(total[i + seconds] - total[i] for i in range(len(total) - seconds)) / seconds
+            for seconds, _ in CURVE if len(total) > seconds}
+
+
+def baseline(rows, today, key):
+    """Today's value of a daily figure next to the person's own last weeks (at least 7 earlier days)."""
+    now = next((r.get(key) for r in rows if r["dia"] == today), None)
+    past = [r[key] for r in rows if r["dia"] != today and r.get(key) is not None]
+    if now is None:
+        return None
+    if len(past) < 7:
+        return {"avui": now}
+    mean = sum(past) / len(past)
+    return {"avui": now, "mitjana": round(mean, 1), "minim": min(past), "maxim": max(past), "dies": len(past),
+            "diferencia_pct": round((now - mean) / mean * 100) if mean else None}
+
+
 def pearson(xs, ys):
     pairs = [(x, y) for x, y in zip(xs, ys) if x is not None and y is not None]
     if len(pairs) < 5:
@@ -468,6 +505,7 @@ def tool_load(args):
     return {"metode": "TRIMP de Banister amb la freqüència cardíaca; CTL 42 dies, ATL 7 dies, TSB = CTL − ATL del dia anterior.",
             "fc_maxima": {"valor": hr_max, "origen": source}, "fc_repos": rest_heart_rate(),
             "avis": "Només compta les sessions que hi ha a Glycosport o als FIT de la carpeta.",
+            "salt_de_carrega": dict(load_jump(days, today), com_llegir="Ràtio entre la càrrega dels últims 7 dies i la mitjana setmanal de les 4 setmanes anteriors: 1 és l'habitual."),
             "dies": rows[-int(args.get("dies", 42)):]}
 
 
@@ -523,6 +561,51 @@ def tool_daily(args):
     return {"font": "Garmin Connect (clau personal)", "dies": garmin.daily(since, until)}
 
 
+def tool_vo2max(args):
+    until = date.today()
+    rows = garmin.vo2max(until - timedelta(days=max(1, min(int(args.get("dies", 365)), 365))), until)
+    out = {"font": "Garmin Connect (clau personal)", "valors": rows}
+    values = [r["vo2max"] for r in rows if r["vo2max"] is not None]
+    if len(values) > 1:
+        out["canvi"] = round(values[-1] - values[0], 1)
+    return out
+
+
+def tool_today(args):
+    today = date.today()
+    rows = garmin.daily(today - timedelta(days=30), today)
+    out = {"dia": today.isoformat(), "font": "Garmin Connect (clau personal)",
+           "com_llegir": "Cada valor d'avui al costat de la mitjana, el mínim i el màxim dels teus últims 30 dies. El son i l'HRV són de la nit passada."}
+    for key in ("hrv_nit_ms", "son_hores", "son_puntuacio", "fc_repos"):
+        out[key] = baseline(rows, today.isoformat(), key)
+    out["hrv_estat"] = next((r.get("hrv_estat") for r in rows if r["dia"] == today.isoformat()), None)
+    if out["son_hores"] is None:
+        out["avis"] = "Garmin encara no té la nit passada: sincronitza el rellotge."
+    try:   # the load needs the sessions; without them the Garmin figures still stand
+        loaded = tool_load({"dies": 1})
+        out["carrega"] = dict(loaded["dies"][-1], salt_de_carrega=loaded["salt_de_carrega"])
+    except Exception:
+        pass
+    return out
+
+
+def tool_curve(args):
+    _, sessions, _ = load()
+    best, count = {}, 0
+    # shortcut: every FIT is read again on each call, keep the curves per file if this gets slow
+    for s in sessions:
+        curve = power_curve(s["fit"]["records"]) if s["fit"] else {}
+        count += bool(curve)
+        for seconds, watts in curve.items():
+            if watts > best.get(seconds, (0, None))[0]:
+                best[seconds] = (watts, s["id"])
+    if not best:
+        return {"avis": "Cap fitxer FIT de la carpeta porta potència."}
+    return {"activitats_amb_potencia": count,
+            "corba": [{"durada": label, "potencia_w": round(best[seconds][0]), "sessio": best[seconds][1]}
+                      for seconds, label in CURVE if seconds in best]}
+
+
 NOTE = "Només descriptiu: no recomana dosis ni tractament. Glucosa en mg/dL; franja 70–180."
 ID = {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "Id de la sessió (hora d'inici ISO)"}}}
 TOOLS = {
@@ -541,8 +624,14 @@ TOOLS = {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies a retornar (per defecte 42)"}}}),
     "patrons": (tool_patterns, "Patrons entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat (TRIMP/h), la FC, la temperatura, l'HRV i els CH per hora, i, amb la clau de Garmin, segons el son, l'HRV nocturna i la FC en repòs de la nit abans; hipoglucèmies per franja de glucosa inicial i per hores de son. " + NOTE, {
         "type": "object", "properties": {"minuts_minims": {"type": "integer", "description": "Durada mínima de les sessions (per defecte 20)"}}}),
-    "dades_diaries": (tool_daily, "Dades diàries de Garmin Connect (cal la clau personal de Garmin): hores i puntuació de son, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. " + NOTE, {
+    "dades_diaries": (tool_daily, "Dades diàries de Garmin Connect (cal la clau personal de Garmin): hores i puntuació de son, son profund i REM, minuts despert, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. " + NOTE, {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 14, màxim 31)"}}}),
+    "estat_avui": (tool_today, "Avui respecte dels teus últims 30 dies (cal la clau personal de Garmin): HRV nocturna, hores i puntuació de son i FC en repòs, cadascuna amb la mitjana, el mínim i el màxim propis; i la càrrega d'avui (CTL, ATL, TSB) amb el salt de càrrega de la setmana. " + NOTE, {
+        "type": "object", "properties": {}}),
+    "vo2max": (tool_vo2max, "Evolució del VO2 màx que calcula Garmin (cal la clau personal de Garmin), un valor per dia en què s'ha actualitzat. " + NOTE, {
+        "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 365, màxim 365)"}}}),
+    "corba_potencia": (tool_curve, "Millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els fitxers FIT amb potència, i en quina sessió. " + NOTE, {
+        "type": "object", "properties": {}}),
 }
 
 
@@ -555,12 +644,14 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.3.0"},
+                "serverInfo": {"name": "glycosport", "version": "0.4.0"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}
     if method == "tools/list":
-        return {"tools": [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]}
+        # No tool changes anything of the user's; the only thing written is the FIT files it downloads.
+        return {"tools": [{"name": n, "description": d, "inputSchema": s, "annotations": {"readOnlyHint": True}}
+                          for n, (_, d, s) in TOOLS.items()]}
     if method == "tools/call":
         fn = TOOLS.get(params.get("name"), (None,))[0]
         if not fn:

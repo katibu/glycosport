@@ -79,8 +79,11 @@ claude mcp add glycosport --env GLYCOSPORT_EXPORT=$HOME/Downloads -- python3 /Us
 | `resposta_glucosa` | Per a una sessió: glucosa d'inici, final i mínima (i quan), ritme de canvi fins al mínim, temps en rang durant la sessió i l'hora següent, episodis per sota de 70 i la glucosa als 15 i 30 minuts de cada CH o insulina. |
 | `sessio` | El mateix que `resposta_glucosa`, més la corba de glucosa minut a minut fins una hora després. |
 | `compara_sessions` | Glucosa i esforç de diverses sessions alhora (per id o les últimes N). |
-| `carrega_entrenament` | Càrrega diària (TRIMP, calculada amb la freqüència cardíaca) i la seva evolució: forma física (CTL, 42 dies), fatiga (ATL, 7 dies) i equilibri (TSB). |
-| `dades_diaries` | Amb la clau personal de Garmin: per dia, hores i puntuació de son, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. Fins a 31 dies. |
+| `carrega_entrenament` | Càrrega diària (TRIMP, calculada amb la freqüència cardíaca) i la seva evolució: forma física (CTL, 42 dies), fatiga (ATL, 7 dies) i equilibri (TSB). També el salt de càrrega: els últims 7 dies respecte de la mitjana setmanal de les 4 setmanes anteriors. |
+| `dades_diaries` | Amb la clau personal de Garmin: per dia, hores i puntuació de son, son profund i REM, minuts despert, HRV nocturna i el seu estat, FC en repòs, estrès mitjà i Body Battery mínim i màxim. Fins a 31 dies. |
+| `estat_avui` | Amb la clau: l'HRV nocturna, el son i la FC en repòs d'avui al costat de la teva mitjana, mínim i màxim dels últims 30 dies, i la càrrega d'avui amb el salt de càrrega. No diu què has de fer. |
+| `vo2max` | Amb la clau: l'evolució del VO2 màx que calcula Garmin, fins a un any. |
+| `corba_potencia` | La millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els FIT amb potència, i en quina sessió. Cal un mesurador de potència. |
 | `patrons` | Entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat, la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. |
 
 A `resposta_glucosa`, `sessio` i `compara_sessions`, el bloc **esforç** inclou la FC
@@ -88,6 +91,9 @@ mitjana i màxima, els minuts per zona (percentatge de la FC màxima, com Garmin
 TRIMP i la temperatura. Quan hi ha FIT, també hi afegeix la potència, el desacoblament
 aeròbic (quant cau el ritme o la potència per batec de la primera a la segona
 meitat), l'HRV (RMSSD inicial, final i mitjana) i l'efecte d'entrenament de Garmin.
+
+Totes les eines només llegeixen i estan marcades així per al client (`readOnlyHint`). L'únic
+que el servidor escriu són els fitxers FIT que baixa a la carpeta.
 
 Franja en rang: 70–180 mg/dL.
 
@@ -99,6 +105,8 @@ Franja en rang: 70–180 mg/dL.
 - «Després dels CH que he anotat, quant ha pujat la glucosa als 30 minuts?»
 - «Amb quina glucosa d'inici he tingut menys hipoglucèmies?»
 - «Quan dormo menys de 7 hores, em baixa més la glucosa a les sessions?»
+- «Com estic avui respecte del meu habitual?»
+- «Com ha evolucionat el meu VO2 màx aquest any?»
 - «Com està la meva càrrega d'entrenament aquest mes? Les sessions amb més TRIMP per hora baixen més la glucosa?»
 
 ## La teva clau personal de Garmin (opcional)
@@ -109,7 +117,8 @@ només de lectura, per a les seves pròpies dades. Amb la clau desada, l'MCP:
 - baixa sol els fitxers de les activitats dels últims 30 dies a la carpeta dels FIT
   (com a molt un cop per hora, quan fas servir una eina; els que ja hi són no es
   tornen a demanar);
-- et dona l'eina `dades_diaries` (son, HRV nocturna, FC en repòs, estrès, Body Battery);
+- et dona les eines `dades_diaries` (son i les seves fases, HRV nocturna, FC en repòs,
+  estrès, Body Battery), `estat_avui` i `vo2max`;
 - afegeix a cada sessió la **nit abans** (hores i puntuació de son, HRV nocturna i FC
   en repòs) i la fa servir a `patrons`: glucosa per hora segons aquests valors, i
   sessions i hipoglucèmies per hores de son. Garmin arxiva cada nit al dia en què et

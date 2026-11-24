@@ -1,0 +1,37 @@
+feature,area,priority,original,clone,notes
+Llista d'activitats amb esport i durada,activitats,must,yes,yes,llista_sessions
+Detall d'una activitat: FC velocitat i potència,activitats,must,yes,yes,sessio i resposta_glucosa (FIT)
+Minuts per zona i distribució d'intensitat,càlcul,must,yes,yes,minuts_per_zona a l'esforç
+Càrrega d'entrenament CTL ATL TSB,càlcul,must,yes,yes,carrega_entrenament (original: get_pmc_status)
+Hores i puntuació de son,recuperació,must,yes,yes,dades_diaries i nit_abans_garmin
+HRV nocturna i estat,recuperació,must,yes,yes,dades_diaries
+FC en repòs,recuperació,must,yes,yes,dades_diaries
+Glucosa,cos,must,yes,yes,el nostre eix: de l'exportació de Glycosport i creuada amb cada sessió
+Baixada automàtica de les activitats,plataforma,must,yes,yes,cada hora amb la clau personal (original: webhook)
+Fases del son (profund REM despert),recuperació,should,yes,yes,dades_diaries: son_profund_h son_rem_h despert_min
+VO2 màx i la seva tendència,càlcul,should,yes,yes,vo2max
+Estat d'avui respecte de la línia base (HRV son FC en repòs i TSB),càlcul,should,yes,yes,estat_avui: descriptiu sense recomanar
+Avís de salt de càrrega respecte de l'habitual,càlcul,should,yes,yes,salt_de_carrega a carrega_entrenament i estat_avui
+Corba de potència (millor potència per durada),càlcul,should,yes,yes,corba_potencia; provada només amb FIT fabricats
+Estrès i Body Battery del dia,recuperació,should,yes,yes,dades_diaries (mitjana i mínim i màxim)
+Historial llarg de Garmin,plataforma,should,yes,partial,garmin.py N dies amb un màxim de 99 activitats; falta paginar
+Etiqueta de només lectura a cada eina,plataforma,should,yes,yes,readOnlyHint a totes
+Voltes de l'activitat,activitats,could,yes,no,missatge lap del FIT
+Cadència,activitats,could,yes,partial,fit.py la llegeix però l'esforç no la mostra
+Corba de ritme,càlcul,could,yes,no,original: get_pace_curve; l'usuari actual va en bici i a peu
+Rècords personals,càlcul,could,yes,no,
+Respiració i SpO2,recuperació,could,yes,no,ja venen a dailysummaries
+Pes i composició corporal,cos,could,yes,no,API personal: weight-service
+Passos i minuts d'intensitat,recuperació,could,yes,no,ja venen a dailysummaries
+Tendències i anomalies,càlcul,could,yes,no,
+Temps meteorològic,context,could,yes,partial,tenim la temperatura del FIT quan el dispositiu la desa
+Enviar un entrenament al rellotge,escriptura,could,yes,skip,cal la Training API (nivell d'empresa de Garmin)
+Altres 43 integracions,plataforma,could,yes,skip,acords amb cada servei; fora del propòsit de Glycosport
+Servidor allotjat amb OAuth 2.1,plataforma,could,yes,skip,dades de salut de tercers: obligacions legals; la clau personal és només per a un mateix
+Permisos de lectura i escriptura,plataforma,could,yes,skip,el nostre només llegeix
+Lliurament per webhook,plataforma,could,yes,skip,nivell d'empresa de Garmin
+Risc de lesió,càlcul,could,yes,skip,és un consell; el nostre MCP és descriptiu
+Comprovació d'objectius de cursa,càlcul,could,yes,skip,és entrenament guiat
+Registre de menjar i objectius de nutrició,escriptura,could,yes,skip,els CH s'anoten al rellotge amb Glycosport
+Calendari Hevy TrainingPeaks ClassPass,escriptura,could,yes,skip,integracions d'altres productes
+Panell d'analítica web,plataforma,could,yes,skip,la interfície és la conversa

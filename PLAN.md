@@ -149,7 +149,10 @@ Exploració del 7 d'octubre de 2026: [`reports/Altres bombes i sensors.md`](repo
 - [x] Son creuat amb les sessions (24-11-2026): cada sessió porta `nit_abans_garmin` (hores i puntuació de son, HRV nocturna, FC en repòs del dia de la sessió, que és on Garmin arxiva la nit) i `patrons` hi afegeix les correlacions i `per_son_nit_abans` (<6 h, 6–7 h, ≥7 h). Amb l'exportació actual, 9 de 11 sessions amb glucosa tenen son. Garmin talla a 100 peticions seguides (429): una crida per mes de sessions, desada en memòria, i un minut d'espera després d'un error. Corregit de passada: les nits sense son arriben sense data i feien fallar `dades_diaries`.
 - [ ] Amb més sessions, mirar si el son explica res: ara són 9, i dues parelles comparteixen nit.
 - [x] Registrat a Claude Code (àmbit d'usuari, `GLYCOSPORT_EXPORT=~/Downloads`).
-- [ ] Prova de 7 dies d'AthleteData (servei de pagament, accés oficial a Garmin, sense glucosa) al costat del nostre MCP, per decidir quines mètriques de Garmin val la pena llegir nosaltres des de l'exportació del compte. L'inici de sessió no oficial (Taxuspt/garmin_mcp) va donar 429 de Garmin el 2026-10-09; provat i desinstal·lat.
+- [x] AthleteData (24-11-2026): descartada la prova de 7 dies. Les seves condicions prohibeixen fer servir el servei per fer un producte competidor, i ara tenim accés oficial a Garmin amb la clau personal. Què val la pena tenir, vist només a les seves pàgines públiques: `replica/recon.md` i `replica/features.csv`. L'inici de sessió no oficial (Taxuspt/garmin_mcp) va donar 429 de Garmin el 2026-10-09; provat i desinstal·lat.
+- [x] v0.4 (24-11-2026), del reconeixement: fases del son a `dades_diaries`, eines `vo2max`, `estat_avui` (avui respecte dels propis 30 dies, sense recomanar) i `corba_potencia`, salt de càrrega a `carrega_entrenament`, i totes les eines marcades de només lectura. Provat amb dades reals, tret de la corba de potència: cap FIT actual porta potència, només provada amb fitxers fabricats.
+- [ ] Historial llarg: paginar `garmin.py` més enllà de 99 activitats, amb espera quan Garmin respon 429.
+- [ ] Creuar `estat_avui` i el VO2 màx amb la glucosa quan hi hagi més sessions (ara només es poden consultar).
 
 ## Publicació oberta
 
