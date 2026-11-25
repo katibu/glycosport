@@ -6,7 +6,9 @@
 The page is a photo of the moment it is made: run it again after new sessions.
 It only describes, like the MCP: no doses, no treatment.
 """
+import contextlib
 import html
+import io
 import math
 import sys
 import webbrowser
@@ -292,8 +294,10 @@ def page():
 if __name__ == "__main__":
     target = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else garmin.folder() / "glycosport-panell.html"
     try:
-        target.write_text(page(), encoding="utf-8")
-    except (RuntimeError, OSError) as error:
+        with contextlib.redirect_stderr(io.StringIO()):   # the Garmin download lists its files there; its errors show on the page
+            text = page()
+        target.write_text(text, encoding="utf-8")
+    except (RuntimeError, OSError, ValueError) as error:   # ValueError: no export that can be read
         sys.exit(str(error))
     print(f"Panell desat a {target}")
     if len(sys.argv) == 1:
