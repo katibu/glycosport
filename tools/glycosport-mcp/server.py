@@ -22,6 +22,7 @@ import os
 import sys
 import time
 import urllib.error
+import zipfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -142,6 +143,51 @@ def fit_activities(folder):
             _fit_cache[key] = parsed
         out += _fit_cache[key]
     return out
+
+
+METRICS = {   # file of Garmin's account export (DI-Connect-Metrics) -> our name for each field read from it
+    "TrainingReadinessDTO": {"preparacio": "score", "preparacio_nivell": "level", "recuperacio_min": "recoveryTime",
+                             "hrv_setmanal_ms": "hrvWeeklyAverage"},
+    "MetricsAcuteTrainingLoad": {"carrega_aguda": "dailyTrainingLoadAcute", "carrega_cronica": "dailyTrainingLoadChronic",
+                                 "rati_carrega": "dailyAcuteChronicWorkloadRatio", "rati_carrega_estat": "acwrStatus"},
+    "TrainingHistory": {"estat_entrenament": "trainingStatus"},
+    "EnduranceScore": {"resistencia": "overallScore"},
+    "RunRacePredictions": {"cursa_5k_s": "raceTime5K", "cursa_10k_s": "raceTime10K", "mitja_marato_s": "raceTimeHalf",
+                           "marato_s": "raceTimeMarathon"},
+    "MetricsHeatAltitudeAcclimation": {"aclimatacio_calor_pct": "heatAcclimationPercentage",
+                                       "aclimatacio_altitud_m": "altitudeAcclimation"},
+}
+_metrics_cache = {}
+
+
+def garmin_metrics():
+    """Day -> the figures only Garmin's account export has, from every export .zip in the FIT folder (the newest wins)."""
+    days = {}
+    for path in sorted(garmin.folder().glob("*.zip"), key=lambda p: p.stat().st_mtime):
+        key = (str(path), path.stat().st_mtime)
+        if key not in _metrics_cache:
+            found = {}
+            try:
+                with zipfile.ZipFile(path) as archive:
+                    for name in sorted(archive.namelist()):
+                        fields = METRICS.get(name.rsplit("/", 1)[-1].split("_")[0]) if "DI-Connect-Metrics/" in name else None
+                        if not fields:
+                            continue
+                        # several rows a day: the last one counts, and for the readiness the one on waking up
+                        for row in sorted(json.loads(archive.read(name)), key=lambda r: (
+                                r.get("inputContext") == "AFTER_WAKEUP_RESET", str(r.get("timestamp")))):
+                            day = row.get("calendarDate")
+                            if isinstance(day, (int, float)):   # some files give the day as milliseconds
+                                day = datetime.fromtimestamp(day / 1000, timezone.utc).date().isoformat()
+                            if day:
+                                found.setdefault(day, {}).update(
+                                    {ours: row[theirs] for ours, theirs in fields.items() if row.get(theirs) is not None})
+            except (OSError, ValueError, AttributeError, zipfile.BadZipFile):
+                pass  # not an account export, or one that cannot be read
+            _metrics_cache[key] = found
+        for day, values in _metrics_cache[key].items():
+            days.setdefault(day, {}).update(values)
+    return days
 
 
 _synced = 0.0
@@ -693,6 +739,22 @@ def tool_daily(args):
     return {"font": "Garmin Connect (clau personal)", "dies": garmin.daily(since, until)}
 
 
+def tool_metrics(args):
+    days = garmin_metrics()
+    if not days:
+        return {"avis": "No hi ha cap exportació del compte de Garmin a la carpeta dels FIT. Demana-la a garmin.com "
+                        "(Compte → Gestió de dades → Exporta les teves dades) i desa-hi el .zip sense descomprimir."}
+    until = date.today()
+    since = (until - timedelta(days=max(1, min(int(args.get("dies", 30)), 365)) - 1)).isoformat()
+    return {"font": "Exportació del compte de Garmin (.zip)", "dades_fins": max(days),
+            "com_llegir": "Són números de Garmin, no nostres, i arriben fins al dia de l'exportació: per tenir dies més nous cal "
+                          "tornar-la a demanar. Preparació: Training Readiness de 0 a 100, la del matí en despertar-se. "
+                          "Recuperació: minuts que Garmin calcula que falten. Càrrega aguda i crònica: la càrrega de Garmin "
+                          "de 7 i 28 dies, que no és el TRIMP de carrega_entrenament. Resistència: Endurance Score. "
+                          "Curses: temps que Garmin prediu, en segons.",
+            "dies": [dict(dia=day, **days[day]) for day in sorted(days) if since <= day <= until.isoformat()]}
+
+
 def tool_status(args):
     files = []
     for path in export_paths():
@@ -714,7 +776,9 @@ def tool_status(args):
     both = sum(1 for s in sessions if s["fit"] and s["samples"])
     only_fit = sum(1 for s in sessions if s["fit"] and not s["samples"])
     notes = [stale(glucose, max(s["start"] for s in sessions)) if sessions else None, *_garmin_errors.values()]
+    metrics = garmin_metrics()
     return {
+        "exportacio_garmin": {"dies": len(metrics), "fins": max(metrics)} if metrics else None,
         "exportacions": files,
         "glucosa": {"lectures": len(glucose), "des_de": iso(glucose[0][0]) if glucose else None,
                     "fins": iso(glucose[-1][0]) if glucose else None},
@@ -855,7 +919,9 @@ TOOLS = {
         "type": "object", "properties": {
             "per": {"type": "string", "enum": ["mes", "setmana"], "description": "Agrupar per mes (per defecte) o per setmana"},
             "mesos": {"type": "integer", "description": "Mesos enrere (per defecte 6, màxim 12)"}}}),
-    "estat_dades": (tool_status, "Què ha llegit el servidor i d'on: cada exportació de Glycosport i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. Per quan falta alguna dada. " + NOTE, {
+    "metriques_garmin": (tool_metrics, "Mètriques que només són a l'exportació del compte de Garmin (el .zip que es demana a garmin.com, desat a la carpeta dels FIT), per dia: preparació per entrenar (Training Readiness) i temps de recuperació, càrrega aguda i crònica de Garmin i el seu rati, estat d'entrenament, puntuació de resistència, prediccions de cursa i aclimatació a la calor i l'altitud. " + NOTE, {
+        "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 30, màxim 365)"}}}),
+    "estat_dades": (tool_status, "Què ha llegit el servidor i d'on: cada exportació de Glycosport i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si hi ha una exportació del compte de Garmin i fins quin dia, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. Per quan falta alguna dada. " + NOTE, {
         "type": "object", "properties": {}}),
     "corba_potencia": (tool_curve, "Millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els fitxers FIT amb potència, i en quina sessió. " + NOTE, {
         "type": "object", "properties": {}}),
@@ -871,7 +937,7 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.7.0"},
+                "serverInfo": {"name": "glycosport", "version": "0.8.0"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}

@@ -291,7 +291,26 @@ assert status["frequencia_cardiaca"] == {"maxima": 176.0, "maxima_origen": "Garm
 assert "CTL" in server.tool_load({})["com_llegir"]
 os.environ.update(GLYCOSPORT_EXPORT=str(folder / "glycosport-sessions.json"), GLYCOSPORT_FC_MAX="190", GLYCOSPORT_FC_REPOS="55")
 
+# Garmin's account export: one row a day, the readiness of the morning, days given as text or as milliseconds
+account = Path(tempfile.mkdtemp())
+os.environ["GLYCOSPORT_FIT"] = str(account)
+assert "avis" in server.tool_metrics({}) and server.tool_status({})["exportacio_garmin"] is None
+day = server.date.today() - timedelta(days=1)
+midnight = int(datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp() * 1000)
+with zipfile.ZipFile(account / "compte.zip", "w") as z:
+    z.writestr("DI_CONNECT/DI-Connect-Metrics/TrainingReadinessDTO_1_2_3.json", json.dumps([
+        {"calendarDate": str(day), "timestamp": "T08", "score": 59, "level": "MODERATE", "inputContext": "AFTER_WAKEUP_RESET"},
+        {"calendarDate": str(day), "timestamp": "T15", "score": 50, "recoveryTime": 120, "inputContext": "UPDATE_REALTIME_VARIABLES"}]))
+    z.writestr("DI_CONNECT/DI-Connect-Metrics/EnduranceScore_1_2_3.json",
+               json.dumps([{"calendarDate": midnight, "timestamp": midnight, "overallScore": 3454}]))
+    z.writestr("DI_CONNECT/DI-Connect-User/TrainingReadinessDTO_profile.json", json.dumps([{"calendarDate": str(day), "score": 1}]))
+(account / "trencat.zip").write_bytes(b"no")
+metrics = server.tool_metrics({"dies": 7})
+assert metrics["dies"] == [{"dia": str(day), "preparacio": 59, "preparacio_nivell": "MODERATE", "recuperacio_min": 120,
+                            "resistencia": 3454}] and metrics["dades_fins"] == str(day), metrics
+assert server.tool_status({})["exportacio_garmin"] == {"dies": 1, "fins": str(day)}
+
 tools = server.handle({"method": "tools/list"})["tools"]
 assert (server.SPORTS[12], server.SPORTS[21], server.SPORTS[31]) == ("esquí de fons", "bicicleta elèctrica", "escalada")
-assert len(tools) == 13 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
+assert len(tools) == 14 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
 print("ok")

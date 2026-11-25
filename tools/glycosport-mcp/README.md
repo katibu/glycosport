@@ -88,7 +88,8 @@ claude mcp add glycosport --env GLYCOSPORT_EXPORT=$HOME/Downloads -- python3 /Us
 | `vo2max` | Amb la clau: l'evolució del VO2 màx que calcula Garmin, fins a un any. |
 | `totals` | Totals per mes o per setmana: sessions, hores, quilòmetres, desnivell, càrrega i esports, i quantes sessions tenen glucosa i quantes una hipoglucèmia. Fins a 24 mesos. |
 | `tendencies` | Amb la clau: mitjana per mes o per setmana de les hores i la puntuació de son, l'HRV nocturna, la FC en repòs, l'estrès i els passos. Fins a 12 mesos. |
-| `estat_dades` | Què ha llegit el servidor i d'on: cada exportació i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. És on mirar quan falta alguna dada. |
+| `metriques_garmin` | Amb l'exportació del compte de Garmin a la carpeta: per dia, la preparació per entrenar (Training Readiness) i el temps de recuperació, la càrrega aguda i crònica de Garmin i el seu rati, l'estat d'entrenament, la puntuació de resistència, les prediccions de cursa i l'aclimatació. Fins a un any. |
+| `estat_dades` | Què ha llegit el servidor i d'on: cada exportació i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si hi ha una exportació del compte de Garmin i fins quin dia, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. És on mirar quan falta alguna dada. |
 | `corba_potencia` | La millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els FIT amb potència, i en quina sessió. Cal un mesurador de potència. |
 | `patrons` | Entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat, la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. |
 
@@ -97,6 +98,12 @@ mitjana i màxima, els minuts per zona (percentatge de la FC màxima, com Garmin
 TRIMP i la temperatura. Quan hi ha FIT, també hi afegeix la potència, el desacoblament
 aeròbic (quant cau el ritme o la potència per batec de la primera a la segona
 meitat), l'HRV (RMSSD inicial, final i mitjana) i l'efecte d'entrenament de Garmin.
+
+`metriques_garmin` llegeix el que la clau personal no dona. Cal demanar l'exportació del
+compte a garmin.com (Compte → Gestió de dades → Exporta les teves dades) i desar el `.zip`
+que t'envien, sense descomprimir, a la carpeta dels FIT. És una foto del dia que la
+demanes: per tenir dies més nous s'ha de tornar a demanar. D'aquest fitxer el servidor
+només llegeix les mètriques; no en toca les dades del compte ni dels dispositius.
 
 Quan falta alguna cosa, les eines ho diuen: si l'exportació de Glycosport té la glucosa
 més vella que les sessions («exporta de nou des de l'app»), o si Garmin no respon, talla
