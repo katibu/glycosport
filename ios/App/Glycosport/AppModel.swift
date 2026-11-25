@@ -1,6 +1,7 @@
 import Foundation
 import Combine
 import UIKit
+import UserNotifications
 
 @MainActor
 final class AppModel: ObservableObject {
@@ -54,6 +55,12 @@ final class AppModel: ObservableObject {
     /// answer it with that query's result instead of dropping it.
     private var watchReplyPending = false
     private var lastSessionReconciliationAt: Date?
+    /// When CareLink last showed the pump's clock ahead of the iPhone's, and by how much.
+    private var pumpClockAhead: (minutes: Int, at: Date)?
+    /// The session the watch is recording: its start and when its latest sample arrived.
+    private var recordingSession: (start: Int, at: Date)?
+    private var pumpClockNotifiedSession: Int?
+    private var askedForNotifications = false
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -93,6 +100,10 @@ final class AppModel: ObservableObject {
         garminBridge.onActivitySample = { [weak self] payload in
             guard let self else { return }
             self.activityLog.append(payload: payload, glucoseReading: self.reading, careLinkMetrics: self.careLinkMetrics)
+            if let start = (payload["start"] as? NSNumber)?.intValue {
+                self.recordingSession = (start, Date())
+                self.notifyPumpClockIfRecording()
+            }
         }
         garminBridge.onSendResult = { [weak self] result in
             self?.log(.garminRequest, UIApplication.shared.applicationState == .background, .note,
@@ -160,6 +171,42 @@ final class AppModel: ObservableObject {
     static let demoConnected = ProcessInfo.processInfo.arguments.contains("-demoConnected")
     #endif
 
+    nonisolated static func pumpClockMessage(minutesAhead minutes: Int) -> String {
+        let lead = minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes) min"
+        return L10n.t(
+            "L’hora de la bomba va \(lead) avançada respecte a la de l’iPhone. Mentre no coincideixin, Glycosport no mostra ni desa lectures de CareLink.",
+            "La hora de la bomba va \(lead) adelantada respecto a la del iPhone. Mientras no coincidan, Glycosport no muestra ni guarda lecturas de CareLink.",
+            "The pump’s clock is \(lead) ahead of the iPhone’s. While they differ, Glycosport neither shows nor stores CareLink readings.")
+    }
+
+    /// Once per session, and only while both facts are fresh: CareLink showed the pump's clock
+    /// ahead in the last 10 minutes and the watch sent a sample of that session in the last 10.
+    nonisolated static func pumpClockNoticeIsDue(
+        detectedAt: Date?, session: (start: Int, at: Date)?, notifiedSession: Int?, now: Date
+    ) -> Bool {
+        guard let detectedAt, let session, session.start != notifiedSession else { return false }
+        return now.timeIntervalSince(detectedAt) < 10 * 60 && now.timeIntervalSince(session.at) < 10 * 60
+    }
+
+    /// Tells the user, on the iPhone (and on the watch if Garmin Connect mirrors notifications),
+    /// that the session being recorded is getting no glucose because the clocks differ.
+    private func notifyPumpClockIfRecording() {
+        guard let ahead = pumpClockAhead, Self.pumpClockNoticeIsDue(
+            detectedAt: ahead.at, session: recordingSession, notifiedSession: pumpClockNotifiedSession, now: Date()
+        ) else { return }
+        pumpClockNotifiedSession = recordingSession?.start
+        let content = UNMutableNotificationContent()
+        content.title = L10n.t(
+            "L’hora de la bomba i la de l’iPhone no coincideixen",
+            "La hora de la bomba y la del iPhone no coinciden",
+            "The pump’s clock and the iPhone’s differ")
+        content.body = Self.pumpClockMessage(minutesAhead: ahead.minutes)
+        content.sound = .default
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: "glycosport.pump-clock", content: content, trigger: nil)
+        )
+    }
+
     @discardableResult
     func refreshFromCareLink() async -> Bool {
         #if DEBUG
@@ -169,9 +216,17 @@ final class AppModel: ObservableObject {
         careLinkIsLoading = true
         lastError = nil
         defer { careLinkIsLoading = false }
+        // The only notification is the pump clock warning, so only CareLink users are asked, once,
+        // with the app on screen (iOS shows no permission question in the background).
+        if sourceKind == .careLink, source.status == .connected, !askedForNotifications,
+           UIApplication.shared.applicationState == .active {
+            askedForNotifications = true
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
         do {
             let snapshot = try await source.latestSnapshot()
             consecutiveTimeouts = 0
+            pumpClockAhead = nil
             reading = displayed(snapshot.reading)
             readingHistory = snapshot.history
             careLinkHistoryCount = snapshot.history.count
@@ -208,6 +263,10 @@ final class AppModel: ObservableObject {
                 "CareLink no té cap lectura recent del sensor. Passa en canviar el sensor, mentre s’escalfa o si la bomba s’ha desconnectat de MiniMed Mobile; torna quan el sensor dona lectures.",
                 "CareLink no tiene ninguna lectura reciente del sensor. Pasa al cambiar el sensor, mientras se calienta o si la bomba se ha desconectado de MiniMed Mobile; vuelve cuando el sensor da lecturas.",
                 "CareLink has no recent sensor reading. This happens during a sensor change or warm-up, or if the pump has disconnected from MiniMed Mobile; it comes back once the sensor reads again.")
+        } catch GlucoseSourceError.pumpClockAhead(let minutes) {
+            lastError = Self.pumpClockMessage(minutesAhead: minutes)
+            pumpClockAhead = (minutes, Date())
+            notifyPumpClockIfRecording()
         } catch GlucoseSourceError.invalidReading(let diagnostic) {
             lastError = L10n.t("CareLink no ha retornat una lectura interpretable.", "CareLink no ha devuelto una lectura interpretable.", "CareLink did not return a readable value.") + " \(diagnostic)"
         } catch {

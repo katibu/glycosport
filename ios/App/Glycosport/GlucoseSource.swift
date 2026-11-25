@@ -41,6 +41,9 @@ struct GlucoseSnapshot: Sendable {
 enum GlucoseSourceError: Error, Equatable {
     case authenticationRequired, unavailable, invalidResponse
     case invalidReading(String)
+    /// CareLink's latest reading is this far in the future: the pump's clock is ahead of the
+    /// phone's (summer time not changed on the pump, a trip). Nothing is shown or stored.
+    case pumpClockAhead(minutes: Int)
     /// The source answered normally but holds no sensor value: a sensor change or warm-up, or the
     /// pump disconnected from MiniMed Mobile (seen 23 Oct after a sensor change).
     case noSensorReading

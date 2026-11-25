@@ -122,3 +122,115 @@ final class SessionImportTests: XCTestCase {
         XCTAssertThrowsError(try ActivityLog().importExport(Data("not json".utf8)))
     }
 }
+
+/// Readings stored two hours late by builds before 23 October 2026 (see `GlucoseTimeRepair`).
+@MainActor
+final class GlucoseTimeRepairTests: XCTestCase {
+    private let start = Date(timeIntervalSince1970: 1_790_000_000)
+    private let twoHours: (Date) -> TimeInterval = { _ in 7200 }
+
+    /// Glucose falling 1 mg/dL a minute, so a reading two hours late is 120 mg/dL off.
+    private func glucose(at date: Date) -> Int { 300 - Int(date.timeIntervalSince(start) / 60) }
+
+    private func sample(_ seconds: TimeInterval, glucose value: Int? = nil) -> StoredGlucoseSample {
+        let date = start.addingTimeInterval(seconds)
+        return StoredGlucoseSample(timestamp: date, glucose: value ?? glucose(at: date))
+    }
+
+    /// The Dashboard series as it was stored: the sensor's own seconds, two hours late.
+    private func lateSeries(minutes: StrideThrough<Int>) -> [StoredGlucoseSample] {
+        minutes.map { sample(TimeInterval($0 * 60 + 14), glucose: glucose(at: start.addingTimeInterval(TimeInterval($0 * 60 + 14) - 7200))) }
+    }
+
+    func testLateSeriesTheWatchContradictsIsMovedBackAndNothingIsLost() {
+        let live = stride(from: 0, through: 90, by: 5).map { sample(TimeInterval($0 * 60)) }
+        let watch = Array(live.prefix(7))
+        let late = lateSeries(minutes: stride(from: 0, through: 90, by: 5))
+
+        let repaired = GlucoseTimeRepair.repaired(live + late, watch: watch, offset: twoHours)
+
+        XCTAssertEqual(repaired.count, live.count + late.count)
+        XCTAssertTrue(live.allSatisfy(repaired.contains), "The series the watch received stays where it is")
+        XCTAssertEqual(
+            repaired.filter { !live.contains($0) },
+            late.map { StoredGlucoseSample(timestamp: $0.timestamp.addingTimeInterval(-7200), glucose: $0.glucose) }
+        )
+        // No two readings a few minutes apart tens of mg/dL from each other.
+        for (earlier, later) in zip(repaired, repaired.dropFirst()) where later.timestamp.timeIntervalSince(earlier.timestamp) <= 5 * 60 {
+            XCTAssertLessThanOrEqual(abs(later.glucose - earlier.glucose), 5)
+        }
+        XCTAssertEqual(GlucoseTimeRepair.repaired(repaired, watch: watch, offset: twoHours), repaired, "A second pass moves nothing")
+    }
+
+    /// A long session shows the series two hours earlier agreeing with the watch: it is moved.
+    /// One the watch contradicts there too has another cause and is left alone.
+    func testSeriesIsNotMovedWhereTheWatchContradictsItToo() {
+        let watch = stride(from: 0, through: 180, by: 5).map { sample(TimeInterval($0 * 60)) }
+        let late = lateSeries(minutes: stride(from: 120, through: 180, by: 5))
+        XCTAssertFalse(GlucoseTimeRepair.repaired(late, watch: watch, offset: twoHours).contains(late[0]))
+
+        let other = stride(from: 120, through: 180, by: 5).map { sample(TimeInterval($0 * 60 + 14), glucose: 400) }
+        XCTAssertEqual(GlucoseTimeRepair.repaired(other, watch: watch, offset: twoHours), other)
+    }
+
+    func testReadingsWithoutEnoughEvidenceStayWhereTheyAre() {
+        let late = lateSeries(minutes: stride(from: 0, through: 60, by: 5))
+        // Fewer than three watch readings near the series.
+        XCTAssertEqual(GlucoseTimeRepair.repaired(late, watch: [sample(0)], offset: twoHours), late)
+        XCTAssertEqual(GlucoseTimeRepair.repaired(late, watch: [], offset: twoHours), late)
+        // A phone on UTC never stored them late.
+        let watch = stride(from: 0, through: 30, by: 5).map { sample(TimeInterval($0 * 60)) }
+        XCTAssertEqual(GlucoseTimeRepair.repaired(late, watch: watch, offset: { _ in 0 }), late)
+        // The good series alone, glucose dropping fast, the watch's first reading taken before the
+        // session started (so not stored with it): nothing to repair.
+        let good = stride(from: 5, through: 60, by: 5).map { sample(TimeInterval($0 * 60), glucose: 250 - $0 * 3) }
+        XCTAssertEqual(GlucoseTimeRepair.repaired(good, watch: [sample(0, glucose: 250)], offset: twoHours), good)
+        // Fast changes the watch saw itself are not a late series.
+        XCTAssertEqual(GlucoseTimeRepair.repaired(good, watch: Array(good.prefix(4)), offset: twoHours), good)
+    }
+
+    /// An export from an older build brings a session's late readings: the import puts them back.
+    func testImportingAnOldExportRepairsTheSession() throws {
+        // Older than the 30-day cache, so the session's glucose lives only in its archive.
+        let begin = Int(Date().timeIntervalSince1970) / 300 * 300 - 40 * 24 * 3600
+        let offset = TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: TimeInterval(begin)))
+        try XCTSkipIf(offset == 0, "On UTC nothing was ever stored late")
+        func value(_ time: Int) -> Int { 300 - (time - begin) / 60 }
+        let log = ActivityLog()
+        for minute in 0...40 {
+            let time = begin + minute * 60
+            let readingTime = time / 300 * 300
+            log.append(payload: [
+                "ts": time, "start": begin, "state": minute == 40 ? 3 : 1,
+                "elapsed": minute * 60_000, "sport": 1, "hr": 120
+            ], glucoseReading: try GlucoseReading(
+                glucose: value(readingTime), unit: .mgdl, trend: .flat,
+                sourceTimestamp: Date(timeIntervalSince1970: TimeInterval(readingTime)),
+                receivedTimestamp: Date(timeIntervalSince1970: TimeInterval(time)), status: .ok
+            ), careLinkMetrics: nil)
+        }
+        let summary = try XCTUnwrap(log.summaries.first { Int($0.startedAt.timeIntervalSince1970) == begin })
+        defer { log.delete(summary) }
+        let live = stride(from: 0, through: 100, by: 5).map { begin + $0 * 60 }
+        let late = live.dropLast().map { $0 + 14 }
+        let json = { (time: Int, glucose: Int) in
+            #"{"timestamp": "\#(ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: TimeInterval(time))))", "glucose": \#(glucose)}"#
+        }
+        let export = """
+        {"version": 5, "activitySamples": [], "sessions": [], "interventions": [],
+         "glucoseSamples": [\((live.map { json($0, value($0)) } + late.map { json($0, value($0 - offset)) }).joined(separator: ","))]}
+        """
+
+        _ = try log.importExport(Data(export.utf8))
+
+        let during = log.glucoseDuring(summary)
+        XCTAssertFalse(during.isEmpty)
+        for reading in during {
+            XCTAssertLessThanOrEqual(abs(reading.glucose - value(Int(reading.timestamp.timeIntervalSince1970))), 5)
+        }
+        let exported = Set(log.exportSnapshot().glucoseSamples.map { Int($0.timestamp.timeIntervalSince1970) })
+        XCTAssertTrue(late.allSatisfy { exported.contains($0 - offset) }, "Late readings are exported at their own time")
+        // The series moves onto its own earlier slots: the one at the far end is left empty.
+        XCTAssertFalse(exported.contains(offset > 0 ? late.last! : late.first!))
+    }
+}

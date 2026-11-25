@@ -406,6 +406,61 @@ enum ActivitySessionGrouper {
     }
 }
 
+/// Builds before 23 October 2026 stored some CareLink readings late by the pump's UTC offset
+/// (two hours in Spanish summer): the 30-day Dashboard history always, the `sgs` list until
+/// 25 September. A stored reading keeps no origin, so a late series is recognised by what the
+/// watch received live during the session, and only then moved back. Nothing is removed.
+enum GlucoseTimeRepair {
+    /// `samples` are one session's archived readings; `watch` the readings sent to the watch
+    /// during it (`GarminActivitySample.glucose` at `glucoseTimestamp`).
+    /// shortcut: the offset is today's time zone, not the one the pump had then; pass the old
+    /// zone's offset to repair readings stored in another one.
+    static func repaired(
+        _ samples: [StoredGlucoseSample],
+        watch: [StoredGlucoseSample],
+        offset: (Date) -> TimeInterval = { TimeInterval(TimeZone.current.secondsFromGMT(for: $0)) }
+    ) -> [StoredGlucoseSample] {
+        func seconds(_ sample: StoredGlucoseSample) -> Int { Int(sample.timestamp.timeIntervalSince1970) }
+        // One origin keeps the same seconds within the minute (give or take one) for days.
+        let series = Dictionary(grouping: samples) { (seconds($0) % 60 + 1) % 60 / 3 }.values
+        // A series holding a reading the watch received at that same second is the live one.
+        let seen = Set(watch.map { [seconds($0), $0.glucose] })
+        func isLive(_ group: [StoredGlucoseSample]) -> Bool {
+            group.contains { sample in (-1...1).contains { seen.contains([seconds(sample) + $0, sample.glucose]) } }
+        }
+        let reference = (watch + series.filter(isLive).joined()).sorted { $0.timestamp < $1.timestamp }
+        guard !reference.isEmpty else { return samples }
+        /// Median difference with the reference reading at most 4 minutes away, and how many had one.
+        func disagreement(_ group: [StoredGlucoseSample], movedBy shift: (Date) -> TimeInterval) -> (median: Int, count: Int) {
+            let differences = group.compactMap { sample -> Int? in
+                let time = sample.timestamp.addingTimeInterval(-shift(sample.timestamp))
+                func distance(_ other: StoredGlucoseSample) -> TimeInterval { abs(other.timestamp.timeIntervalSince(time)) }
+                guard let nearest = reference.min(by: { distance($0) < distance($1) }),
+                      distance(nearest) <= 4 * 60 else { return nil }
+                return abs(nearest.glucose - sample.glucose)
+            }.sorted()
+            return (differences.isEmpty ? 0 : differences[differences.count / 2], differences.count)
+        }
+        var moved: [StoredGlucoseSample] = []
+        var kept: [StoredGlucoseSample] = []
+        for group in series {
+            let here = disagreement(group, movedBy: { _ in 0 })
+            let there = disagreement(group, movedBy: offset)
+            // Moved only when the watch contradicts it where it is (three readings or more, 20 mg/dL)
+            // and, if it can be checked where it would land, agrees with it there.
+            let late = !isLive(group) && here.count >= 3 && here.median >= 20
+                && (there.count < 3 || (there.median < 20 && there.median + 15 <= here.median))
+            if late {
+                moved += group.map { StoredGlucoseSample(timestamp: $0.timestamp.addingTimeInterval(-offset($0.timestamp)), glucose: $0.glucose) }
+            } else {
+                kept += group
+            }
+        }
+        // At the same second, the reading that was already there wins.
+        return ActivityLog.deduplicatedGlucose(moved + kept)
+    }
+}
+
 @MainActor
 final class ActivityLog: ObservableObject {
     @Published private(set) var samples: [GarminActivitySample] = []
@@ -458,6 +513,31 @@ final class ActivityLog: ObservableObject {
             interventions = stored.sorted { $0.timestamp < $1.timestamp }
         }
         rebuildDerivedState()
+        repairSessionGlucoseTimes()
+    }
+
+    /// Moves late readings in the session archives back to their time (see `GlucoseTimeRepair`).
+    /// The file as it was before the first change stays beside it as `….before-time-repair.json`.
+    private func repairSessionGlucoseTimes() {
+        var changed = false
+        for index in sessionGlucoseArchives.indices {
+            let archive = sessionGlucoseArchives[index]
+            let watch = (groupsByStart[sessionKey(archive.sessionStart)] ?? []).compactMap { sample in
+                sample.glucose.flatMap { glucose in
+                    sample.glucoseTimestamp.map { StoredGlucoseSample(timestamp: $0, glucose: glucose) }
+                }
+            }
+            let repaired = GlucoseTimeRepair.repaired(archive.samples, watch: watch)
+            guard repaired != Self.deduplicatedGlucose(archive.samples) else { continue }
+            sessionGlucoseArchives[index].samples = repaired
+            changed = true
+        }
+        guard changed else { return }
+        let backup = Self.sessionGlucoseStorageURL.deletingPathExtension().appendingPathExtension("before-time-repair.json")
+        try? FileManager.default.copyItem(at: Self.sessionGlucoseStorageURL, to: backup)
+        persistSessionGlucose()
+        sessionFiveMinuteGlucose.removeAll(keepingCapacity: true)
+        rebuildSummaries()
     }
 
     func recordGlucose(_ history: [GlucoseSample], current: GlucoseReading) {
@@ -482,7 +562,7 @@ final class ActivityLog: ObservableObject {
         archiveGlucoseForKnownSessions(from: Array(byTimestamp.values))
     }
 
-    static func deduplicatedGlucose(_ samples: [StoredGlucoseSample]) -> [StoredGlucoseSample] {
+    nonisolated static func deduplicatedGlucose(_ samples: [StoredGlucoseSample]) -> [StoredGlucoseSample] {
         var byTimestamp: [Date: StoredGlucoseSample] = [:]
         for sample in samples { byTimestamp[sample.timestamp] = sample }
         return byTimestamp.values.sorted { $0.timestamp < $1.timestamp }
@@ -602,6 +682,8 @@ final class ActivityLog: ObservableObject {
         // to the rolling 30-day cache.
         let glucose = Self.deduplicatedGlucose(export.glucoseSamples)
         archiveGlucoseForKnownSessions(from: glucose)
+        // An export made by an older build can bring late readings back.
+        repairSessionGlucoseTimes()
         let cutoff = Date().addingTimeInterval(-30 * 24 * 60 * 60)
         let recent = glucose.filter { $0.timestamp >= cutoff }
         if !recent.isEmpty {

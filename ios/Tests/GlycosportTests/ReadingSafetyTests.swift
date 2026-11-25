@@ -29,14 +29,48 @@ final class ReadingSafetyTests: XCTestCase {
     }
 
     func testFutureReadingIsRejectedInsteadOfShownAsFresh() {
-        // E.g. pump local time (UTC+2) read as UTC: two hours "in the future".
-        XCTAssertThrowsError(try parse(["lastSG": lastSG(140, secondsAgo: -2 * 60 * 60)])) { error in
+        // A clock that drifts a few minutes: refused, with offsets only in the diagnostic.
+        XCTAssertThrowsError(try parse(["lastSG": lastSG(140, secondsAgo: -10 * 60)])) { error in
             guard case GlucoseSourceError.invalidReading(let diagnostic) = error else {
                 return XCTFail("Unexpected error \(error)")
             }
-            XCTAssertTrue(diagnostic.contains("respecteIPhone=7200s"))
+            XCTAssertTrue(diagnostic.contains("respecteIPhone=600s"))
             XCTAssertFalse(diagnostic.contains("140"))
         }
+    }
+
+    /// Half an hour or more ahead is the pump's clock set to another time: said as such.
+    func testPumpClockAheadIsToldInHalfHours() {
+        func error(secondsAhead: TimeInterval) -> GlucoseSourceError? {
+            var thrown: Error?
+            XCTAssertThrowsError(try parse(["lastSG": lastSG(140, secondsAgo: -secondsAhead)])) { thrown = $0 }
+            return thrown as? GlucoseSourceError
+        }
+        // The real case: a pump two hours ahead, its reading 93 s old.
+        XCTAssertEqual(error(secondsAhead: 7107), .pumpClockAhead(minutes: 120))
+        // Summer time not changed on the pump, the reading nine minutes old.
+        XCTAssertEqual(error(secondsAhead: 3600 - 9 * 60), .pumpClockAhead(minutes: 60))
+        XCTAssertEqual(error(secondsAhead: 30 * 60), .pumpClockAhead(minutes: 30))
+    }
+
+    /// The warning goes out once per session, with a fresh detection and the watch recording.
+    func testPumpClockNoticeIsOncePerRecordingSession() {
+        func due(detected: TimeInterval?, sample: TimeInterval?, notified: Int? = nil) -> Bool {
+            AppModel.pumpClockNoticeIsDue(
+                detectedAt: detected.map { now.addingTimeInterval(-$0) },
+                session: sample.map { (start: 42, at: now.addingTimeInterval(-$0)) },
+                notifiedSession: notified, now: now
+            )
+        }
+        XCTAssertTrue(due(detected: 60, sample: 30))
+        XCTAssertFalse(due(detected: 60, sample: 30, notified: 42), "Already told for this session")
+        XCTAssertTrue(due(detected: 60, sample: 30, notified: 7), "A new session is told again")
+        XCTAssertFalse(due(detected: nil, sample: 30), "The clocks agree")
+        XCTAssertFalse(due(detected: 60, sample: nil), "No session being recorded")
+        XCTAssertFalse(due(detected: 11 * 60, sample: 30), "An old detection may have been put right since")
+        XCTAssertFalse(due(detected: 60, sample: 11 * 60), "The session ended a while ago")
+        XCTAssertTrue(AppModel.pumpClockMessage(minutesAhead: 60).contains("1 h"))
+        XCTAssertTrue(AppModel.pumpClockMessage(minutesAhead: 90).contains("90 min"))
     }
 
     func testReadingNewerThanCareLinkUploadIsRejected() {
@@ -167,6 +201,33 @@ final class PumpClockTests: XCTestCase {
             FreshnessPolicy.standard.classify(sourceTimestamp: reading.sourceTimestamp, now: receivedAt),
             .stale
         )
+    }
+
+    /// A pump clock ahead of the phone's (summer time not changed on the pump, a trip): the live
+    /// reading is refused, so the history that would be stored hours late is not recorded either.
+    func testPumpClockAheadOfThePhoneStoresNoHistory() throws {
+        let now = utc.date(from: "2026-07-01T14:31:00Z")!
+        let data = try JSONSerialization.data(withJSONObject: [
+            "lastSG": ["sg": 140, "datetime": "2026-07-01T16:30:00.000Z"],
+            "sgs": [["sg": 120, "datetime": "2026-07-01T14:25:00.000Z"], ["sg": 140, "datetime": "2026-07-01T16:30:00.000Z"]]
+        ])
+        XCTAssertThrowsError(try CareLinkReadingParser.$pumpTimeZone.withValue(TimeZone(identifier: "UTC")!) {
+            try CareLinkAPI.snapshot(from: data, now: now)
+        }) { XCTAssertEqual($0 as? GlucoseSourceError, .pumpClockAhead(minutes: 120)) }
+    }
+
+    /// The live reading and the history list name the same instant: stored once, at its own time.
+    func testLiveReadingAndHistoryAgreeOnTheTime() throws {
+        let now = utc.date(from: "2026-07-01T14:31:00Z")!
+        let data = try JSONSerialization.data(withJSONObject: [
+            "lastSG": ["sg": 140, "timestamp": "2026-07-01T16:30:00.000-00:00"],
+            "sgs": [["sg": 120, "timestamp": "2026-07-01T16:25:00.000-00:00"], ["sg": 140, "timestamp": "2026-07-01T16:30:00.000-00:00"]]
+        ])
+        let snapshot = try CareLinkReadingParser.$pumpTimeZone.withValue(madrid) {
+            try CareLinkAPI.snapshot(from: data, now: now)
+        }
+        XCTAssertEqual(snapshot.reading.sourceTimestamp, utc.date(from: "2026-07-01T14:30:00Z"))
+        XCTAssertEqual(snapshot.history.last?.timestamp, snapshot.reading.sourceTimestamp)
     }
 
     func testHistoryUsesTheSameClock() throws {

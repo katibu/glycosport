@@ -67,3 +67,28 @@ mal interpretada (per exemple, hora local de la bomba llegida com a UTC).
 - Els camps `…ServerTime` els posa CareLink en UTC real i es llegeixen tal qual.
 - Si Medtronic arreglés el sufix, les lectures semblarien més antigues, mai més
   recents, i els controls d'hora futura continuen actius.
+
+### Rellotge de la bomba avançat
+
+Si la darrera lectura de CareLink cau mitja hora o més en el futur, el rellotge de la bomba
+va avançat respecte al de l'iPhone (canvi d'hora no fet a la bomba, un viatge). L'app ho
+diu a la pantalla, no mostra ni desa cap lectura, i envia una notificació, una per sessió,
+si el rellotge Garmin està gravant. Un rellotge de bomba endarrerit no es detecta: es
+confon amb una estona sense sensor.
+
+### Lectures desades amb l'hora tardana (fins al 23 d'octubre de 2026)
+
+Dues vies van desar lectures amb un retard igual al desfasament UTC de la bomba
+(2 h a l'estiu): la llista `sgs`, fins a l'arreglada del 25 de setembre (`31ecd96`), i
+l'historial de 30 dies del Dashboard de CareLink (`CareLinkDashboardParser`, camp `ts`:
+hora de rellotge de la bomba escrita com a segons Unix), fins que es va eliminar el
+23 d'octubre (`dc20701`). Una lectura desada no guarda d'on ve; només té hora i valor.
+
+`GlucoseTimeRepair` (a `ActivityAnalysis.swift`) repara l'arxiu de cada sessió en obrir
+l'app i en importar una exportació: una sèrie (mateixos segons dins del minut) es mou
+enrere només si almenys tres lectures que el rellotge va rebre en viu la contradiuen
+(mediana de 20 mg/dL o més) i, on aniria a parar, no la contradiuen. No s'esborra cap
+lectura, i el fitxer original queda al costat com a `….before-time-repair.json`.
+Queden sense reparar les sessions amb menys de tres lectures del rellotge i la
+memòria de 30 dies fora de les sessions (ja ha caducat: l'última lectura tardana és
+del 22 d'octubre).

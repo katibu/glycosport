@@ -81,6 +81,10 @@ enum CareLinkReadingParser {
         let serverTime = latestServerTime(in: root)
         if sourceDate > receivedAt.addingTimeInterval(tolerance) ||
             serverTime.map({ sourceDate > $0.addingTimeInterval(tolerance) }) == true {
+            // Half an hour or more ahead, counted in half hours (the reading itself is a few
+            // minutes old): a clock set to another time, not one that drifts.
+            let halfHours = Int((sourceDate.timeIntervalSince(receivedAt) / 1800).rounded())
+            if halfHours >= 1 { throw GlucoseSourceError.pumpClockAhead(minutes: halfHours * 30) }
             throw GlucoseSourceError.invalidReading(
                 timestampDiagnostic(sourceDate: sourceDate, serverTime: serverTime, receivedAt: receivedAt)
             )
