@@ -303,12 +303,27 @@ with zipfile.ZipFile(account / "compte.zip", "w") as z:
         {"calendarDate": str(day), "timestamp": "T15", "score": 50, "recoveryTime": 120, "inputContext": "UPDATE_REALTIME_VARIABLES"}]))
     z.writestr("DI_CONNECT/DI-Connect-Metrics/EnduranceScore_1_2_3.json",
                json.dumps([{"calendarDate": midnight, "timestamp": midnight, "overallScore": 3454}]))
+    z.writestr("DI_CONNECT/DI-Connect-Metrics/TrainingReadinessDTO_0_1_3.json", json.dumps([{"calendarDate": "2026-10-01", "timestamp": "T07", "score": 80}]))
+    z.writestr("DI_CONNECT/DI-Connect-Metrics/MetricsAcuteTrainingLoad_0_1_3.json", json.dumps([
+        {"calendarDate": "2026-09-30", "timestamp": 1, "dailyTrainingLoadAcute": 200}, {"calendarDate": "2026-10-01", "timestamp": 2, "dailyTrainingLoadAcute": 999}]))
     z.writestr("DI_CONNECT/DI-Connect-User/TrainingReadinessDTO_profile.json", json.dumps([{"calendarDate": str(day), "score": 1}]))
 (account / "trencat.zip").write_bytes(b"no")
 metrics = server.tool_metrics({"dies": 7})
 assert metrics["dies"] == [{"dia": str(day), "preparacio": 59, "preparacio_nivell": "MODERATE", "recuperacio_min": 120,
                             "resistencia": 3454}] and metrics["dades_fins"] == str(day), metrics
-assert server.tool_status({})["exportacio_garmin"] == {"dies": 1, "fins": str(day)}
+assert server.tool_status({})["exportacio_garmin"] == {"dies": 3, "fins": str(day)}
+# ...and on each session: the readiness of that morning and the load of the day before, not the day's own
+assert server.tool_response({"id": "2026-10-01T08:00:00Z"})["garmin_abans"] == {"preparacio": 80, "carrega_aguda_dia_abans": 200}
+p = server.tool_patterns({})
+assert p["per_preparacio"] == {"alta (≥75)": {"sessions": 1, "amb_hipoglucemia": 1, "canvi_per_hora_mitja": -60}}, p["per_preparacio"]
+assert p["sessions"][0]["carrega_aguda_dia_abans"] == 200 and "preparacio" in p["correlacio_amb_canvi_per_hora"]
+
+# The panel: a page made from the same tools, with its charts, and nothing loaded from the network.
+import panell
+assert panell.ticks(-238, 122) == [-300, -200, -100, 0, 100, 200] and panell.ticks(5, 5)[0] == 5 and panell.num(-0.2, sign=True) == "0" and panell.num(-37.4, sign=True) == "−37"
+html_page = panell.page()
+assert html_page.count("<svg") >= 3 and "Només descriptiu" in html_page and "http" not in html_page, html_page.count("<svg")
+assert "Preparació alta (≥75) · 1 ses." in html_page and "<td>2026" not in html_page
 
 tools = server.handle({"method": "tools/list"})["tools"]
 assert (server.SPORTS[12], server.SPORTS[21], server.SPORTS[31]) == ("esquí de fons", "bicicleta elèctrica", "escalada")

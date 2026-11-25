@@ -18,7 +18,8 @@ Només descriu el que ha passat: no recomana dosis ni tractament.
   ⚙ → **Exporta l'original** (descarrega un .zip). Desa'ls a la mateixa carpeta que
   l'exportació de Glycosport, o a la carpeta que indiquis a `GLYCOSPORT_FIT`.
 
-No cal instal·lar cap paquet: són tres fitxers, `server.py`, `fit.py` i `garmin.py`.
+No cal instal·lar cap paquet: són quatre fitxers, `server.py`, `fit.py`, `garmin.py` i
+`panell.py` (les gràfiques, opcional).
 Amb la teva clau personal de Garmin (més avall) l'MCP baixa els FIT sol i llegeix les
 dades diàries; sense clau, funciona igual amb els fitxers que hi desis a mà.
 
@@ -91,7 +92,7 @@ claude mcp add glycosport --env GLYCOSPORT_EXPORT=$HOME/Downloads -- python3 /Us
 | `metriques_garmin` | Amb l'exportació del compte de Garmin a la carpeta: per dia, la preparació per entrenar (Training Readiness) i el temps de recuperació, la càrrega aguda i crònica de Garmin i el seu rati, l'estat d'entrenament, la puntuació de resistència, les prediccions de cursa i l'aclimatació. Fins a un any. |
 | `estat_dades` | Què ha llegit el servidor i d'on: cada exportació i fins quan té glucosa, quantes sessions tenen FIT o glucosa, si hi ha una exportació del compte de Garmin i fins quin dia, si Garmin accepta la clau i quan s'ha baixat per últim cop, quina FC màxima i en repòs es fa servir, i els avisos pendents. És on mirar quan falta alguna dada. |
 | `corba_potencia` | La millor potència mitjana per durada (5 s, 30 s, 1, 5, 20 i 60 min) entre tots els FIT amb potència, i en quina sessió. Cal un mesurador de potència. |
-| `patrons` | Entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat, la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. |
+| `patrons` | Entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat, la FC, la temperatura, l'HRV i els CH per hora; hipoglucèmies per franja de glucosa inicial. Amb l'exportació del compte de Garmin, també segons la preparació per entrenar, la recuperació i l'HRV setmanal d'aquell matí i la càrrega aguda del dia abans. |
 
 A `resposta_glucosa`, `sessio` i `compara_sessions`, el bloc **esforç** inclou la FC
 mitjana i màxima, els minuts per zona (percentatge de la FC màxima, com Garmin), el
@@ -104,6 +105,9 @@ compte a garmin.com (Compte → Gestió de dades → Exporta les teves dades) i 
 que t'envien, sense descomprimir, a la carpeta dels FIT. És una foto del dia que la
 demanes: per tenir dies més nous s'ha de tornar a demanar. D'aquest fitxer el servidor
 només llegeix les mètriques; no en toca les dades del compte ni dels dispositius.
+Amb l'exportació a la carpeta, cada sessió porta també un bloc **garmin_abans** (la
+preparació, la recuperació i l'HRV setmanal d'aquell matí, i la càrrega aguda del dia
+abans, perquè la del mateix dia ja compta la sessió), i `patrons` hi creua la glucosa.
 
 Quan falta alguna cosa, les eines ho diuen: si l'exportació de Glycosport té la glucosa
 més vella que les sessions («exporta de nou des de l'app»), o si Garmin no respon, talla
@@ -113,6 +117,25 @@ Totes les eines només llegeixen i estan marcades així per al client (`readOnly
 que el servidor escriu són els fitxers FIT que baixa a la carpeta.
 
 Franja en rang: 70–180 mg/dL.
+
+## Panell amb gràfiques
+
+L'assistent pot dibuixar qualsevol gràfica si l'hi demanes. Si vols tenir-ne unes de
+fixes sense demanar-les:
+
+```bash
+python3 /camí/a/Glycosport/tools/glycosport-mcp/panell.py
+```
+
+Desa `glycosport-panell.html` al costat de les exportacions i l'obre al navegador. Hi ha
+el canvi de glucosa per hora de cada sessió segons la glucosa d'inici i la preparació de
+Garmin, les mitjanes per franges, la corba de glucosa de les últimes sis sessions, les
+hores d'esport per mes, la preparació, el son i l'HRV dels últims 90 dies, i les sessions
+en una taula.
+
+És una foto del moment: torna a executar l'ordre després de sessions noves. La pàgina no
+carrega res d'internet i les dades no surten de l'ordinador. Fa servir les mateixes
+variables d'entorn que el servidor.
 
 ## Exemples de preguntes
 

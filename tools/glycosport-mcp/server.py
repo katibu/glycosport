@@ -422,6 +422,7 @@ def sport_of(session):
 _days = {}   # local date -> Garmin's row for that day ({} when it has none); past days do not change
 _days_failed = 0.0
 NIGHT = ("son_hores", "son_puntuacio", "hrv_nit_ms", "hrv_estat", "fc_repos")
+MORNING = ("preparacio", "preparacio_nivell", "recuperacio_min", "hrv_setmanal_ms")   # read on waking up, before the session
 
 
 def garmin_day(day):
@@ -491,6 +492,12 @@ def response(session, glucose, hr_max):
         out["nit_abans_garmin"] = {k: night[k] for k in NIGHT if night.get(k) is not None}
     elif "nit" in _garmin_errors:
         out["avis_garmin"] = _garmin_errors["nit"]
+    # from the account export: that morning's figures, and the load of the day before (the day's own includes this session)
+    metrics, day = garmin_metrics(), start.astimezone().date()
+    before = {**{k: metrics.get(str(day), {}).get(k) for k in MORNING},
+              "carrega_aguda_dia_abans": metrics.get(str(day - timedelta(days=1)), {}).get("carrega_aguda")}
+    if any(v is not None for v in before.values()):
+        out["garmin_abans"] = {k: v for k, v in before.items() if v is not None}
     if not session["fit"] and session["samples"]:
         last = max(session["samples"], key=lambda x: x["_t"])
         if (last.get("distance") or 0) >= 50:
@@ -684,6 +691,9 @@ def tool_load(args):
             "dies": rows[-int(args.get("dies", 42)):]}
 
 
+BEFORE = ("preparacio", "recuperacio_min", "hrv_setmanal_ms", "carrega_aguda_dia_abans")   # garmin_abans, in the patterns
+
+
 def tool_patterns(args):
     _, sessions, glucose = load()
     hr_max, _ = max_heart_rate(sessions)
@@ -706,7 +716,8 @@ def tool_patterns(args):
                      "hrv_inicial": (e.get("hrv_rmssd") or {}).get("inicial_ms") or r.get("hrv_glycosport_ms", {}).get("initialHRV"),
                      "hrv_nit_anterior": r.get("hrv_glycosport_ms", {}).get("previousNightHRV"),
                      "ch_g_per_hora": round(r.get("ch_total_g", 0) / hours, 1),
-                     **{k: r.get("nit_abans_garmin", {}).get(k) for k in NIGHT if k != "hrv_estat"}})
+                     **{k: r.get("nit_abans_garmin", {}).get(k) for k in NIGHT if k != "hrv_estat"},
+                     **{k: r.get("garmin_abans", {}).get(k) for k in BEFORE}})
     change = [x["canvi_per_hora"] for x in rows]
 
     def bands(key, limits):
@@ -724,11 +735,12 @@ def tool_patterns(args):
         **({"avis": stale(glucose, max(s["start"] for s in sessions))} if sessions and stale(glucose, max(s["start"] for s in sessions)) else {}),
         "per_glucosa_inicial": bands("glucosa_inici", (("<120", 0, 120), ("120–160", 120, 160), (">160", 160, 999))),
         "per_son_nit_abans": bands("son_hores", (("<6 h", 0, 6), ("6–7 h", 6, 7), ("≥7 h", 7, 99))),
+        "per_preparacio": bands("preparacio", (("baixa (<50)", 0, 50), ("moderada (50–74)", 50, 75), ("alta (≥75)", 75, 101))),
         "correlacio_amb_canvi_per_hora": {k: pearson([x[k] for x in rows], change)
                                           for k in ("glucosa_inici", "trimp_per_hora", "fc_mitjana", "temperatura",
                                                     "hrv_inicial", "hrv_nit_anterior", "ch_g_per_hora",
-                                                    "son_hores", "son_puntuacio", "hrv_nit_ms", "fc_repos")},
-        "com_llegir": "Correlació de Pearson entre −1 i 1; necessita almenys 5 sessions amb el valor. Negatiu: com més alt el factor, més baixa la glucosa per hora. Amb poques sessions és orientatiu.",
+                                                    "son_hores", "son_puntuacio", "hrv_nit_ms", "fc_repos", *BEFORE)},
+        "com_llegir": "Correlació de Pearson entre −1 i 1; necessita almenys 5 sessions amb el valor. Negatiu: com més alt el factor, més baixa la glucosa per hora. Amb poques sessions és orientatiu, i els factors es barregen amb l'esport, la durada i la glucosa d'inici de cada sessió. La preparació (Training Readiness), la recuperació i l'HRV setmanal són les de Garmin aquell matí, i la càrrega aguda la del dia abans; surten de l'exportació del compte de Garmin.",
         "sessions": rows,
     }
 
@@ -895,7 +907,7 @@ TOOLS = {
             "des_de": {"type": "string", "description": "Data ISO mínima, p. ex. 2026-09-01"},
             "fins": {"type": "string", "description": "Data ISO màxima"},
             "limit": {"type": "integer", "description": "Màxim de sessions (per defecte 50)"}}}),
-    "resposta_glucosa": (tool_response, "Una sessió: glucosa (inici, final, mínim i quan, ritme de canvi, temps en rang durant i l'hora següent, hipoglucèmies, efecte de cada CH o insulina als 15 i 30 min) i esforç (FC, minuts per zona, TRIMP, temperatura, potència, desacoblament aeròbic, HRV RMSSD i efecte d'entrenament quan hi ha FIT). Amb la clau de Garmin, també la nit abans: hores i puntuació de son, HRV nocturna i FC en repòs. " + NOTE, ID),
+    "resposta_glucosa": (tool_response, "Una sessió: glucosa (inici, final, mínim i quan, ritme de canvi, temps en rang durant i l'hora següent, hipoglucèmies, efecte de cada CH o insulina als 15 i 30 min) i esforç (FC, minuts per zona, TRIMP, temperatura, potència, desacoblament aeròbic, HRV RMSSD i efecte d'entrenament quan hi ha FIT). Amb la clau de Garmin, també la nit abans: hores i puntuació de son, HRV nocturna i FC en repòs. Amb l'exportació del compte de Garmin, també la preparació per entrenar d'aquell matí i la càrrega aguda del dia abans. " + NOTE, ID),
     "sessio": (tool_session, "Tot el detall d'una sessió, amb la corba de glucosa i freqüència cardíaca minut a minut fins una hora després. " + NOTE, ID),
     "compara_sessions": (tool_compare, "Compara glucosa i esforç de diverses sessions (per id o les últimes N). " + NOTE, {
         "type": "object", "properties": {
@@ -903,7 +915,7 @@ TOOLS = {
             "ultimes": {"type": "integer", "description": "Si no hi ha ids, les últimes N sessions (per defecte 5)"}}}),
     "carrega_entrenament": (tool_load, "Càrrega diària (TRIMP) i la seva evolució: forma física (CTL), fatiga (ATL) i equilibri (TSB), calculades amb la FC de les sessions. " + NOTE, {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies a retornar (per defecte 42)"}}}),
-    "patrons": (tool_patterns, "Patrons entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat (TRIMP/h), la FC, la temperatura, l'HRV i els CH per hora, i, amb la clau de Garmin, segons el son, l'HRV nocturna i la FC en repòs de la nit abans; hipoglucèmies per franja de glucosa inicial i per hores de son. " + NOTE, {
+    "patrons": (tool_patterns, "Patrons entre sessions: com canvia la glucosa per hora segons la glucosa d'inici, la intensitat (TRIMP/h), la FC, la temperatura, l'HRV i els CH per hora, i, amb la clau de Garmin, segons el son, l'HRV nocturna i la FC en repòs de la nit abans, i, amb l'exportació del compte de Garmin, segons la preparació per entrenar, la recuperació i l'HRV setmanal d'aquell matí i la càrrega aguda del dia abans; hipoglucèmies per franja de glucosa inicial, per hores de son i per preparació. " + NOTE, {
         "type": "object", "properties": {"minuts_minims": {"type": "integer", "description": "Durada mínima de les sessions (per defecte 20)"}}}),
     "dades_diaries": (tool_daily, "Dades diàries de Garmin Connect (cal la clau personal de Garmin): hores i puntuació de son, son profund i REM, minuts despert, SpO2 de la nit, HRV nocturna i el seu estat, FC en repòs, respiració mitjana, estrès mitjà, Body Battery mínim i màxim, passos i minuts d'intensitat. " + NOTE, {
         "type": "object", "properties": {"dies": {"type": "integer", "description": "Dies fins avui (per defecte 14, màxim 31)"}}}),
@@ -937,7 +949,7 @@ def handle(msg):
     if method == "initialize":
         return {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "glycosport", "version": "0.8.0"},
+                "serverInfo": {"name": "glycosport", "version": "0.8.1"},
                 "instructions": "Analitza les sessions de Glycosport i els FIT de Garmin. " + NOTE}
     if method == "ping":
         return {}
