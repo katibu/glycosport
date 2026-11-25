@@ -292,5 +292,6 @@ assert "CTL" in server.tool_load({})["com_llegir"]
 os.environ.update(GLYCOSPORT_EXPORT=str(folder / "glycosport-sessions.json"), GLYCOSPORT_FC_MAX="190", GLYCOSPORT_FC_REPOS="55")
 
 tools = server.handle({"method": "tools/list"})["tools"]
+assert (server.SPORTS[12], server.SPORTS[21], server.SPORTS[31]) == ("esquí de fons", "bicicleta elèctrica", "escalada")
 assert len(tools) == 13 and all(x["annotations"] == {"readOnlyHint": True} for x in tools)
 print("ok")

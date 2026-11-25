@@ -31,8 +31,13 @@ import garmin
 LOW, HIGH = 70, 180
 AFTER = timedelta(hours=1)
 MATCH = timedelta(minutes=3)          # a FIT and a Glycosport session are the same activity
-SPORTS = {0: "genèric", 1: "córrer", 2: "ciclisme", 5: "natació", 10: "entrenament", 11: "caminar",
-          15: "rem", 17: "senderisme", 21: "esquí de fons", 41: "kayak", 53: "trail"}
+SPORTS = {   # Garmin's sport codes (Activity.SPORT_* in the Connect IQ SDK, the same as in the FIT file)
+    0: "genèric", 1: "córrer", 2: "ciclisme", 3: "transició", 4: "aparells de gimnàs", 5: "natació", 6: "bàsquet",
+    7: "futbol", 8: "tennis", 10: "entrenament", 11: "caminar", 12: "esquí de fons", 13: "esquí alpí", 14: "surf de neu",
+    15: "rem", 16: "alpinisme", 17: "senderisme", 18: "multiesport", 19: "piragüisme", 21: "bicicleta elèctrica",
+    25: "golf", 27: "equitació", 30: "patinatge en línia", 31: "escalada", 32: "vela", 33: "patinatge sobre gel",
+    35: "raquetes de neu", 37: "surf de rem", 38: "surf", 41: "caiac", 43: "surf de vela", 44: "surf d'estel",
+    47: "boxa", 62: "HIIT", 64: "raqueta", 67: "meditació"}
 ZONES = [(0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 9)]   # % of maximum heart rate, Garmin default
 
 
